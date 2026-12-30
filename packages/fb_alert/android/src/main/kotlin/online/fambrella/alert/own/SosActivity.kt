@@ -16,6 +16,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.yield
 import online.fambrella.alert.R
+import online.fambrella.alert.Standing
 import online.fambrella.alert.sos.SosRecord
 import online.fambrella.alert.ui.FullScreen
 import online.fambrella.core.Face
@@ -34,6 +35,7 @@ internal class SosActivity : FullScreen(), SosPageView.Listener {
     private lateinit var view: SosPageView
     private val lock = OwnerLock(this)
     private val step = MutableStateFlow(Step.Rest)
+    private val explained = Runnable { step.compareAndSet(Step.Early, Step.Rest) }
     private val story = SosStory()
 
     /** Before that nobody can know whether somebody is signed in, or whether an SOS runs already. */
@@ -55,9 +57,12 @@ internal class SosActivity : FullScreen(), SosPageView.Listener {
                 part.core.awaitReady()
                 driver.awaitRestored()
             }
+            // Somebody may have paid on another phone a minute ago.
+            val hope = if (part.standing() == Standing.Off) launch { part.askAgain() } else null
             isReady.value = true
             view.show(page())
             isFilled = true
+            hope?.join()
             // The dialler needs a screen that is there.
             yield()
             if (savedInstanceState == null) opened(intent)
@@ -67,7 +72,8 @@ internal class SosActivity : FullScreen(), SosPageView.Listener {
         scope.launch {
             // Some news is that nothing has happened for a while.
             val time = flow { while (true) { emit(Unit); delay(REFRESH_MS) } }
-            combine(isReady, driver.current, driver.byHand, step, time) { _, _, _, _, _ -> page() }.collect(view::show)
+            val config = part.core.config
+            combine(listOf(isReady, driver.current, driver.byHand, step, config, time)) { page() }.collect(view::show)
         }
     }
 
@@ -82,11 +88,12 @@ internal class SosActivity : FullScreen(), SosPageView.Listener {
         val text = intent.getStringExtra(TEXT)
         when {
             text != null -> onButton(SosPage.Does.Text(text))
-            intent.getBooleanExtra(EMERGENCY, false) || isNobody() -> part.dialler.emergency(this)
+            intent.getBooleanExtra(EMERGENCY, false) || isHelpless() -> part.dialler.emergency(this)
         }
     }
 
-    private fun isNobody() = isReady.value && running() == null && part.core.session.value == null
+    /** An SOS would reach nobody, so the page offers the emergency number instead. One that runs already goes on. */
+    private fun isHelpless() = isReady.value && running() == null && part.standing() != Standing.On
 
     private fun running(): SosRecord? = story.running(driver.current.value)
 
@@ -98,7 +105,7 @@ internal class SosActivity : FullScreen(), SosPageView.Listener {
         return when {
             running != null -> pages.running(running, around)
             over != null -> pages.over(over, around.online)
-            isNobody() -> pages.nobody(around.emergency)
+            isHelpless() -> if (part.standing() == Standing.Off) pages.off(around.emergency) else pages.nobody(around.emergency)
             else -> (if (step.value == Step.Ask) pages.ask(around, holdMs) else pages.rest(around, holdMs, early = step.value == Step.Early))
                 // Before it is known who will be told, the page does not say that it is nobody.
                 .let { if (isReady.value) it else it.copy(line = null) }
@@ -115,12 +122,13 @@ internal class SosActivity : FullScreen(), SosPageView.Listener {
 
     override fun onEarly() {
         step.value = Step.Early
-        view.postDelayed({ if (step.value == Step.Early) step.value = Step.Rest }, EXPLAIN_MS)
+        view.removeCallbacks(explained)
+        view.postDelayed(explained, EXPLAIN_MS)
     }
 
     /** The disc was touched by somebody who cannot hold it, or it shows the emergency number. */
     override fun onTap() {
-        if (isNobody()) part.dialler.emergency(this) else step.value = Step.Ask
+        if (isHelpless()) part.dialler.emergency(this) else step.value = Step.Ask
     }
 
     override fun onButton(does: SosPage.Does) {
@@ -136,6 +144,7 @@ internal class SosActivity : FullScreen(), SosPageView.Listener {
                 view.show(page())
             }
             is SosPage.Does.Text -> part.textByHand(this, does.key)
+            SosPage.Does.Licence -> part.dialler.unlocked(this) { runCatching { part.core.openIntent(LICENCE).send() } }
             SosPage.Does.Close -> if (step.value == Step.Ask) step.value = Step.Rest else back()
         }
     }
@@ -173,6 +182,7 @@ internal class SosActivity : FullScreen(), SosPageView.Listener {
     companion object {
         /** For the widget and the shortcut. */
         const val ACTION = "online.fambrella.action.SOS"
+        private const val LICENCE = "/licence"
         private const val EMERGENCY = "emergency"
         private const val TEXT = "text"
         private const val READY_MS = 3000L

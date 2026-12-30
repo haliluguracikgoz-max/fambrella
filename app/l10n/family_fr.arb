@@ -1,15 +1,4 @@
 {
   "@@locale": "fr",
-  "familyTitle": "Membres de la famille",
-  "familyInviteTitle": "Inviter dans la famille",
-  "familyInviteRow": "Inviter quelqu’un",
-  "familyCall": "Appeler",
-  "familySettingsTitle": "{name} : paramètres",
-  "familySettings": "Paramètres",
-  "familyInvitationTitle": "Vous avez une invitation",
-  "familyInvitationBody": "{name} vous invite à rejoindre {family}.",
-  "familyAccept": "Rejoindre la famille",
-  "familySignInFirst": "Se connecter pour accepter",
-  "familyInvitationGone": "Cette invitation n’est plus valable",
-  "familyInvitationGoneBody": "Une invitation est valable 48 heures et ne sert qu’une fois. Demandez-en une nouvelle."
+  "familyCall": "Appeler"
 }

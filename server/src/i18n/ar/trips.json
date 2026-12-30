@@ -41,5 +41,6 @@
   "youArrived": "وصلت بالسلامة",
   "theyKnow": "وصل الخبر إلى \u2068{names}\u2069",
   "youClosed": "انتهت الرحلة",
-  "theyKnowNoArrival": "لم نتأكّد من وصولك، وأرسلنا خبرًا بذلك إلى \u2068{names}\u2069"
+  "theyKnowNoArrival": "لم نتأكّد من وصولك، وأرسلنا خبرًا بذلك إلى \u2068{names}\u2069",
+  "followerOff": "\u2068{name}\u2069: Fambrella متوقف على هذا الهاتف. اختر شخصًا آخر."
 }

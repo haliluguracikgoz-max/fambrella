@@ -25,7 +25,7 @@ Future<void> showTalkSheet(
   final partner = talk.partner;
   switch (choice) {
     case _Choice.person:
-      await context.push(Links.member(partner!.id));
+      await context.push(Links.person(partner!.id));
     case _Choice.quickReplies:
       await context.push(quickRepliesPath);
     case _Choice.report:

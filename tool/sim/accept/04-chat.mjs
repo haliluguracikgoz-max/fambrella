@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { feature } from '../lib/accept.mjs';
 import { file } from '../lib/app.mjs';
+import { sleep } from '../lib/time.mjs';
 import { AT, PIXEL, near, soon, talkOf, write } from './stage.mjs';
 
 const FAMILY = { ayse: 'owner', mehmet: 'adult', zeynep: 'child' };
@@ -107,13 +108,15 @@ export default feature(4, 'Chat', ({ proves, onPhone }) => {
     assert.ok(!seen.includes('Doğum günü'));
   });
 
-  proves('A message, a photo or a person can be reported from the message or the person\'s page. The report goes to us, never to the family\'s admin, and nobody in the family learns of it.', async ({ household, dev }) => {
+  proves('A message, a photo or a person can be reported from the message or the person\'s page. The report goes to us, never to the family\'s admin, and nobody in the family learns of it.', async ({ household, dev, settled }) => {
     const { ayse, mehmet, zeynep } = await household(FAMILY);
     await mehmet.app.put('/me/photo', file(PIXEL));
     const bad = await write(mehmet, 'Çok kötü bir söz');
-    await zeynep.hears('chat', 'Çok kötü');
+    for (const { screen } of [ayse, mehmet, zeynep]) await screen.open();
+    for (const person of [ayse, zeynep]) await person.hears('chat', 'Çok kötü');
+    await settled(); // the marks of the message have come
+    await sleep('500 ms');
     for (const { phone, screen } of [ayse, mehmet, zeynep]) {
-      await screen.open();
       phone.envelopes.clear();
       screen.events.clear();
     }

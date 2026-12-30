@@ -22,7 +22,7 @@
     <string name="fb_widget_hidden">Position masquée</string>
     <string name="fb_widget_hidden_short">Masquée</string>
     <string name="fb_widget_paused">Protection désactivée</string>
-    <string name="fb_widget_paused_short">Désactivée</string>
+    <string name="fb_widget_paused_short">Inactive</string>
     <string name="fb_widget_how_are_you">Ça va\u00A0?</string>
     <string name="fb_widget_battery">Batterie\u00A0%1$s\u00A0%%</string>
     <string name="fb_widget_battery_short">%1$s\u00A0%%</string>
@@ -47,7 +47,7 @@
     </plurals>
 
     <!-- The same for the eye, in as few letters as possible -->
-    <string name="fb_widget_now_short">à l’instant</string>
+    <string name="fb_widget_now_short">&lt;\u00A05\u00A0min</string>
     <plurals name="fb_widget_minutes">
         <item quantity="one">%1$s\u00A0min</item>
         <item quantity="many">%1$s\u00A0min</item>

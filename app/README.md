@@ -15,7 +15,7 @@ A feature imports `package:fambrella/modules/modules.dart` (and Flutter), nothin
 
 ## A feature
 
-1. **`<name>_module.dart`** is the only thing the app knows. It already exists and is registered. Fill in what you need: `routes`, `menu`, `today`, `personActions`, `homeBanners`, `mapLayer`, `personSettings`, `simpleTiles`, `simplePrompt`, `overlay`, `onStart`, `onSignedOut`. Paths that others open are in `Links`. An id that no longer exists shows `FbGone`, never an error.
+1. **`<name>_module.dart`** is the only thing the app knows. It already exists and is registered. Fill in what you need: `routes`, `menu`, `today`, `personActions`, `homeBanners`, `mapLayer`, `personSettings`, `overlay`, `onStart`, `onSignedOut`. Paths that others open are in `Links`. An id that no longer exists shows `FbGone`, never an error.
    Order of the round buttons of a person: Nasılsın? 10, Mesaj 20, Ara 30, Yol tarifi 40, Siren 50.
 2. **`data/`** holds models with `fromJson` and providers.
    - Reading: `cachedRead` (`cachedReadBy` with an id). It answers from the cache first, works offline and reloads on the live messages in `refreshOn`; `patch` applies a message without asking again.
@@ -38,9 +38,23 @@ A feature imports `package:fambrella/modules/modules.dart` (and Flutter), nothin
 - `/consent/health` comes before the first medicine, health card or mood of a person: `if (!await ensureHealthConsent(context)) return;` opens it only when it is needed.
 - `/location-disclosure` (`Links.locationDisclosure`) is the only place that calls `fix(Guard.location)` and `fix(Guard.backgroundLocation)`, because Google wants our own words directly before Android's question. Everybody else opens it: `await context.push<bool>(Links.locationDisclosure)`.
 
+## What the check looks for
+
+`dart run tool/check.dart` reads `lib/features` and `lib/modules` for what the analyser cannot know, and the same runs with the tests: `left` and `right` that do not turn in Arabic, texts, colours and addresses written into the code, `Icons.`, `DateTime.now()`, a feature that imports another one, and a question for the location outside its page. Where it is meant, say why on the line or the one above: `// check:ignore a voice runs from left to right in every language`.
+
+A redirect of a route is written with `redirectWith((read, state) => …)`. go_router asks redirects in an error zone of its own, and a provider that is read there first and fails is never heard of again.
+
 ## Parts of the app that a build can leave out
 
-`FbBuild.health`, `sendSms`, `specialUse`, `plus` are constants, for example `--dart-define=FB_HEALTH=false`; Gradle reads the same definitions. A feature behind a switch that is off registers nothing in `lib/app/feature_modules.dart`. Whoever mentions such a feature elsewhere asks the constant first: no word about medicines without `health`, none about Fambrella Plus without `plus`.
+`FbBuild.health`, `sendSms`, `specialUse`, `billing` are constants, for example `--dart-define=FB_HEALTH=false`; Gradle reads the same definitions. A feature behind a switch that is off registers nothing in `lib/app/feature_modules.dart`. Whoever mentions such a feature elsewhere asks the constant first: no word about medicines without `health`, none about the subscription without `billing`.
+
+## The licence
+
+Everybody has seven free days and then needs a licence of their own. `licenceProvider` says what the server last said about whoever is signed in; `isClosedProvider` is true when nothing lasts any longer. Then `AppStage.closed` leaves only `/licence`, the settings with what stays, leaving a family, what is still running and everything around SOS (`gate`). A feature does nothing about it: a refusal of the server (402 `licence_required`) closes the app by itself, and a phone without internet never closes. What it costs comes from the store alone, never from us.
+
+There are two ways to pay the same price, and the page shows only one of them. `Product.subscription` renews itself. `Product.year` is paid once, for somebody of 13 to 17 (`paysOnceProvider`), because a parent can approve that at Google and no subscription, and for a second person paid by the same Google account. Whoever pays once reads nothing about a subscription: words that differ are chosen in `licence_words.dart` and nowhere else. The server adds the year to what is left and says in `Licence.kind` which of the two runs.
+
+`RevenueCatShop` is the only file that knows `purchases_flutter`. It needs `RC_KEY`, the public key of RevenueCat, as a `--dart-define`; without it the page says that there is no price at the moment. No key is in this repository. A key of the Test Store (`test_…`) works in debug builds only, `build.gradle.kts` refuses to build a release with it.
 
 ## Emergencies
 
@@ -80,5 +94,6 @@ From this folder, after `source ../tool/env.sh`:
 | `bash ../tool/heavy.sh flutter flutter test test/features/mood` | tests and pictures of one feature |
 | `bash ../tool/check.sh app shots` | analyzer, format and all tests on GitHub, brings the pictures to `build/shots` |
 | `dart format lib test tool` | |
+| `dart run tool/check.dart` | the rules of the house, in two seconds |
 | `bash tool/check.sh` | all of it, also with every part left out; before every commit to `main` |
 | `bash ../tool/heavy.sh gradle flutter build apk --debug --dart-define-from-file=config/local.json` | |

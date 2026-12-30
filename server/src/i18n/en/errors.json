@@ -1,7 +1,7 @@
 {
   "invalid_request": "Something is missing or isn't right. Check it and try again.",
   "unauthorized": "You've been signed out. Please sign in again.",
-  "plan_required": "You need Fambrella Plus for this.",
+  "licence_required": "You need a subscription for this.",
   "forbidden": "You can't do this yourself. Ask a family admin.",
   "not_found": "We couldn't find this. It may have been deleted.",
   "conflict": "Something has just changed here. Refresh and try again.",

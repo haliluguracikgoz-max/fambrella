@@ -205,7 +205,8 @@ describe('a deleted message', () => {
 
     const cancel = { type: 'cancel', data: { tag: `chat:${ayse.familyId}` } };
     expect(mehmet.phone.received).toMatchObject([cancel]);
-    expect(can.phone.received).toEqual([]);
+    // His never showed it. That there is nothing to take away, only the phone knows.
+    expect(can.phone.received).toMatchObject([cancel]);
   });
 
   test('an older one leaves the notification alone, because it shows a newer one', async () => {

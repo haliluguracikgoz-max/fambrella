@@ -270,6 +270,12 @@ export function createEmergencies(ctx: Ctx): Emergencies {
     }
   };
 
+  /** Whom an SOS in this family can be for. Not for whoever has no licence, if we have closed alarms to them. */
+  const othersOf = async (familyId: string, memberId: string): Promise<Member[]> =>
+    (await ctx.access.family(familyId)).filter(
+      (member) => member.id !== memberId && ctx.licence.hearsAlarms(member),
+    );
+
   /** How the person looks at this moment, also where: not everybody may see that. */
   const snapshotOf = async (person: Member): Promise<Omit<Snapshot, 'since'>> => {
     const presence = (await ctx.presence.of(person, [person])).get(person.id);
@@ -294,7 +300,7 @@ export function createEmergencies(ctx: Ctx): Emergencies {
     const rows: EmergencyRow[] = [];
     let snapshot: Omit<Snapshot, 'since'> | null = null;
     for (const person of await ctx.access.memberships(userId)) {
-      const others = (await ctx.access.family(person.familyId)).filter((other) => other.id !== person.id);
+      const others = await othersOf(person.familyId, person.id);
       const receivers = kind === 'silent' ? others.filter((other) => !isLeftOut(other)) : others;
       snapshot = kind === 'silent' ? await snapshotOf(person) : null;
       const [row] = await ctx.db
@@ -359,7 +365,7 @@ export function createEmergencies(ctx: Ctx): Emergencies {
       .returning();
     if (loud) {
       for (const { familyId, memberId } of rows) {
-        const others = (await ctx.access.family(familyId)).filter((member) => member.id !== memberId);
+        const others = await othersOf(familyId, memberId);
         await letKnow(
           sosId,
           others.map((other) => ({ memberId: other.id, since: now })),
@@ -399,6 +405,25 @@ export function createEmergencies(ctx: Ctx): Emergencies {
     const { for: soLong, intervalSec } = FIRST_WORD;
     await ctx.live.request(first.userId, { reason: 'again', until: plus(now, soLong), intervalSec });
   };
+
+  // Nobody loses the app in the middle of an SOS, their own or one they were called to. Only their own silent one does
+  // not count: it shows nowhere, so this must not show either. It goes on all the same.
+  ctx.licence.whileRunning('sos', async (userId) => {
+    const isLoudOrOfOthers = or(ne(table.kind, 'silent'), ne(table.userId, userId));
+    const found = await ctx.db
+      .select({ sosId: table.sosId })
+      .from(table)
+      .innerJoin(members, eq(members.userId, userId))
+      .leftJoin(
+        emergencyViewers,
+        and(eq(emergencyViewers.sosId, table.sosId), eq(emergencyViewers.memberId, members.id)),
+      )
+      .where(
+        and(isRunning, isLoudOrOfOthers, or(eq(table.userId, userId), isNotNull(emergencyViewers.memberId))),
+      )
+      .limit(1);
+    return found.length > 0;
+  });
 
   const emergencies: Emergencies = {
     ...choices,

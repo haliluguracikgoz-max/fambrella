@@ -10,6 +10,8 @@ trap clean EXIT
 
 docker build --quiet --tag fambrella-server . >/dev/null
 docker network create fb >/dev/null
+# The download has failed once with nothing wrong on our side.
+for _ in 1 2 3; do docker pull --quiet postgres:18 >/dev/null && break || sleep 10; done
 docker run --detach --name fb-db --network fb --env POSTGRES_PASSWORD=image postgres:18 >/dev/null
 # Over the network, because the server that prepares the database answers only on its socket.
 until docker exec fb-db pg_isready --quiet --host localhost --username postgres; do sleep 1; done
@@ -20,6 +22,7 @@ settings=(
   --env HOST=::
   --env DATABASE_URL=postgres://postgres:image@fb-db/postgres
   --env SECRET=only-for-this-image-on-this-machine
+  --env LICENCE_SECRET=only-for-this-image-on-this-machine
   --env API_URL=http://localhost:8787
   --env RESEND_API_KEY=none
   --env S3_ENDPOINT=http://localhost --env S3_BUCKET=none

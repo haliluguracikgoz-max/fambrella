@@ -167,10 +167,34 @@ describe('signing out a device', () => {
     expect(titles(tablet)).toEqual(['Dinner is ready', 'Where are you?', 'Ayşe is coming']);
   });
 
-  test('on the phone itself ends it at once, also during an SOS', async () => {
+  test('on the phone itself does not end one’s own SOS, and “Güvendeyim” there still reaches everybody', async () => {
+    const { ayse, mehmet } = await home();
+    const id = randomUUID();
+    const point = { at: clock.now(), lat: 41, lng: 29, accuracyM: 10, source: 'sos' };
+    await mehmet.phone.post('/sos', { id, kind: 'sos', at: clock.now(), point });
+
+    // Whoever holds the phone, for the app it looks like on any other day.
+    await mehmet.user.post('/auth/logout', { refreshToken: mehmet.user.tokens.refreshToken });
+    await mehmet.get('/probe').fails('unauthorized');
+    expect(await listOf(mehmet)).toEqual([]);
+    expect(mehmet.phone.connected).toBe(true);
+    await clock.advance('1m');
+    await mehmet.phone.at({ lat: 41.02, lng: 29 });
+    expect(await where(ayse, mehmet)).toMatchObject({ lat: 41.02 });
+
+    kit.clear();
+    await mehmet.phone.post(`/sos/${id}/end`, { reason: 'safe' });
+    expect(kit.pushes(ayse)).toHaveLength(1);
+    expect(await ayse.user.get(`/me/sos/${id}`)).toMatchObject({ endedBy: mehmet.id, reason: 'safe' });
+    await clock.advance('1m');
+    expect(mehmet.phone.closeCode).toBe(4401);
+    await mehmet.phone.get('/config').fails('unauthorized');
+  });
+
+  test('because somebody else has signed in on it ends it at once, also during an SOS', async () => {
     const { can } = await home();
     const sosId = await startSos(can, 'sos');
-    await ctx.accounts.endDevices([can.phone.deviceId], { onItself: true });
+    await ctx.accounts.endDevices([can.phone.deviceId], { takenOver: true });
     await kit.settle();
     expect(can.phone.closeCode).toBe(4401);
     expect(await ctx.emergencies.running(can.userId)).toMatchObject({ sosId });

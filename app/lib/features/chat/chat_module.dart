@@ -8,9 +8,6 @@ import 'package:fambrella/features/chat/ui/talk_sheet.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/foundation.dart';
 
-/// The list of conversations above another page.
-const _talksPath = '/talks';
-
 /// Messages: one conversation for the family, private ones between two people. Also
 /// reporting and blocking, which Google Play asks of every app with a chat.
 final chatModule = FeatureModule(
@@ -21,7 +18,6 @@ final chatModule = FeatureModule(
     badge: (ref) => ref.watch(unreadProvider),
   ),
   routes: [
-    GoRoute(path: _talksPath, builder: (_, _) => const ChatScreen.page()),
     GoRoute(
       path: '/chat/:id',
       builder: (_, state) {
@@ -39,6 +35,7 @@ final chatModule = FeatureModule(
       order: 20,
       icon: FbIcons.chatCircle,
       label: (l10n) => l10n.chatMessage,
+      needs: PhoneNeed.app,
       onPressed: (context, ref, member) {
         final id = _privateTalk(ref, member);
         if (id != null) context.push(Links.chat(id));
@@ -72,18 +69,6 @@ final chatModule = FeatureModule(
         if (talk == null) return;
         setBlocked(context, ref, talk, blocked: !talk.conversation.blocked);
       },
-    ),
-  ],
-  simpleTiles: [
-    SimpleTile(
-      order: 30,
-      icon: FbIcons.chatCircle,
-      label: (l10n) => l10n.chatTitle,
-      detail: (context, ref) => switch (ref.watch(unreadProvider)) {
-        0 => null,
-        final n => context.l10n.coreBadge(n: n),
-      },
-      onPressed: (context, _) => context.push(_talksPath),
     ),
   ],
   onStart: (ref) async {

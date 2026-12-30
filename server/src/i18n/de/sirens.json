@@ -1,1 +1,9 @@
-{}
+{
+  "title": "{name} ruft nach dir",
+  "noMessage": "Wartet auf ein Zeichen von dir",
+  "here": "Ich bin da",
+  "answerDone": "Wir haben Bescheid gegeben, dass du da bist",
+  "answeredTitle": "{name}: Ich bin da",
+  "answeredBody": "Hat deine Sirene gehört und geantwortet.",
+  "limited": "Bei derselben Person kannst du die Sirene höchstens 5-mal pro Stunde auslösen. Versuch es jetzt mit einem Anruf."
+}

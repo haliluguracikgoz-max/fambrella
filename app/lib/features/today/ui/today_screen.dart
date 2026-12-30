@@ -27,7 +27,9 @@ class TodayScreen extends StatelessWidget {
           if (add.isVisible?.call(ref) ?? true) add,
     ].sortedBy<num>((add) => add.order);
     return FbPage.root(
-      title: context.format.longDay(ref.watch(dayProvider)),
+      title: context.format.sentence(
+        context.format.longDay(ref.watch(dayProvider)),
+      ),
       actions: [
         if (adds.isNotEmpty)
           FbIconButton(
@@ -92,7 +94,7 @@ class _Day extends StatelessWidget {
           if (problem != null) _Incomplete(onRetry: _retry),
           TodayList(items),
         ] else if (parts.any((part) => part.isLoading))
-          const FbSkeletonRows()
+          const FbSkeletonRows(avatar: false)
         else if (problem != null)
           FbErrorState(error: problem, onRetry: _retry)
         else

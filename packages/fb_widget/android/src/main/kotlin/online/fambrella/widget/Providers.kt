@@ -15,9 +15,9 @@ import online.fambrella.core.FbCore
  * three classes must never change: the widgets on the home screens of everybody are tied to them.
  */
 sealed class FbWidgetProvider : AppWidgetProvider() {
-    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) = work(context) { WidgetPart.draw(ids.asList()) }
+    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) = work(context) { draw(ids.asList()) }
 
-    override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) = work(context) { WidgetPart.draw() }
+    override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) = work(context) { draw() }
 }
 
 /** The family under its umbrella, with "I'm OK" and "SOS". */
@@ -33,7 +33,7 @@ class FbOkWidget : FbWidgetProvider()
 class FbPressReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val answer = intent.getStringExtra(CHECKIN)?.let { Answer(it, intent.getStringExtra(TOKEN), intent.getBooleanExtra(HELP, false)) }
-        work(context) { WidgetPart.press(answer) }
+        work(context) { press(answer) }
     }
 
     internal companion object {
@@ -44,13 +44,14 @@ class FbPressReceiver : BroadcastReceiver() {
 }
 
 /** Keeps the process alive for a [job] of a few seconds, the longest that Android allows. */
-private fun BroadcastReceiver.work(context: Context, job: suspend () -> Unit) {
+private fun BroadcastReceiver.work(context: Context, job: suspend HomeScreen.() -> Unit) {
     val core = FbCore.get(context)
+    val home = WidgetPart.start(context, core)
     core.service.wake("widget")
     val pending = goAsync()
     core.scope.launch {
         try {
-            withTimeoutOrNull(9_500) { job() }
+            withTimeoutOrNull(9_500) { home.job() }
         } finally {
             pending.finish()
         }

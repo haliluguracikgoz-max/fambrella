@@ -1,10 +1,10 @@
 {
   "startTitle": "{name} yardım istiyor",
-  "crashTitle": "{name} kaza yapmış olabilir",
+  "crashTitle": "{name} kaza geçirmiş olabilir",
   "crashBody": "Telefonu sert bir darbe algıladı, sonra yanıt gelmedi",
   "silentTitle": "Arama, mesaj atma",
-  "silentBody": "{name} sessizce yardım istiyor. Bunu yalnızca listedekiler biliyor, başka kimseye söyleme.",
-  "silentLateBody": "{name} sessizce yardım istiyor, SOS {time} saatinde başladı. Bunu yalnızca listedekiler biliyor, başka kimseye söyleme.",
+  "silentBody": "{name} sessizce yardım istiyor. Bunu yalnızca listedekiler biliyor, acil yardım ekipleri dışında kimseye söyleme.",
+  "silentLateBody": "{name} sessizce yardım istiyor, SOS {time} saatinde başladı. Bunu yalnızca listedekiler biliyor, acil yardım ekipleri dışında kimseye söyleme.",
   "noPosition": "Konumu henüz bilinmiyor",
   "atPlace": "{place}",
   "fromHome": "Evden {distance}",

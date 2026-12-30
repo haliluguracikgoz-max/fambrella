@@ -18,6 +18,8 @@ Future<void> startSos(
   final router = GoRouter.of(context);
   try {
     final id = await ref.read(fbAlertProvider).startSos(kind: kind, note: note);
+    // The page with the button becomes the page of the SOS by itself.
+    if (router.state.uri.path == Links.emergency) return;
     unawaited(router.push(Links.sos(id)));
   } on Exception {
     // Never leave somebody in need with nothing: the page with the emergency call.

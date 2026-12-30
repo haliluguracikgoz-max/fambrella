@@ -329,7 +329,7 @@ Future<Uint8List> smallPhoto(ui.Image photo, Rect cut) async {
   const all = Rect.fromLTWH(0, 0, 512, 512);
   final recorder = ui.PictureRecorder();
   Canvas(recorder)
-    // A picture may have holes, a JPEG has none.
+    // check:ignore a picture may have holes, a JPEG has none
     ..drawRect(all, Paint()..color = Colors.white)
     ..drawImageRect(
       photo,

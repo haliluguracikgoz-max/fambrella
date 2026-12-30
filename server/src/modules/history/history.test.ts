@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, test } from 'vitest';
 import { addDays, localDay, momentOf, plus } from '../../core/time.ts';
-import { families, members, places } from '../../db/schema/index.ts';
+import { members, places } from '../../db/schema/index.ts';
 import { createKit, type Json, type TestMember } from '../../testing/kit.ts';
 import { beside, recording, type Recording } from './recording.ts';
 
@@ -65,7 +65,7 @@ describe('a day', () => {
 
     const day = await historyOf(ayse, can);
 
-    expect(day).toMatchObject({ day: today, availableFrom: today, limitedByPlan: false });
+    expect(day).toMatchObject({ day: today, availableFrom: today });
     expect(day.stays).toMatchObject([
       { from: time('12:00'), to: around('13:50'), place: flat },
       { from: around('13:57'), to: around('17:17'), place: lessons },
@@ -139,7 +139,7 @@ describe('a day', () => {
 
   test('without anything is empty and says so', async () => {
     const { ayse, nermin } = await kit.family({ members: { ayse: 'owner', nermin: 'elder' } });
-    const empty = { ...nothing, limitedByPlan: false, availableFrom: today };
+    const empty = { ...nothing, availableFrom: today };
     expect(await historyOf(ayse, nermin)).toEqual({ day: today, ...empty });
     const later = addDays(today, 3);
     expect(await historyOf(ayse, nermin, later)).toEqual({ day: later, ...empty });
@@ -307,8 +307,8 @@ describe('what was not shared', () => {
   });
 });
 
-describe('the plan', () => {
-  test('keeps today and yesterday for free and thirty days with Plus', async () => {
+describe('thirty days', () => {
+  test('are there for everybody who may see it, and nothing before them', async () => {
     const { ayse, can } = await kit.family({ members: { ayse: 'owner', can: 'child' } });
     const phone = begin();
     await send(can, phone.rest(24 * 60));
@@ -316,57 +316,30 @@ describe('the plan', () => {
     const [first, second] = [today, addDays(today, 1)];
 
     expect(await historyOf(ayse, can, second)).toMatchObject({
-      limitedByPlan: false,
-      availableFrom: second,
+      availableFrom: first,
       stays: [{ from: time('00:00', second), to: time('00:00', addDays(second, 1)) }],
     });
-    expect(await historyOf(ayse, can, first)).toEqual({
-      day: first,
-      limitedByPlan: true,
-      availableFrom: second,
-      ...nothing,
-    });
-
-    await kit.ctx.db.update(families).set({ plan: 'plus' }).where(eq(families.id, ayse.familyId));
     expect(await historyOf(ayse, can, first)).toMatchObject({
-      limitedByPlan: false,
       availableFrom: first,
       stays: [{ from: time('12:00', first), to: time('00:00', second) }],
     });
-    // Thirty days end with the day after tomorrow; before that nothing was recorded.
-    expect(await historyOf(ayse, can, addDays(first, -27))).toMatchObject({
-      limitedByPlan: false,
-      stays: [],
+    expect(await historyOf(ayse, can, addDays(first, -1))).toEqual({
+      day: addDays(first, -1),
+      availableFrom: first,
+      ...nothing,
     });
-    expect(await historyOf(ayse, can, addDays(first, -28))).toMatchObject({ limitedByPlan: true, stays: [] });
   });
 
-  test('older positions are deleted, but the last known one stays', async () => {
+  test('later the positions are deleted, also the last known one', async () => {
     const { can } = await kit.family({ members: { ayse: 'owner', can: 'child' } });
-    const other = await kit.family({ members: { ayse: 'owner', can: 'child' } });
-    await kit.ctx.db.update(families).set({ plan: 'plus' }).where(eq(families.id, other.ayse.familyId));
-    const [free, paid] = [begin(), begin()];
-    await send(can, free.rest(120).go(school, bus));
-    await send(other.can, paid.rest(120).go(school, bus));
-    const [last, kept] = [await positionsOf(can), await positionsOf(other.can)];
+    await send(can, begin().rest(120).go(school, bus));
+    const all = await positionsOf(can);
     await kit.ctx.cleanup.start();
 
-    // Both phones are switched off from now on.
-    await goTo(plus(kit.clock.now(), '3d'));
-    expect(await positionsOf(can)).toEqual([last.at(-1)]);
-    expect(await positionsOf(other.can)).toEqual(kept);
-    expect((await historyOf(other.ayse, other.can)).stays).toHaveLength(1);
-
-    // Plus has run out. Two days later there is still time to renew it.
-    const ended = { planUntil: kit.clock.now() };
-    await kit.ctx.db.update(families).set(ended).where(eq(families.id, other.ayse.familyId));
-    await goTo(plus(kit.clock.now(), '2d'));
-    expect(await positionsOf(other.can)).toEqual(kept);
-    await goTo(plus(kit.clock.now(), '2d'));
-    expect(await positionsOf(other.can)).toHaveLength(1);
-
-    // After thirty days even the last one says nothing any more.
-    await goTo(plus(kit.clock.now(), '24d'));
+    // The phone is switched off from now on.
+    await goTo(plus(kit.clock.now(), '29d'));
+    expect(await positionsOf(can)).toEqual(all);
+    await goTo(plus(kit.clock.now(), '1d'));
     expect(await positionsOf(can)).toEqual([]);
   });
 

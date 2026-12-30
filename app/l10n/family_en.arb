@@ -1,18 +1,116 @@
 {
   "@@locale": "en",
-  "familyTitle": "Family members",
-  "familyInviteTitle": "Invite to the family",
-  "familyInviteRow": "Invite someone",
   "familyCall": "Call",
-  "familySettingsTitle": "{name}: settings",
-  "@familySettingsTitle": {
-    "description": "Settings of one family member. Never put the name next to a suffix."
+  "familyCount": "{n, plural, =1{1 person} other{{n} people}}",
+  "familyCountWaiting": "{people}, {n, plural, =1{1 invitation waiting} other{{n} invitations waiting}}",
+  "@familyCountWaiting": {
+    "description": "Below the name of the family: \"6 people, 1 invitation waiting\". {people} is familyCount."
   },
-  "familySettings": "Settings",
-  "familyInvitationTitle": "You’re invited to the family",
-  "familyInvitationBody": "{name} sent you an invitation to {family}.",
-  "familyAccept": "Join the family",
-  "familySignInFirst": "Sign in to join",
-  "familyInvitationGone": "This invitation is no longer valid",
-  "familyInvitationGoneBody": "Invitations are valid for 48 hours and work once. Ask for a new one."
+  "familyYou": "{role, select, owner{You, owner of the family} admin{You, admin} elder{You, older relative} child{You, age 13–17} caregiver{You, caregiver} helper{You, helper} other{You}}",
+  "familyInvite": "Invite somebody",
+  "familyNameless": "Invitation without a name",
+  "familyInviteHours": "{n, plural, =1{Invitation valid for 1 more hour} other{Invitation valid for {n} more hours}}",
+  "familyInviteMinutes": "{n, plural, =1{Invitation valid for 1 more minute} other{Invitation valid for {n} more minutes}}",
+  "familyInviteOver": "The invitation is no longer valid",
+  "familyRename": "Rename the family",
+  "familyRenameTitle": "What shall the family be called?",
+  "familyJoinOther": "Join another family",
+  "familyNewOne": "Start a new family",
+  "familyLeave": "Leave the family",
+  "familyLeaveTitle": "Leave the family?",
+  "familyLeaveBody": "Your SOS no longer reaches anybody here, and you no longer see their location, messages or alerts.",
+  "familyDelete": "Delete the family",
+  "familyDeleteTitle": "Delete {family}?",
+  "familyDeleteBody": "It is deleted for everybody, at once and for good. Everybody is told. An SOS no longer reaches anybody here.",
+  "familyDeleteAloneBody": "It is deleted at once and for good.",
+  "familyHeirTitle": "Who shall take over {family}?",
+  "familyHeirBody": "You stay in the family as an admin.",
+  "familyHeirAccountBody": "You founded this family. Hand it over before you delete your account.",
+  "familyHeirNobody": "There is no adult who could take over the family.",
+  "@familyHeirNobody": {
+    "description": "Only children, caregivers or people who have not joined yet are left. The founder can only delete the family."
+  },
+  "familyHandOver": "Hand over the family",
+  "familyHandedOver": "The family now belongs to {name}",
+  "familyDeleteToo": "Delete the family as well",
+  "@familyDeleteToo": {
+    "description": "Below the button for handing over, for somebody who is about to delete their account"
+  },
+  "familyWhoTitle": "Who are you inviting?",
+  "familyWhoPays": "Everyone has their own account, and each one is paid for once a year. The first 7 days are free.",
+  "@familyWhoPays": {
+    "description": "Below \"Who are you inviting?\". It is true for everybody: adults have a yearly subscription, somebody aged 13–17 buys single years. So do not say subscription here."
+  },
+  "familyWhoHint": "Their name, if you like",
+  "familyRoleMeans": "{role, select, elder{Admins help with the safety settings} child{Sets the safety settings together with the admins} caregiver{Looks after medicines, locations start switched off} helper{Helps the family, locations start switched off} other{Decides about everything of their own}}",
+  "@familyRoleMeans": {
+    "description": "Below each kind of member while inviting: adult (other), older relative (elder), aged 13–17 (child), caregiver."
+  },
+  "familyGuardian": "I am the parent or guardian.",
+  "familyPrepare": "Prepare the invitation",
+  "familyPlaceReady": "A place is ready for {name}",
+  "familyInviteReady": "The invitation is ready",
+  "familyInviteOnce": "{n, plural, =1{Valid for 1 hour, works once.} other{Valid for {n} hours, works once.}}",
+  "familyInviteOnceMinutes": "{n, plural, =1{Valid for 1 minute, works once.} other{Valid for {n} minutes, works once.}}",
+  "familyInviteOverBody": "Invitations are valid for 48 hours. The place you kept for {name} is still there.",
+  "familyInviteOverNameless": "Invitations are valid for 48 hours and work once.",
+  "familyInviteAgain": "Prepare a new invitation",
+  "familyInviteGone": "This invitation is no longer there",
+  "familyQr": "Invite code to scan with a phone camera",
+  "familyCodeSpoken": "Code: {code}",
+  "@familyCodeSpoken": {
+    "description": "Read out by a screen reader, letter by letter: \"K 7 M 4 X P\".",
+    "placeholders": { "code": { "type": "String" } }
+  },
+  "familySend": "Send the invitation",
+  "familyShareText": "Join our family “{family}” on Fambrella:\n{url}\n\nCode: {code}\nValid for 48 hours.",
+  "@familyShareText": {
+    "description": "What is sent to the invited person with any app."
+  },
+  "familyDetails": "Details",
+  "@familyDetails": {
+    "description": "Opens number, relation and close contacts of somebody who was invited and has not joined yet."
+  },
+  "familyWithdraw": "Withdraw the invitation",
+  "familyWithdrawTitle": "Withdraw the invitation?",
+  "familyWithdrawBody": "The link and the code stop working.",
+  "familyWithdrawPlaceBody": "The link and the code stop working, and the place you kept is deleted.",
+  "familyHasJoined": "{name} has joined the family",
+  "familyPhoneAdd": "Add a phone number",
+  "familyPhoneChange": "Change the number",
+  "familyClose": "{whose, select, mine{Your close contacts} other{Close contacts}}",
+  "@familyClose": {
+    "description": "Those in the family who are told first when something is wrong."
+  },
+  "familyEmergency": "{whose, select, mine{Your emergency contacts} other{Emergency contacts}}",
+  "@familyEmergency": {
+    "description": "People outside the family, for example a neighbour."
+  },
+  "familyContactsMean": "They get a text message if an SOS stays without an answer",
+  "familyContactsNobody": "Let somebody outside the family know too",
+  "familyContactAdd": "Add somebody",
+  "familySmsMissing": "Text messages are not allowed",
+  "familySmsMissingMeans": "Without internet your SOS won’t go to them by itself",
+  "familyIsTold": "{name} is told when you change something",
+  "familyPersonGone": "This person is no longer in the family",
+  "familyAppearHint": "change name, place and colour",
+  "@familyAppearHint": {
+    "description": "A screen reader adds it to \"double-tap to\"."
+  },
+  "familyAppearTitle": "{whose, select, mine{How should your family see you?} other{How should {name} appear?}}",
+  "familyAppearName": "Name",
+  "familyAppearRelation": "{whose, select, mine{Your place in the family, for example Mum} other{Place in the family, for example Grandma}}",
+  "familyColor": "{index, select, 0{Yellow} 1{Orange} 2{Red} 3{Pink} 4{Purple} 5{Blue} 6{Turquoise} other{Green}}",
+  "familyRole": "{whose, select, mine{Your role} other{Role}}",
+  "familyRoleTitle": "{whose, select, mine{What is your role in the family?} other{What may {name} do in the family?}}",
+  "familyRoleCan": "{role, select, admin{Invites, removes, helps with everybody’s settings} elder{Admins help with the safety settings} child{Sets the safety settings together with the admins} caregiver{Looks after everybody’s medicines} helper{Changes only their own settings} other{Decides about everything of their own}}",
+  "@familyRoleCan": {
+    "description": "Below each role when it is changed later: admin, adult (other), older relative (elder), aged 13–17 (child), caregiver."
+  },
+  "familyRoleSure": "{role, select, child{Continue as somebody aged 13–17?} other{Give up being an admin?}}",
+  "familyRoleNoWayBack": "To go back you need the help of an admin.",
+  "familyRoleYes": "Change",
+  "familyRemove": "Remove from the family",
+  "familyRemoveTitle": "Remove {name} from the family?",
+  "familyRemoveBody": "Their SOS no longer reaches anybody here, and they no longer see the family. They are told."
 }

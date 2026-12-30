@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:fambrella/features/settings/ui/name_sheet.dart';
 import 'package:fambrella/features/settings/ui/page_parts.dart';
-import 'package:fambrella/features/settings/ui/phone_sheet.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 
@@ -18,18 +17,8 @@ class _MePageState extends ConsumerState<MePage> {
   bool _isLeaving = false;
 
   Future<void> _signOut() async {
-    final l10n = context.l10n;
     final session = ref.read(sessionProvider.notifier);
-    final unsent = ref.read(outboxProvider).items.length;
-    final sure = await confirmFb(
-      context,
-      title: l10n.settingsSignOutTitle,
-      message: [
-        l10n.settingsSignOutBody,
-        if (unsent > 0) l10n.settingsSignOutUnsent(n: unsent),
-      ].join('\n'),
-      action: l10n.coreSignOut,
-    );
+    final sure = await askToSignOut(context, ref);
     if (!sure || !mounted) return;
     // Without internet this takes a few seconds. The page goes when it is done.
     setState(() => _isLeaving = true);
@@ -41,9 +30,7 @@ class _MePageState extends ConsumerState<MePage> {
     final l10n = context.l10n;
     final user = ref.watch(userProvider);
     if (user == null) return const FbPage(body: SizedBox.shrink());
-    // Somebody in the family may have entered it for me.
-    final kept = user.phone ?? ref.watch(meProvider)?.phone;
-    final phone = kept == null ? null : PhoneNumber.parse(kept);
+    final phone = ref.watch(myPhoneProvider);
     return FbPage(
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -75,9 +62,7 @@ class _MePageState extends ConsumerState<MePage> {
             subtitle: phone == null
                 ? l10n.settingsPhoneAddDetail
                 : l10n.settingsPhoneDetail,
-            onTap: () => unawaited(
-              showFbSheet<void>(context, builder: (_) => PhoneSheet(phone)),
-            ),
+            onTap: () => unawaited(showPhoneSheet(context)),
           ),
           const SizedBox(height: FbSpace.x6),
           FbRow(

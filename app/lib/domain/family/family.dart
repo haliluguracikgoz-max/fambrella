@@ -14,8 +14,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 export 'package:fambrella/domain/family/member.dart';
 
-enum FamilyPlan { free, plus }
-
 /// The family on screen with everybody in it, as in `docs/api/core.md`.
 @immutable
 class FamilyState {
@@ -24,8 +22,6 @@ class FamilyState {
     required this.name,
     required this.myId,
     required this.members,
-    this.plan = FamilyPlan.free,
-    this.planUntil,
   });
 
   factory FamilyState.fromJson(Json json) {
@@ -33,8 +29,6 @@ class FamilyState {
     return FamilyState(
       id: family.str('id'),
       name: family.str('name'),
-      plan: family.choice('plan', FamilyPlan.values, or: FamilyPlan.free),
-      planUntil: family.timeOrNull('planUntil'),
       myId: json.str('me'),
       members: json.list('members', Member.fromJson),
     );
@@ -42,8 +36,6 @@ class FamilyState {
 
   final String id;
   final String name;
-  final FamilyPlan plan;
-  final DateTime? planUntil;
 
   /// The member who uses this phone.
   final String myId;
@@ -69,6 +61,16 @@ class FamilyState {
   /// Everybody in the order of the family, with the person who uses this phone at the
   /// end.
   List<Member> get meLast => [...members.where((m) => !isMe(m)), me];
+
+  /// Who is at a place right now, in the order of [meLast]. Without anybody whose phone
+  /// has been silent for half an hour: of them it is not known any more.
+  List<Member> peopleAt(String placeId) => [
+    for (final member in meLast)
+      if (member.isActive &&
+          member.presence?.place?.id == placeId &&
+          (isMe(member) || member.isHeardOf))
+        member,
+  ];
 
   // Who may do what, see `visibility.dart`. The server decides; this only keeps away
   // what it would refuse.
@@ -97,8 +99,6 @@ class FamilyState {
   FamilyState withPresence(String memberId, Presence presence) => FamilyState(
     id: id,
     name: name,
-    plan: plan,
-    planUntil: planUntil,
     myId: myId,
     members: [
       for (final member in members)
@@ -125,6 +125,10 @@ class ActiveFamily extends Notifier<String?> {
     final chosen = ref.watch(settingsStoreProvider)[_key];
     return ids.contains(chosen) ? chosen : ids.firstOrNull;
   }
+
+  /// The same id read once more is no other family.
+  @override
+  bool updateShouldNotify(String? previous, String? next) => previous != next;
 
   void choose(String familyId) {
     state = familyId;

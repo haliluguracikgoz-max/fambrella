@@ -13,7 +13,9 @@ if mkfifo "$quiet" 2>/dev/null && exec 8<>"$quiet"; then rm -f "$quiet"; pause()
 printf -v came '%(%s)T' -1
 held=""; ticket="$root/queue/$slot.$came.$$"
 release() { [ -n "$held" ] && rm -rf "$held"; [ -n "$ticket" ] && rm -f "$ticket"; held=""; ticket=""; }
-trap release EXIT INT TERM
+trap release EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
 : > "$ticket"
 round=0
 while [ -z "$held" ]; do

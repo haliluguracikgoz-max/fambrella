@@ -43,6 +43,8 @@ void putOff(BuildContext context, WidgetRef ref, DoseSlot slot) {
 
 /// Says it, on whatever page, when the server did not take an answer.
 Widget? tellRefusedAnswers(BuildContext context, WidgetRef ref) {
+  // The big buttons say it themselves, on a page that waits until it is read.
+  if (ref.watch(simpleModeProvider)) return null;
   ref.listen(refusedAnswersProvider, (_, refused) {
     final error = refused.valueOrNull;
     if (error != null) showFbToast(context, error.text(context.l10n));

@@ -114,6 +114,8 @@ class SosShotsTest {
         page("early") { rest(around(), 2000, early = true) }
         page("ask") { ask(around(), 2000) }
         page("nobody-signed-in") { nobody("112") }
+        page("off") { off("112") }
+        val rest = page("rest") { rest(around(), 2000) }
         page("alone") { rest(SosPages.Around(now, SosSetup("Zeynep"), emptyList(), "112", true), 2000) }
         val running = listOf(
             page("sending") { running(record(2), around()) },
@@ -126,8 +128,8 @@ class SosShotsTest {
             page("touched", touch = "Mehmet") { running(onTheWay, around()) },
             page("running") { running(onTheWay, around()) },
         )
-        // Whatever there is to say, the eye stays on the faces and the time.
-        assertEquals(1, running.map { view -> children(view).first { it is DiscView }.top }.toSet().size)
+        // Whatever there is to say, the eye stays on the faces and the time, and nothing slips away under the finger.
+        assertEquals(1, (running + rest).map { view -> children(view).first { it is DiscView }.top }.toSet().size)
         page("by-hand") { running(record(11, sms = listOf(sms("ayse", Sms.State.Waiting))), around(online = false, byHand = listOf(sms("ayse", Sms.State.Waiting)))) }
         page("over-mistake") { over(ended(SosEnd.Mistake), online = true) }
         page("over-offline") { over(ended(SosEnd.Safe), online = false) }
@@ -139,6 +141,7 @@ class SosShotsTest {
     @Test fun `in every language`() {
         for (lang in listOf("en", "fr", "de", "es", "pt", "ar")) with(Glass(lang)) {
             page("rest-$lang") { rest(around(), 2000) }
+            page("off-$lang") { off("112") }
             page("running-$lang") { running(onTheWay, around()) }
             page("running-sms-$lang") { running(noInternet, around(online = false)) }
             page("by-hand-$lang") { running(record(11, sms = listOf(sms("ayse", Sms.State.Waiting))), around(online = false, byHand = listOf(sms("ayse", Sms.State.Waiting)))) }
@@ -149,11 +152,13 @@ class SosShotsTest {
     @Test fun `with large letters, on a small screen and with a large family`() {
         for (scale in listOf(1.3f, 2f)) with(Glass("de", textScale = scale)) {
             page("rest-large-$scale") { rest(around(), 2000) }
+            page("off-large-$scale") { off("112") }
             page("running-large-$scale") { running(onTheWay, around()) }
             page("touched-large-$scale", touch = "Kemal") { running(onTheWay, around()) }
         }
         with(Glass(width = 320, height = 480)) {
             page("rest-small") { rest(around(), 2000) }
+            page("off-small") { off("112") }
             page("running-small") { running(onTheWay, around()) }
         }
         val many = Samples.members + (1..7).map { i -> member("x$i", listOf("Zehra", "Ali", "Elif", "Oya", "Umut", "Derya", "Ömer")[i - 1], i) }
