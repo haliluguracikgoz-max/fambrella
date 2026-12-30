@@ -1,5 +1,6 @@
-import { and, eq, gt, inArray, like, lte, ne, not, or, sql } from 'drizzle-orm';
+import { and, eq, gt, inArray, isNotNull, like, lte, ne, not, or, sql } from 'drizzle-orm';
 import {
+  approximatePositions,
   grants as grantTable,
   members,
   shares as shareTable,
@@ -57,6 +58,11 @@ export interface Shares {
   begin(newcomer: Member, mode: ShareMode): Promise<void>;
   /** Somebody left. What a running SOS opened to them, or to others, stays until it is over. */
   forget(memberId: string): Promise<void>;
+  /**
+   * Nobody sees anybody any more, for whatever reason, until each has chosen it again. Whoever had also chosen for
+   * those who come later is off for them as well.
+   */
+  closeAll(): Promise<void>;
   /** Tells phones and screens that these members see more or less than before. */
   announce(memberIds: string[]): Promise<void>;
 }
@@ -309,6 +315,17 @@ export function createShares(ctx: Ctx): Shares {
             ),
           );
       }),
+
+    async closeAll() {
+      const everybody = await ctx.db.transaction(async (tx) => {
+        await tx.update(shareTable).set({ ...OFF(ctx.clock.now()) });
+        await tx.delete(grantTable);
+        await tx.delete(approximatePositions);
+        await tx.update(members).set({ shareDefault: 'off' }).where(isNotNull(members.shareDefault));
+        return tx.select({ id: members.id }).from(members).where(eq(members.status, 'active'));
+      });
+      await shares.announce(everybody.map(({ id }) => id));
+    },
 
     async announce(memberIds) {
       const rows = await ctx.db

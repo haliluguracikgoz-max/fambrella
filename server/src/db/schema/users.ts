@@ -33,6 +33,8 @@ export const users = pgTable(
     review: boolean('review').notNull().default(false),
     /** We closed this account, see `core/accounts.ts`. */
     suspendedAt: at('suspended_at'),
+    /** An old database was put back. At their next sign-in they are told what they have to choose again. */
+    restoredAt: at('restored_at'),
     /** The person deleted the account while an SOS of theirs was open. The rows go when it is over. */
     deletedAt: at('deleted_at'),
   },

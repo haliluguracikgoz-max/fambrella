@@ -109,6 +109,10 @@ app/lib/
   A licence stays when the account is deleted, under an id that says nothing about the address, until a year after it ended.
 - The log never contains names, positions, messages, health data, tokens or e-mail addresses, also not inside the text of an error (`core/log.ts`).
 
+### A backup that is put back
+
+It would undo what people have done to protect themselves. So the database counts a step every minute and writes it into the bucket as well: a server whose database is behind its bucket answers everything but `/health` with 503 until `scripts/restored.ts` has run. The script deletes again what was deleted, takes out again who has left, ends what ran, and closes the rest: nobody sees anybody until each person has chosen it again. What must not come back leaves a **marker** in the bucket, an empty file named after a moment and random ids (`ctx.markers`, `core/restored/`). A new way to take something away from somebody else needs one as well, and a new kind of job needs a line in `restore.ts`; without it the code does not compile. How it is done stands in `server/README.md`.
+
 ### Secrets
 
 - `SECRET` signs links, buttons and codes. When it has leaked it is changed: open links and buttons end, nobody is signed out.

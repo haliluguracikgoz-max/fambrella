@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { randomUUID } from 'node:crypto';
-import { and, asc, eq, gt, inArray, isNull, like, lte, notInArray, or, sql } from 'drizzle-orm';
+import { and, asc, eq, gt, inArray, isNull, like, lte, notInArray, or, sql, type SQL } from 'drizzle-orm';
 import { jobs as table } from '../db/schema/index.ts';
 import type { Database } from './db.ts';
 import type { Logger } from './log.ts';
@@ -54,6 +54,8 @@ export interface JobRunner {
   stop(): Promise<void>;
   /** Runs what is due, one after the other, until nothing is left. For tests. */
   runDue(): Promise<number>;
+  /** Runs all jobs of these kinds one after the other, whenever they were to run. False when one of them failed. */
+  runNow(kinds: JobKind[]): Promise<boolean>;
   nextAt(): Promise<Date | null>;
 }
 
@@ -67,6 +69,8 @@ type Row = typeof table.$inferSelect;
 type Handler = { run: (payload: never) => Promise<void>; transaction: boolean };
 /** While the job ran, somebody cancelled it or planned it anew, or another server took it over. */
 class Superseded extends Error {}
+/** As if it had never been tried. */
+const FRESH = { attempts: 0, claim: null, claimedUntil: null, lastError: null, failedAt: null };
 
 export function createJobs(ctx: { database: Database; clock: Clock; log: Logger }): Jobs & JobRunner {
   const { db } = ctx.database;
@@ -77,7 +81,7 @@ export function createJobs(ctx: { database: Database; clock: Clock; log: Logger 
   let timer: NodeJS.Timeout | undefined;
   let polling: Promise<unknown> | undefined;
 
-  const claim = async (limit: number): Promise<Row[]> => {
+  const claim = async (limit: number, which?: SQL): Promise<Row[]> => {
     const now = ctx.clock.now();
     const free = or(isNull(table.claimedUntil), lte(table.claimedUntil, now));
     const notHere = running.size > 0 ? notInArray(table.key, [...running.keys()]) : undefined;
@@ -87,7 +91,7 @@ export function createJobs(ctx: { database: Database; clock: Clock; log: Logger 
       db
         .select({ key: table.key })
         .from(table)
-        .where(and(isNull(table.failedAt), lte(table.runAt, now), free, notHere))
+        .where(and(isNull(table.failedAt), lte(table.runAt, now), free, notHere, which))
         .orderBy(asc(table.runAt), asc(table.key))
         .limit(limit)
         .for('update', { skipLocked: true }),
@@ -149,6 +153,16 @@ export function createJobs(ctx: { database: Database; clock: Clock; log: Logger 
     if (free > 0) for (const job of await claim(free)) void begin(job);
   };
 
+  const runAll = async (which?: SQL): Promise<number> => {
+    let count = 0;
+    for (;;) {
+      const [job] = await claim(1, which);
+      if (!job) return count;
+      await begin(job);
+      count += 1;
+    }
+  };
+
   const wake = () => {
     if (!timer || polling) return;
     polling = poll()
@@ -177,11 +191,10 @@ export function createJobs(ctx: { database: Database; clock: Clock; log: Logger 
 
   const add = async (job: Job, keep: boolean) => {
     const values = { key: job.key, kind: job.kind, payload: job.payload, runAt: job.runAt };
-    const fresh = { attempts: 0, claim: null, claimedUntil: null, lastError: null, failedAt: null };
     await change(job.key, async () => {
       const insert = db.insert(table).values(values);
       if (keep) await insert.onConflictDoNothing();
-      else await insert.onConflictDoUpdate({ target: table.key, set: { ...values, ...fresh } });
+      else await insert.onConflictDoUpdate({ target: table.key, set: { ...values, ...FRESH } });
     });
     if (job.runAt <= ctx.clock.now()) await ctx.database.afterCommit(wake);
   };
@@ -212,14 +225,15 @@ export function createJobs(ctx: { database: Database; clock: Clock; log: Logger 
       await polling;
       await Promise.all(running.values());
     },
-    async runDue() {
-      let count = 0;
-      for (;;) {
-        const [job] = await claim(1);
-        if (!job) return count;
-        await begin(job);
-        count += 1;
-      }
+    runDue: () => runAll(),
+    async runNow(kinds) {
+      const these = inArray(table.kind, kinds);
+      await db
+        .update(table)
+        .set({ ...FRESH, runAt: ctx.clock.now() })
+        .where(these);
+      await runAll(these);
+      return (await db.select({ key: table.key }).from(table).where(these)).length === 0;
     },
     async nextAt() {
       const [row] = await db
