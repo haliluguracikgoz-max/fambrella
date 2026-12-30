@@ -167,6 +167,102 @@ void main() {
       expect(app.read(userProvider)?.displayName, 'Ayşegül');
     });
 
+    testApp('my number is typed as at home and kept for everywhere', (
+      tester,
+      app,
+    ) async {
+      keepMe(app);
+      await app.open(tester, path: '/settings/me');
+      await tester.settle();
+      await tester.tap(find.text('+90 555 000 00 01'));
+      await tester.settle();
+      await tester.enterText(find.byType(TextField), '0555 000 00 09');
+      await tester.pump();
+      // What will be dialled stands below before it is saved.
+      expect(find.text('+90 555 000 00 09'), findsOneWidget);
+      await tester.tap(find.text('Kaydet'));
+      await tester.settle();
+      expect(app.server.called('PATCH /me').single.body, {
+        'phone': '+905550000009',
+      });
+      expect(find.byType(FbSheet), findsNothing);
+      expect(find.text('+90 555 000 00 09'), findsOneWidget);
+    });
+
+    testApp('an odd number is asked about once, half a one is refused', (
+      tester,
+      app,
+    ) async {
+      keepMe(app);
+      await app.open(tester, path: '/settings/me');
+      await tester.settle();
+      await tester.tap(find.text('+90 555 000 00 01'));
+      await tester.settle();
+      await tester.enterText(find.byType(TextField), '112');
+      await tester.tap(find.text('Kaydet'));
+      await tester.settle();
+      expect(find.textContaining('kısa bir servis numarası'), findsOneWidget);
+      expect(app.server.called('PATCH /me'), isEmpty);
+
+      await tester.enterText(find.byType(TextField), '0555 000 00');
+      await tester.tap(find.text('Kaydet'));
+      await tester.settle();
+      expect(find.textContaining('rakamlara bir daha bak'), findsOneWidget);
+      expect(app.server.called('PATCH /me'), isEmpty);
+      await tester.tap(find.text('Kaydet'));
+      await tester.settle();
+      expect(app.server.called('PATCH /me').single.body, {
+        'phone': '+9055500000',
+      });
+    });
+
+    testApp('an empty field takes the number away', (tester, app) async {
+      keepMe(app);
+      app.server.answer(
+        'GET $familyPath',
+        familyJson(
+          change: {
+            'ayse': {'phone': null},
+          },
+        ),
+      );
+      await app.open(tester, path: '/settings/me');
+      await tester.settle();
+      await tester.tap(find.text('+90 555 000 00 01'));
+      await tester.settle();
+      await tester.enterText(find.byType(TextField), '');
+      await tester.pump();
+      await tester.tap(find.text('Kaydet'));
+      await tester.settle();
+      expect(app.server.called('PATCH /me').single.body, {'phone': null});
+      expect(find.text('Telefon numaranı ekle'), findsOneWidget);
+
+      // Nothing to save as long as nothing is there.
+      await tester.tap(find.text('Telefon numaranı ekle'));
+      await tester.settle();
+      final button = tester.widget<FbButton>(
+        find.widgetWithText(FbButton, 'Kaydet'),
+      );
+      expect(button.onPressed, isNull);
+    });
+
+    testApp('without internet the number stays in the field', (
+      tester,
+      app,
+    ) async {
+      keepMe(app);
+      await app.open(tester, path: '/settings/me');
+      await tester.settle();
+      await tester.tap(find.text('+90 555 000 00 01'));
+      await tester.settle();
+      app.setOnline(false);
+      await tester.enterText(find.byType(TextField), '+90 555 000 00 09');
+      await tester.tap(find.text('Kaydet'));
+      await tester.settle();
+      expect(find.text('İnternet bağlantısı yok'), findsOneWidget);
+      expect(find.byType(FbSheet), findsOneWidget);
+    });
+
     testApp('the face opens the ways to a photo', (tester, app) async {
       await app.open(tester, path: '/settings/me');
       await tester.settle();

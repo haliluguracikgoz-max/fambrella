@@ -25,6 +25,36 @@ void main() {
   );
   shotScreen(
     'settings',
+    'phone',
+    '/settings/me',
+    looks: const [Look.tr, Look.trDark, Look.deLarge, Look.ar],
+    act: (tester, app) async {
+      await tester.tap(find.byIcon(FbIcons.phone));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), '0555 000 00 09');
+    },
+  );
+  shotScreen(
+    'settings',
+    'me-new',
+    '/settings/me',
+    looks: const [Look.tr],
+    prepare: (app) => app.server
+      ..answer('GET /me', {
+        'user': {...userJson(), 'phone': null},
+        'memberships': [membershipJson()],
+      })
+      ..answer(
+        'GET $familyPath',
+        familyJson(
+          change: {
+            'ayse': {'phone': null},
+          },
+        ),
+      ),
+  );
+  shotScreen(
+    'settings',
     'language',
     Links.settings,
     act: (tester, app) => tester.tap(find.text(app.l10n.settingsLanguage)),

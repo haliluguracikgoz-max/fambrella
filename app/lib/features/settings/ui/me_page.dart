@@ -1,7 +1,8 @@
 import 'dart:async';
 
-import 'package:fambrella/features/settings/ui/answer_sheet.dart';
+import 'package:fambrella/features/settings/ui/name_sheet.dart';
 import 'package:fambrella/features/settings/ui/page_parts.dart';
+import 'package:fambrella/features/settings/ui/phone_sheet.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 
@@ -15,18 +16,6 @@ class MePage extends ConsumerStatefulWidget {
 
 class _MePageState extends ConsumerState<MePage> {
   bool _isLeaving = false;
-
-  Future<void> _changeName(User user) => showFbSheet<void>(
-    context,
-    builder: (context) => AnswerSheet(
-      title: context.l10n.settingsNameTitle,
-      answer: user.displayName ?? '',
-      maxLength: 40,
-      autofillHints: const [AutofillHints.givenName],
-      onSave: (name) =>
-          ref.read(sessionProvider.notifier).updateMe({'displayName': name}),
-    ),
-  );
 
   Future<void> _signOut() async {
     final l10n = context.l10n;
@@ -52,6 +41,9 @@ class _MePageState extends ConsumerState<MePage> {
     final l10n = context.l10n;
     final user = ref.watch(userProvider);
     if (user == null) return const FbPage(body: SizedBox.shrink());
+    // Somebody in the family may have entered it for me.
+    final kept = user.phone ?? ref.watch(meProvider)?.phone;
+    final phone = kept == null ? null : PhoneNumber.parse(kept);
     return FbPage(
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -68,10 +60,26 @@ class _MePageState extends ConsumerState<MePage> {
               ],
             ),
             subtitle: context.format.address(user.email),
-            onTap: () => unawaited(_changeName(user)),
+            onTap: () => unawaited(
+              showFbSheet<void>(
+                context,
+                builder: (_) => NameSheet(user.displayName),
+              ),
+            ),
             tapHint: l10n.settingsNameChange,
             end: _Face(user),
           ),
+          FbRow(
+            icon: FbIcons.phone,
+            title: phone == null ? l10n.settingsPhoneAdd : '$phone',
+            subtitle: phone == null
+                ? l10n.settingsPhoneAddDetail
+                : l10n.settingsPhoneDetail,
+            onTap: () => unawaited(
+              showFbSheet<void>(context, builder: (_) => PhoneSheet(phone)),
+            ),
+          ),
+          const SizedBox(height: FbSpace.x6),
           FbRow(
             icon: FbIcons.signOut,
             title: l10n.settingsSignOut,
