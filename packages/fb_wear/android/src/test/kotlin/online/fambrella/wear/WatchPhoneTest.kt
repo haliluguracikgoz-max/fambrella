@@ -211,6 +211,10 @@ class WatchPhoneTest {
         assertEquals(listOf(true, true, true), summary?.run { listOf(signedIn, off, alarms) })
         assertEquals(emptyList(), summary?.members)
         assertNull(summary?.question)
+        // What a server still says about the family does not count then.
+        core.config.value = FakeCore.config(FakeCore.FAMILY.replaceFirst("{", """{ "off": true,"""))
+        settle()
+        assertEquals(emptyList(), summary?.members)
         core.paused.value = true
         core.config.value = FakeCore.off(alarms = false)
         settle()
@@ -226,6 +230,10 @@ class WatchPhoneTest {
     fun `whoever signs out during their own SOS keeps that on the watch, and nothing else`() = test {
         phone()
         alert.startSos(SosKind.Sos, id = "s-1")
+        // The names of others go at once, whatever else changes later.
+        core.leaving.value = true
+        settle()
+        assertEquals(false, summary?.signedIn)
         core.leave()
         settle()
         assertEquals(false, summary?.signedIn)
@@ -237,7 +245,7 @@ class WatchPhoneTest {
     fun `a stopped protection looks stopped and as old as before during an own silent SOS, after it, and after a restart`() = test {
         core.paused.value = true
         core.link.value = LinkState(connected = false, since = START, heardAt = START)
-        phone()
+        val phone = phone()
         val before = assertNotNull(summary)
         assertEquals(MemberState.PAUSED, before.members.last().state)
         delay(Duration.ofHours(2).toMillis())
@@ -247,6 +255,11 @@ class WatchPhoneTest {
         core.config.value = FakeCore.config(FakeCore.FAMILY.replace("\"Ev\"", "\"Park\"").replace("09:09:20", "11:11:50"))
         settle()
         assertEquals(WatchSosKind.SILENT, summary?.mySos?.kind)
+        assertEquals(before, summary?.copy(mySos = null))
+        // Somebody turns their wrist and the watch asks: what it gets must not have become younger by that.
+        core.fresh = core.config.value
+        phone.received("w1", WatchLink.REFRESH, message("r-1"))
+        settle()
         assertEquals(before, summary?.copy(mySos = null))
         restart()
         assertEquals(before, summary?.copy(mySos = null))
@@ -290,7 +303,7 @@ class WatchPhoneTest {
         core.link.value = LinkState(connected = true, since = core.now(), heardAt = core.now())
         delay(Duration.ofHours(1).toMillis())
         assertTrue("fetch" in core.done)
-        assertTrue(core.done.none { "activity" in it }, "${core.done}")
+        assertEquals(emptyList(), core.used)
     }
 
     @Test
@@ -309,10 +322,12 @@ class WatchPhoneTest {
     fun `signing out takes the family off the watch, its photos and everything stored`() = test {
         core.faces = Album(mapOf("https://example.com/1" to Color.RED))
         core.config.value = withPhoto("https://example.com/1")
-        phone()
+        val phone = phone()
         core.envelopes.emit(envelope("e-1", "siren.start", "siren:1"))
+        phone.received("w1", WatchLink.OK, message("r-1", """, "touchedAt": "$START""""))
         settle()
         assertEquals(setOf("/summary", "/avatar/m-ayse"), watches.items.keys)
+        assertTrue("wear-ok" in core.storage.files)
         core.signOut()
         settle()
         assertEquals(setOf("/summary"), watches.items.keys)
@@ -360,7 +375,7 @@ class WatchPhoneTest {
         val phone = phone(slow)
         core.envelopes.emit(envelope("e-1", "siren.start", "siren:12", """{ "answerToken": "tok" }"""))
         settle()
-        phone.received("w1", WatchLink.SIREN_ANSWER, message("r-1", """, "token": "tok""""))
+        phone.received("w1", WatchLink.SIREN_ANSWER, message("r-1", """, "token": "tok", "touchedAt": "$START""""))
         settle()
         assertEquals(listOf("w1 /alert", "w1 /result", "w1 /alert/end"), watches.heard())
     }

@@ -271,6 +271,31 @@ describe('a school day', () => {
   });
 });
 
+describe('by car', () => {
+  const inCar = { measuresSec: 15 };
+  const toTheGate = drive(1780, 0);
+  const wait = (seconds: number): Leg => ({ wait: seconds, motion: 'vehicle' });
+
+  test('the family hears within two and a half minutes that somebody has parked', async () => {
+    const { ayse, zeynep } = await yilmaz();
+    await travel(kit, zeynep, [lie(60)]);
+    await travel(kit, zeynep, [toTheGate, wait(100)], inCar);
+    expect(titles(ayse)).toEqual(['Zeynep evden çıktı']);
+    // Nothing more is said: the phone lies in the parked car, or its battery is empty.
+    await kit.clock.advance('45s');
+    expect(titles(ayse)).toEqual(['Zeynep evden çıktı', 'Zeynep okula vardı']);
+  });
+
+  test('whoever lets somebody out and drives on has not arrived', async () => {
+    const { ayse, zeynep, places } = await yilmaz();
+    await travel(kit, zeynep, [lie(60)]);
+    await travel(kit, zeynep, [toTheGate, wait(90), drive(4000, 0), wait(900)], inCar);
+    expect(titles(ayse)).toEqual(['Zeynep evden çıktı']);
+    expect(await eventsOf(ayse, { placeId: places.school.id })).toEqual([]);
+    expect(await placeOf(ayse, zeynep)).toBeNull();
+  });
+});
+
 describe('what is not an arrival', () => {
   test('the bus past the school', async () => {
     const { ayse, zeynep, can } = await yilmaz();

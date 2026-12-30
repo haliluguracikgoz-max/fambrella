@@ -139,6 +139,46 @@ describe('a day at school', () => {
   );
 });
 
+describe('by car, with a phone that says after 75 s that it stands', () => {
+  const START = from(-1800, 30);
+  /** To the gate of the school at 9 m/s, and the same way on afterwards. */
+  const toTheGate = drive(1780, 0);
+  const stopped = plus(AT, `${lasts([toTheGate])}s`);
+  const inCar = (legs: Leg[], seed: number) => record(legs, { ...START, seed, measuresSec: 15 });
+  const wait = (seconds: number): Leg => ({ wait: seconds, motion: 'vehicle' });
+
+  test.each(SEEDS)('whoever parks and stays has arrived, and the family hears it soon (%i)', (seed) => {
+    const [arrived, ...more] = watch(SCHOOL, inCar([toTheGate, wait(3600)], seed));
+    if (!arrived) throw new Error('Nothing was seen');
+    expect(more).toEqual([]);
+    expect(seconds(stopped, arrived.toldAt)).toBeLessThanOrEqual(140);
+  });
+
+  test.each(SEEDS)('whoever stops at the light, or lets a child out, has not (%i)', (seed) => {
+    for (const stop of [20, 45, 60, 75, 90, 110]) {
+      const track = inCar([toTheGate, wait(stop), drive(3600, 0)], seed);
+      expect(watch(SCHOOL, track), `${stop} s`).toEqual([]);
+      expect(watch(SCHOOL, track, { together: true }), `${stop} s, told later`).toEqual([]);
+    }
+  });
+
+  test.each(SEEDS)('whoever stays for some minutes has come and gone (%i)', (seed) => {
+    const track = inCar([toTheGate, wait(240), drive(3600, 0)], seed);
+    expect(kinds(watch(SCHOOL, track))).toEqual(['arrived', 'left']);
+    expect(kinds(watch(SCHOOL, track, { together: true }))).toEqual(['arrived', 'left']);
+  });
+
+  test.each(SEEDS)('a phone that falls silent has arrived only if it stood before (%i)', (seed) => {
+    const track = inCar([toTheGate, wait(3600)], seed);
+    const said = track.findIndex(({ motion }) => motion === 'still');
+    expect(seconds(stopped, track[said]!.at)).toBeGreaterThanOrEqual(75 - 5);
+    for (const connected of [true, false]) {
+      expect(kinds(watch(SCHOOL, track.slice(0, said + 1), { connected }))).toEqual(['arrived']);
+      expect(watch(SCHOOL, track.slice(0, said), { connected })).toEqual([]);
+    }
+  });
+});
+
 describe('passing by', () => {
   test.each(SEEDS)('in a bus that stops twice at the gate is no arrival (%i)', (seed) => {
     const bus: Leg[] = [

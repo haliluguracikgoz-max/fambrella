@@ -249,8 +249,10 @@ extension TripFormat on FbFormat {
   String _kindOf(Trip trip) =>
       isOurWord(trip.goal.name) ? trip.goal.kind.name : 'other';
 
-  static String? _join(List<String?> parts) {
+  /// A line of its own. What stands first may begin with a small letter in the texts,
+  /// because elsewhere it stands second.
+  String? _join(List<String?> parts) {
     final said = [...parts.nonNulls];
-    return said.isEmpty ? null : said.join(' · ');
+    return said.isEmpty ? null : sentence(said.join(' · '));
   }
 }

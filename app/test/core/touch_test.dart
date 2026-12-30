@@ -157,6 +157,58 @@ void main() {
     expectTouchable(tester);
   });
 
+  /// A list that ends [visible] below the top of a round button.
+  Future<void> pumpStrip(
+    WidgetTester tester,
+    double visible, {
+    bool isDead = false,
+  }) {
+    const red = ColoredBox(
+      color: Colors.red,
+      child: SizedBox.square(dimension: 52),
+    );
+    return pumpFb(
+      tester,
+      (_) => Align(
+        alignment: Alignment.topCenter,
+        child: SizedBox(
+          height: 200 + visible,
+          child: ListView(
+            children: [
+              const SizedBox(height: 200),
+              Center(
+                child: Semantics(
+                  button: true,
+                  label: 'Yardım',
+                  onTap: () {},
+                  child: ClipOval(
+                    child: isDead
+                        ? red
+                        : GestureDetector(onTap: () {}, child: red),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  testWidgets('a strip of a round button feels nothing at its ends', (
+    tester,
+  ) async {
+    for (final visible in [9.0, 12.0, 20.0, 40.0]) {
+      await pumpStrip(tester, visible);
+      expectTouchable(tester);
+    }
+  });
+
+  testWidgets('but it has to feel the finger in its middle', (tester) async {
+    await pumpStrip(tester, 12, isDead: true);
+    expectProblem(tester, 'its middle');
+  });
+
   testWidgets('text fields, switches and the round buttons', (tester) async {
     await pumpFb(
       tester,
