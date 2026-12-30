@@ -73,6 +73,7 @@ All times are 30 December 2026, UTC, on the virtual phone. "Right" means every l
 | 6 | Only what a person does counts | location `unlock person` | 21:39 right, except that typing the code was not seen as a person, three times. The step is being repaired |
 | 6, 24 | The pages say what counts, and what stopping the protection means | test `features/protection/protection_test.dart` for the second | 6 has no test |
 | 13 | A timer without connection says that it did not start | test `features/timers/timers_test.dart` | no phone needed |
+| 13 | The pages for leaving, for deleting the account and for deleting the family say that a running timer ends | | no test yet |
 | 14 | Impact, countdown, SOS | alert `crash` | 09:41 right, with an invented impact |
 | 15 | A silent SOS from the sheet, a tile, the watch, the icon | test `features/sos/silent_sos_test.dart`, alert `shortcuts` | the icon 10:05: the entry is there. Tile and watch never |
 | 15 | The phone in danger stays quiet | alert `quiet`, location `signoutsilent`, core `lockscreen` | 15:34 and 21:02 right. `lockscreen` 17:49 failed, but that phone had never connected |
@@ -107,6 +108,7 @@ The most dangerous first. Whoever owns it adds the step; whatever needs a real p
 10. **The first start with every permission refused** (f-family): on the phone it was only seen with the position and the notifications granted.
 11. The hint for whoever lets go of the tile too soon (n-alert), vibration and flashing of the siren: a real phone.
 12. The page that switches inactivity on says that nobody can tell who used the phone (f-safety): the sentence is there, a test is not.
+13. The pages for leaving and deleting say that a running safety timer ends (f-safety): a widget test is enough.
 
 ## A server on the internet
 
