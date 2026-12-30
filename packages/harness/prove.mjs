@@ -686,6 +686,14 @@ const steps = {
     result(`everything is taken back: no heading stays behind ${left.map((n) => n.tag)}`, !left.length);
   },
 
+  /** Android refuses whatever an app shows beyond 50 notifications, even an SOS. So old news has to make room in time. */
+  async full() {
+    await crowded('with fb_alert');
+    await alone(true);
+    await crowded('the core alone');
+    await alone(false);
+  },
+
   /** A link keeps what stands behind its question mark, wherever it comes from. */
   async links() {
     const came = (link) => until(async () => (await flutter(new RegExp(`${link.replace(/[?/]/g, '\\$&')}\\b`))).length, 20_000, 500).then(Boolean);
@@ -972,6 +980,50 @@ async function besides() {
   await stop(siren);
 }
 
+/** Many more notifications than Android allows, and then a siren and an SOS. */
+async function crowded(who) {
+  const flood = async () => {
+    for (let i = 0; i < 60; i++) await mock('send', { template: i % 6 ? 'arrival' : 'checkin.ask' });
+  };
+  const through = () => until(async () => !(await mock('state')).waiting.length, 120_000, 500);
+  const heard = async (e, what) => {
+    const rang = !!(await until(loud, 10_000, 100));
+    const told = await verdict(e);
+    result(`${who}, ${what} is heard`, rang && !!told && 'ringing' in told);
+    if (!rang) await whySilent();
+  };
+  const lies = async (e) => (await notifications()).some((n) => n.tag === e.notify.tag);
+  const seen = (e) => until(async () => (await lies(e)) || (await screen()).some((n) => n.text.includes(e.notify.title)), 15_000, 500);
+  await forget();
+  await flood();
+  result(`${who}: 60 notifications are through`, await through());
+  await sleep(4000);
+  const [all, asked] = [await records(), (await notifications()).filter((n) => /^checkin:/.test(n.tag)).length];
+  result(`… and room was made: ${all.length} are there with their headings, ${asked} of them questions`, all.length > 20 && all.length <= 45);
+  const siren = await mock('send', { template: 'siren.start' });
+  await heard(siren, 'with a full list: the siren');
+  result('… and seen', await seen(siren));
+  await stop(siren);
+  // Now the SOS comes in the middle of it.
+  const more = flood();
+  await sleep(500);
+  const sos = await mock('send', { template: 'sos.start' });
+  await heard(sos, 'in the middle of 60 more: an SOS');
+  await more;
+  await through();
+  await sleep(4000);
+  result('… and it has not been pushed out', await seen(sos));
+  await picture(`full ${who}`.replaceAll(' ', '-'));
+  const refused = (await adb(['logcat', '-d', '-v', 'time'])).split('\n').filter((l) => /already posted or enqueued/.test(l) && l.includes(APP));
+  result(`… and Android has refused nothing (${refused.length})`, !refused.length);
+  await mock('send', { template: 'sos.end', sosId: sos.data.sosId });
+  await until(async () => !(await loud()), 10_000, 300);
+  for (const n of await notifications()) if (n.tag !== 'null') await mock('send', { template: 'cancel', tag: n.tag });
+  await sleep(14_000);
+  const left = (await records()).filter((n) => n.tag !== 'null').map((n) => n.tag);
+  result(`… and everything can be taken back ${left}`, !left.length);
+}
+
 /** Restarts the phone with a PIN. Before anybody unlocks it a siren has to ring and a medicine has to remind. */
 async function beforeUnlock(who) {
   say(await sh(`locksettings set-pin ${PIN}`));
@@ -1111,7 +1163,8 @@ async function standsStill() {
   await sleep(6500);
   result('frozen: an envelope is not confirmed', (await confirmed(id)) === null && (await frozen()));
   await sh(`am unfreeze ${APP}`);
-  result('… running again: it is, after', await until(() => confirmed(id), 5000), 12_000);
+  // Android closes the connections of a frozen process, so it may have to connect again first.
+  result('… running again: it is, after', await until(() => confirmed(id), 20_000), 22_000);
 }
 
 async function deadLine(right) {
