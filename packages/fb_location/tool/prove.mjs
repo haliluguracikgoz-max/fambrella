@@ -800,6 +800,8 @@ const steps = {
 
   /** Puts the phone back in order for the next one. */
   async tidy() {
+    // In case the step with the lock was ended in the middle.
+    await sh(`locksettings clear --old ${PIN}`);
     await screenOn();
     await airplane(false);
     await sh('svc wifi enable; svc data enable; settings put global low_power 0; cmd location set-location-enabled true');
