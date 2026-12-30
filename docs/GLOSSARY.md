@@ -71,8 +71,11 @@ For the girl of 13 as well as for the grandmother of 75. The app says "vous"; "t
 | not now | Plus tard | Pas maintenant: breaks into two lines beside another button |
 | the big red button for help | À l’aide: what one shouts, and it stays whole in the largest text | Demander de l’aide |
 | a sentence with a mood | un mot (Ajouter un mot) | une phrase |
+| hand a family over | confier la famille à quelqu’un | transférer, céder |
+| withdraw an invitation | annuler l’invitation | retirer |
+| no date, "some time" | Un de ces jours | Sans date |
 
-- Nobody knows whether Can is he or she, or who holds the phone. Verbs with "avoir" (a quitté l’école), "vient de", nouns and words with one form (injoignable, en retard) fit everybody; "arrivé", "connecté", "seul" about a person do not. No brackets, slashes or middle dots.
+- Nobody knows whether Can is he or she, or who holds the phone. Verbs with "avoir" (a rejoint la famille), "sort de l’école", "vient de", nouns and words with one form (injoignable, en retard) fit everybody; "arrivé", "connecté", "seul" about a person do not. No brackets, slashes or middle dots.
 - A name never stands after "de", "que" or an article, because nobody can know whether it needs "d’": "{name} : téléphone éteint", not "le téléphone de {name}". After such a word the name of a family stands in « ».
 - A button is an infinitive (Envoyer, Arrêter le trajet), an instruction an imperative (Appuyez 2 secondes), a consent speaks itself (J’accepte). The app is "nous".
 - U+00A0 before ? ! : ; % and inside « », in the app, on the server and in Android; not U+202F, which our font does not have. ’ and not '.
