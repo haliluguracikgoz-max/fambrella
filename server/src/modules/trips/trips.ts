@@ -27,8 +27,6 @@ export const circleOf = ({ destLat, destLng, destRadiusM }: Circle) => ({
   radiusM: destRadiusM,
 });
 
-export const justAfter = (at: Date) => new Date(at.getTime() + 1);
-
 /** When a trip that nobody ends is over: it must not show for ever where somebody is. */
 export const closesAt = ({ awaitedAt, startedAt }: Pick<TripRow, 'awaitedAt' | 'startedAt'>): Date =>
   awaitedAt ? plus(awaitedAt, FORGOTTEN) : plus(startedAt, LONGEST);

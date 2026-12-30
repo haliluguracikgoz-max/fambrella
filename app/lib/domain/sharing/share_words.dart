@@ -44,10 +44,11 @@ extension ShareWords on FbFormat {
       ? l10n.sharingSeenNow
       : l10n.sharingSeen(n: people);
 
-  /// "Tam konum", "Yaklaşık, akşama kadar", "Kapalı, bitiş 17:40".
+  /// "Tam konum", "Yaklaşık konum", "Yaklaşık, akşama kadar", "Kapalı, bitiş 17:40".
   String share(Share share) => upTo(share.ends, switch (share.now) {
     ShareMode.precise => l10n.sharingPrecise,
-    ShareMode.approximate => l10n.sharingApproximate,
+    ShareMode.approximate when share.ends != null => l10n.sharingApproximate,
+    ShareMode.approximate => l10n.coreApproximate,
     ShareMode.off => l10n.sharingOff,
   });
 

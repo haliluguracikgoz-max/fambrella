@@ -30,7 +30,7 @@ const STATES = {
 export function kit({ lang = 'tr', dark = false, scale = 1, names = {}, many = false } = {}) {
   const rtl = lang === 'ar';
   /** A text in Turkish, English and Arabic. A missing Arabic one falls back to English, as in the app. */
-  const t = (tr, en, ar) => (lang === 'ar' ? ar ?? en : lang === 'de' ? GERMAN[en] ?? en ?? tr : lang === 'en' ? en ?? tr : tr);
+  const t = (tr, en, ar) => (lang === 'ar' ? ar ?? en : lang === 'de' ? GERMAN[en] ?? en ?? tr : lang === 'tr' ? tr : en ?? tr);
   const name = (who) => { const own = family[who] ? family[who][lang === 'ar' ? 'ar' : 'tr'] : who; return names[own] ?? own; };
   /** A name for a narrow place: all of it, or its first word if that fits, or dots. So it always begins with the letter in the face. */
   const shortName = (who, width) => { const all = name(who), first = all.split(/[ -]/)[0], fits = (s) => [...s].length * 6.9 * scale <= width; return !fits(all) && first.length > 2 && fits(first) ? first : all; };

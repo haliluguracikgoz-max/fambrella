@@ -4,8 +4,8 @@
   "approximate": "موقع \u2068{name}\u2069 تقريبي",
   "approximateForYou": "تظهر لك المنطقة فقط، لا المكان بالضبط.",
   "limited": "\u2068{name}\u2069: مشاركة الموقع محدودة",
-  "offForOthers": "لا يظهر مكان \u2068{name}\u2069 عند \u2068{names}\u2069.",
-  "approximateForOthers": "تظهر عند \u2068{names}\u2069 المنطقة فقط، لا مكان \u2068{name}\u2069 بالضبط.",
+  "offForOthers": "لا يصل موقع \u2068{name}\u2069 إلى \u2068{names}\u2069.",
+  "approximateForOthers": "تصل إلى \u2068{names}\u2069 المنطقة فقط، لا مكان \u2068{name}\u2069 بالضبط.",
   "forNow": "{what} بعد {end} يعود كل شيء كما كان تلقائيًا.",
   "endIsOver": "مضى هذا الوقت. اختر وقتًا لاحقًا."
 }

@@ -34,6 +34,7 @@ export async function openChrome({ gpu = false } = {}) {
     '--no-default-browser-check', '--disable-extensions', '--disable-sync', '--disable-background-networking',
     '--disable-component-update', '--disable-lcd-text', '--force-color-profile=srgb', '--hide-scrollbars',
     '--renderer-process-limit=1', '--js-flags=--max-old-space-size=512',
+    '--disable-web-security', // our map answers only our own website; this profile opens nothing else
     ...(gpu ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : ['--disable-gpu']), 'about:blank',
   ], { stdio: 'ignore' });
   for (let i = 0; !fs.existsSync(portFile) || !fs.readFileSync(portFile, 'utf8').includes('\n'); i++) {

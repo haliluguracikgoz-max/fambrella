@@ -587,6 +587,14 @@ CREATE TABLE "place_alerts" (
 );
 
 --> statement-breakpoint
+CREATE TABLE "place_beliefs" (
+	"member_id" uuid NOT NULL,
+	"viewer_id" uuid NOT NULL,
+	"stays" jsonb NOT NULL,
+	CONSTRAINT "place_beliefs_member_id_viewer_id_pk" PRIMARY KEY("member_id","viewer_id")
+);
+
+--> statement-breakpoint
 CREATE TABLE "place_events" (
 	"id" uuid PRIMARY KEY NOT NULL,
 	"family_id" uuid NOT NULL,
@@ -1140,6 +1148,10 @@ ALTER TABLE "place_alerts" ADD CONSTRAINT "place_alerts_listener_id_members_id_f
 --> statement-breakpoint
 ALTER TABLE "place_alerts" ADD CONSTRAINT "place_alerts_member_id_members_id_fk" FOREIGN KEY ("member_id") REFERENCES "public"."members"("id") ON DELETE cascade ON UPDATE no action;
 --> statement-breakpoint
+ALTER TABLE "place_beliefs" ADD CONSTRAINT "place_beliefs_member_id_members_id_fk" FOREIGN KEY ("member_id") REFERENCES "public"."members"("id") ON DELETE cascade ON UPDATE no action;
+--> statement-breakpoint
+ALTER TABLE "place_beliefs" ADD CONSTRAINT "place_beliefs_viewer_id_members_id_fk" FOREIGN KEY ("viewer_id") REFERENCES "public"."members"("id") ON DELETE cascade ON UPDATE no action;
+--> statement-breakpoint
 ALTER TABLE "place_events" ADD CONSTRAINT "place_events_family_id_families_id_fk" FOREIGN KEY ("family_id") REFERENCES "public"."families"("id") ON DELETE cascade ON UPDATE no action;
 --> statement-breakpoint
 ALTER TABLE "place_events" ADD CONSTRAINT "place_events_place_id_places_id_fk" FOREIGN KEY ("place_id") REFERENCES "public"."places"("id") ON DELETE cascade ON UPDATE no action;
@@ -1397,6 +1409,8 @@ CREATE INDEX "otp_codes_expires_idx" ON "otp_codes" USING btree ("expires_at");
 CREATE INDEX "place_alerts_member_idx" ON "place_alerts" USING btree ("member_id","place_id");
 --> statement-breakpoint
 CREATE INDEX "place_alerts_listener_idx" ON "place_alerts" USING btree ("listener_id");
+--> statement-breakpoint
+CREATE INDEX "place_beliefs_viewer_idx" ON "place_beliefs" USING btree ("viewer_id");
 --> statement-breakpoint
 CREATE UNIQUE INDEX "place_events_once_key" ON "place_events" USING btree ("member_id","place_id","kind","at");
 --> statement-breakpoint

@@ -15,7 +15,6 @@ import {
   circleOf,
   hearing,
   isRunning,
-  justAfter,
   listenFrom,
   LONGEST,
   shownMetres,
@@ -136,9 +135,7 @@ async function lookAhead(
   dest: Point,
 ): Promise<{ here: LocPoint; etaAt: Date; remainingM: number } | null> {
   const now = ctx.clock.now();
-  const fixes = (await ctx.positions.trail(me, me, plus(now, `-${FRESH}`), justAfter(now))).filter(
-    isBelievable,
-  );
+  const fixes = (await ctx.positions.trail(me, me, plus(now, `-${FRESH}`))).filter(isBelievable);
   const here = fixes.at(-1);
   if (!here) return null;
   const since = plus(here.at, `-${JUST_BEFORE}`);

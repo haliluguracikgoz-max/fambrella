@@ -112,6 +112,7 @@ One WebSocket per signed-in phone, open day and night. There is no other push pa
 - **Close codes.** 1012 a new version starts (after `bye: restart`), 1011 an error on our side, 4400 a frame that is not understood or no `hello` within 10 s, 4401 the token is over (after `bye: revoked`), 4408 no answer to a ping or an envelope, 4409 this phone has a newer connection (after `bye: replaced`). After 4401 the phone signs out, after 4409 the newer connection goes on, after all others it connects again.
 - **Newer and older.** A frame of an unknown `type` is ignored by both sides, so either may be newer. A `call` that cannot be read is answered with the result 400, otherwise the phone would send it for ever.
 - **Signed out from elsewhere.** Only `bye: revoked`, or a 401 with our own error body, means that the device token is over. The phone then signs itself out without the app, because on a lost phone nobody opens it: service, alarms, credentials, cached data and cards go, and one quiet notification says that Fambrella no longer protects this phone and leads to sign-in. Any other answer, such as the sign-in page of a hotel or an error of the host, is no refusal: the phone keeps everything and tries again. An SOS of this phone that is still running goes on by SMS until it is over. While the server still needs the phone for an SOS it says nothing: the token keeps working, but the configuration names no family any more (`owner.families` is empty, `summary` null, no places and reminders) and only the messages of SOSes arrive.
+- **Signed out on the phone itself during its own SOS.** For the app it is done: it forgets everything and shows sign-in. The native side keeps token, link, position and the page of a loud SOS with "Güvendeyim" until the server lets it go (`bye: revoked` or 401), so that the end cannot get lost on the way, and only then clears itself, without a notification. Android demands that the permanent notification stays; it says only that the person is signed out, for every kind of SOS. Nothing else shows that a silent one goes on. Whoever signs in there again as the same person finds the SOS and can end it; when somebody else signs in, it goes on by SMS.
 - **Clock.** The phone compares `serverTime` with its own clock and corrects `at` and `expiresAt` by the difference, so that a wrong clock never makes an emergency look expired.
 - **Coming back.** After 1, 2, 5, 10, 30, 60 s, then every 2 minutes while the phone is awake, each with some chance added; at once when the network, the screen, the charger or the movement state changes.
 
@@ -151,7 +152,7 @@ Texts arrive ready in the receiver's language. Native code shows `notify` as it 
 | `timer.alert` | `{timerId, memberId, name, phone, point, place, startedAt}` | to the chosen people when nobody answered: critical, with map and call. In a wider circle `point` and `place` are null |
 | `config.changed` | `{version}` | fetch the configuration (a `call` over the link) |
 | `live.start`, `live.end` | `{until, intervalSec}` | change the reporting pace |
-| `cancel` | `{tag}` | remove a notification |
+| `cancel` | `{tag}` | remove a notification. The server cannot know whether an unconfirmed one was seen, so this also comes for one that the phone never had: then there is nothing to do |
 
 **The end of something.** When `siren.stop` or `sos.end` carries `notify`, the core shows it like any other notification, and the plugin only takes its card and sound away.
 
@@ -174,7 +175,10 @@ Every link that the server sends ends in `?family=<familyId>` when it is about a
 The watch talks only to the phone, through the Wear Data Layer. The phone side (`fb_wear`) answers without the Flutter app.
 
 - Data item `/summary`: the `Summary` above plus `{lang, emergencyNumber}`, updated whenever it changes.
-- Messages watch → phone: `/refresh`, `/ok`, `/ask {memberId}`, `/answer {token}`, `/sos/start {id, kind, at}`, `/sos/end {id, reason}`, `/siren/answer {token}`, `/open {link}`. Each is answered with `/result {requestId, ok, message}`. `/ask` becomes `POST /device/checkins`.
+- Messages watch → phone: `/refresh`, `/ok`, `/ask {memberId}`, `/answer {token}`, `/sos/start {id, kind, at, ended?}`, `/sos/end {id, reason}`, `/siren/answer {token}`, `/open {link}`. Each is answered with `/result {requestId, ok, message}`. `/ask` becomes `POST /device/checkins`.
 - `/sos/end` works only on a watch with a screen lock of its own (it locks when taken off); any other says "Telefondan bitir".
 - Messages phone → watch: `/alert` with the envelope for everything `critical`, for `sos.end` and `checkin.ask`, and `/alert/end {tag}`.
+- `ended` in `/sos/start` names earlier calls for help that the person ended while the phone was out of reach; the phone ends those first.
+- **Clock.** The watch takes its time from the phone, so the phone moves all times to its own clock before it passes them on, and moves `at` of `/sos/start` back. Only `alertedAt` stays as it is: the watch just looks whether it is the same as before.
+- `WatchLink.kt` stands in `packages/fb_wear` and in `wear/`, byte for byte the same.
 - Capabilities: `fambrella_phone`, `fambrella_watch`.

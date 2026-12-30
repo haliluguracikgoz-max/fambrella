@@ -1,1 +1,8 @@
-{}
+{
+  "questionTitle": "¿Qué tal tu día?",
+  "questionBody": "Elige una carita y cuéntaselo a tu familia.",
+  "lowTitle": "{name} no tiene un buen día",
+  "lowBody": "Una llamada o un mensaje pueden ayudar.",
+  "lowCall": "Llamar",
+  "dayNotOpen": "Solo puedes responder por los últimos siete días."
+}

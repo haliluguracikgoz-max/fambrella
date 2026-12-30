@@ -1,15 +1,15 @@
 {
-  "invalid_request": "Falta algo ou há um dado incorreto. Confira e tente de novo.",
-  "unauthorized": "Sua sessão foi encerrada. Entre novamente, por favor.",
-  "licence_required": "Para isso você precisa de uma assinatura.",
-  "forbidden": "Você não tem permissão para fazer isso. Peça a um administrador da família.",
-  "not_found": "Não encontramos. Talvez tenha sido apagado.",
-  "conflict": "Algo acabou de mudar aqui. Atualize e tente de novo.",
-  "gone": "Isso não é mais válido.",
+  "invalid_request": "Falta alguma coisa ou algo não está certo. Confira e tente de novo.",
+  "unauthorized": "A conta foi desconectada. Entre de novo.",
+  "licence_required": "Para isso, você precisa de uma assinatura.",
+  "forbidden": "Só os admins da família podem fazer isso. Peça a um deles.",
+  "not_found": "Não encontramos. Pode ter sido apagado.",
+  "conflict": "Algo acabou de mudar aqui. Abra esta tela de novo e tente outra vez.",
+  "gone": "Isto não vale mais.",
   "code_invalid": "O código não está certo. Confira o que enviamos por e-mail.",
-  "code_expired": "Este código expirou. Peça um novo.",
-  "invite_invalid": "Este convite não é mais válido. Peça um novo.",
+  "code_expired": "Este código não vale mais. Peça outro.",
+  "invite_invalid": "Este convite não vale mais. Peça outro.",
   "rate_limited": "Foram muitas tentativas. Espere um pouco e tente de novo.",
   "internal": "Algo deu errado do nosso lado. Tente de novo daqui a pouco.",
-  "mail_unavailable": "Não conseguimos enviar e-mails agora. Tente de novo mais tarde."
+  "mail_unavailable": "Não conseguimos enviar e-mails agora. Tente de novo daqui a pouco."
 }

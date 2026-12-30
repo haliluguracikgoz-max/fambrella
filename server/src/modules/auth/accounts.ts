@@ -39,7 +39,7 @@ export async function openSession(ctx: Ctx, user: User, info: DeviceInfo) {
       .where(and(eq(devices.installId, installId), ne(devices.userId, user.id), isNull(devices.revokedAt)));
     await ctx.accounts.endDevices(
       ofOthers.map(({ id }) => id),
-      { onItself: true },
+      { takenOver: true },
     );
 
     const before = await ctx.phones.all(user.id);

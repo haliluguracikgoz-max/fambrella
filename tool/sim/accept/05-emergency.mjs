@@ -108,7 +108,7 @@ export default feature(5, 'Emergency button', ({ proves, onPhone }) => {
     for (const person of [ayse, mehmet]) {
       const { data, notify } = await ends(person, id);
       assert.deepEqual([data.reason, data.endedBy], ['expired', null]);
-      assert.match(wordsOf({ notify }), /onayla|doğrula|teyit|kimse/i);
+      assert.match(wordsOf({ notify }), /onayla|doğrula|teyit|kimse|bildirmedi/i);
     }
     await soon(() => assert.equal(zeynep.phone.emergency, null));
   });

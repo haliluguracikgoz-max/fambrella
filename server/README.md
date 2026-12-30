@@ -116,6 +116,7 @@ Railway builds the `Dockerfile` in this folder and runs one service from it. `sc
 | Health check       | `/health`. Railway goes on asking and starts a server anew that is no longer well     |
 | Restart policy     | always                                                                                |
 | Replicas           | 1, never more: limits, the links of the phones and open screens are kept in memory    |
+| Memory             | about 75 MB in the image, for a moment 330 MB while it starts                         |
 
 Of the variables in `.env.example` those marked with `*` are needed, and these are different from development:
 
@@ -125,6 +126,8 @@ Of the variables in `.env.example` those marked with `*` are needed, and these a
 | `HOST`                                | `::`         | the website does not reach the server where the private network has only IPv6           |
 | `CLIENT_IP_HEADER`                    | `x-real-ip`  | everybody shares one limit, because all calls seem to come from the proxy               |
 | `RAILWAY_DEPLOYMENT_DRAINING_SECONDS` | `15`         | the old version is killed at once. It takes up to 9 seconds to finish what it has begun |
+
+One is enough for a long time. `bash tool/check.sh load` measures it on GitHub: 5,000 phones that only hold their connection need 17.5 KB each and 1.5 % of a processor, and all of them are back 20 seconds after a restart.
 
 For a moment the old version runs next to the new one, so a migration must leave tables that both can use. The phones hear that the server goes and connect to the new one within seconds; what was sent meanwhile waits for them.
 

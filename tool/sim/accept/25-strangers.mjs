@@ -73,6 +73,7 @@ function callsOf(world, { ayse, zeynep, place, med, dose, trip, timer, question,
     'GET /place-events': [`/place-events?memberId=${mid}`],
     'GET /trips': ['/trips?status=active'], 'GET /trips/:id': [`/trips/${trip.id}`],
     'POST /trips': ['/trips', { id, dest: { placeId: place.id }, followerIds: [mid] }], 'POST /trips/:id/end': [`/trips/${trip.id}/end`],
+    'POST /trips/estimate': ['/trips/estimate', { dest: { placeId: place.id } }], 'GET /trips/:id/way': [`/trips/${trip.id}/way`],
     'POST /checkins': ['/checkins', { id, memberIds: [mid] }], 'GET /checkins': ['/checkins?state=open'],
     'GET /checkins/:id': [`/checkins/${question.id}`], 'POST /checkins/:id/settle': [`/checkins/${question.id}/settle`],
     'POST /checkins/:id/answer': [`/checkins/${question.id}/answer`, { answer: 'ok' }], 'POST /checkins/:id/cancel': [`/checkins/${question.id}/cancel`],
@@ -242,6 +243,10 @@ export default feature(25, 'Strangers, people who left, and what a viewer may no
     await write(zeynep, 'Artık yok');
     await zeynep.phone.safe();
     await mehmet.phone.envelopes.next('sos.end');
+    await stage.settled();
+    await sleep('500 ms');
+    await mehmet.phone.envelopes.none(({ type }) => type !== 'config.changed', { during: 0 }); // the SOS stood in it until now
+    mehmet.phone.envelopes.clear();
     await zeynep.phone.batteryAt(9);
     await mehmet.phone.envelopes.none();
     await mehmet.screen.events.none(({ type }) => type !== 'sos.changed');

@@ -5,6 +5,7 @@ import {
   doublePrecision,
   index,
   integer,
+  jsonb,
   pgTable,
   primaryKey,
   text,
@@ -112,6 +113,27 @@ export const placeProgress = pgTable('place_progress', {
     .references(() => members.id, { onDelete: 'cascade' }),
   seenAt: at('seen_at').notNull(),
 });
+
+/**
+ * Where `viewerId` believes a member to be since a silent SOS they were left out of, until they are right again. The
+ * stays by place, see `modules/places/pictures.ts`.
+ */
+export const placeBeliefs = pgTable(
+  'place_beliefs',
+  {
+    memberId: uuid('member_id')
+      .notNull()
+      .references(() => members.id, { onDelete: 'cascade' }),
+    viewerId: uuid('viewer_id')
+      .notNull()
+      .references(() => members.id, { onDelete: 'cascade' }),
+    stays: jsonb('stays').notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.memberId, t.viewerId] }),
+    index('place_beliefs_viewer_idx').on(t.viewerId),
+  ],
+);
 
 export const placeEvents = pgTable(
   'place_events',
