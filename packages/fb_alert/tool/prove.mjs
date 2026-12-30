@@ -452,6 +452,12 @@ function result(what, value, limit) {
 const steps = {
   /** Installs the harness, allows what a person would allow, and signs in. */
   async setup() {
+    // A turn that was cut short after a restart may have left its PIN, and behind it nothing can be opened.
+    const isVirtual = (await sh('getprop ro.boot.qemu')) === '1';
+    if (isVirtual && /RUNNING_LOCKED/.test(await sh('dumpsys user'))) {
+      await pin(false);
+      await unlock();
+    }
     if (apk !== '-') say((await adb(['install', '-r', '-g', apk], { timeout: 180_000 })).split('\n').at(-1));
     await sh(`dumpsys deviceidle whitelist +${APP}`);
     const since = Date.now();
