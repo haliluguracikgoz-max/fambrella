@@ -51,6 +51,14 @@ class MedsWords {
     return _ahead(meds) ?? _l10n.medsTitle;
   }
 
+  /// "21:00 alınmadı", or null when nobody has to do anything.
+  String? worry(PersonMeds meds) => switch (meds.missed) {
+    final missed? => _l10n.medsRowMissed(
+      time: _format.clock(missed.onTheirClock),
+    ),
+    null => null,
+  };
+
   String? _ahead(PersonMeds meds) {
     final PersonMeds(:next, :today) = meds;
     if (next != null && next.day == today) {
@@ -63,14 +71,17 @@ class MedsWords {
 
   /// What is taken at one time: the title of its entry, and the line below.
   (String, String) entry(List<Dose> doses) {
-    final names = [for (final dose in doses) dose.name];
+    final names = [for (final dose in doses) own(dose.name)];
     return switch (doses) {
-      [final one] => (one.name, amount(one.amount, one.note)),
+      [final one] => (names.single, amount(one.amount, one.note)),
       [final a, final b] => (
         _format.names(names),
         a.amount == b.amount
-            ? _l10n.medsEach(amount: a.amount)
-            : '${a.amount}, ${b.amount}',
+            ? _l10n.medsEach(amount: own(a.amount))
+            : _l10n.medsAmountAndNote(
+                amount: own(a.amount),
+                note: own(b.amount),
+              ),
       ),
       _ => (
         _l10n.medsSeveral(n: doses.length),
@@ -79,10 +90,14 @@ class MedsWords {
     };
   }
 
+  /// What somebody has typed keeps its own direction: "500 mg" also stands in an Arabic
+  /// sentence from left to right.
+  String own(String text) => _format.isolate(text);
+
   /// "1 kapsül, tok karnına"
   String amount(String amount, String? note) => note == null
-      ? amount
-      : _l10n.medsAmountAndNote(amount: amount, note: note);
+      ? own(amount)
+      : _l10n.medsAmountAndNote(amount: own(amount), note: own(note));
 
   /// How long a medicine lasts, and whether it is time for a new box. Null when nobody
   /// counts the box and there is no last day.
@@ -111,7 +126,7 @@ class MedsWords {
 
   /// The same for an earlier week: "16–22 Aralık: hepsi alındı".
   String earlierWeek(DoseCount count, DateTime from, DateTime to) {
-    final range = _range(from, to);
+    final range = this.range(from, to);
     if (count.isEmpty) return _l10n.medsRangeEmpty(range: range);
     if (count.missed > 0) {
       return _l10n.medsRangeMissed(range: range, n: count.missed);
@@ -121,6 +136,25 @@ class MedsWords {
     }
     return _l10n.medsRangeAllTaken(range: range);
   }
+
+  /// How a dose went.
+  String state(Dose dose) => switch (dose.state) {
+    DoseState.taken => _l10n.medsTaken,
+    DoseState.late => _l10n.medsLate,
+    DoseState.skipped => _l10n.medsSkipped,
+    DoseState.missed => _l10n.medsMissed,
+    DoseState.due => _l10n.medsNow,
+    DoseState.upcoming => _l10n.medsAhead,
+  };
+
+  /// "Salı 21:00, Tansiyon ilacı". With [taken] the time at which a late dose was
+  /// really taken.
+  String doseOf(Dose dose, {bool taken = false}) => _l10n.medsDoseOf(
+    when: onWeekday(
+      taken && dose.isTaken ? dose.theirClock(dose.at!) : dose.onTheirClock,
+    ),
+    name: own(dose.name),
+  );
 
   /// "Her gün", "Pzt, Çar", "Gün aşırı"
   String days(MedDays days) => switch (days) {
@@ -136,6 +170,22 @@ class MedsWords {
     EveryFewDays(:final n) => _l10n.medsEveryNDays(n: n),
   };
 
+  /// "Son gün 3 Ocak", when somebody chose a first or a last day. A first day that is
+  /// over is not worth a word.
+  String? dates({
+    required DateTime today,
+    required DateTime? start,
+    required DateTime? end,
+  }) {
+    final first = start != null && start.isAfter(today) ? start : null;
+    return switch ((first, end)) {
+      (null, null) => null,
+      (final first?, null) => _l10n.medsFirstDayOn(date: date(first)),
+      (null, final end?) => _l10n.medsLastDayOn(date: date(end)),
+      (final first?, final end?) => range(first, end),
+    };
+  }
+
   static bool _is(Set<int> a, Set<int> b) =>
       a.length == b.length && a.containsAll(b);
 
@@ -146,6 +196,14 @@ class MedsWords {
 
   /// "Pzt". The 1st of January 2024 was a Monday.
   String weekday(int day) => _format.shortWeekday(DateTime(2024, 1, day));
+
+  String sentence(String text) => _format.sentence(text);
+
+  /// "Salı 21:00", for the days of one week.
+  String onWeekday(DateTime time) => _l10n.coreDayTime(
+    day: _format.sentence(DateFormat.EEEE(_format.language.code).format(time)),
+    time: _format.clock(time),
+  );
 
   String clock(TimeOfDay time) =>
       _format.clock(DateTime(2024, 1, 1, time.hour, time.minute));
@@ -174,7 +232,7 @@ class MedsWords {
   }
 
   /// "16–22 Aralık" where the day stands first, otherwise "Dec 16 – Dec 22".
-  String _range(DateTime from, DateTime to) {
+  String range(DateTime from, DateTime to) {
     final end = date(to);
     if (from.month == to.month && end.startsWith('${to.day} ')) {
       return '${from.day}\u2013$end';

@@ -1,0 +1,44 @@
+A família toda debaixo do mesmo guarda-chuva: vocês compartilham a localização entre si, dizem “Estou bem” com um toque e sabem na hora se alguém precisa de ajuda.
+
+O Fambrella não substitui os serviços de emergência nem os chama por você. Em uma emergência, ligue primeiro para eles: no Brasil, 190 (polícia), 192 (Samu) ou 193 (bombeiros).
+
+Sua família no mapa
+• Localização em tempo real: atualizada a cada poucos segundos com o mapa aberto.
+• Chegadas e saídas: um aviso quando alguém chega em casa ou sai do trabalho. Você escolhe quem e onde.
+• Trajetos: escolha o destino e quem acompanha você no mapa até a chegada.
+• Histórico de localização: os caminhos de hoje e de ontem.
+
+O Fambrella coleta dados de localização mesmo quando o aplicativo está fechado ou não está em uso. Faz isso para que estes recursos funcionem: localização em tempo real, avisos de chegada e saída, trajetos, temporizador de segurança, SOS, detecção de acidente e histórico de localização.
+
+Quem você vê também vê você
+O compartilhamento é de mão dupla. Para cada pessoa, só você decide: localização exata, aproximada ou desativada. Uma notificação mostra quantas pessoas veem você. Ninguém entra na família sem convite. O Fambrella não foi feito para localizar pessoas sem que elas saibam.
+
+Em uma emergência
+• SOS: segure o botão por 2 segundos. Os celulares de toda a família tocam, mesmo no silencioso. Durante o SOS, eles mostram onde você está, até para quem você desativou a localização.
+• SOS por SMS: sem internet, sua localização vai para os números da família e dos contatos de emergência salvos no app.
+• SOS silencioso: seu celular fica mudo, e a tela não revela nada. Você escolhe antes quem recebe.
+• Temporizador de segurança: vai voltar a pé, sem companhia? Defina um tempo. Sem o seu “Estou bem” no fim, o app avisa quem você escolheu.
+• Detecção de acidente: ative se quiser. Se você não responder em 30 segundos após uma batida forte de carro, sua família recebe um SOS. A detecção pode falhar ou dar alarme falso.
+• Sirene: faz um celular da família tocar alto, mesmo no silencioso. Cada pessoa decide quem pode fazer isso no celular dela.
+
+“Tudo bem?” “Estou bem.”
+Um toque pergunta, outro responde. Sem resposta, o app avisa as pessoas de confiança e depois a família toda. Se você quiser, ele também pergunta sozinho quando um celular passa horas parado e sem uso durante o dia.
+
+No dia a dia
+• Conversas: em família ou em particular. Textos, áudios e respostas prontas.
+• Calendário da família: compromissos e aniversários, com lembretes.
+• Listas: compras e tarefas. Alguém marca, todo mundo vê.
+• Modo simples: uma tela só, com poucos botões bem grandes.
+• Widgets: “Estou bem” e SOS na tela inicial.
+
+Fambrella Plus
+Assinatura paga: 30 dias de histórico de localização em vez de 2. Uma pessoa assina, a família toda usa. SOS, sirene, mapa e todo o resto funcionam sem o Plus.
+
+É bom saber
+• A partir de 13 anos. Quem cria a família no app precisa ter 18.
+• Os alertas dependem da rede e das configurações do celular. A tela “Status da proteção” mostra o que falta.
+• O app fica conectado para alertar na hora. Mostra isso em uma notificação e gasta um pouco de bateria.
+• Sem anúncios. Nunca vendemos seus dados. Exporte ou exclua quando quiser.
+
+Fale com a gente: support@fambrella.online
+www.fambrella.online

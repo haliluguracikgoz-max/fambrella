@@ -2,6 +2,7 @@ import 'package:fambrella/app/feature_modules.dart';
 import 'package:flutter/material.dart';
 
 import '../../support/app.dart';
+import '../today/today_samples.dart';
 import 'mood_samples.dart';
 
 const _put = 'PUT $familyPath/mood';
@@ -18,6 +19,7 @@ void main() {
 
   testApp('one tap on Bugün is enough', (tester, app) async {
     teachMoods(app, answered: false);
+    teachToday(app);
     await app.open(tester, path: Links.today);
     await tester.settle();
     await tester.tap(face('Çok iyi'));
@@ -39,6 +41,7 @@ void main() {
     app,
   ) async {
     teachMoods(app, answered: false);
+    teachToday(app);
     await app.open(tester, path: Links.today);
     await tester.settle();
     app.setOnline(false);
@@ -137,6 +140,7 @@ void main() {
     app,
   ) async {
     teachMoods(app);
+    teachToday(app);
     await app.open(tester, path: Links.today);
     await tester.settle();
     await tester.tap(find.text('Değiştir'));
@@ -170,6 +174,7 @@ void main() {
 
   testApp('closing the sheet changes nothing', (tester, app) async {
     teachMoods(app);
+    teachToday(app);
     await app.open(tester, path: Links.today);
     await tester.settle();
     await tester.tap(find.text('Değiştir'));
@@ -188,6 +193,7 @@ void main() {
   ) async {
     const told = 'Böyle günlerde yakınların haber alır.';
     teachMoods(app, answered: false);
+    teachToday(app);
     await app.open(tester, path: Links.today);
     await tester.settle();
     expect(find.text(told), findsNothing);

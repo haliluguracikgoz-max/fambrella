@@ -33,6 +33,8 @@ export const shares = pgTable(
     mode: choice('mode', SHARE_MODES).notNull(),
     /** Before this moment we do not know the setting any more, so nothing older becomes visible. */
     modeSince: at('mode_since').notNull(),
+    /** The owner has set `mode` themselves. Until then it comes from joining, and nobody was told about it. */
+    modeChosen: boolean('mode_chosen').notNull().default(false),
     tempMode: choice('temp_mode', SHARE_MODES),
     tempFrom: at('temp_from'),
     tempUntil: at('temp_until'),

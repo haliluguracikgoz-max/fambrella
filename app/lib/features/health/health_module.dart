@@ -7,9 +7,9 @@ final healthModule = FeatureModule(
   routes: [GoRoute(path: '/health', builder: (_, _) => const HealthScreen())],
   menu: [
     MenuEntry(
-      group: MenuGroup.daily,
-      order: 20,
-      icon: FbIcons.heartbeat,
+      group: MenuGroup.safety,
+      order: 50,
+      icon: FbIcons.identificationCard,
       label: (l) => l.healthTitle,
       path: '/health',
     ),
