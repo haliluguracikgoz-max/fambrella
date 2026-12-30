@@ -192,7 +192,7 @@ class _NameWithArrow extends StatelessWidget {
           balanced: true,
           child: Text.rich(
             TextSpan(
-              text: name,
+              text: context.format.isolate(name),
               children: [fbIconSpan(context, FbIcons.caretDown)],
             ),
             style: context.type.title,

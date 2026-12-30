@@ -69,7 +69,11 @@ class _RestScreenState extends ConsumerState<RestScreen> {
       action: hasTabs ? null : const RestClose(),
       // What to do stands above the button, where no hand covers it.
       title: _tooShort == null ? l10n.coreHoldHint(n: 2) : l10n.sosHoldLonger,
-      line: l10n.sosHoldWho(number: number),
+      line: switch (ref.watch(listenersProvider)) {
+        FamilyListens() => l10n.sosHoldWho(number: number),
+        OnlyTexts(count: 0) => l10n.sosHoldNobody(number: number),
+        OnlyTexts(:final count) => l10n.sosHoldTexts(n: count, number: number),
+      },
       people: [
         for (final member in family?.others ?? const <Member>[])
           FbShelterPerson(

@@ -119,7 +119,7 @@ export default feature(27, 'Stories', ({ also }) => {
     await marked.mehmet.phone.envelopes.next('sos.end');
     control.zeynep.phone.switchOn();
     await control.zeynep.phone.link.diary.next('welcome');
-    await reads(control);
+    await both(reads); // also what she has read in silence, she opens once more
     await both(({ zeynep }) => zeynep.phone.heartbeat());
     await both(({ zeynep }) => zeynep.phone.goTo(AT.library));
     await world.pass('5 min');

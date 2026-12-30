@@ -1,0 +1,474 @@
+/* Colours, type and the parts every page shares. Values come from docs/DESIGN.md.
+   Only logical properties are used, so Arabic mirrors without a second style sheet. */
+
+@font-face {
+  font-family: Figtree;
+  src: url(/fonts/figtree.woff2) format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+/* The phone's own font, shaped like Figtree, so nothing moves when Figtree arrives. */
+@font-face {
+  font-family: "Figtree fallback";
+  src: local("Roboto"), local("Segoe UI"), local("Arial");
+  font-weight: 400;
+  size-adjust: 99.7%;
+  ascent-override: 95.3%;
+  descent-override: 25.1%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Figtree fallback";
+  src: local("Roboto Bold"), local("Roboto-Bold"), local("Segoe UI Semibold"), local("Arial Bold");
+  font-weight: 500 700;
+  size-adjust: 99.8%;
+  ascent-override: 95.2%;
+  descent-override: 25.1%;
+  line-gap-override: 0%;
+}
+
+:root {
+  color-scheme: light dark;
+  --ink: #141e33;
+  --ink-soft: #5b6680;
+  --ground: #f6f7fa;
+  --card: #fff;
+  --line: #e3e7ef;
+  --action: #141e33;
+  --on-action: #fff;
+  --sun: #ffc42e;
+  --on-sun: #141e33;
+  --canopy: #141e33;
+  --on-canopy: #fff;
+  --rain: #2d5bd8;
+  --rain-soft: #eaf0fe;
+  --sos: #d4213a;
+  --on-sos: #fff;
+  --sos-text: #b81a31;
+  --safe: #0f7b55;
+  --on-safe: #fff;
+  --safe-soft: #e0f4ec;
+  --shade: rgb(20 30 51 / 10%);
+  --font: Figtree, "Figtree fallback", system-ui, sans-serif;
+  --tight: -0.022em;
+  --lead: 0rem;
+  --dir: 1;
+  --margin: min(1.25rem, 6.25vw);
+}
+
+/* Only on screens: paper stays white. */
+@media screen and (prefers-color-scheme: dark) {
+  :root {
+    --ink: #f2f4f9;
+    --ink-soft: #a3adc4;
+    --ground: #0b1220;
+    --card: #141d30;
+    --line: #243049;
+    --action: #f2f4f9;
+    --on-action: #141e33;
+    --canopy: #1b2740;
+    --on-canopy: #f2f4f9;
+    --rain: #8fb0ff;
+    --rain-soft: #1a284a;
+    --sos: #ff5d70;
+    --on-sos: #141e33;
+    --sos-text: #ff8a97;
+    --safe: #4fcb9a;
+    --on-safe: #141e33;
+    --safe-soft: #10342a;
+    --shade: rgb(0 0 0 / 40%);
+  }
+}
+
+@media (min-width: 48em) {
+  :root {
+    --margin: 2.5rem;
+  }
+}
+
+[dir="rtl"] {
+  --dir: -1;
+}
+
+*,
+::before,
+::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-block-start: 1.5rem;
+}
+
+body {
+  font: 400 1rem / calc(1.5rem + var(--lead)) var(--font);
+  color: var(--ink);
+  background: var(--ground);
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+p,
+li,
+dd {
+  text-wrap: pretty;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+a {
+  color: var(--rain);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--rain);
+  outline-offset: 3px;
+  border-radius: 0.25rem;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+img,
+svg {
+  display: block;
+}
+
+.wrap {
+  max-inline-size: calc(var(--wide, 70rem) + 2 * var(--margin));
+  margin-inline: auto;
+  padding-inline: max(var(--margin), env(safe-area-inset-left), env(safe-area-inset-right));
+}
+
+.hide,
+.skip:not(:focus):not(:active) {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip {
+  position: absolute;
+  z-index: 3;
+  inset-block-start: 0.5rem;
+  inset-inline-start: 0.5rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  background: var(--card);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* Header: the name on one side, the language on the other. */
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 1rem;
+  min-block-size: 4rem;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 3rem;
+}
+
+.brand img {
+  inline-size: auto;
+  block-size: 1.875rem;
+}
+
+.over .brand img {
+  block-size: 1.25rem;
+}
+
+.language {
+  display: none;
+  align-items: center;
+  gap: 0.375rem;
+  min-block-size: 3rem;
+  margin-inline: auto -0.5rem;
+  padding-inline: 0.5rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+}
+
+.language svg {
+  inline-size: 0.75rem;
+  block-size: 0.75rem;
+}
+
+.languages {
+  display: none;
+}
+
+@supports selector(:popover-open) {
+  .language {
+    display: inline-flex;
+  }
+
+  .languages {
+    position: fixed;
+    inset-block: auto 0;
+    inset-inline: 0;
+    inline-size: 100%;
+    max-inline-size: none;
+    padding: 0.75rem var(--margin) calc(0.75rem + env(safe-area-inset-bottom));
+    border: 0;
+    border-start-start-radius: 1.75rem;
+    border-start-end-radius: 1.75rem;
+    background: var(--card);
+    color: var(--ink);
+    --from: 1.5rem;
+  }
+
+  .languages::backdrop {
+    background: rgb(11 18 32 / 45%);
+    animation: appear 0.2s ease-out;
+    --from: 0;
+  }
+
+  .languages:popover-open {
+    display: block;
+    animation: appear 0.2s ease-out;
+  }
+
+  @media (min-width: 48em) {
+    .languages {
+      position: absolute;
+      inset-block: 3.75rem auto;
+      inset-inline: auto max(var(--margin) - 0.75rem, (100% - 70rem) / 2 - 0.75rem);
+      inline-size: 15rem;
+      padding: 0.5rem;
+      border-radius: 1.25rem;
+      box-shadow: 0 6px 24px var(--shade), 0 0 0 1px var(--line);
+      --from: -0.5rem;
+    }
+
+    .languages::backdrop {
+      background: none;
+    }
+  }
+}
+
+@keyframes appear {
+  from {
+    translate: 0 var(--from, 0);
+    opacity: 0;
+  }
+}
+
+.languages a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-block-size: 3rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.75rem;
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.languages a:hover {
+  background: var(--ground);
+}
+
+.languages [aria-current] {
+  font-weight: 600;
+}
+
+.languages svg {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+}
+
+/* The one action of a page, and the quiet second one. */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 3.5rem;
+  padding: 0.875rem 1.75rem;
+  border-radius: 1rem;
+  background: var(--action);
+  color: var(--on-action);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.5rem;
+  text-align: center;
+  text-decoration: none;
+}
+
+.button:hover {
+  opacity: 0.9;
+}
+
+.button.quiet {
+  background: none;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.store p {
+  color: var(--ink-soft);
+}
+
+.store strong {
+  display: block;
+  font-size: 1.1875rem;
+  font-weight: 600;
+  line-height: calc(1.625rem + var(--lead));
+  letter-spacing: calc(var(--tight) / 2);
+  color: var(--ink);
+}
+
+.store .button + p {
+  margin-block-start: 0.75rem;
+}
+
+.face {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: var(--face, 2.75rem);
+  block-size: var(--face, 2.75rem);
+  border-radius: 50%;
+  background: var(--tint);
+  color: #141e33;
+  font-size: calc(var(--face, 2.75rem) * 0.4);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.t0 { --tint: #e1c487; }
+.t1 { --tint: #f4b894; }
+.t2 { --tint: #fab1b2; }
+.t3 { --tint: #ebb3dd; }
+.t4 { --tint: #cbbdf9; }
+.t5 { --tint: #acc7ff; }
+.t6 { --tint: #89d4f1; }
+.t7 { --tint: #96d9b4; }
+
+/* Footer: the other pages, one address, the languages. */
+
+.foot {
+  --pad: min(0.75rem, 12px); /* never more than the margin of the page, however large the text */
+  margin-block-start: clamp(5rem, 10vw, 8rem);
+  padding-block: 2.5rem calc(2.5rem + env(safe-area-inset-bottom));
+  border-block-start: 1px solid var(--line);
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+}
+
+.foot .wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+}
+
+/* The space belongs to the links, so that short words are easy to tap and the gaps stay equal. */
+.foot ul {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.25rem;
+  margin-inline: calc(-1 * var(--pad));
+}
+
+.foot a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 3rem;
+  padding-inline: var(--pad);
+  color: var(--ink-soft);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.foot a:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+.foot .links a {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.foot [aria-current] {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+@media (min-width: 60em) {
+  .foot .wrap {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    row-gap: 0.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce), print {
+  *,
+  ::before,
+  ::after,
+  ::backdrop {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+@media print {
+  .top .language,
+  .languages,
+  .foot,
+  .skip {
+    display: none;
+  }
+
+  :root {
+    color-scheme: light;
+    print-color-adjust: exact;
+  }
+
+  body {
+    background: none;
+    color: #000;
+  }
+}

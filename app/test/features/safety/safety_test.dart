@@ -296,6 +296,27 @@ void main() {
       expect(find.text('Dene'), findsOneWidget);
     });
 
+    testApp('the crash alert can be tried, one sheet after the other', (
+      tester,
+      app,
+    ) async {
+      keep(app, _mine, safetyJson());
+      await app.open(tester, path: '/safety');
+      await tester.settle();
+      await tester.tap(find.text('Kaza yaparsan'));
+      await tester.settle();
+      await tester.tap(find.text('Dene'));
+      await tester.settle();
+      expect(find.byType(FbSheet), findsOneWidget);
+      expect(find.text('Kaza uyarısını dene'), findsOneWidget);
+      expect(app.phone.alert.calls, isEmpty);
+      await tester.tap(find.text('Dene'));
+      await tester.settle();
+      expect(app.phone.alert.calls, ['startCrashCountdown drill']);
+      expect(find.byType(FbSheet), findsNothing);
+      expect(app.path, '/safety');
+    });
+
     testApp('who may sound a siren applies at once', (tester, app) async {
       keep(app, _mine, safetyJson());
       await app.open(tester, path: '/safety');
