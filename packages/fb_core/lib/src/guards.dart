@@ -15,7 +15,6 @@ enum Guard {
   /// Freedom from battery limits. Without it Android cuts the connection while
   /// the phone lies still, and then no siren rings: this one is required.
   battery,
-  motion,
   sms,
 
   /// Android leaves the app alone when nobody opens it for months. Otherwise it

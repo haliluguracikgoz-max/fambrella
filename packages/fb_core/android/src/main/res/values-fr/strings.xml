@@ -50,5 +50,6 @@
     <string name="fb_core_action_failed">L\'envoi a échoué</string>
     <string name="fb_core_action_failed_text">Ouvrez l\'application et réessayez.</string>
     <string name="fb_core_reply_hint">Écrire une réponse</string>
+    <string name="fb_core_me">Vous</string>
     <string name="fb_core_locked_text">Déverrouillez votre téléphone pour le voir.</string>
 </resources>
