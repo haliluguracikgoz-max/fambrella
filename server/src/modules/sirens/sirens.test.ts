@@ -12,7 +12,7 @@ import { createKit, type TestMember, type TestUser } from '../../testing/kit.ts'
 import { stories } from '../sos/testing.ts';
 
 const kit = await createKit();
-const { end, from, help, listed, received } = stories(kit);
+const { alarms, end, from, help, listed, received } = stories(kit);
 const FAMILY = { ayse: 'owner', mehmet: 'adult', zeynep: 'child', can: 'child', nermin: 'elder' } as const;
 
 const ring = (who: TestMember, others: TestMember[], more: Json = {}): Promise<Json> =>
@@ -347,6 +347,21 @@ describe('who may do it', () => {
     await mehmet.post('/sirens', body).fails('conflict');
     await ayse.post('/sirens', { ...body, id: randomUUID(), memberIds: [ayse.id] }).fails('invalid_request');
     await ayse.post('/sirens', { ...body, id: randomUUID(), memberIds: [] }).fails('invalid_request');
+  });
+
+  test('whoever we have suspended rings nobody, but answers and still gets help', async () => {
+    const { ayse, mehmet, zeynep } = await kit.family({ members: FAMILY });
+    await kit.ctx.accounts.suspend(mehmet.userId);
+    await mehmet
+      .post('/sirens', { id: randomUUID(), memberIds: [zeynep.id], message: null })
+      .fails('forbidden');
+    expect(sirensOn(zeynep)).toEqual([]);
+
+    const { id } = await ring(ayse, [mehmet]);
+    await mehmet.post(`/sirens/${id}/stop`);
+    expect(await states(ayse, id)).toEqual(['answered']);
+    await help(mehmet);
+    expect(alarms(ayse)).toHaveLength(1);
   });
 
   test('nobody reaches somebody of another family', async () => {

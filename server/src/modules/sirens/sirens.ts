@@ -122,6 +122,7 @@ export function sound(ctx: Ctx, me: Member, { id, memberIds, message }: NewSiren
       return toSiren(known);
     }
     if (memberIds.includes(me.id)) throw new AppError('invalid_request');
+    ctx.access.requireNotSuspended(me);
     const others = await ctx.access.members(me, memberIds);
     const allowed = await willing(ctx, me, others);
     const limited = await limitedUntil(ctx, me, others);
