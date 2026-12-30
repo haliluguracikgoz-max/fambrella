@@ -7,7 +7,7 @@
   "medsWaitsYesterday": "O remédio das {time} de ontem está esperando",
   "medsNextAt": "Próximo remédio às {time}",
   "medsNextOn": "Próximo remédio: {when}",
-  "medsDoneToday": "Pronto por hoje",
+  "medsDoneToday": "Nada mais por hoje",
   "medsOtherDue": "Está na hora do remédio das {time}",
   "medsOtherMissed": "O remédio das {time} não foi tomado",
   "medsOtherMissedYesterday": "O remédio das {time} de ontem não foi tomado",

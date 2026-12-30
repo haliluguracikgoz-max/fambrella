@@ -9,7 +9,7 @@
   "historyMeMoving": "{day, select, other{Você esteve em movimento}}",
   "historyNight": "Noite",
   "historyOnFoot": "A pé, {distance}",
-  "historyByVehicle": "Em veículo, {distance}",
+  "historyByVehicle": "Em um veículo, {distance}",
   "historyNoRecord": "Sem registro",
   "historyUnnamed": "Lugar sem nome",
   "historyPlus": "30 dias com o Plus",
