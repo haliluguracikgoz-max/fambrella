@@ -94,6 +94,19 @@ describe('a safety timer', () => {
     expect(await active(ayse)).toHaveLength(1);
   });
 
+  test('does not count on somebody whose app is off', async () => {
+    const { ayse, mehmet, nermin } = await kit.family({
+      members: { ayse: 'owner', mehmet: { role: 'adult', licence: 'trial' }, nermin: 'elder' },
+    });
+    await kit.clock.jump('8d');
+    for (const { phone } of [ayse, mehmet, nermin]) await phone.beat();
+
+    const { message } = await ayse.post('/timers', { minutes: 30, alertIds: [mehmet.id] }).fails('conflict');
+    expect(message).toBe('Mehmet: Fambrella telefonunda kapalı. Başka birini seç.');
+    // The page then says that only Nermin will be told.
+    expect((await start(ayse, [mehmet, nermin])).alertIds).toEqual([nermin.id]);
+  });
+
   test('needs somebody else of the family', async () => {
     const { ayse, mehmet } = await home();
     await ayse.post('/timers', { minutes: 30, alertIds: [] }).fails('invalid_request');

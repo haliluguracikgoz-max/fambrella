@@ -170,6 +170,13 @@ export async function start(ctx: Ctx, me: Member, wanted: NewTimer): Promise<Tim
       throw new AppError('conflict', { text, details: { timerId: open.id } });
     }
 
+    // Whoever's app is off would hear nothing, and the person would rely on them.
+    const hearing = chosen.filter((member) => !member.offSince);
+    const [silent] = chosen;
+    if (silent && hearing.length === 0) {
+      throw new AppError('conflict', { text: { key: 'timers.off', params: { name: silent.displayName } } });
+    }
+
     const now = ctx.clock.now();
     const [row] = await tx
       .insert(timers)
@@ -187,7 +194,7 @@ export async function start(ctx: Ctx, me: Member, wanted: NewTimer): Promise<Tim
     if (!row) throw new Error('No timer was stored');
     const people = await tx
       .insert(timerAlerts)
-      .values(chosen.map((member, position) => ({ timerId: row.id, memberId: member.id, position })))
+      .values(hearing.map((member, position) => ({ timerId: row.id, memberId: member.id, position })))
       .returning();
     const timer = { ...row, people };
     await run(ctx, me, timer);

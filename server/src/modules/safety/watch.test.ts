@@ -1,6 +1,4 @@
-import { eq } from 'drizzle-orm';
 import { describe, expect, test, vi } from 'vitest';
-import { users } from '../../db/schema/index.ts';
 import { createKit, type TestMember } from '../../testing/kit.ts';
 import { stories } from '../checkins/testing.ts';
 
@@ -142,12 +140,27 @@ describe('the hours of the day', () => {
     const { nermin } = await watched();
     // She lands in New York, where it is six in the morning.
     await kit.clock.to(at('11:00'));
-    const abroad = { timezone: 'America/New_York' };
-    await kit.ctx.db.update(users).set(abroad).where(eq(users.id, nermin.userId));
+    await nermin.phone.beat({ timezone: 'America/New_York' });
     await uses(nermin);
     await pass(at('17:59'));
     expect(questions(nermin)).toEqual([]);
     await kit.clock.to(at('18:00'));
+    expect(questions(nermin)).toHaveLength(1);
+  });
+
+  test('begin where she lands, although at home it is night already', async () => {
+    const { nermin } = await watched();
+    for (const time of ['12:30', '16:00', '18:30']) {
+      await kit.clock.to(at(time));
+      await uses(nermin);
+    }
+    await pass(at('20:00'));
+    // Three in the afternoon in New York.
+    await nermin.phone.beat({ timezone: 'America/New_York' });
+    await uses(nermin);
+    await pass(at('23:59'));
+    expect(questions(nermin)).toEqual([]);
+    await kit.clock.to(at('00:00', 1));
     expect(questions(nermin)).toHaveLength(1);
   });
 });
