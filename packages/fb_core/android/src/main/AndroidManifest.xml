@@ -1,5 +1,38 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Medicine on the minute, and the alarm that finds out in Doze that the connection is dead. Asked for in the
+         app. Never USE_EXACT_ALARM: that one is for alarm clocks and calendars. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <!-- Without this Android cuts the only way a siren can reach this phone. -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <!-- So that an SOS may ring while Do Not Disturb is on. -->
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+
+    <!-- The settings pages of makers that end apps by themselves, see MakerPages.kt. -->
+    <queries>
+        <package android:name="com.miui.securitycenter" />
+        <package android:name="com.huawei.systemmanager" />
+        <package android:name="com.hihonor.systemmanager" />
+        <package android:name="com.oplus.safecenter" />
+        <package android:name="com.coloros.safecenter" />
+        <package android:name="com.oppo.safe" />
+        <package android:name="com.oneplus.security" />
+        <package android:name="com.vivo.permissionmanager" />
+        <package android:name="com.iqoo.secure" />
+        <package android:name="com.samsung.android.lool" />
+        <package android:name="com.transsion.phonemaster" />
+        <package android:name="com.asus.mobilemanager" />
+    </queries>
+
     <application>
         <provider
             android:name="androidx.startup.InitializationProvider"
@@ -10,5 +43,100 @@
                 android:name="online.fambrella.core.FbCoreInitializer"
                 android:value="androidx.startup" />
         </provider>
+
+        <!-- The one foreground service of the app. "location" is only used while fb_location shares the position. -->
+        <service
+            android:name="online.fambrella.core.internal.service.FbCoreService"
+            android:directBootAware="true"
+            android:exported="false"
+            android:foregroundServiceType="specialUse|location"
+            android:stopWithTask="false">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Family safety. Keeps one connection to the family's server open, so that an SOS call or a siren from a family member rings on this phone within seconds, also while it lies on a table. The app uses no push service, so there is no other way to reach the phone. The person signs in to start it and can stop it in the app at any time." />
+        </service>
+
+        <!-- Everything here is only for Android and for this app itself. It also works before the phone is unlocked for
+             the first time after a restart, because a siren may come at night. -->
+        <receiver
+            android:name="online.fambrella.core.internal.service.FbAlarmReceiver"
+            android:directBootAware="true"
+            android:exported="false" />
+        <receiver
+            android:name="online.fambrella.core.internal.notify.FbButtonReceiver"
+            android:directBootAware="true"
+            android:exported="false" />
+        <receiver
+            android:name="online.fambrella.core.internal.service.FbSystemReceiver"
+            android:directBootAware="true"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Asks for permissions and opens pages of the settings, invisibly above the app. -->
+        <activity
+            android:name="online.fambrella.core.internal.guard.FbGuardActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode|density|fontScale|locale|layoutDirection"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:theme="@style/fb_core_invisible" />
+
+        <!-- Hands links to the Flutter app: this one our own, the next one those from outside. -->
+        <activity
+            android:name="online.fambrella.core.internal.app.FbOpenActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay" />
+        <activity
+            android:name="online.fambrella.core.internal.app.FbLinkActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="fambrella" />
+            </intent-filter>
+            <!-- Only the pages that are screens of the app; the rest of the website stays in the browser. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="${fbLinkHost}" />
+                <data android:pathPrefix="/home" />
+                <data android:pathPrefix="/member/" />
+                <data android:pathPrefix="/sos/" />
+                <data android:pathPrefix="/checkins/" />
+                <data android:pathPrefix="/chat/" />
+                <data android:pathPrefix="/today" />
+                <data android:pathPrefix="/meds/" />
+                <data android:pathPrefix="/calendar/" />
+                <data android:pathPrefix="/lists/" />
+                <data android:pathPrefix="/places/" />
+                <data android:pathPrefix="/trips/" />
+                <data android:pathPrefix="/timers/" />
+                <data android:pathPrefix="/mood" />
+                <data android:pathPrefix="/protection" />
+                <data android:pathPrefix="/sharing" />
+                <data android:pathPrefix="/devices" />
+                <data android:pathPrefix="/consent/" />
+                <data android:pathPrefix="/i/" />
+            </intent-filter>
+        </activity>
     </application>
 </manifest>
