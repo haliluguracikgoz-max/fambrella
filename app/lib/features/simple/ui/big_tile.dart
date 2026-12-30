@@ -52,16 +52,16 @@ class BigCard extends StatelessWidget {
 /// One of the large buttons: a sign, a word, and at its end what is new.
 class BigTile extends StatelessWidget {
   const BigTile({
-    required this.icon,
     required this.label,
     required this.onTap,
+    this.icon,
     this.trail,
     this.line,
     this.tone = BigTone.plain,
     super.key,
   });
 
-  final IconData icon;
+  final IconData? icon;
   final String label;
   final VoidCallback? onTap;
   final Widget? trail;
@@ -85,15 +85,15 @@ class BigTile extends StatelessWidget {
 /// What stands on a [BigTile]. In large text [trail] moves below the word.
 class BigTileWords extends StatelessWidget {
   const BigTileWords({
-    required this.icon,
     required this.label,
     required this.color,
+    this.icon,
     this.trail,
     this.line,
     super.key,
   });
 
-  final IconData icon;
+  final IconData? icon;
   final String label;
   final Color color;
   final Widget? trail;
@@ -109,7 +109,7 @@ class BigTileWords extends StatelessWidget {
       child: Row(
         spacing: 20,
         children: [
-          Icon(icon, size: 40, color: color),
+          if (icon != null) Icon(icon, size: 40, color: color),
           Expanded(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -119,6 +119,7 @@ class BigTileWords extends StatelessWidget {
                   alignment: WrapAlignment.spaceBetween,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   spacing: FbSpace.item,
+                  runSpacing: FbSpace.x1,
                   children: [
                     FbWholeWords(
                       child: Text(label, style: t.title.tinted(color)),
@@ -142,6 +143,55 @@ class BigTileWords extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Somebody with a face: the whole tile calls them, or opens what they wrote.
+class BigFaceTile extends StatelessWidget {
+  const BigFaceTile({
+    required this.face,
+    required this.name,
+    required this.onTap,
+    this.line,
+    this.end,
+    super.key,
+  });
+
+  /// 64 wide.
+  final Widget face;
+  final String name;
+  final Widget? line;
+  final Widget? end;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => BigCard(
+    onTap: onTap,
+    child: Padding(
+      padding: const EdgeInsetsDirectional.only(
+        start: 20,
+        end: 22,
+        top: 12,
+        bottom: 12,
+      ),
+      child: Row(
+        spacing: 16,
+        children: [
+          ExcludeSemantics(child: face),
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                FbWholeWords(child: Text(name, style: context.type.title)),
+                ?line,
+              ],
+            ),
+          ),
+          ?end,
+        ],
+      ),
+    ),
+  );
 }
 
 /// "2 yeni" or "21:00" at the end of a tile. Only one of them is lit.

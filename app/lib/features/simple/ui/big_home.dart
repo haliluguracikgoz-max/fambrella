@@ -8,6 +8,7 @@ import 'package:fambrella/features/simple/ui/big_leave.dart';
 import 'package:fambrella/features/simple/ui/big_page.dart';
 import 'package:fambrella/features/simple/ui/big_tile.dart';
 import 'package:fambrella/features/simple/ui/big_tiles.dart';
+import 'package:fambrella/features/simple/ui/chat_tile.dart';
 import 'package:fambrella/features/simple/ui/help_tile.dart';
 import 'package:fambrella/features/simple/ui/meds_tile.dart';
 import 'package:fambrella/features/simple/ui/ok_tile.dart';
@@ -59,8 +60,9 @@ class _BigHomeState extends ConsumerState<BigHome> {
           if (banner.priority == HomeBannerPriority.sos) banner,
     ]);
     final meds = FbBuild.health
-        ? ref.watch(familyMedsProvider).valueOrNull?.value
+        ? ref.watch(familyMedsProvider).valueOrNull?.value.mine
         : null;
+    final mine = meds != null && MedsTile.isFor(meds) ? meds : null;
     return Scaffold(
       backgroundColor: context.colors.ground,
       body: SafeArea(
@@ -88,8 +90,8 @@ class _BigHomeState extends ConsumerState<BigHome> {
                       trail: context.textScale < 1.2 ? const _Faces() : null,
                       onTap: () => unawaited(context.push(SimpleLinks.call)),
                     ),
-                    if (meds?.mine case final mine? when MedsTile.isFor(mine))
-                      MedsTile(mine),
+                    ChatTile(isLit: mine == null || !MedsTile.isLit(mine)),
+                    if (mine != null) MedsTile(mine),
                     const HelpTile(),
                   ], keepsLast: true),
                 ),

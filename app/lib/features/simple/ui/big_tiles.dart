@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:fambrella/features/simple/ui/big_scroll.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -30,20 +31,33 @@ class BigTiles extends StatefulWidget {
 class _BigTilesState extends State<BigTiles> {
   final _scroll = ScrollController();
 
+  /// The height of the last tile, known after the first layout.
+  double _pinned = 0;
+
   @override
   void dispose() {
     _scroll.dispose();
     super.dispose();
   }
 
+  /// Called while it is laid out.
+  void _pin(double height) {
+    if (height == _pinned) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) setState(() => _pinned = height);
+    });
+  }
+
   @override
   Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, space) => SingleChildScrollView(
+    builder: (context, space) => BigScroll(
       controller: _scroll,
+      pinned: _pinned,
       child: _Shared(
         height: space.maxHeight,
         highest: widget.highest,
         scroll: widget.keepsLast ? _scroll : null,
+        onPinned: _pin,
         ground: context.colors.ground,
         children: widget.tiles,
       ),
@@ -56,6 +70,7 @@ class _Shared extends MultiChildRenderObjectWidget {
     required this.height,
     required this.highest,
     required this.scroll,
+    required this.onPinned,
     required this.ground,
     required super.children,
   });
@@ -65,11 +80,14 @@ class _Shared extends MultiChildRenderObjectWidget {
 
   /// Null when the last tile scrolls with the others.
   final ScrollController? scroll;
+
+  /// How much the last tile takes away from the room for the others.
+  final ValueChanged<double> onPinned;
   final Color ground;
 
   @override
   RenderObject createRenderObject(BuildContext context) =>
-      _RenderShared(height, highest, scroll, ground);
+      _RenderShared(height, highest, scroll, onPinned, ground);
 
   @override
   void updateRenderObject(BuildContext context, _RenderShared renderObject) =>
@@ -85,12 +103,19 @@ class _RenderShared extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _TileData>,
         RenderBoxContainerDefaultsMixin<RenderBox, _TileData> {
-  _RenderShared(this._height, this._highest, this._scroll, this._ground);
+  _RenderShared(
+    this._height,
+    this._highest,
+    this._scroll,
+    this._onPinned,
+    this._ground,
+  );
 
   static const _gap = 12.0;
   static const _lowest = 96.0;
 
   final ScrollController? _scroll;
+  final ValueChanged<double> _onPinned;
   double _height;
   double _highest;
   Color _ground;
@@ -159,6 +184,7 @@ class _RenderShared extends RenderBox
 
     final scroll = _scroll;
     if (scroll == null) return;
+    _onPinned(heights.last + _gap);
     final scrolled = scroll.hasClients && scroll.position.hasPixels
         ? math.max<double>(0, scroll.offset)
         : 0.0;

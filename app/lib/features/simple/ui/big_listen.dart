@@ -22,9 +22,7 @@ class BigListen extends ConsumerWidget {
       canPop: false,
       onPopInvokedWithResult: (_, _) => discard(),
       child: BigNotice(
-        above: _Ear(
-          level: now.isListening ? now.levels.lastOrNull ?? 0 : null,
-        ),
+        above: _Ear(level: now.isListening ? now.levels.lastOrNull ?? 0 : null),
         title: switch (now.stage) {
           RecorderStage.starting => l10n.simpleChatSoon,
           RecorderStage.ready => l10n.simpleChatRecorded,

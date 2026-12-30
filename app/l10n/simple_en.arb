@@ -35,6 +35,36 @@
   },
   "simpleAtSchool": "At school",
   "simpleAtWork": "At work",
+  "simpleMore": "More",
+  "@simpleMore": {
+    "description": "Large button at the lower edge of a page that goes on. Scrolls down."
+  },
+  "simpleChatWho": "Who do you want to talk to?",
+  "simpleChatPeople": "Choose a person",
+  "simpleChatMe": "You",
+  "@simpleChatMe": {
+    "description": "Stands where the name of the author stands, above one’s own message."
+  },
+  "simpleChatTalk": "Speak",
+  "@simpleChatTalk": {
+    "description": "Large button. Records a voice message."
+  },
+  "simpleChatReply": "Choose a reply",
+  "simpleChatOwn": "Write it myself",
+  "simpleChatSoon": "One second",
+  "@simpleChatSoon": {
+    "description": "Large, while the microphone opens. Then “I’m listening” follows."
+  },
+  "simpleChatListening": "I’m listening",
+  "simpleChatRecorded": "Shall we send this?",
+  "simpleChatNoVoice": "Your voice wasn’t recorded",
+  "simpleChatNotHeard": "We can’t play this",
+  "simpleChatEarlier": "Earlier messages",
+  "simpleChatElsewhere": "New message: {name}",
+  "@simpleChatElsewhere": {
+    "description": "Large yellow button. {name} is a person or the family."
+  },
+  "simpleChatNone": "No messages yet",
   "simpleMeds": "My medicines",
   "simpleMedAsk": "{count, plural, one{Have you taken your medicine?} other{Have you taken your medicines?}}",
   "simpleMedTook": "I’ve taken it",

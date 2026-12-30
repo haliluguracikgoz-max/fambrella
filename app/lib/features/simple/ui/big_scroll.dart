@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:fambrella/features/simple/ui/big_steady.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 
@@ -30,13 +29,14 @@ class _BigScrollState extends State<BigScroll> {
   bool _hasMore = false;
   bool _isMoving = false;
 
-  /// Changes with every step, so that a second tap touches nothing of what has come.
-  int _steps = 0;
+  /// A second tap out of habit must touch nothing of what has just come.
+  Timer? _settling;
 
   ScrollController get _scroll => widget.controller ?? _own;
 
   @override
   void dispose() {
+    _settling?.cancel();
     _own.dispose();
     super.dispose();
   }
@@ -53,7 +53,13 @@ class _BigScrollState extends State<BigScroll> {
     // The last line seen stays on the page.
     final step = (position.viewportDimension - widget.pinned) * 0.75;
     final to = math.min(position.pixels + step, position.maxScrollExtent);
-    setState(() => _steps++);
+    setState(() {
+      _settling?.cancel();
+      _settling = Timer(
+        const Duration(milliseconds: 600),
+        () => setState(() => _settling = null),
+      );
+    });
     if (context.reduceMotion) return position.jumpTo(to);
     _isMoving = true;
     await position.animateTo(
@@ -75,8 +81,9 @@ class _BigScrollState extends State<BigScroll> {
             children: [
               FbFadingEnd(
                 isOn: widget.pinned == 0,
-                child: BigSteady(
-                  about: _steps,
+                child: AbsorbPointer(
+                  // What is pinned is the way to help, and that never waits.
+                  absorbing: _settling != null && widget.pinned == 0,
                   child: SingleChildScrollView(
                     controller: _scroll,
                     child: widget.child,

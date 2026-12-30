@@ -4,6 +4,7 @@ import 'package:fambrella/domain/meds/meds.dart';
 import 'package:fambrella/features/simple/data/big_sounds.dart';
 import 'package:fambrella/features/simple/ui/big_notice.dart';
 import 'package:fambrella/features/simple/ui/big_page.dart';
+import 'package:fambrella/features/simple/ui/big_scroll.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 
@@ -164,7 +165,7 @@ class _BigMedsState extends ConsumerState<BigMeds> {
             onPressed: () => _answer(slot, DoseAnswer.skipped),
           ),
       ],
-      child: SingleChildScrollView(
+      child: BigScroll(
         child: _Doses(
           time: words.sentence(words.when(slot.onTheirClock, meds.today)),
           doses: doses,
@@ -262,31 +263,39 @@ class _Day extends StatelessWidget {
       title: meds.meds.isEmpty && slots.isEmpty
           ? l10n.simpleMedNone
           : words.mine(meds),
-      child: ListView(
-        padding: EdgeInsets.zero,
-        children: [
-          for (final slot in slots)
+      child: BigScroll(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final slot in slots)
+              Padding(
+                padding: const EdgeInsets.only(bottom: FbSpace.item),
+                child: _Doses(
+                  time: words.sentence(
+                    words.when(slot.onTheirClock, meds.today),
+                  ),
+                  doses: slot.doses,
+                  state: _State(slot),
+                  // Taken a little early, before the phone has asked.
+                  action:
+                      slot == next && slot.open.first.canBeAnswered(meds.now)
+                      ? FbButton.outline(
+                          l10n.simpleMedEarly,
+                          tall: true,
+                          onPressed: () => onTaken(slot),
+                        )
+                      : null,
+                ),
+              ),
             Padding(
-              padding: const EdgeInsets.only(bottom: FbSpace.item),
-              child: _Doses(
-                time: words.sentence(words.when(slot.onTheirClock, meds.today)),
-                doses: slot.doses,
-                state: _State(slot),
-                // Taken a little early, before the phone has asked.
-                action: slot == next && slot.open.first.canBeAnswered(meds.now)
-                    ? FbButton.outline(
-                        l10n.simpleMedEarly,
-                        tall: true,
-                        onPressed: () => onTaken(slot),
-                      )
-                    : null,
+              padding: const EdgeInsets.only(top: FbSpace.item),
+              child: Text(
+                l10n.healthDisclaimer,
+                style: t.body.tinted(c.inkSoft),
               ),
             ),
-          Padding(
-            padding: const EdgeInsets.only(top: FbSpace.item),
-            child: Text(l10n.healthDisclaimer, style: t.body.tinted(c.inkSoft)),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

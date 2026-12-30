@@ -3,17 +3,22 @@ import 'package:fambrella/domain/chat/chat.dart';
 import 'package:fambrella/modules/modules.dart';
 
 /// Everybody one can write to or has heard from, in the order of the messages page.
-/// Whoever was blocked with the ordinary pages stays away here too.
-final bigTalksProvider = Provider.autoDispose<List<Talk>?>(
-  (ref) => ref
+/// Whoever was blocked with the ordinary pages stays away here too. Null until the phone
+/// or the server has said where something is waiting.
+final bigTalksProvider = Provider.autoDispose<List<Talk>?>((ref) {
+  final hasAnswer = ref.watch(
+    conversationsProvider.select((now) => now.hasValue || now.hasError),
+  );
+  if (!hasAnswer) return null;
+  return ref
       .watch(talksProvider)
       ?.where(
         (talk) =>
             !talk.conversation.blocked &&
             (talk.isWritable || talk.conversation.last != null),
       )
-      .toList(),
-);
+      .toList();
+});
 
 /// What "Mesajlar" opens: where the newest unread message is, otherwise where something
 /// was said last, otherwise the family.

@@ -7,7 +7,6 @@ import 'package:fambrella/features/simple/simple_links.dart';
 import 'package:fambrella/features/simple/ui/big_switch.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/semantics.dart';
 
 import '../../support/app.dart';
 import 'simple_samples.dart';
@@ -386,7 +385,7 @@ void main() {
       app.read(linkOpenerProvider).open('fambrella://member/zeynep');
       await tester.settle();
       expect(app.path, '/simple/call');
-      for (final other in ['sharing', 'chat/1', 'lists/1']) {
+      for (final other in ['sharing', 'lists/1']) {
         app.read(linkOpenerProvider).open('fambrella://$other');
         await tester.settle();
         expect(app.path, Links.simple, reason: other);

@@ -27,7 +27,6 @@ class MedsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final value = ref.watch(familyMedsProvider);
-    final isSimple = ref.watch(simpleModeProvider);
     return FbLiveBuilder(
       builder: (context) {
         final l10n = context.l10n;
@@ -61,7 +60,7 @@ class MedsScreen extends ConsumerWidget {
               : words.mine(meds),
           subtitle: isMe || isEmpty ? null : words.theirs(meds),
           actions: [
-            if (canEdit && !isSimple && meds.meds.isNotEmpty)
+            if (canEdit && meds.meds.isNotEmpty)
               FbIconButton(FbIcons.plus, label: l10n.medsAdd, onPressed: add),
           ],
           bottom: canEdit && meds.meds.isEmpty
@@ -73,7 +72,7 @@ class MedsScreen extends ConsumerWidget {
             builder: (_) => _Content(
               person: person,
               meds: meds,
-              others: isMe && !isSimple ? all.others : const [],
+              others: isMe ? all.others : const [],
               isMe: isMe,
               canEdit: canEdit,
               family: family,

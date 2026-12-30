@@ -13,13 +13,18 @@ double bigLowerEdge(BuildContext context) =>
 /// it is for.
 class BigPage extends StatelessWidget {
   const BigPage({
-    required this.title,
     required this.child,
+    this.title,
+    this.end,
     this.actions = const [],
     super.key,
   });
 
-  final String title;
+  /// Null where the keyboard needs the room.
+  final String? title;
+
+  /// Opposite the way back.
+  final Widget? end;
 
   /// Takes the height that is left.
   final Widget child;
@@ -35,14 +40,15 @@ class BigPage extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: BigBack(),
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            children: [const BigBack(), ?end],
           ),
-          Padding(
-            padding: FbSpace.page.copyWith(top: FbSpace.x1, bottom: 11),
-            child: FbTitle(title),
-          ),
+          if (title case final title?)
+            Padding(
+              padding: FbSpace.page.copyWith(top: FbSpace.x1, bottom: 11),
+              child: FbTitle(title),
+            ),
           Expanded(
             child: Padding(
               padding: FbSpace.page.copyWith(
@@ -63,10 +69,31 @@ class BigBack extends StatelessWidget {
   const BigBack({super.key});
 
   @override
+  Widget build(BuildContext context) => BigLink(
+    icon: FbIcons.arrowLeft,
+    label: context.l10n.coreBack,
+    onTap: () => fbGoBack(context),
+  );
+}
+
+/// A word that can be tapped, with its sign.
+class BigLink extends StatelessWidget {
+  const BigLink({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    super.key,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
   Widget build(BuildContext context) => Semantics(
     button: true,
     child: FbTap(
-      onTap: () => fbGoBack(context),
+      onTap: onTap,
       borderRadius: FbRadius.buttonAll,
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 56),
@@ -76,11 +103,8 @@ class BigBack extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             spacing: FbSpace.x2,
             children: [
-              Icon(
-                FbIcons.arrowLeft,
-                size: 24 * math.min(context.textScale, 1.5),
-              ),
-              Text(context.l10n.coreBack, style: context.type.heading),
+              Icon(icon, size: 24 * math.min(context.textScale, 1.5)),
+              Text(label, style: context.type.heading),
             ],
           ),
         ),
@@ -96,7 +120,7 @@ class BigActions extends StatelessWidget {
   final List<Widget> actions;
 
   /// What they answer.
-  final Object about;
+  final Object? about;
 
   @override
   Widget build(BuildContext context) => BigSteady(

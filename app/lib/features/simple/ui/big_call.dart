@@ -42,8 +42,6 @@ class _PersonTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final t = context.type;
-    final c = context.colors;
     // A large name needs its room. The title says that this page is for calling.
     final hasSign = context.textScale <= 1.3;
     final where = _whereabouts(
@@ -58,49 +56,34 @@ class _PersonTile extends ConsumerWidget {
       showFbToast(context, l10n.simpleCallNotHere);
     }
 
-    return BigCard(
+    return BigFaceTile(
+      face: MemberAvatar(member, size: 64, showState: false),
+      name: member.name,
+      line: where == null && hasSign
+          ? null
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (where != null)
+                  FbWholeWords(
+                    child: Text(
+                      where,
+                      style: context.type.heading
+                          .copyWith(fontWeight: FontWeight.w400)
+                          .tinted(context.colors.inkSoft),
+                    ),
+                  ),
+                if (!hasSign)
+                  Semantics(
+                    label: l10n.simpleCall,
+                    child: const SizedBox.shrink(),
+                  ),
+              ],
+            ),
+      end: hasSign
+          ? Icon(FbIcons.phone, size: 28, semanticLabel: l10n.simpleCall)
+          : null,
       onTap: () => unawaited(call()),
-      child: Padding(
-        padding: const EdgeInsetsDirectional.only(
-          start: 20,
-          end: 22,
-          top: 12,
-          bottom: 12,
-        ),
-        child: Row(
-          spacing: 16,
-          children: [
-            ExcludeSemantics(
-              child: MemberAvatar(member, size: 64, showState: false),
-            ),
-            Expanded(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  FbWholeWords(child: Text(member.name, style: t.title)),
-                  if (where != null)
-                    FbWholeWords(
-                      child: Text(
-                        where,
-                        style: t.heading
-                            .copyWith(fontWeight: FontWeight.w400)
-                            .tinted(c.inkSoft),
-                      ),
-                    ),
-                  if (!hasSign)
-                    Semantics(
-                      label: l10n.simpleCall,
-                      child: const SizedBox.shrink(),
-                    ),
-                ],
-              ),
-            ),
-            if (hasSign)
-              Icon(FbIcons.phone, size: 28, semanticLabel: l10n.simpleCall),
-          ],
-        ),
-      ),
     );
   }
 }

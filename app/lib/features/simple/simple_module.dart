@@ -1,6 +1,7 @@
 import 'package:fambrella/features/simple/data/big_mode.dart';
 import 'package:fambrella/features/simple/simple_links.dart';
 import 'package:fambrella/features/simple/ui/big_call.dart';
+import 'package:fambrella/features/simple/ui/big_chat.dart';
 import 'package:fambrella/features/simple/ui/big_home.dart';
 import 'package:fambrella/features/simple/ui/big_meds.dart';
 import 'package:fambrella/features/simple/ui/big_switch.dart';
@@ -19,6 +20,18 @@ final simpleModule = FeatureModule(
         GoRoute(
           path: SimpleLinks.call.split('/').last,
           builder: (_, _) => const BigCall(),
+        ),
+        // Side by side, so that "Geri" always leads to the large tiles.
+        GoRoute(
+          path: SimpleLinks.chat().split('/').last,
+          builder: (_, _) => const BigChatFinder(),
+        ),
+        GoRoute(
+          path: SimpleLinks.chat(':id').split('/').skip(2).join('/'),
+          builder: (_, state) {
+            final id = state.pathParameters['id']!;
+            return BigChat(id, key: ValueKey(id));
+          },
         ),
         if (FbBuild.health)
           GoRoute(

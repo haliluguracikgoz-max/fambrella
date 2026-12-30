@@ -29,8 +29,6 @@ class FeatureModule {
     this.homeBanners,
     this.mapLayer,
     this.personSettings = const [],
-    this.simpleTiles = const [],
-    this.simplePrompt,
     this.strip,
     this.overlay,
     this.onStart,
@@ -78,12 +76,6 @@ class FeatureModule {
 
   /// Rows in the settings of a person.
   final List<PersonSetting> personSettings;
-
-  /// Large tiles for the big-button interface.
-  final List<SimpleTile> simpleTiles;
-
-  /// A question that takes the upper half of the big-button interface, or null.
-  final Widget? Function(BuildContext context, WidgetRef ref)? simplePrompt;
 
   /// Something that is going on and must not be forgotten, or null. Of all features only
   /// the most urgent strip is shown, also while nobody is signed in.
@@ -470,32 +462,6 @@ class PersonSetting {
 }
 
 enum PersonSettingGroup { profile, sharing, safety, health, role }
-
-/// A tile of the big-button interface, full width and at least 96 high.
-@immutable
-class SimpleTile {
-  const SimpleTile({
-    required this.order,
-    required this.icon,
-    required this.label,
-    required this.onPressed,
-    this.isEmergency = false,
-    this.detail,
-    this.isVisible,
-  });
-
-  final int order;
-  final IconData icon;
-  final FbText label;
-  final void Function(BuildContext context, WidgetRef ref) onPressed;
-
-  /// Red, and has to be held. Only for help.
-  final bool isEmergency;
-
-  /// A second line: "08:00, 1 tablet".
-  final String? Function(BuildContext context, WidgetRef ref)? detail;
-  final bool Function(WidgetRef ref)? isVisible;
-}
 
 /// All modules, set by the app.
 final featureModulesProvider = Provider<List<FeatureModule>>((ref) => const []);
