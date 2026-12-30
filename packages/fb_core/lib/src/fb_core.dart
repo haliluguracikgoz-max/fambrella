@@ -39,8 +39,7 @@ class FbCore {
 
   /// Whether the server has signed this phone out, for example because it was
   /// removed from the list of devices, and nobody has signed in since. Ask at
-  /// the start of the app; while it is open [SessionRevoked] says the
-  /// same.
+  /// the start of the app; while it is open, [SessionRevoked] says the same.
   Future<bool> signedOutElsewhere() async =>
       await _methods.invokeMethod<bool>('signedOutElsewhere') ?? false;
 

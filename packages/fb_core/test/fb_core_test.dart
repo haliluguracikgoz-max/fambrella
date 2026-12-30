@@ -106,6 +106,15 @@ void main() {
     ]);
   });
 
+  test('the app can ask whether the server signed this phone out', () async {
+    answer((_) => true);
+    expect(await FbCore.instance.signedOutElsewhere(), isTrue);
+    // An older native part has no answer. That must not send anybody to sign-in.
+    answer((_) => null);
+    expect(await FbCore.instance.signedOutElsewhere(), isFalse);
+    expect(calls.map((c) => c.method).toSet(), {'signedOutElsewhere'});
+  });
+
   test('events are read by kind and unknown ones are ignored', () {
     expect(
       FbCore.parseEvent({'kind': 'link', 'link': '/sos/1'}),

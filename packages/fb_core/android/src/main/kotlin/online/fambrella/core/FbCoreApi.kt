@@ -160,7 +160,8 @@ interface FbCoreApi {
 fun interface EnvelopeHandler {
     /**
      * Returns true when the person has been told. With false, or when it throws or needs longer than 10 seconds,
-     * the core shows the plain notification, so that a bug never swallows an emergency.
+     * the core shows the plain notification, so that a bug never swallows an emergency. For `siren.stop` and
+     * `sos.end` only take your card and your sound away and return false: what they have to say stands in `notify`.
      */
     suspend fun onEnvelope(envelope: Envelope): Boolean
 }
