@@ -33,6 +33,14 @@ void main() {
     tester,
     app,
   ) async {
+    app.server.answer(
+      'GET $familyPath',
+      familyJson(
+        change: {
+          'ayse': {'simpleMode': true},
+        },
+      ),
+    );
     await app.settings.set('user.simple', 'on');
     await app.open(tester, leadsTo: Links.simple);
     app.read(linkOpenerProvider).open('fambrella://member/zeynep');
