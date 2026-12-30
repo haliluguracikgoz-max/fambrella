@@ -37,7 +37,8 @@ class BigPeople extends ConsumerWidget {
   );
 }
 
-/// The face of a person, or the umbrella over all of them.
+/// The face of a person, pale while their Fambrella is off, or the umbrella over all of
+/// them.
 class TalkFace extends StatelessWidget {
   const TalkFace(this.talk, {this.size = 64, super.key});
 
@@ -56,11 +57,15 @@ class TalkFace extends StatelessWidget {
         ),
       );
     }
+    final partner = talk.partner;
     return FbAvatar(
       name: talk.title,
       colorIndex: talk.other?.colorIndex,
       photoUrl: talk.other?.photoUrl,
       size: size,
+      state: partner != null && partner.hearsNothing
+          ? partner.avatarState
+          : FbPersonState.ok,
     );
   }
 }
