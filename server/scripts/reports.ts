@@ -201,9 +201,9 @@ async function closeAccount(id: string, yes: boolean): Promise<void> {
       ...left.map(({ name, others, heir }) =>
         heir
           ? `The family ${name} goes to ${heir}, who is told so.`
-          : `The family ${name} is DELETED, because nobody else in it can own one. ${people(others)} read that no SOS arrives there any more.`,
+          : `The family ${name} is DELETED, because nobody else in it can own one. Who is left (${people(others)}) reads that no SOS arrives there any more.`,
       ),
-      `The family reads that ${about} has left, and neither why nor that it was us.`,
+      `A family that goes on reads that ${about} has left, and neither why nor that it was us.`,
       '',
       ...(await whoCouldBeInDanger(report)),
       '',
