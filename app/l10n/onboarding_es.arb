@@ -52,7 +52,7 @@
   "onboardingLocationSos": "¿Y en una emergencia?",
   "onboardingLocationSosAnswer": "Durante un SOS, toda tu familia ve dónde estás, y tus contactos de emergencia pueden recibir tu ubicación por SMS. En un trayecto la ven las personas que elijas y, si se acaba el tiempo de tu temporizador de seguridad, las personas a las que avisamos.",
   "onboardingLocationKept": "¿Cuánto tiempo se guarda?",
-  "onboardingLocationKeptAnswer": "Viaja cifrada a nuestro servidor y se borra después de 30 días. No la vendemos ni la usamos para publicidad.",
+  "onboardingLocationKeptAnswer": "Viaja cifrada a nuestro servidor y se borra después de 30 días. Tus ubicaciones durante un SOS y las horas a las que llegas a lugares como tu casa o la escuela, o sales de ellos, se guardan 90 días. No vendemos estos datos ni los usamos para publicidad.",
   "onboardingLocationStop": "Puedes detener esto cuando quieras en «Estado de la protección».",
   "onboardingLocationLast": "Último paso: en la página que se abre, elige {choice}. Así funciona también con el teléfono en el bolsillo.",
   "onboardingLocationOpen": "Abrir ajustes",

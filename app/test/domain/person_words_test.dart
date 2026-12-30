@@ -58,10 +58,13 @@ void main() {
       'battery': null,
       'ringer': null,
     };
-    expect(words(off), ('Zeynep', 'Fambrella telefonunda kapalı', '2 gündür'));
+    final (title, what, since) = words(off);
+    expect(title, 'Zeynep');
+    expect(what, 'Fambrella telefonunda kapalı');
+    expect(since, '2 gündür');
     // An emergency comes first.
-    final (_, what, _) = words({...off, 'state': 'sos'});
-    expect(what, 'Acil durum');
+    final (_, urgent, _) = words({...off, 'state': 'sos'});
+    expect(urgent, 'Acil durum');
   });
 
   test('a silent phone says when it was seen instead', () {

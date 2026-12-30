@@ -52,7 +52,7 @@
   "onboardingLocationSos": "Acil durumda?",
   "onboardingLocationSosAnswer": "SOS sırasında tüm ailen yerini görür, sessiz SOS’ta yalnızca seçtiklerin; acil durum kişilerine SMS ile gidebilir. Yolculukta seçtiğin kişiler, güvenlik sayacın dolarsa haber verdiğimiz kişiler görür.",
   "onboardingLocationKept": "Ne kadar saklanır?",
-  "onboardingLocationKeptAnswer": "Şifreli olarak sunucumuza gider ve 30 gün sonra silinir. Satmayız, reklam için kullanmayız.",
+  "onboardingLocationKeptAnswer": "Şifreli olarak sunucumuza gider ve 30 gün sonra silinir. SOS sırasındaki konumların ile ev, okul gibi yerlere varış ve ayrılış saatlerin 90 gün durur. Satmayız, reklam için kullanmayız.",
   "onboardingLocationStop": "İstediğin zaman Koruma durumu sayfasından durdurabilirsin.",
   "onboardingLocationLast": "Son adım: Açılan sayfada {choice} seçeneğini işaretle. Böylece telefon cebindeyken de çalışır.",
   "onboardingLocationOpen": "Ayarı aç",

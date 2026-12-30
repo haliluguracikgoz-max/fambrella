@@ -160,7 +160,7 @@ class _CloseContactsRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final people = [
       for (final id in member.closeContactIds)
-        if (family.member(id) case final person? when person.isActive) person,
+        if (family.member(id)?.isActive ?? false) family.member(id)!,
     ];
     return FbRow(
       icon: FbIcons.usersThree,

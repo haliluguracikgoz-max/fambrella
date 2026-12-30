@@ -129,8 +129,7 @@ class _ContactRow extends StatelessWidget {
           leading: FbAvatar(name: contact.name, colorIndex: null),
           title: contact.name,
           subtitle: [
-            if (contact.relation case final relation? when relation.isNotEmpty)
-              relation,
+            if (contact.relation?.isNotEmpty ?? false) contact.relation!,
             context.format.isolate('${PhoneNumber.parse(contact.phone)}'),
           ].join(' · '),
           onTap: onTap,

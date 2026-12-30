@@ -42,6 +42,7 @@
   "familyInviteAgain": "Yeni davet hazırla",
   "familyInviteGone": "Bu davet artık yok",
   "familyQr": "Telefon kamerasıyla okutulan davet kodu",
+  "familyCodeSpoken": "Kod: {code}",
   "familySend": "Daveti gönder",
   "familyShareText": "Seni Fambrella’da {family} ailesine çağırıyorum:\n{url}\n\nKod: {code}\n48 saat geçerli.",
   "familyDetails": "Bilgileri",

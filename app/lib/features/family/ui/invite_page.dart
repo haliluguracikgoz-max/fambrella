@@ -35,19 +35,11 @@ class _InvitePageState extends ConsumerState<InvitePage> with FbSending {
   DateTime _freshSince = clock.now();
 
   /// Whoever comes with an invitation without a name is somebody who was not here.
-  late final Set<String> _before;
+  Set<String>? _before;
   bool _isGuardian = false;
 
   /// Pressed again after a lost answer it is the same invitation.
   String _nextId = const Uuid().v4();
-
-  @override
-  void initState() {
-    super.initState();
-    _before = {
-      ...?ref.read(familyNowProvider)?.active.map((member) => member.id),
-    };
-  }
 
   Future<void> _renew(Member member) async {
     final isPrepared = await send(() async {
@@ -68,6 +60,9 @@ class _InvitePageState extends ConsumerState<InvitePage> with FbSending {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final family = ref.watch(familyNowProvider);
+    if (family != null) {
+      _before ??= {for (final member in family.active) member.id};
+    }
     final list = ref.watch(invitesProvider);
     final answer = list.valueOrNull;
     final member = family?.member(widget.id);
@@ -81,7 +76,7 @@ class _InvitePageState extends ConsumerState<InvitePage> with FbSending {
     final invite = isNewer ? listed : _fresh ?? listed;
     final newcomer = invite == null && member == null
         ? family?.active.firstWhereOrNull(
-            (member) => !_before.contains(member.id),
+            (member) => !_before!.contains(member.id),
           )
         : null;
     if (member?.isActive ?? false) return _Joined(member!);
@@ -210,7 +205,7 @@ class _InvitePageState extends ConsumerState<InvitePage> with FbSending {
           final isGone = member == null
               ? await withdrawInvite(context, ref, invite!)
               : await removeMember(context, ref, member);
-          if (!isGone || !mounted) return;
+          if (!isGone || !context.mounted) return;
           ref.read(stageProvider) == AppStage.setup
               ? context.go(Links.start)
               : fbGoBack(context);
@@ -274,7 +269,7 @@ class _Ways extends StatelessWidget {
             ),
           ),
           Semantics(
-            label: '${l10n.coreCodeField}: ${invite.code.split('').join(' ')}',
+            label: l10n.familyCodeSpoken(code: invite.code.split('').join(' ')),
             excludeSemantics: true,
             child: FittedBox(
               fit: BoxFit.scaleDown,

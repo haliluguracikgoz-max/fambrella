@@ -55,7 +55,7 @@
   "onboardingLocationSos": "In an emergency?",
   "onboardingLocationSosAnswer": "During an SOS your whole family sees where you are, during a silent SOS only the people you choose for it, and your emergency contacts may get it by text message. On a trip the people you choose see it, and when your safety timer runs out, the people we alert.",
   "onboardingLocationKept": "How long is it kept?",
-  "onboardingLocationKeptAnswer": "It travels encrypted to our server and is deleted after 30 days. We don’t sell it or use it for ads.",
+  "onboardingLocationKeptAnswer": "It travels encrypted to our server and is deleted after 30 days. Positions during an SOS, and the times you came to or left places like home or school, stay for 90 days. We don’t sell any of it or use it for ads.",
   "onboardingLocationStop": "You can stop this at any time under Protection status.",
   "onboardingLocationLast": "One last step: on the next page choose {choice}, so it also works while the phone is in your pocket.",
   "onboardingLocationOpen": "Open settings",

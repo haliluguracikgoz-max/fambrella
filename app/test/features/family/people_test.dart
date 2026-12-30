@@ -15,9 +15,9 @@ void main() {
     await tester.settle();
   }
 
-  List<(String, String?)> rows(WidgetTester tester) => [
+  List<(String, String)> rows(WidgetTester tester) => [
     for (final row in tester.widgetList<FbRow>(find.byType(FbRow)))
-      (row.title, row.subtitle),
+      (plain(row.title), plain(row.subtitle ?? '')),
   ];
 
   testApp('I come first, and whoever is invited says for how long', (

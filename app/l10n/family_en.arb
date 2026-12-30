@@ -57,6 +57,11 @@
   "familyInviteAgain": "Prepare a new invitation",
   "familyInviteGone": "This invitation is no longer there",
   "familyQr": "Invite code to scan with a phone camera",
+  "familyCodeSpoken": "Code: {code}",
+  "@familyCodeSpoken": {
+    "description": "Read out by a screen reader, letter by letter: \"K 7 M 4 X P\".",
+    "placeholders": { "code": { "type": "String" } }
+  },
   "familySend": "Send the invitation",
   "familyShareText": "Join our family “{family}” on Fambrella:\n{url}\n\nCode: {code}\nValid for 48 hours.",
   "@familyShareText": {

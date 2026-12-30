@@ -26,7 +26,7 @@ String? personLine(L10n l10n, Member member) {
       l10n.coreInvited
     else if (member.role != Role.adult)
       member.role.text(l10n),
-    if (member.relation case final relation? when relation.isNotEmpty) relation,
+    if (member.relation?.isNotEmpty ?? false) member.relation!,
   ];
   return words.isEmpty ? null : words.join(' · ');
 }

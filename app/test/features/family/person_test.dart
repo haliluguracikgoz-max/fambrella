@@ -299,6 +299,7 @@ void main() {
         }
         await finger.up();
         await tester.pumpAndSettle();
+        await tester.settle();
       }
 
       await drag('Selma', -200);
