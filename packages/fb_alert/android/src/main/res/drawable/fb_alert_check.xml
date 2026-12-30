@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Phosphor Icons (MIT, see app/assets/fonts/LICENSE-Phosphor.txt): a tick. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M21.54 7.29 9.54 19.29Q9.42 19.38 9.29 19.44Q9.16 19.5 9 19.5Q8.84 19.5 8.71 19.44Q8.58 19.38 8.46 19.29L3.21 14.04Q3.12 13.92 3.06 13.79Q3 13.66 3 13.5Q3 13.2 3.22 12.97Q3.45 12.75 3.75 12.75Q3.91 12.75 4.04 12.81Q4.17 12.87 4.29 12.96L9 17.7L20.46 6.21Q20.58 6.12 20.71 6.06Q20.84 6 21 6Q21.3 6 21.53 6.22Q21.75 6.45 21.75 6.75Q21.75 6.91 21.69 7.04Q21.63 7.17 21.54 7.29Z" />
+</vector>
