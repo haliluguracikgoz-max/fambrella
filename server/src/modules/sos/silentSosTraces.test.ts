@@ -4,6 +4,7 @@ import type { App } from '../../core/http.ts';
 import { localDay, plus } from '../../core/time.ts';
 import type { Json } from '../../testing/client.ts';
 import { createKit, type Kit, type TestMember } from '../../testing/kit.ts';
+import { openWith, say } from '../chat/testing.ts';
 import { FAR, fix, HOME, north, stories } from './testing.ts';
 
 /**
@@ -31,8 +32,14 @@ function readable(app: App): string[] {
 
 type People = Record<'kemal' | 'ayse' | 'zeynep' | 'can', TestMember>;
 
-/** What Kemal can find out at this moment, by where he looks. */
-async function everything(kit: Kit, people: People, sosId: string): Promise<Record<string, Json>> {
+/** What comes in the same moment has no order. */
+function atOnce(events: Json[]): Json[] {
+  const key = ({ at, ...event }: Json) => `${at} ${JSON.stringify(event).replaceAll(/[0-9a-f-]{36}/g, '')}`;
+  return events.toSorted((a, b) => (key(a) < key(b) ? -1 : 1));
+}
+
+/** What Kemal can find out at this moment, by where he looks. `ids` are those he can put into an address. */
+async function everything(kit: Kit, people: People, ids: string[]): Promise<Record<string, Json>> {
   const { kemal, zeynep } = people;
   const now = kit.clock.now();
   const query = {
@@ -45,20 +52,21 @@ async function everything(kit: Kit, people: People, sosId: string): Promise<Reco
   };
   const seen: Record<string, Json> = {
     phone: kemal.phone.received.map(({ type, priority, notify, data }) => ({ type, priority, notify, data })),
-    app: kit.events(kemal).map(({ type, at, data }) => ({ type, at, data })),
+    app: atOnce(kit.events(kemal).map(({ type, at, data }) => ({ type, at, data }))),
     mails: kit.mails(kemal.email).map(({ subject, text }) => ({ subject, text })),
   };
   for (const path of readable(kit.app)) {
-    const url = path.replace(':fid', kemal.familyId).replace(':mid', zeynep.id).replaceAll(/:\w+/g, sosId);
     const headers = path.startsWith('/v1/device')
       ? { authorization: `Device ${kemal.user.tokens.deviceToken}` }
       : await kemal.user.bearer();
-    for (const asked of [{}, query]) {
-      const answer = await kit.app.inject({ method: 'GET', url, headers, query: asked });
-      seen[`${path} ${Object.keys(asked).length > 0 ? 'about Zeynep' : ''}`] = [
-        answer.statusCode,
-        answer.body,
-      ];
+    const about = path.replace(':fid', kemal.familyId).replace(':mid', zeynep.id);
+    for (const [number, id] of (/:\w+/.test(about) ? ids : ['']).entries()) {
+      const url = about.replaceAll(/:\w+/g, id);
+      for (const asked of [{}, query]) {
+        const answer = await kit.app.inject({ method: 'GET', url, headers, query: asked });
+        const where = [path, id && `with id ${number}`, Object.keys(asked).length > 0 && 'about Zeynep'];
+        seen[where.filter(Boolean).join(' ')] = [answer.statusCode, answer.body];
+      }
     }
   }
   await kit.settle();
@@ -101,14 +109,18 @@ async function live(kit: Kit, isSilent: boolean): Promise<Moment[]> {
   await addPlaces(kemal);
   for (const member of [kemal, zeynep, can]) await member.phone.at(HOME);
   await ayse.phone.at(FAR);
+  await zeynep.phone.beat();
   await zeynep.put(`/members/${zeynep.id}/silent-sos`, { to: [ayse.id], contacts: 'all' });
+  const together = kemal.familyId;
+  const alone = await openWith(kemal, zeynep);
+  await say(kemal, alone, 'Akşam geç kalma');
   await kit.clock.advance('1m');
   kit.clear();
 
   const sosId = randomUUID();
   const moments: Moment[] = [];
   const look = async (what: string) => {
-    moments.push({ what, seen: plain(await everything(kit, people, sosId), people) });
+    moments.push({ what, seen: plain(await everything(kit, people, [sosId, together, alone]), people) });
   };
   /** Only in the world in which her phone is really there. */
   const inSilence = async (what: () => PromiseLike<unknown>) => {
@@ -129,7 +141,19 @@ async function live(kit: Kit, isSilent: boolean): Promise<Moment[]> {
   await attempt('/checkins', { id: randomUUID(), memberIds: [zeynep.id], note: 'Neredesin?' });
   await attempt(`/sos/${sosId}/respond`, { state: 'seen' });
   await attempt(`/sos/${sosId}/end`, { reason: 'helped' });
+  const written = [await say(kemal, alone, 'Neredesin?'), await say(kemal, together, 'Zeynep nerede?')];
   await look('after he has tried to reach her');
+  const reads = async () => {
+    await zeynep.post(`/conversations/${alone}/read`, { messageId: written[0]?.id });
+    await zeynep.post(`/conversations/${together}/read`, { messageId: written[1]?.id });
+  };
+  await inSilence(async () => {
+    await reads();
+    for (const conversationId of [alone, together]) {
+      await zeynep.screen.say({ type: 'typing', conversationId });
+    }
+  });
+  await look('after she has read it');
 
   await kit.clock.advance('8s');
   await inSilence(() => zeynep.phone.at(north(300)));
@@ -148,13 +172,20 @@ async function live(kit: Kit, isSilent: boolean): Promise<Moment[]> {
   }
   await attempt('/sirens', { id: randomUUID(), memberIds: [zeynep.id], message: null });
   await look('after he has tried once more');
+  // Longer than a siren waits for a phone that comes back, see "a siren from before the end".
+  await kit.clock.advance('11m');
 
   // What the phone says first when it is back is what it had said last to those who know.
   await inSilence(() => zeynep.phone.beat());
-  if (isSilent) await end(zeynep, sosId);
-  else await zeynep.phone.online();
+  if (isSilent) {
+    await end(zeynep, sosId);
+  } else {
+    // She has the talk open, and the app is back a moment before the rest of the phone.
+    await reads();
+    await zeynep.phone.online();
+  }
   await zeynep.phone.beat();
-  await zeynep.phone.at(north(metres));
+  await zeynep.phone.at(north(metres + 100));
   await look('it is over');
   await kit.clock.advance('1h');
   await look('an hour later');
@@ -173,9 +204,10 @@ test('for Kemal her phone has lost its connection, and nothing else', async () =
   // The net is only as good as what it looks at.
   expect(Object.keys(silent[0]?.seen)).toEqual(
     expect.arrayContaining([
-      '/v1/families/:fid/locations ',
-      '/v1/families/:fid/sos/:id ',
-      '/v1/device/config ',
+      '/v1/families/:fid/locations',
+      '/v1/families/:fid/sos/:id with id 0',
+      '/v1/families/:fid/conversations/:id/messages with id 1',
+      '/v1/device/config',
     ]),
   );
 }, 120_000);

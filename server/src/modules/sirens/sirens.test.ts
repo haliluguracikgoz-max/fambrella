@@ -12,7 +12,7 @@ import { createKit, type TestMember, type TestUser } from '../../testing/kit.ts'
 import { stories } from '../sos/testing.ts';
 
 const kit = await createKit();
-const { from, help, listed, received } = stories(kit);
+const { end, from, help, listed, received } = stories(kit);
 const FAMILY = { ayse: 'owner', mehmet: 'adult', zeynep: 'child', can: 'child', nermin: 'elder' } as const;
 
 const ring = (who: TestMember, others: TestMember[], more: Json = {}): Promise<Json> =>
@@ -414,9 +414,24 @@ describe('somebody cannot be rung at all', () => {
   });
 });
 
+test('a siren from before the end of a silent SOS never rings: she may be ending it where she hides', async () => {
+  const { ayse, mehmet, zeynep } = await kit.family({ members: FAMILY });
+  await zeynep.put(`/members/${zeynep.id}/silent-sos`, { to: [mehmet.id], contacts: 'all' });
+  const { id } = await help(zeynep, { kind: 'silent' });
+  await ring(ayse, [zeynep]);
+  await kit.clock.advance('1m');
+  await end(zeynep, id);
+  await kit.clock.advance('9m');
+  expect(sirensOn(zeynep)).toEqual([]);
+  // From now on her phone rings like any other.
+  await ring(ayse, [zeynep]);
+  expect(sirensOn(zeynep)).toHaveLength(1);
+});
+
 test('the file with all data holds what I sounded and what rang here, not what was refused', async () => {
   const { ayse, zeynep, can } = await kit.family({ members: FAMILY });
   await ring(ayse, [zeynep]);
+  await kit.clock.advance('1s');
   await ring(zeynep, [can], { message: 'Aşağı gel' });
   const [hers, his] = [await kit.ctx.privacy.export(zeynep.userId), await kit.ctx.privacy.export(can.userId)];
   expect(hers.sirens).toMatchObject([

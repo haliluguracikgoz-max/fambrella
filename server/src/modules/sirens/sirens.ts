@@ -299,9 +299,19 @@ export async function ringAgain(ctx: Ctx, sirenId: string, round: 2 | 3): Promis
     // The later siren of the same person rings for both.
     if (newer.some(({ memberId }) => memberId === other.id)) continue;
     if (seen.get(other.id)?.state === 'paused' || (await ctx.emergencies.refusal(from, other))) continue;
+    if (await hasHidden(ctx, from, other, siren.at)) continue;
     toRing.push(other);
   }
   await ring(ctx, siren, from, toRing, round);
+}
+
+/**
+ * Whether this person was in a silent SOS that left the sender out. Such a siren never rings later, although one for a
+ * phone that comes back does: they may say that it is over in the place where they are hiding.
+ */
+async function hasHidden(ctx: Ctx, from: Member, { userId }: Member, since: Date): Promise<boolean> {
+  const silences = await ctx.emergencies.silences(userId);
+  return silences.some(({ until, knowers }) => (until === null || until > since) && !knowers.has(from.id));
 }
 
 /** Nobody has answered for ten minutes. */
