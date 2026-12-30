@@ -151,10 +151,11 @@ class ListRow extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SizedBox(
-            height: FbSize.hairline,
-            child: hasLine ? const FbHairline(indent: words) : null,
-          ),
+          if (!isSunk)
+            SizedBox(
+              height: FbSize.hairline,
+              child: hasLine ? const FbHairline(indent: words) : null,
+            ),
           if (open == null)
             Semantics(
               checked: isDone,

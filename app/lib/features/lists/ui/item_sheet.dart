@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fambrella/features/lists/data/family_list.dart';
+import 'package:fambrella/features/lists/ui/chip_line.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 
@@ -69,13 +70,13 @@ class _ItemSheetState extends State<ItemSheet> {
         ),
       ],
       children: [
-        Padding(
-          padding: FbSpace.page,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 20,
-            children: [
-              FbTextField(
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 20,
+          children: [
+            Padding(
+              padding: FbSpace.page,
+              child: FbTextField(
                 controller: _text,
                 label: l10n.listsWhat,
                 keyboardType: TextInputType.text,
@@ -85,8 +86,11 @@ class _ItemSheetState extends State<ItemSheet> {
                 maxLength: 200,
                 onChanged: (text) => _draft.text = text,
               ),
-              if (widget.kind == ListKind.shopping)
-                FbTextField(
+            ),
+            if (widget.kind == ListKind.shopping)
+              Padding(
+                padding: FbSpace.page,
+                child: FbTextField(
                   controller: _amount,
                   label: l10n.listsHowMuch,
                   textInputAction: TextInputAction.done,
@@ -94,22 +98,22 @@ class _ItemSheetState extends State<ItemSheet> {
                   maxLength: 40,
                   onChanged: (amount) => _draft.amount = westernDigits(amount),
                 ),
-              _Question(
-                l10n.listsWho,
-                PeopleChips(
-                  selected: _draft.assigneeId,
-                  onSelected: (id) => setState(() => _draft.assigneeId = id),
-                ),
               ),
-              _Question(
-                l10n.listsWhen,
-                DayChips(
-                  selected: _draft.due,
-                  onSelected: (day) => setState(() => _draft.due = day),
-                ),
+            _Question(
+              l10n.listsWho,
+              PeopleChips(
+                selected: _draft.assigneeId,
+                onSelected: (id) => setState(() => _draft.assigneeId = id),
               ),
-            ],
-          ),
+            ),
+            _Question(
+              l10n.listsWhen,
+              DayChips(
+                selected: _draft.due,
+                onSelected: (day) => setState(() => _draft.due = day),
+              ),
+            ),
+          ],
         ),
       ],
     );
@@ -126,11 +130,14 @@ class _Question extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Semantics(
-        header: true,
-        child: Text(
-          question,
-          style: context.type.caption.tinted(context.colors.inkSoft),
+      Padding(
+        padding: FbSpace.page,
+        child: Semantics(
+          header: true,
+          child: Text(
+            question,
+            style: context.type.caption.tinted(context.colors.inkSoft),
+          ),
         ),
       ),
       const SizedBox(height: 2),
@@ -139,7 +146,8 @@ class _Question extends StatelessWidget {
   );
 }
 
-/// Everybody in the family, and "it does not matter who".
+/// Everybody in the family, and "it does not matter who". A large family stands in one
+/// line, so that the next question stays in sight.
 class PeopleChips extends ConsumerWidget {
   const PeopleChips({
     required this.selected,
@@ -151,21 +159,31 @@ class PeopleChips extends ConsumerWidget {
   final ValueChanged<String?> onSelected;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => FbChips(
-    children: [
-      for (final member in ref.watch(familyNowProvider)?.active ?? <Member>[])
+  Widget build(BuildContext context, WidgetRef ref) {
+    final members = ref.watch(familyNowProvider)?.active ?? const <Member>[];
+    final people = [
+      for (final member in members)
         PersonChip(
           member,
           selected: member.id == selected,
           onTap: () => onSelected(member.id),
         ),
-      FbChip(
-        label: context.l10n.listsAnyone,
-        selected: selected == null,
-        onTap: () => onSelected(null),
-      ),
-    ],
-  );
+    ];
+    final anyone = FbChip(
+      label: context.l10n.listsAnyone,
+      selected: selected == null,
+      onTap: () => onSelected(null),
+    );
+    return members.length > 6
+        ? ChipLine(
+            chosen: 1 + members.indexWhere((member) => member.id == selected),
+            children: [anyone, ...people],
+          )
+        : Padding(
+            padding: FbSpace.page,
+            child: FbChips(children: [...people, anyone]),
+          );
+  }
 }
 
 class PersonChip extends StatelessWidget {
@@ -197,20 +215,23 @@ class DayChips extends ConsumerWidget {
   final ValueChanged<DateTime?> onSelected;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => FbChips(
-    children: [
-      ...dayChips(
-        context,
-        today: ref.watch(dayProvider),
-        selected: selected,
-        onSelected: onSelected,
-      ),
-      FbChip(
-        label: context.l10n.listsSomeTime,
-        selected: selected == null,
-        onTap: () => onSelected(null),
-      ),
-    ],
+  Widget build(BuildContext context, WidgetRef ref) => Padding(
+    padding: FbSpace.page,
+    child: FbChips(
+      children: [
+        ...dayChips(
+          context,
+          today: ref.watch(dayProvider),
+          selected: selected,
+          onSelected: onSelected,
+        ),
+        FbChip(
+          label: context.l10n.listsSomeTime,
+          selected: selected == null,
+          onTap: () => onSelected(null),
+        ),
+      ],
+    ),
   );
 }
 

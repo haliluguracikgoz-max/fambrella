@@ -88,26 +88,26 @@ FamilyList _withItem(FamilyList list, String id, Json body) {
   );
 }
 
-/// Lives as long as the app: something can still be taken back when its page is closed.
-final listWriterProvider = Provider<ListWriter>((ref) {
-  final writer = ListWriter(ref);
-  ref.onDispose(writer.dispose);
-  return writer;
+/// What the server did not take, for example because the list is deleted. It will not be
+/// taken later either, so it does not have to wait any more.
+final listRefusalsProvider = StreamProvider<ApiError>((ref) {
+  final outbox = ref.watch(outboxProvider.notifier);
+  return outbox.results
+      .where((result) => result.item.queue == listsQueue && !result.sent)
+      .map((result) {
+        unawaited(outbox.discard(result.item.id));
+        return result.error!;
+      });
 });
+
+final listWriterProvider = Provider(ListWriter.new);
 
 /// Every change of a list. All of them go through the outbox, so they work without
 /// internet, and each one says when it was made.
 class ListWriter {
-  ListWriter(this._ref) {
-    _results = _ref.read(outboxProvider).results.listen(_onResult);
-  }
+  const ListWriter(this._ref);
 
   final Ref _ref;
-  late final StreamSubscription<OutboxResult> _results;
-  final _refused = StreamController<ApiError>.broadcast();
-
-  /// The server did not take something, for example because the list is deleted.
-  Stream<ApiError> get refused => _refused.stream;
 
   /// Returns the id of the new list.
   Future<String> create(ListKind kind, String title) async {
@@ -254,17 +254,4 @@ class ListWriter {
   );
 
   static DateTime _latest(DateTime a, DateTime b) => a.isAfter(b) ? a : b;
-
-  void _onResult(OutboxResult result) {
-    final error = result.error;
-    if (result.item.queue != listsQueue || error == null) return;
-    // It will not be taken later either, so it does not have to wait there.
-    unawaited(_ref.read(outboxProvider).discard(result.item.id));
-    _refused.add(error);
-  }
-
-  void dispose() {
-    _results.cancel();
-    _refused.close();
-  }
 }

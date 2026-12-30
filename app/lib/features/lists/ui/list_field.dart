@@ -1,9 +1,10 @@
-import 'dart:async';
 import 'dart:convert';
 
 import 'package:fambrella/features/lists/data/amounts.dart';
 import 'package:fambrella/features/lists/data/family_list.dart';
 import 'package:fambrella/features/lists/data/lists_providers.dart';
+import 'package:fambrella/features/lists/ui/chip_line.dart';
+import 'package:fambrella/features/lists/ui/edge_to_edge.dart';
 import 'package:fambrella/features/lists/ui/item_sheet.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
@@ -109,48 +110,49 @@ class _ListFieldState extends ConsumerState<ListField> {
   @override
   Widget build(BuildContext context) {
     final chips = widget.list.isShopping ? _offers() : _details();
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (chips.isNotEmpty)
+    final submit = context.l10n.coreAdd;
+    return EdgeToEdge(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (chips.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: ChipLine(children: chips),
+            ),
           Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              // The line runs to the edges of the screen.
-              clipBehavior: Clip.none,
-              child: Row(spacing: 8, children: chips),
+            padding: FbSpace.page,
+            child: FbTextField(
+              controller: _text,
+              focusNode: _focus,
+              hint: submit,
+              spokenLabel: submit,
+              keyboardType: TextInputType.text,
+              textInputAction: TextInputAction.next,
+              minLines: 1,
+              maxLines: 4,
+              inputFormatters: [
+                TextInputFormatter.withFunction(
+                  (before, now) =>
+                      now.text.length <= _longest || now.text.contains('\n')
+                      ? now
+                      : before,
+                ),
+              ],
+              onChanged: _onChanged,
+              onSubmitted: (_) => _submit(),
+              trailing: _text.text.trim().isEmpty
+                  ? null
+                  : FbIconButton(
+                      FbIcons.plus,
+                      label: submit,
+                      onPressed: _submit,
+                    ),
             ),
           ),
-        FbTextField(
-          controller: _text,
-          focusNode: _focus,
-          hint: context.l10n.coreAdd,
-          spokenLabel: context.l10n.coreAdd,
-          keyboardType: TextInputType.text,
-          textInputAction: TextInputAction.next,
-          minLines: 1,
-          maxLines: 4,
-          inputFormatters: [
-            TextInputFormatter.withFunction(
-              (before, now) =>
-                  now.text.length <= _longest || now.text.contains('\n')
-                  ? now
-                  : before,
-            ),
-          ],
-          onChanged: _onChanged,
-          onSubmitted: (_) => _submit(),
-          trailing: _text.text.trim().isEmpty
-              ? null
-              : FbIconButton(
-                  FbIcons.plus,
-                  label: context.l10n.coreAdd,
-                  onPressed: _submit,
-                ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 

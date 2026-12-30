@@ -18,7 +18,7 @@
   "listsNoneBody": "Groceries, pharmacy, moving house: one of you writes it down, everyone sees it.",
   "listsNeedTitle": "What do we need?",
   "listsTodoTitle": "What needs doing?",
-  "listsEverybodySees": "The whole family sees what you write here.",
+  "listsEverybodySees": "The whole family sees this list.",
   "listsFirstItems": "Bread|Milk|Eggs|Cheese",
   "@listsFirstItems": {
     "description": "Four everyday things to buy, offered to a family that has not written anything yet. Separated by |."

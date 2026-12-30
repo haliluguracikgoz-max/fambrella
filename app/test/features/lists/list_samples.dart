@@ -1,14 +1,35 @@
+import 'package:collection/collection.dart';
+import 'package:fambrella/features/lists/ui/list_row.dart';
+import 'package:flutter/widgets.dart';
+
 import '../../support/app.dart';
+
+/// The line of an item, wherever it stands.
+Finder findLine(String itemId) => find.descendant(
+  of: find.byKey(ValueKey(itemId)),
+  matching: find.byType(ListRow),
+);
 
 /// The lists of the family in `test/support/family.dart`, with a server that takes
 /// changes like the real one.
 class FakeLists {
   FakeLists(this.app, this.lists) {
     app.server
-      ..on('GET $familyPath/lists', (_) => listToJson(lists))
-      ..answer(
+      ..on(
+        'GET $familyPath/lists',
+        (_) => listToJson([
+          for (final list in lists)
+            {
+              ...list,
+              'items': itemsOf(
+                list.str('id'),
+              ).sortedBy<num>((item) => item['position'] as num),
+            },
+        ]),
+      )
+      ..on(
         'GET $familyPath/lists/suggestions',
-        listToJson([
+        (_) => listToJson([
           for (final text in usual) {'text': text},
         ]),
       )
@@ -141,7 +162,7 @@ Json itemJson(
 FakeLists teachLists(TestApp app, {List<Json>? lists}) {
   final isEnglish = app.look.language == FbLanguage.en;
   String t(String tr, String en) => isEnglish ? en : tr;
-  var place = 0.0;
+  var place = 0;
   Json item(
     String text, {
     String? amount,
@@ -151,7 +172,7 @@ FakeLists teachLists(TestApp app, {List<Json>? lists}) {
   }) => itemJson(
     'item-${++place}',
     text,
-    position: place,
+    position: place.toDouble(),
     amount: amount,
     who: who,
     inDays: inDays,

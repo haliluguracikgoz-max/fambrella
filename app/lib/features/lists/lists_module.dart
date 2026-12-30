@@ -1,3 +1,4 @@
+import 'package:fambrella/features/lists/data/list_writes.dart';
 import 'package:fambrella/features/lists/lists_today.dart';
 import 'package:fambrella/features/lists/ui/list_screen.dart';
 import 'package:fambrella/features/lists/ui/lists_screen.dart';
@@ -23,4 +24,12 @@ final listsModule = FeatureModule(
     ),
   ],
   today: const TodaySource(items: listsToday),
+  // A change can be refused long after its page was closed.
+  overlay: (context, ref) {
+    ref.listen(listRefusalsProvider, (_, refusal) {
+      final error = refusal.valueOrNull;
+      if (error != null) showFbToast(context, error.text(context.l10n));
+    });
+    return null;
+  },
 );

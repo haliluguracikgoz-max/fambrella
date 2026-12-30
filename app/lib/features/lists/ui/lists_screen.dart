@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:collection/collection.dart';
 import 'package:fambrella/features/lists/data/family_list.dart';
 import 'package:fambrella/features/lists/data/list_writes.dart';
 import 'package:fambrella/features/lists/data/lists_providers.dart';
@@ -55,17 +56,23 @@ class _ListEntry extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final open = list.open;
+    final open = list.isShopping
+        ? list.open
+        // What has to be done next says most.
+        : list.open.sortedBy((item) => item.due ?? DateTime(9999));
     return FbRow(
       icon: list.isShopping ? FbIcons.basket : FbIcons.listChecks,
       title: list.title,
-      // As many as fit on two short lines.
       subtitle: open.isEmpty
           ? list.isShopping
                 ? l10n.listsNothingNeeded
                 : l10n.listsNothingToDo
-          : open.take(4).map((item) => item.text).join(', '),
+          : open
+                .take(list.isShopping ? 3 : 1)
+                .map((item) => item.text)
+                .join(', '),
       value: open.isEmpty ? null : context.format.number(open.length),
+      chevron: false,
       onTap: () => context.push(Links.list(list.id)),
     );
   }

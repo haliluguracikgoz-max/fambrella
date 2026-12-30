@@ -29,7 +29,6 @@ class ListScreen extends ConsumerStatefulWidget {
 class _ListScreenState extends ConsumerState<ListScreen> {
   final _rows = GlobalKey<GlidingRowsState>();
   late final ListWriter _writer = ref.read(listWriterProvider);
-  late final StreamSubscription<ApiError> _refused;
 
   /// What this person has just ticked or brought back, as it was before. It keeps its
   /// place for a moment, so that nothing moves away under a finger.
@@ -41,16 +40,7 @@ class _ListScreenState extends ConsumerState<ListScreen> {
   Timer? _lighting;
 
   @override
-  void initState() {
-    super.initState();
-    _refused = _writer.refused.listen((error) {
-      if (mounted) showFbToast(context, error.text(context.l10n));
-    });
-  }
-
-  @override
   void dispose() {
-    _refused.cancel();
     _settling?.cancel();
     _lighting?.cancel();
     super.dispose();
@@ -98,12 +88,12 @@ class _ListScreenState extends ConsumerState<ListScreen> {
     _rows.currentState?.reveal(ids.last);
     final fresh = [...ids.where((id) => !open.contains(id))];
     if (fresh.isEmpty) _light(ids.last);
-    if (fresh.length > 1)
-      _offerUndo(context.l10n.listsAdded(n: fresh.length), () async {
-        for (final item in _list?.items ?? <ListItem>[]) {
-          if (fresh.contains(item.id)) await _writer.remove(widget.id, item);
-        }
-      });
+    if (fresh.length < 2) return;
+    _offerUndo(context.l10n.listsAdded(n: fresh.length), () async {
+      for (final item in _list?.items ?? <ListItem>[]) {
+        if (fresh.contains(item.id)) await _writer.remove(widget.id, item);
+      }
+    });
   }
 
   void _light(String id) {
@@ -331,7 +321,11 @@ class _ListScreenState extends ConsumerState<ListScreen> {
           child: Align(
             alignment: AlignmentDirectional.centerStart,
             child: Padding(
-              padding: const EdgeInsetsDirectional.only(start: 44, top: 4),
+              // Its words stand below the others.
+              padding: const EdgeInsetsDirectional.only(
+                start: ListRow.words - 14,
+                top: 4,
+              ),
               child: FbButton.quiet(
                 list.isShopping ? l10n.listsEmptyBasket : l10n.listsClearDone,
                 dense: true,
