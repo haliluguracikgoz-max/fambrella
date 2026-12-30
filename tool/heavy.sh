@@ -22,5 +22,13 @@ while [ -z "$held" ]; do
     sleep 3; waited=$((waited+3))
   fi
 done
+# Low memory slows everybody down, so wait a little for others to finish, but never for ever.
+case "$slot" in gradle|emulator) need=2500;; flutter) need=900;; *) need=600;; esac
+free_mb() { awk '/^MemFree/ {print int($2 / 1024); found = 1} END {if (!found) print 999999}' /proc/meminfo 2>/dev/null || echo 999999; }
+waited=0
+while [ "$(free_mb)" -lt "$need" ] && [ "$waited" -lt 240 ]; do
+  [ $((waited % 60)) -eq 0 ] && echo "[heavy] waiting for memory: $(free_mb) MB free, $need MB wanted" >&2
+  sleep 5; waited=$((waited+5))
+done
 "$@"; code=$?
 exit $code
