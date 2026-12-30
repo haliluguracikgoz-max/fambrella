@@ -18,7 +18,7 @@
   "timersMore": "15 دقيقة إضافية",
   "timersTimeIsUp": "انتهى الوقت",
   "timersUntilTold": "{n, plural, zero{ثم نخبر {names}} one{ثم نخبر {names}} two{ثم نخبر {names}} few{ثم نخبر {names}} many{ثم نخبر {names}} other{ثم نخبر {names}}}",
-  "timersOkWaits": "لم تُرسل «أنا بخير» بعد",
+  "timersOkWaits": "ما زالت «أنا بخير» بانتظار الإرسال",
   "timersStopped": "توقّف المؤقّت",
   "timersWeTold": "انتهى الوقت، ونخبرهم الآن",
   "timersSayOk": "كلمة «أنا بخير» تصل إليهم جميعًا",
@@ -34,5 +34,5 @@
   "timersCall": "اتصال",
   "timersShowOnMap": "عرض على الخريطة",
   "timersIsOk": "{name} بخير",
-  "timersQuote": "«{note}»"
+  "timersQuote": "«\u2068{note}\u2069»"
 }

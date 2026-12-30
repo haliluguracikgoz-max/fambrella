@@ -2,7 +2,7 @@
   "@@locale": "ar",
   "protectionTitle": "حالة الحماية",
   "protectionMissing": "{n, plural, zero{كل الإعدادات سليمة} one{إعداد واحد ناقص} two{إعدادان ناقصان} few{{n} إعدادات ناقصة} many{{n} إعدادًا ناقصًا} other{{n} إعداد ناقص}}",
-  "protectionMissingMeans": "إلى أن يكتمل ذلك، قد يتعذّر على عائلتك الوصول إليك أحيانًا",
+  "protectionMissingMeans": "إلى أن يكتمل ذلك، قد لا تصل إليك عائلتك دائمًا",
   "protectionReady": "هاتفك جاهز",
   "protectionReadyMeans": "تستطيع عائلتك الوصول إليك في أي وقت",
   "protectionNoLink": "هاتفك غير متصل الآن",
@@ -38,7 +38,7 @@
   "protectionAlways": "بلا انقطاع",
   "protectionDay": "{n, plural, zero{مرة} one{مرة واحدة} two{مرتين} few{{n} مرات} many{{n} مرة} other{{n} مرة}}، {duration}",
   "protectionOf": "{n, plural, zero{{name}: كل الإعدادات سليمة} one{{name}: إعداد واحد ناقص} two{{name}: إعدادان ناقصان} few{{name}: {n} إعدادات ناقصة} many{{name}: {n} إعدادًا ناقصًا} other{{name}: {n} إعداد ناقص}}",
-  "protectionOfMeans": "إلى أن يكتمل ذلك، قد يتعذّر الوصول إلى هذا الهاتف أحيانًا",
+  "protectionOfMeans": "إلى أن يكتمل ذلك، قد لا يستجيب هذا الهاتف دائمًا",
   "protectionOfReady": "يمكن الوصول إلى {name}",
   "protectionOfNoLink": "{name}: الهاتف لا يستجيب",
   "protectionOfLastSeen": "آخر إشارة: {ago}",
@@ -52,7 +52,7 @@
   "protectionMuteBecause": "الهاتف في وضع كتم الصوت التام",
   "protectionFixMute": "إلغاء كتم الصوت التام",
   "protectionConnecting": "جارٍ الاتصال بالخادم",
-  "protectionLastDays": "الاتصال بالعائلة في الأيام الأخيرة",
+  "protectionLastDays": "حالة الاتصال في الأيام الأخيرة",
   "protectionOfAppOff": "{name}: Fambrella متوقف على الهاتف",
   "protectionOfAppOffMeans": "لا يصل الموقع، ولا يصل سؤال «كيف حالك؟» إلى الهاتف، ولن يلاحظ أحد إذا غابت الحركة"
 }
