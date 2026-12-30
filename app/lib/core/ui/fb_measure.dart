@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:collection/collection.dart';
 import 'package:fambrella/core/theme/fb_theme.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 /// How wide [words] are on one line, in the text size of the phone unless [scaler] says
@@ -71,4 +72,41 @@ List<String> namesThatFit(
       else
         name,
   ];
+}
+
+/// Says how high its child is, after the frame in which that changed.
+class FbMeasured extends SingleChildRenderObjectWidget {
+  const FbMeasured({
+    required this.onHeight,
+    required Widget super.child,
+    super.key,
+  });
+
+  final ValueChanged<double> onHeight;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderMeasured(onHeight);
+
+  @override
+  void updateRenderObject(BuildContext context, RenderObject renderObject) =>
+      (renderObject as _RenderMeasured).onHeight = onHeight;
+}
+
+class _RenderMeasured extends RenderProxyBox {
+  _RenderMeasured(this.onHeight);
+
+  ValueChanged<double> onHeight;
+  double? _told;
+
+  @override
+  void performLayout() {
+    super.performLayout();
+    final height = size.height;
+    if (height == _told) return;
+    _told = height;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (attached) onHeight(height);
+    });
+  }
 }

@@ -542,7 +542,7 @@ describe('it is over', () => {
     kit.clear();
     await zeynep.post(`/sos/${id}/end`, { reason: 'mistake' });
     expect(kit.pushes(ayse)).toMatchObject([
-      { title: 'Yanlış alarm', body: 'Zeynep SOS düğmesine yanlışlıkla bastığını bildirdi.' },
+      { title: 'Yanlış alarm', body: 'Zeynep SOS butonuna yanlışlıkla bastığını bildirdi.' },
     ]);
   });
 

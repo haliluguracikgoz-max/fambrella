@@ -475,7 +475,7 @@ class _Caption extends StatelessWidget {
   );
 }
 
-/// "3 iş bitti". A tap shows them, another one puts them away again.
+/// "3 görev bitti". A tap shows them, another one puts them away again.
 class _DoneLine extends StatelessWidget {
   const _DoneLine(
     this.text, {

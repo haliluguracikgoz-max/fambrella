@@ -106,7 +106,7 @@ void main() {
             data: {'listId': 'l', 'itemId': text, 'text': text},
           ),
       ]),
-      ['e, d, c, … | 5 iş yapıldı'],
+      ['e, d, c, … | 5 görev yapıldı'],
     );
   });
 
