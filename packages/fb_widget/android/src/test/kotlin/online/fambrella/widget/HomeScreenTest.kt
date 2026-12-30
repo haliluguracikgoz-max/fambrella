@@ -35,6 +35,7 @@ import online.fambrella.core.QueueResult
 import online.fambrella.core.SosKind
 import online.fambrella.core.SosStage
 import online.fambrella.widget.Samples.question
+import online.fambrella.widget.Samples.sos
 import org.junit.After
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -93,6 +94,15 @@ internal class HomeScreenTest {
 
     /** What was drawn since the last time. */
     private fun drawn(): List<Int> = launcher.drawn.toList().also { launcher.drawn.clear() }
+
+    /** What opens when everything is tapped that opens something. */
+    private fun opens(id: Int): List<String> {
+        fun View.all(): List<View> = listOf(this) + ((this as? ViewGroup)?.let { g -> (0 until g.childCount).flatMap { g.getChildAt(it).all() } }.orEmpty())
+        return launcher.getViewFor(id).all().filter { it.hasOnClickListeners() }.mapNotNull {
+            it.performClick()
+            shadowOf(context).nextStartedActivity?.run { dataString ?: action }
+        }
+    }
 
     /** What somebody hears who cannot see it. */
     private fun said(id: Int): List<String> {
@@ -212,6 +222,34 @@ internal class HomeScreenTest {
     }
 
     @Test
+    fun `a running SOS leads to the page above the lock screen, and one from another device into the app`() = test {
+        home()
+        assertEquals(listOf(HOLD), opens(SOS))
+        alert.runs(SosKind.Sos)
+        settle()
+        assertEquals(listOf(HOLD), opens(SOS))
+        assertEquals(HOLD, opens(FAMILY).last())
+        alert.isOver()
+        core.config.value = Samples.config(Samples.mehmet) { sos(Samples.ayse, 2) }
+        settle()
+        assertEquals(listOf("fambrella://sos/s-m-ayse?family=f-1"), opens(SOS))
+        assertEquals("fambrella://sos/s-m-ayse?family=f-1", opens(FAMILY).last())
+    }
+
+    @Test
+    fun `whoever is in two families lands in the one that the widget shows`() = test {
+        home()
+        assertEquals(
+            listOf("fambrella://home?family=f-1", "fambrella://member/m-mehmet?family=f-1", "fambrella://member/m-zeynep?family=f-1", HOLD),
+            opens(FAMILY),
+        )
+        core.signOut()
+        settle()
+        assertEquals("fambrella://home", opens(FAMILY).first())
+        assertEquals(listOf("fambrella://home"), opens(OK))
+    }
+
+    @Test
     fun `with nobody signed in there is the emergency number, and nothing is left of the family`() = test {
         val home = home()
         core.signOut()
@@ -317,5 +355,6 @@ internal class HomeScreenTest {
         const val FAMILY = 1
         const val OK = 2
         const val SOS = 3
+        const val HOLD = "online.fambrella.action.SOS"
     }
 }
