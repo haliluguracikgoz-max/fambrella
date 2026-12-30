@@ -115,6 +115,11 @@ class FbFormat {
         ).dateSymbols.NARROWWEEKDAYS[time.toLocal().weekday % 7]
       : DateFormat.E(_locale).format(time.toLocal());
 
+  /// Today, yesterday, tomorrow, otherwise only "Saturday": for the days around now.
+  String weekday(DateTime time) => sentence(
+    _namedDay(time) ?? DateFormat.EEEE(_locale).format(time.toLocal()),
+  );
+
   /// "yesterday 14:30", "Dec 12, 14:30", and only the clock for today.
   String moment(DateTime time) {
     if (_daysFromToday(time) == 0) return clock(time);

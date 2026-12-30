@@ -24,6 +24,17 @@ void main() {
     );
   });
 
+  test('a day of this week goes by its name', () {
+    withClock(Clock.fixed(DateTime(2026, 12, 30, 9, 41)), () {
+      List<String> week(FbLanguage language) => [
+        for (final day in [30, 29, 28, 24])
+          FbFormat(language).weekday(DateTime(2026, 12, day)),
+      ];
+      expect(week(FbLanguage.tr), ['Bugün', 'Dün', 'Pazartesi', 'Perşembe']);
+      expect(week(FbLanguage.es), ['Hoy', 'Ayer', 'Lunes', 'Jueves']);
+    });
+  });
+
   test('around New Year nobody says the year of next week', () {
     withClock(Clock.fixed(DateTime(2026, 12, 30, 9, 41)), () {
       final format = FbFormat(FbLanguage.tr);

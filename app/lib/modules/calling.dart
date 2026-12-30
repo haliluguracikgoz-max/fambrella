@@ -13,6 +13,28 @@ void callEmergency(WidgetRef ref) =>
 void callPhone(BuildContext context, String phone) =>
     unawaited(_open(context, Uri(scheme: 'tel', path: phone)));
 
+bool canCall(Member? member) => (member?.phone ?? '').isNotEmpty;
+
+/// "Ara" at the end of a row about [member], who [canCall]. Of its own, so that a screen
+/// reader does not take the whole line for the button.
+class CallButton extends StatelessWidget {
+  const CallButton(this.member, {super.key});
+
+  final Member member;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    container: true,
+    child: FbIconButton(
+      FbIcons.phone,
+      label: context.l10n.checkinsCallPerson(
+        name: context.format.isolate(member.name),
+      ),
+      onPressed: () => callPhone(context, member.phone!),
+    ),
+  );
+}
+
 /// Opens the app for text messages with [text] in it.
 void writeText(BuildContext context, String phone, String? text) => unawaited(
   _open(
