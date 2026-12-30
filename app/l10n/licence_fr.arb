@@ -7,7 +7,7 @@
   "licenceTrialOver": "Votre essai gratuit a pris fin le {date}.",
   "licenceYearOver": "Votre abonnement a pris fin le {date}.",
   "licenceNeeded": "Il faut un abonnement annuel pour le réactiver.",
-  "licenceStopped": "Position, « Ça va ? », messages et rappels sont arrêtés",
+  "licenceStopped": "Position, « Ça va ? », messages et rappels sont arrêtés",
   "licenceSosWorks": "Le SOS fonctionne toujours. Vous recevez aussi les SOS et les sirènes de votre famille",
   "licenceSosClosed": "Le SOS ne fonctionne pas. En cas d’urgence, appelez le {number}",
   "licenceYearly": "Abonnement annuel",
