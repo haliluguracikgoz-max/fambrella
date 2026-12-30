@@ -21,10 +21,7 @@ void main() {
     expect(TrackingState.fromJson({'mode': 'new'}).mode, TrackingMode.off);
     expect(
       TrackingState.fromJson({'mode': 'paused', 'reason': 'locationOff'}),
-      const TrackingState(
-        TrackingMode.paused,
-        reason: PauseReason.locationOff,
-      ),
+      const TrackingState(TrackingMode.paused, reason: PauseReason.locationOff),
     );
   });
 
