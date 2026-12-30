@@ -71,7 +71,10 @@ internal class Tray<N : Any>(private val android: Android<N>, private val scope:
     fun put(tag: String, choose: (List<Item<N>>) -> N): Unit = lock.withLock {
         val all = all(active().orEmpty())
         val notification = choose(all)
-        Bundles.surplus(all.filter { it.tag != tag }).forEach(::takeNow)
+        // Android needs a while to hand out the whole list, so it is asked once for each notification and not more often.
+        for (old in Bundles.surplus(all.filter { it.tag != tag })) {
+            hideWithHeading(old, all.first { it.tag == old }.place.group)?.let(::settleSoon)
+        }
         val place = android.place(notification)
         val heading = all.firstOrNull { it.tag == place.group }
         show(tag, notification)
@@ -88,12 +91,16 @@ internal class Tray<N : Any>(private val android: Android<N>, private val scope:
     }
 
     private fun takeNow(tag: String) {
-        val group = all(active().orEmpty()).firstOrNull { it.tag == tag }?.place?.group
-        hide(tag)
-        hide(Bundles.alone(tag))
-        if (group == null || group !in Bundles.shared) return
+        val group = hideWithHeading(tag, all(active().orEmpty()).firstOrNull { it.tag == tag }?.place?.group) ?: return
         settle(group)
         settleSoon(group)
+    }
+
+    /** Returns the [group] when others share its heading, which still has to be looked after. */
+    private fun hideWithHeading(tag: String, group: String?): String? {
+        hide(tag)
+        hide(Bundles.alone(tag))
+        return group?.takeIf { it in Bundles.shared }
     }
 
     /** Looks after the headings that were left behind by the process before this one. */
