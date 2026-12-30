@@ -37,6 +37,10 @@
     "description": "Below the button for handing over, for somebody who is about to delete their account"
   },
   "familyWhoTitle": "Who are you inviting?",
+  "familyWhoPays": "Everyone has their own account, and each one is paid for once a year. The first 7 days are free.",
+  "@familyWhoPays": {
+    "description": "Below \"Who are you inviting?\". It is true for everybody: adults have a yearly subscription, somebody aged 13–17 buys single years. So do not say subscription here."
+  },
   "familyWhoHint": "Their name, if you like",
   "familyRoleMeans": "{role, select, elder{Admins help with the safety settings} child{Sets the safety settings together with the admins} caregiver{Looks after medicines, locations start switched off} helper{Helps the family, locations start switched off} other{Decides about everything of their own}}",
   "@familyRoleMeans": {

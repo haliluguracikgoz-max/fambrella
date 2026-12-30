@@ -65,6 +65,26 @@ void main() {
   );
 
   // Inviting.
+  shotScreen(
+    'family',
+    'people app off',
+    Links.family,
+    looks: few,
+    prepare: (app) => app.server.answer(
+      'GET $familyPath',
+      familyJson(change: {'kemal': appOffJson()}),
+    ),
+  );
+  if (FbBuild.billing) {
+    shotScreen(
+      'family',
+      'people closed',
+      Links.family,
+      looks: const [Look.tr],
+      prepare: closeApp,
+      act: more,
+    );
+  }
   shotScreen('family', 'invite who', Links.inviteSomebody);
   shotScreen(
     'family',

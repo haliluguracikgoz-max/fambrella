@@ -18,7 +18,7 @@
   "onboardingCodeBody": "Six characters, written in the invitation.",
   "onboardingCodeQr": "If you have a QR code, point your phone’s camera at it and the invitation opens by itself.",
   "onboardingCodeGone": "This invitation is no longer valid. Ask for a new one.",
-  "onboardingGoneBody": "An invitation is for one person and lasts 48 hours. Ask whoever invited you for a new one.",
+  "onboardingGoneBody": "An invitation is for one person and lasts 48 hours. Ask for a new one.",
   "onboardingAccept": "Accept",
   "onboardingDecline": "I don’t want to join",
   "onboardingAlreadyIn": "You are already in this family",
@@ -80,6 +80,11 @@
   "onboardingWorksAlarms": "SOS and siren work on this phone.",
   "onboardingWorksLocation": "You can send an SOS from this phone, and your location works too.",
   "onboardingWorksSos": "You can send an SOS from this phone at any time.",
+  "onboardingTrial": "Free until {date}. No card is needed.",
+  "@onboardingTrial": {
+    "description": "On the last page of the first minutes. The date is the last of the seven free days: \"January 5\".",
+    "placeholders": { "date": { "type": "String" } }
+  },
   "onboardingEnter": "Go to my family",
   "onboardingAllow": "Allow",
   "onboardingLacksNotifications": "Notifications",

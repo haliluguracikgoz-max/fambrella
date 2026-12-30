@@ -217,7 +217,9 @@ class _FbUmbrellaState extends State<FbUmbrella>
   /// With this much of it the faces still hang below the clock.
   double _leastEdge(BuildContext context, TextScaler names) {
     final clock = MediaQuery.paddingOf(context).top;
-    if (widget.places.every((place) => place == null)) return clock + 144;
+    if (widget.places.every((place) => place == null)) {
+      return clock + (context.textScale > 1.5 ? 104 : 144);
+    }
     final name = names.scale(20);
     return clock + 4 + widget.face + _Person.gap + name + _Places.gap + 24;
   }

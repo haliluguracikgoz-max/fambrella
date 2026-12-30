@@ -72,6 +72,10 @@ void main() {
 
     expect(app.path, '/start/protected');
     expect(find.text(app.l10n.onboardingWorksAll), findsOne);
+    expect(
+      find.text('Ücretsiz, son gün 5 Ocak. Kart gerekmez.'),
+      FbBuild.billing ? findsOne : findsNothing,
+    );
     await app.press(tester, app.l10n.onboardingEnter);
     expect(app.path, Links.home);
     expect(app.read(stageProvider), AppStage.ready);
@@ -85,7 +89,15 @@ void main() {
     await tester.pumpAndSettle();
     // The welcome page says who is calling, and nothing has to be typed later.
     expect(find.text('Ayşe seni çağırıyor'), findsOne);
-    expect(find.text('Bizimkiler ailesine, aile büyüğü olarak'), findsOne);
+    expect(
+      find.textContaining('Bizimkiler ailesine, aile büyüğü olarak'),
+      findsOne,
+    );
+    expect(
+      find.textContaining(app.l10n.authTrial),
+      FbBuild.billing ? findsOne : findsNothing,
+      reason: 'before anything is typed',
+    );
 
     await app.signIn(tester, 'nermin@example.com');
     expect(app.path, '/start/name');

@@ -125,7 +125,6 @@ class _AppOff extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final words = ref.watch(wordsProvider);
     // It counts for everybody or for nobody, so the own licence knows it.
     final hasAlarms = ref.watch(licenceProvider)?.hasAlarms ?? true;
     return Padding(
@@ -135,7 +134,7 @@ class _AppOff extends ConsumerWidget {
         children: [
           FbLiveBuilder(
             builder: (context) => Text(
-              words(member, context.format).status(l10n),
+              PersonWords.of(member, context.format).status(l10n),
               style: context.type.body,
             ),
           ),

@@ -15,8 +15,9 @@ Future<void> showFamilyMenu(
 ) {
   final l10n = context.l10n;
   final isOwner = family.me.role == Role.owner;
+  final isClosed = ref.read(isClosedProvider);
   return showActions(context, title: family.name, [
-    if (family.canManage)
+    if (family.canManage && !isClosed)
       (
         icon: FbIcons.pencilSimple,
         title: l10n.familyRename,
@@ -31,18 +32,20 @@ Future<void> showFamilyMenu(
         isRed: false,
         act: () => context.push<bool>(Links.handover(family.id), extra: true),
       ),
-    (
-      icon: FbIcons.signIn,
-      title: l10n.familyJoinOther,
-      isRed: false,
-      act: () => context.push(Links.joinFamily),
-    ),
-    (
-      icon: FbIcons.plus,
-      title: l10n.familyNewOne,
-      isRed: false,
-      act: () => context.push(Links.newFamily),
-    ),
+    if (!isClosed) ...[
+      (
+        icon: FbIcons.signIn,
+        title: l10n.familyJoinOther,
+        isRed: false,
+        act: () => context.push(Links.joinFamily),
+      ),
+      (
+        icon: FbIcons.plus,
+        title: l10n.familyNewOne,
+        isRed: false,
+        act: () => context.push(Links.newFamily),
+      ),
+    ],
     if (isOwner)
       (
         icon: FbIcons.trash,

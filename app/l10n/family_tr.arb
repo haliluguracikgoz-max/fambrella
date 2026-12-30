@@ -28,6 +28,7 @@
   "familyHandedOver": "Ailenin yeni kurucusu: {name}",
   "familyDeleteToo": "Aileyi de sil",
   "familyWhoTitle": "Kimi çağırıyorsun?",
+  "familyWhoPays": "Herkesin kendi hesabı olur, her hesap için yılda bir ödeme yapılır. İlk 7 gün ücretsiz.",
   "familyWhoHint": "Adı, istersen",
   "familyRoleMeans": "{role, select, elder{Güvenlik ayarlarında yöneticiler yardım eder} child{Güvenlik ayarlarını yöneticilerle birlikte yapar} caregiver{İlaçlara bakar, konumlar kapalı başlar} helper{Aileye yardım eder, konumlar kapalı başlar} other{Kendi ayarlarına kendisi karar verir}}",
   "familyGuardian": "Annesi, babası veya vasisiyim.",

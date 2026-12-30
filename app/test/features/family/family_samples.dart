@@ -29,6 +29,21 @@ Json appOffJson({String state = 'paused'}) => {
   },
 };
 
+/// Neither the trial nor the subscription of [me] lasts any longer.
+void closeApp(TestApp app, {String me = 'ayse'}) {
+  final ended = licenceJson(
+    state: 'ended',
+    until: timeToJson(shotTime.subtract(const Duration(days: 1))),
+  );
+  app.server
+    ..answer('GET /me', {
+      'user': userJson(id: me),
+      'memberships': [membershipJson(me: me)],
+      'licence': ended,
+    })
+    ..answer('GET /me/licence', ended);
+}
+
 const invitesPath = '$familyPath/invites';
 
 /// The member that [invitedJson] makes for Selin.

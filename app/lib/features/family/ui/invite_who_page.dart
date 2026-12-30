@@ -59,6 +59,8 @@ class _InviteWhoPageState extends ConsumerState<InviteWhoPage> with FbSending {
       },
       child: FbPage(
         title: l10n.familyWhoTitle,
+        // Said once, and before anybody is invited.
+        subtitle: FbBuild.billing ? l10n.familyWhoPays : null,
         // Right after the family was made there is nothing behind this page.
         hasBack: !isNew,
         bottom: Column(

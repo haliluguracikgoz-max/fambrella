@@ -39,6 +39,59 @@ void main() {
     ]);
   });
 
+  testApp('an app that is off is said in the list as well', (
+    tester,
+    app,
+  ) async {
+    app.server.answer(
+      'GET $familyPath',
+      familyJson(change: {'kemal': appOffJson()}),
+    );
+    await app.open(tester, path: Links.family);
+    await tester.settle();
+    expect(rows(tester).last, (
+      'Kemal',
+      'Fambrella telefonunda kapalı, 2 gündür',
+    ));
+  });
+
+  if (FbBuild.billing) {
+    testApp('whose own app is closed can leave, and nothing else', (
+      tester,
+      app,
+    ) async {
+      inviteSelin(app, me: 'mehmet');
+      closeApp(app, me: 'mehmet');
+      await app.open(tester, path: Links.family);
+      await tester.settle();
+      expect(app.path, Links.family);
+      expect(find.text(app.l10n.familyInvite), findsNothing);
+      for (final row in tester.widgetList<FbRow>(find.byType(FbRow))) {
+        expect(row.onTap, isNull, reason: row.title);
+      }
+
+      await more(tester, app);
+      expect(find.text(app.l10n.familyRename), findsNothing);
+      expect(find.text(app.l10n.familyJoinOther), findsNothing);
+      expect(find.text(app.l10n.familyNewOne), findsNothing);
+      await press(tester, app.l10n.familyLeave);
+      expect(find.text(app.l10n.familyLeaveBody), findsOneWidget);
+    });
+
+    testApp('and a founder can still hand over and delete', (
+      tester,
+      app,
+    ) async {
+      closeApp(app);
+      await app.open(tester, path: Links.family);
+      await tester.settle();
+      await more(tester, app);
+      expect(find.text(app.l10n.familyDelete), findsOneWidget);
+      await press(tester, app.l10n.familyHandOver);
+      expect(app.path, Links.handover(familyId));
+    });
+  }
+
   testApp('an invitation without a name has a row of its own', (
     tester,
     app,

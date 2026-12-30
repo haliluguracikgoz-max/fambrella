@@ -16,7 +16,9 @@ class PeoplePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final family = ref.watch(familyNowProvider);
-    final canInvite = family?.canManage ?? false;
+    // Whoever's app is closed may leave, hand over and delete. Everything else waits.
+    final isClosed = ref.watch(isClosedProvider);
+    final canInvite = !isClosed && (family?.canManage ?? false);
     final invites = canInvite
         ? ref.watch(invitesProvider).valueOrNull?.value
         : null;
@@ -59,15 +61,19 @@ class PeoplePage extends ConsumerWidget {
               ])
                 if (member.isActive)
                   FbRow(
-                    leading: MemberAvatar(member, showState: false),
+                    leading: MemberAvatar(member, showState: member.isAppOff),
                     title: member.name,
                     subtitle: family.isMe(member)
                         ? l10n.familyYou(role: member.role.key)
+                        : member.isAppOff
+                        ? PersonWords.of(member, context.format).status(l10n)
                         : member.role == Role.adult
                         ? null
                         : member.role.text(l10n),
-                    onTap: () =>
-                        unawaited(context.push(Links.person(member.id))),
+                    onTap: isClosed
+                        ? null
+                        : () =>
+                              unawaited(context.push(Links.person(member.id))),
                   )
                 else
                   FbRow(
