@@ -107,6 +107,41 @@ void main() {
   );
   shotScreen(
     'licence',
+    'paid-late',
+    Links.licence,
+    looks: const [Look.tr],
+    prepare: store(),
+    act: (tester, app) async {
+      await subscribe(tester, app);
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pump(const Duration(seconds: 6));
+      await tester.settle();
+      await tester.pump(const Duration(minutes: 1));
+    },
+  );
+  shotScreen(
+    'licence',
+    'failed',
+    Links.licence,
+    looks: const [Look.tr, Look.trDark, Look.trHuge, Look.deLarge, Look.ar],
+    prepare: store((shop) => shop.bought = Checkout.failed),
+    act: subscribe,
+  );
+  shotScreen(
+    'licence',
+    'simple-failed',
+    Links.licence,
+    me: 'nermin',
+    looks: const [Look.tr],
+    prepare: (app) {
+      setLicence(app, endedJson, me: 'nermin');
+      useBigButtons(app);
+      FakeShop(app).bought = Checkout.failed;
+    },
+    act: subscribe,
+  );
+  shotScreen(
+    'licence',
     'simple-pending',
     Links.licence,
     me: 'nermin',

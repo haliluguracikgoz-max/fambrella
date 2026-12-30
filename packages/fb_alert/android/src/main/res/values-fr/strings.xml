@@ -85,6 +85,10 @@
     <string name="fb_alert_signed_out">Connectez-vous d’abord</string>
     <string name="fb_alert_nobody_told">Personne n’a été prévenu</string>
     <string name="fb_alert_nobody_told_line">Aucun compte n’est connecté sur ce téléphone</string>
+    <string name="fb_alert_off_title">Fambrella est désactivé sur ce téléphone</string>
+    <string name="fb_alert_off_line">Le SOS ne fonctionne pas. En cas d’urgence, appelez le %1$s</string>
+    <string name="fb_alert_off_again">Réactiver</string>
+    <string name="fb_alert_off_word">Désactivé</string>
 
     <!-- What a face says, for screen readers -->
     <string name="fb_alert_state_sending">Envoi en cours</string>

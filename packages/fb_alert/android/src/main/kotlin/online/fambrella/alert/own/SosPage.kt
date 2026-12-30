@@ -77,6 +77,9 @@ internal data class SosPage(
 
         /** Opens the finished message in the SMS app. */
         data class Text(val key: String) : Does
+
+        /** Opens the page of the app that says how it goes on. */
+        data object Licence : Does
         data object Close : Does
     }
 }
@@ -169,6 +172,15 @@ internal class SosPages(context: Context) {
     fun nobody(emergency: String) = SosPage(
         s(R.string.fb_alert_nobody_told), s(R.string.fb_alert_nobody_told_line), Disc.Number(emergency),
         buttons = listOf(Button(s(R.string.fb_alert_close), Style.Outline, Does.Close)),
+    )
+
+    /** Fambrella is off on this phone, so an SOS would reach nobody. */
+    fun off(emergency: String) = SosPage(
+        s(R.string.fb_alert_off_title), s(R.string.fb_alert_off_line, emergency), Disc.Number(emergency),
+        buttons = listOf(
+            Button(s(R.string.fb_alert_off_again), Style.Outline, Does.Licence),
+            Button(s(R.string.fb_alert_close), Style.Outline, Does.Close),
+        ),
     )
 
     /** Who knows by now. */
