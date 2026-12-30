@@ -6,7 +6,7 @@ One Node process with Fastify 5, zod 4 and Drizzle on PostgreSQL. Node runs the 
 bash ../tool/heavy.sh node npm ci
 npm run dev                                        # local PostgreSQL, tables, http://localhost:8787
 bash ../tool/heavy.sh node npm test                # or: npx vitest run src/modules/mood
-bash ../tool/heavy.sh node npm run check           # types, lint, formatting, tests: before every commit
+bash ../tool/check.sh server                       # types, lint, formatting, all tests on GitHub: before every merge
 npm run format                                     # repairs what can be repaired
 ```
 

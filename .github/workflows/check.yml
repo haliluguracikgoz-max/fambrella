@@ -77,7 +77,7 @@ jobs:
         working-directory: app
       - name: Format
         if: success() || failure()
-        run: dart format --output=none --set-exit-if-changed lib test tool
+        run: git ls-files '*.dart' | xargs dart format --output=none --set-exit-if-changed
         working-directory: app
       - name: Tests
         if: success() || failure()
