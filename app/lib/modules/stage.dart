@@ -11,6 +11,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 enum AppStage {
   signedOut,
 
+  /// The server wants a new code from the person of this phone. Nothing is forgotten,
+  /// and SOS works all the while.
+  signInAgain,
+
   /// Signed in, but we do not know the families yet.
   opening,
   noFamily,
@@ -25,8 +29,10 @@ enum AppStage {
 
 final stageProvider = Provider<AppStage>((ref) {
   final session = ref.watch(sessionProvider);
-  if (session is! SignedIn) return AppStage.signedOut;
-  final memberships = session.memberships;
+  if (session is SignedOut) {
+    return session.before == null ? AppStage.signedOut : AppStage.signInAgain;
+  }
+  final memberships = (session as SignedIn).memberships;
   if (memberships == null) return AppStage.opening;
   if (memberships.isEmpty) return AppStage.noFamily;
   if (!ref.watch(setupDoneProvider)) return AppStage.setup;
@@ -55,6 +61,9 @@ class SetupDone extends Notifier<bool> {
 /// Where somebody has to go instead of [path], or null when [path] is fine.
 String? gate(AppStage stage, String path) {
   bool under(String root) => path == root || path.startsWith('$root/');
+  // An SOS works as long as the native side knows this phone, also when the sign-in has
+  // ended or the app has not finished opening.
+  if (under(Links.emergency) || under('/sos')) return null;
   final isInvite = under('/i');
   final isEntry =
       under(Links.welcome) ||
@@ -65,6 +74,8 @@ String? gate(AppStage stage, String path) {
     case AppStage.signedOut:
       final fits = under(Links.welcome) || under(Links.signIn) || isInvite;
       return fits ? null : Links.welcome;
+    case AppStage.signInAgain:
+      return under(Links.signIn) || isInvite ? null : Links.signIn;
     case AppStage.opening:
       return path == Links.opening ? null : Links.opening;
     case AppStage.noFamily:
@@ -75,14 +86,11 @@ String? gate(AppStage stage, String path) {
       final fits =
           under(Links.start) ||
           under(Links.settings) ||
-          under('/sos') ||
           under('/checkins') ||
           under('/timers');
       return fits ? null : Links.start;
     case AppStage.simple:
-      // There are no tabs, but the page for emergencies is always there.
-      final isTab = Links.isTab(path) && path != Links.emergency;
-      return isEntry || isTab ? Links.simple : null;
+      return isEntry || Links.isTab(path) ? Links.simple : null;
     case AppStage.ready:
       return isEntry || path == Links.simple ? Links.home : null;
   }
