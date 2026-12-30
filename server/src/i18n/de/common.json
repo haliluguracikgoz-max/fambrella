@@ -1,11 +1,11 @@
 {
-  "buttonExpired": "Diese Taste ist abgelaufen. Öffne die App, um weiterzumachen.",
+  "buttonExpired": "Dafür ist es jetzt zu spät. Öffne die App und mach dort weiter.",
   "fileTooLarge": "Diese Datei ist zu groß. Wähle eine kleinere.",
   "fileNotSupported": "Diese Art von Datei können wir nicht öffnen.",
-  "nobodyChosen": "Wähle mindestens eine Person oder einen Kontakt aus. Sonst erreicht ein stilles SOS niemanden.",
-  "consentNeeded": "Dafür brauchen wir zuerst deine Einwilligung.",
+  "nobodyChosen": "Wähle mindestens eine Person oder einen Kontakt. Sonst erreicht ein stilles SOS niemanden.",
+  "consentNeeded": "Dafür brauchen wir zuerst deine Zustimmung.",
   "suspended": "Nach einer Meldung haben wir dein Konto eingeschränkt: keine Nachrichten, Fragen, Sirenen oder Einladungen. SOS und dein ganzer Schutz funktionieren weiter. Wenn das ein Irrtum ist, schreib an support@fambrella.online.",
-  "removedTitle": "Du wurdest aus der Familie {family} entfernt",
-  "deletedTitle": "Die Familie {family} wurde gelöscht",
-  "sosReachesNobody": "{alone, select, yes {Ein SOS erreicht niemanden mehr. Tritt einer Familie bei oder gründe deine eigene, um wieder geschützt zu sein.} other {Ein SOS erreicht in dieser Familie niemanden mehr.}}"
+  "removedTitle": "Du wurdest aus der Familie „{family}“ entfernt",
+  "deletedTitle": "Die Familie „{family}“ wurde gelöscht",
+  "sosReachesNobody": "{alone, select, yes {Ein SOS erreicht jetzt niemanden mehr. Tritt einer Familie bei oder gründe eine eigene, damit du wieder geschützt bist.} other {Ein SOS erreicht in dieser Familie niemanden mehr.}}"
 }

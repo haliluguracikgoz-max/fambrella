@@ -1,1 +1,6 @@
-{}
+{
+  "atPlace": "{place}",
+  "fromHome": "{distance} von zu Hause",
+  "metres": "{n, number} m",
+  "kilometres": "{n, number} km"
+}

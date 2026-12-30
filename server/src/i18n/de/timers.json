@@ -1,1 +1,27 @@
-{}
+{
+  "ok": "Mir geht’s gut",
+  "moreTime": "{minutes, plural, one {# Minute länger} other {# Minuten länger}}",
+  "call": "Anrufen",
+  "one": "{name}",
+  "two": "{name} und {other}",
+  "more": "{name} und {count, plural, one {# weiteren Person} other {# weiteren}}",
+  "family": "deiner Familie",
+  "both": "{first} · {second}",
+  "soonTitle": "Die Zeit ist gleich um",
+  "dueTitle": "Die Zeit ist um",
+  "dueBody": "Tippe auf „Mir geht’s gut“, sonst geben wir {who} Bescheid.",
+  "stopped": "Der Timer ist aus.",
+  "newEnd": "Der Timer läuft jetzt bis {time} Uhr.",
+  "alertTitle": "{name} antwortet nicht",
+  "ranOut": "Der Sicherheits-Timer ist abgelaufen",
+  "ranOutFor": "Der Sicherheits-Timer für „{note}“ ist abgelaufen",
+  "nobodyReached": "Der Sicherheits-Timer ist abgelaufen. Die Personen, die Bescheid bekommen sollten, haben wir nicht erreicht.",
+  "endTitle": "{name} geht’s gut",
+  "endNow": "Der Sicherheits-Timer wurde mit „Mir geht’s gut“ beendet.",
+  "endAt": "Der Sicherheits-Timer wurde um {time} Uhr mit „Mir geht’s gut“ beendet.",
+  "extended": "Der Sicherheits-Timer läuft jetzt länger, bis {time} Uhr.",
+  "overBody": "Der Alarm hat sich von selbst beendet. Wenn du noch nichts gehört hast, ruf jetzt an.",
+  "notYourself": "Wähle eine andere Person als dich selbst.",
+  "alreadyRunning": "Bei dir läuft schon ein Timer.",
+  "over": "Dieser Timer ist schon beendet."
+}
