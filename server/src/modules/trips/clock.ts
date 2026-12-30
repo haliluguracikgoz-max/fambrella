@@ -8,7 +8,7 @@ import { tellFollowers } from './news.ts';
 import { knownTo, withoutWord } from './seen.ts';
 import {
   announce,
-  idsOf,
+  askAbout,
   knowing,
   listenFrom,
   SILENT,
@@ -64,21 +64,21 @@ export const listen = (ctx: Ctx, id: string): Promise<void> =>
 
 export const beLate = (ctx: Ctx, id: string): Promise<void> =>
   byTheClock(ctx, eq(trips.id, id), async (trip, traveller, truth) => {
-    const { familyId, memberId, destName, awaitedAt } = trip;
+    const { awaitedAt } = trip;
     if (!awaitedAt || truth.status === 'late') return;
     const next: Running = { ...trip, status: 'late' };
     if (!truth.endedAt) await ctx.db.update(trips).set({ status: 'late' }).where(eq(trips.id, id));
     announce(ctx, next, await knowing(ctx, next));
     await tellFollowers(ctx, traveller, next, 'overdue');
+    // The whole family may see the question. While somebody must not know that there is this trip, nobody asks: those who
+    // know of it know of the silent SOS as well, and `catchUp` asks afterwards.
+    const cutOff = await ctx.emergencies.cutOff(traveller.userId);
+    for (const member of await ctx.access.family(trip.familyId)) {
+      if (!cutOff.has(member.id)) continue;
+      if (!(await ctx.emergencies.knownFrom(member, traveller, truth.startedAt))) return;
+    }
     // Also if it is over in truth: a late trip about which nobody asks would be a trace, and so would a missing name.
-    await ctx.bus.emit('trip.late', {
-      tripId: id,
-      familyId,
-      memberId,
-      followerIds: idsOf(truth),
-      destName,
-      dueAt: awaitedAt,
-    });
+    await askAbout(ctx, truth, awaitedAt);
   });
 
 /** They have been asked whether they are OK, and everybody on the trip can read what becomes of it. */

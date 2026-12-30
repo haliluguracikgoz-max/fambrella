@@ -440,6 +440,51 @@ test('a trip that begins during a silent SOS is news for whoever is left out onl
   expect(await mehmet.get('/trips')).toMatchObject({ items: [{ id: trip.id }] });
 });
 
+describe('one that begins and becomes late during a silent SOS raises no question whoever is left out could read', () => {
+  const questions = async (who: TestMember) => (await who.get('/checkins', { state: 'recent' })).items;
+  const lateInSilence = async (more: Record<string, unknown> = {}) => {
+    const one = await family();
+    const { zeynep, ayse, mehmet, school } = one;
+    await go([zeynep], [lie(600)], HOME);
+    const end = await call(one);
+    kit.clear();
+    const { id } = await zeynep.post('/trips', {
+      dest: { placeId: school.id },
+      followerIds: [ayse.id, mehmet.id],
+      ...more,
+    });
+    await clock.advance('2h');
+    expect(await ayse.get(`/trips/${id}`)).toMatchObject({ status: 'late', checkinId: null });
+    for (const who of [ayse, mehmet]) expect(await questions(who)).toEqual([]);
+    expect(kit.events(mehmet, 'checkin.changed')).toEqual([]);
+    await end();
+    return { ...one, id };
+  };
+  const asked = { kind: 'trip_late', state: 'open' };
+
+  test('and for them she is not late when she sets off', async () => {
+    const { zeynep, mehmet, id } = await lateInSilence();
+    const setsOff = { status: 'active', startedAt: clock.now().toISOString(), awaitedAt: null, etaAt: null };
+    expect(await mehmet.get(`/trips/${id}`)).toMatchObject(setsOff);
+    expect(kit.pushes(mehmet, 'trip.news')).toMatchObject([{ title: 'Zeynep yola çıktı' }]);
+    expect(await questions(mehmet)).toEqual([]);
+
+    // From her next position on she is expected as always.
+    await clock.advance('1m');
+    await zeynep.phone.at(moved(HOME, 700, 0));
+    const { awaitedAt } = await mehmet.get(`/trips/${id}`);
+    expect(new Date(awaitedAt).getTime()).toBeGreaterThan(clock.now().getTime());
+    await clock.advance('2h');
+    expect(await questions(mehmet)).toMatchObject([asked]);
+  });
+
+  test('and a time she has chosen herself is asked about when it is over', async () => {
+    const { mehmet, id } = await lateInSilence({ dueAt: plus(clock.now(), '1h').toISOString() });
+    expect(await questions(mehmet)).toMatchObject([asked]);
+    expect(await mehmet.get(`/trips/${id}`)).toMatchObject({ status: 'late' });
+  });
+});
+
 test('made loud, it lets whoever was left out hear of her again', async () => {
   const one = await family();
   const { zeynep, mehmet, school } = one;

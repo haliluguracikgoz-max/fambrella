@@ -75,6 +75,17 @@ export async function watch(ctx: Ctx, traveller: Member, trip: Running): Promise
   await ctx.jobs.schedule({ key: `${reason}:late`, kind: 'trip.late', runAt, payload });
 }
 
+/** Asks the traveller whether they are fine. */
+export const askAbout = (ctx: Ctx, trip: Running, dueAt: Date): Promise<void> =>
+  ctx.bus.emit('trip.late', {
+    tripId: trip.id,
+    familyId: trip.familyId,
+    memberId: trip.memberId,
+    followerIds: idsOf(trip),
+    destName: trip.destName,
+    dueAt,
+  });
+
 export const listenFrom = (ctx: Ctx, tripId: string, at: Date): Promise<void> =>
   ctx.jobs.schedule({
     key: `trip:${tripId}:silent`,

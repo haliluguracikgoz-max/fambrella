@@ -1,4 +1,4 @@
-import { and, eq, exists, gte, inArray, or, sql } from 'drizzle-orm';
+import { and, eq, exists, gte, inArray, isNull, or, sql } from 'drizzle-orm';
 import type { Member } from '../../core/access.ts';
 import type { BusEvents } from '../../core/bus.ts';
 import type { Ctx } from '../../core/ctx.ts';
@@ -10,6 +10,7 @@ import type { Trip } from './shapes.ts';
 import { tellStart } from './start.ts';
 import {
   announce,
+  askAbout,
   during,
   hearing,
   idsOf,
@@ -136,6 +137,17 @@ export async function forget(ctx: Ctx, { id: memberId, familyId, userId }: Membe
   });
 }
 
+/**
+ * For whoever was left out it begins only now, and nobody sets off for a time that has passed. The next position says when
+ * they are expected. A time that the traveller has chosen stays.
+ */
+async function awaitAnew(ctx: Ctx, trip: Running): Promise<Running> {
+  if (trip.dueAt || !trip.awaitedAt || trip.awaitedAt > ctx.clock.now()) return trip;
+  const change = { status: 'active' as const, awaitedAt: null, etaAt: null };
+  await ctx.db.update(trips).set(change).where(eq(trips.id, trip.id));
+  return { ...trip, ...change };
+}
+
 /** A silent SOS of the traveller is over. Whoever was left out of it hears now which trips have begun or ended. */
 export async function catchUp(
   ctx: Ctx,
@@ -143,6 +155,10 @@ export async function catchUp(
 ): Promise<void> {
   const travellers = await ctx.access.memberships(userId);
   await ctx.db.transaction(async (tx) => {
+    const theirs = inArray(
+      trips.memberId,
+      travellers.map((traveller) => traveller.id),
+    );
     const missedSomething = exists(
       tx
         .select({ one: sql`1` })
@@ -158,21 +174,14 @@ export async function catchUp(
     const rows = await tx
       .select()
       .from(trips)
-      .where(
-        and(
-          inArray(
-            trips.memberId,
-            travellers.map((traveller) => traveller.id),
-          ),
-          or(isRunning, gte(trips.endedAt, from)),
-          missedSomething,
-        ),
-      )
+      .where(and(theirs, or(isRunning, gte(trips.endedAt, from)), missedSomething))
       .for('update');
-    for (const trip of await withFollowers(ctx, rows)) {
-      const traveller = travellers.find((member) => member.id === trip.memberId);
+    for (const row of await withFollowers(ctx, rows)) {
+      const traveller = travellers.find((member) => member.id === row.memberId);
       if (!traveller) continue;
-      if (trip.endedAt) await putAway(ctx, trip, trip.endedAt);
+      if (row.endedAt) await putAway(ctx, row, row.endedAt);
+      const isNew = !row.endedAt && row.followers.some((one) => one.missedStart);
+      const trip = isNew ? await awaitAnew(ctx, row) : row;
       const family = await ctx.access.family(trip.familyId);
       const missed = trip.followers.filter(
         (one) => memberIds.includes(one.memberId) && (trip.endedAt ? one.missedEnd : one.missedStart),
@@ -180,11 +189,17 @@ export async function catchUp(
       const [member] = family.filter(({ id }) => missed.some(({ memberId }) => memberId === id));
       const known = member && (await knownTo(ctx, member, trip));
       if (!known) continue;
-      const theirs: Running = { ...known, followers: missed };
+      const news: Running = { ...known, followers: missed };
       if (!trip.endedAt) {
         await watch(ctx, traveller, trip);
-        await tellStart(ctx, traveller, theirs);
-      } else if (known.endedBy !== 'time') await tellEnd(ctx, traveller, theirs);
+        await tellStart(ctx, traveller, news);
+      } else if (known.endedBy !== 'time') await tellEnd(ctx, traveller, news);
+    }
+    // Still late, and nobody has asked, see `beLate`.
+    const isUnasked = and(eq(trips.status, 'late'), isNull(trips.checkinId), gte(trips.startedAt, from));
+    const unasked = await tx.select().from(trips).where(and(theirs, isUnasked));
+    for (const trip of await withFollowers(ctx, unasked)) {
+      if (trip.awaitedAt) await askAbout(ctx, trip, trip.awaitedAt);
     }
   });
 }
