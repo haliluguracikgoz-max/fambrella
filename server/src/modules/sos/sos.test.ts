@@ -81,7 +81,7 @@ describe('Zeynep holds the button', () => {
     await help(zeynep, { kind: 'crash', point: fix(SCHOOL) });
     expect(alarms(ayse)).toMatchObject([
       {
-        title: 'Zeynep kaza yapmış olabilir',
+        title: 'Zeynep kaza geçirmiş olabilir',
         body: 'Konumu henüz bilinmiyor · Telefonu sert bir darbe algıladı, sonra yanıt gelmedi',
       },
     ]);
@@ -179,8 +179,8 @@ describe('Zeynep holds the button', () => {
       expect((await member.user.get('/me/sos')).items).toHaveLength(2);
     }
     // They hear of each other as well.
-    expect(alarms(mehmet)).toMatchObject([{ title: 'Zeynep kaza yapmış olabilir' }]);
-    expect(alarms(zeynep)).toMatchObject([{ title: 'Mehmet kaza yapmış olabilir' }]);
+    expect(alarms(mehmet)).toMatchObject([{ title: 'Zeynep kaza geçirmiş olabilir' }]);
+    expect(alarms(zeynep)).toMatchObject([{ title: 'Mehmet kaza geçirmiş olabilir' }]);
   });
 });
 
@@ -561,7 +561,7 @@ describe('it is over', () => {
     kit.clear();
     await zeynep.post(`/sos/${id}/end`, { reason: 'mistake' });
     expect(kit.pushes(ayse)).toMatchObject([
-      { title: 'Yanlış alarm', body: 'Zeynep SOS düğmesine yanlışlıkla bastığını bildirdi.' },
+      { title: 'Yanlış alarm', body: 'Zeynep SOS butonuna yanlışlıkla bastığını bildirdi.' },
     ]);
   });
 

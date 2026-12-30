@@ -188,9 +188,6 @@ export function createHub(now: () => number) {
       return connection.gate !== 'closed' && connection.more && connection.queue.length === 0;
     },
 
-    /** On the wire, so the phone may have it although it has not said so yet. */
-    isOut: (deviceId: string, envelopeId: string) => connections.get(deviceId)?.sent.has(envelopeId) ?? false,
-
     /** Connected, greeted, and no answer overdue. */
     answers(deviceId: string): boolean {
       const connection = connections.get(deviceId);

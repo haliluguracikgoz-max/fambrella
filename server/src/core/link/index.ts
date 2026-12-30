@@ -7,7 +7,7 @@ import type { DeviceCaller } from '../identity.ts';
 import { batteryNews } from '../phones.ts';
 import type { Peer, Socket } from '../socket.ts';
 import { plus, type Clock } from '../time.ts';
-import { createEnvelopes, type EnvelopeDraft, type Whose } from './envelopes.ts';
+import { cancelKey, createEnvelopes, type EnvelopeDraft, type Whose } from './envelopes.ts';
 import { createHub, type Connection } from './hub.ts';
 import { CLOSE, Envelope, readFrame, type PhoneFrame, type Receipt } from './protocol.ts';
 
@@ -127,6 +127,16 @@ export function createLink(ctx: Ctx, steady: Clock): Link & LinkServer {
     }
   };
 
+  /** These are no longer waited for. */
+  const settle = (gone: { id: string; deviceId: string }[]): Promise<void> =>
+    ctx.afterCommit(() => {
+      for (const { id, deviceId } of gone) hub.settle(deviceId, [id]);
+    });
+  ctx.privacy.onDelete('envelopes', async (userId) => {
+    const mine = await ctx.db.select({ id: members.id }).from(members).where(eq(members.userId, userId));
+    await settle(await envelopes.erase(mine.map(({ id }) => id)));
+  });
+
   const link: Link & LinkServer = {
     async reachable(userId) {
       const main = (await ctx.phones.main([userId])).get(userId);
@@ -157,33 +167,26 @@ export function createLink(ctx: Ctx, steady: Clock): Link & LinkServer {
           .innerJoin(members, eq(members.userId, devices.userId))
           .where(inArray(members.id, memberIds));
         const ids = phones.map((phone) => phone.id);
-        const dropped = await envelopes.drop(ids, tag);
-        // A phone may show or ring what it has not confirmed yet. One cancel too many does nothing there.
-        const mayHaveIt = dropped.filter(
-          ({ id, deviceId, priority }) => priority === 'critical' || hub.isOut(deviceId, id),
-        );
-        await ctx.afterCommit(() => dropped.forEach(({ id, deviceId }) => hub.settle(deviceId, [id])));
-        const have = [
+        const dropped = await envelopes.drop(ids, [tag]);
+        const droppedIds = dropped.map(({ id }) => id);
+        await ctx.afterCommit(() => ids.forEach((id) => hub.settle(id, droppedIds)));
+        // Not confirmed does not mean that it is not there: it may be on its way, or the answer was lost.
+        const mayHaveIt = [
           ...(await envelopes.delivered(memberIds, tag)),
-          ...mayHaveIt.map(({ userId }) => userId),
+          ...dropped.map(({ userId }) => userId),
         ];
-        await link.send(have, {
+        await link.send(mayHaveIt, {
           type: 'cancel',
           priority: 'high',
           expiresAt: plus(ctx.clock.now(), '24h'),
-          replaceKey: `cancel:${tag}`,
+          replaceKey: cancelKey(tag),
           exceptDevice,
           data: { tag },
         });
       });
     },
 
-    async forget(whose) {
-      const forgotten = await envelopes.forget(whose);
-      await ctx.afterCommit(() => {
-        for (const { id, deviceId } of forgotten) hub.settle(deviceId, [id]);
-      });
-    },
+    forget: async (whose) => settle(await envelopes.forget(whose)),
 
     hush: (userId) =>
       ctx.afterCommit(async () => {
