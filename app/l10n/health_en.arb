@@ -34,10 +34,6 @@
   "@healthAsked": {
     "description": "Below “Ayşe added a medicine for you”."
   },
-  "healthLater": "It waits for your answer, nobody sees it",
-  "@healthLater": {
-    "description": "After “Not now” about something that somebody else has entered."
-  },
   "healthRefuse": "Delete what was entered?",
   "healthRefuseMeans": "{name} is told that you did not agree.",
   "healthAgreedOn": "You agreed on {date}.",

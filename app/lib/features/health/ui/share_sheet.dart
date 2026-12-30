@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:ui' as ui;
 
+import 'package:fambrella/core/media/file_sharing.dart';
 import 'package:fambrella/domain/health/health.dart';
-import 'package:fambrella/features/health/data/card_file.dart';
 import 'package:fambrella/features/health/ui/shared_card.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
@@ -30,14 +30,18 @@ class _ShareSheetState extends ConsumerState<ShareSheet> {
       _isBusy = true;
       _hasFailed = false;
     });
-    final file = ref.read(cardFileProvider);
+    final sharing = ref.read(fileSharingProvider);
     try {
       final picture =
           _picture.currentContext!.findRenderObject()! as RenderRepaintBoundary;
       final image = await picture.toImage(pixelRatio: 3);
       final png = await image.toByteData(format: ui.ImageByteFormat.png);
       image.dispose();
-      await file.send(png!.buffer.asUint8List());
+      await sharing.share(
+        png!.buffer.asUint8List(),
+        name: 'health-card.png',
+        mimeType: 'image/png',
+      );
       if (mounted) Navigator.of(context).pop();
     } on Object {
       if (!mounted) return;

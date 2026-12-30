@@ -67,7 +67,7 @@ void main() {
       expect(server.answers, isEmpty);
       expect(server.puts, isEmpty);
       expect(find.byType(FbSheet), findsNothing);
-      expect(find.text(app.l10n.healthLater), findsNothing);
+      expect(find.text(app.l10n.healthAsked), findsNothing);
     });
 
     testApp('without internet it says so, and the yes can be said again', (
@@ -132,7 +132,7 @@ void main() {
       final server = await openAsked(tester, app);
       await tap(tester, app.l10n.coreNotNow);
       expect(app.path, Links.home);
-      expect(find.text(app.l10n.healthLater), findsOneWidget);
+      expect(find.text(app.l10n.healthAsked), findsOneWidget);
       expect(server.answers, isEmpty);
 
       // The question stands on the page it is about.

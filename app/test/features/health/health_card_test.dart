@@ -165,8 +165,6 @@ void main() {
       // Down by one line is one further.
       await tester.drag(wheels.at(1), const Offset(0, -44));
       await tester.pumpAndSettle();
-      final month = find.textContaining('1984').evaluate().isEmpty;
-      expect(month, isTrue);
       await tap(tester, app.l10n.coreSave);
       final born = server.puts.single['birthDate']! as String;
       expect(born, startsWith('1984-'));

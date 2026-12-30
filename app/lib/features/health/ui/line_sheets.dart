@@ -28,15 +28,15 @@ class _BloodSheetState extends State<BloodSheet> {
   Widget _choice(String? type, {EdgeInsetsGeometry padding = FbSpace.page}) =>
       FbChoiceRow(
         padding: padding,
-    title: type == null
-        ? context.l10n.healthBloodUnknown
-        : context.format.bloodGroup(type),
-    selected: _isChosen && _type == type,
-    onTap: () => setState(() {
-      _type = type;
-      _isChosen = true;
-    }),
-  );
+        title: type == null
+            ? context.l10n.healthBloodUnknown
+            : context.format.bloodGroup(type),
+        selected: _isChosen && _type == type,
+        onTap: () => setState(() {
+          _type = type;
+          _isChosen = true;
+        }),
+      );
 
   @override
   Widget build(BuildContext context) {

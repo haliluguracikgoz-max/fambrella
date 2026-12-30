@@ -28,8 +28,10 @@ void Function(TestApp app) _asked(String what) => (app) {
 };
 
 Future<void> _tap(WidgetTester tester, Finder what) async {
-  await tester.ensureVisible(what);
-  await tester.pump();
+  if (what.hitTestable().evaluate().isEmpty) {
+    await tester.ensureVisible(what);
+    await tester.pump();
+  }
   await tester.tap(what);
   await tester.settle();
 }
@@ -189,7 +191,17 @@ void main() {
         'GET $familyPath',
         familyJson(me: 'elif', who: [...everybody, 'elif']),
       );
-      CardServer(app, me: 'elif', of: 'zeynep');
+      CardServer(
+        app,
+        me: 'elif',
+        of: 'zeynep',
+        card: {
+          ...fullCardJson(),
+          'birthDate': '2010-05-20',
+          'notes': 'Spreyim çantamın ön cebinde',
+          'medicines': <Json>[],
+        },
+      );
     },
   );
 

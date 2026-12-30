@@ -142,7 +142,10 @@ class _Content extends ConsumerWidget {
       return IntrinsicHeight(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [asked, Expanded(child: empty)],
+          children: [
+            asked,
+            Expanded(child: empty),
+          ],
         ),
       );
     }

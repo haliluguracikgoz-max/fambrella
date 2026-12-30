@@ -103,7 +103,7 @@ class SharedCard extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(l10n.healthCall, style: t.caption.tinted(c.inkSoft)),
                   for (final contact in contacts) _Contact(contact),

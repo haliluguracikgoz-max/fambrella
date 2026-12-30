@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:fambrella/features/health/data/card_file.dart';
+import 'package:fambrella/core/media/file_sharing.dart';
 import 'package:fambrella/features/health/health_links.dart';
 import 'package:fambrella/features/health/ui/consent_screen.dart';
 import 'package:fambrella/features/health/ui/health_screen.dart';
@@ -47,6 +47,6 @@ final healthModule = FeatureModule(
             family.canSee(member, Private.health),
       ),
   ],
-  onStart: (ref) => ref.read(cardFileProvider).forget(),
-  onSignedOut: (ref) => ref.read(cardFileProvider).forget(),
+  // The copy of a card that was shared does not lie on the phone for ever.
+  onStart: (ref) => ref.read(fileSharingProvider).clear(),
 );
