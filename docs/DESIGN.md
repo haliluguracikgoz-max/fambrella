@@ -48,7 +48,7 @@ A red fill means emergency and nothing else. Deleting is a quiet button with `so
 
 ## Type
 
-One family: **Figtree**, bundled (400, 500, 600, 700). It has every Turkish letter; `₺` falls back to the system font.
+One family: **Figtree**, bundled (400, 500, 600, 700). It covers Turkish, English, French, German, Spanish and Portuguese; `₺` falls back to the system font. Arabic uses **IBM Plex Sans Arabic** in the same weights, with line height raised by 4 and no negative tracking.
 
 | Role | Weight | Size / line | Tracking |
 |---|---|---|---|
@@ -105,4 +105,5 @@ One moment per screen at most. At launch the umbrella opens once (600 ms). The l
 - Touch targets at least 48 px, 72 px in the big-button mode. Text contrast at least 4.5:1.
 - Layouts survive text scale 2.0: rows grow, nothing is cut or overlaps.
 - Every icon button has a spoken label. Emergencies also vibrate and light the screen edge.
+- Arabic mirrors the whole layout, including the canopy order and the sheet rows. German words are long: buttons wrap to two lines before they shrink.
 - Elegance never costs clarity: if a label is needed to understand something, the label stays.

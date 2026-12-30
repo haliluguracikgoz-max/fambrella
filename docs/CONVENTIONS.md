@@ -59,37 +59,22 @@ The repository is public while the app is being built.
 
 ## Language
 
-- The interface ships in Turkish and English. Turkish is written first, by hand, as a Turkish speaker would say it. No string is hard-coded in a widget.
-- Strings live in `app/l10n/<feature>_tr.arb` and `<feature>_en.arb`, each key prefixed with the feature name (`medsTitle`). `dart run tool/l10n.dart` in `app/` merges them and generates the Dart code, which is not committed.
-- Address the user as "sen". Short, plain, active sentences. A button says what happens: "Siren çal", not "Tamam". An error says what happened and what to do. No exclamation marks in alerts, no jokes in emergencies.
+The product speaks **seven languages, each as if it were written by a native speaker**: Turkish (`tr`), English (`en`), French (`fr`), German (`de`), Spanish (`es`), Portuguese (`pt`, Brazilian) and Arabic (`ar`, right to left). This covers the app, notifications, e-mails, widget, watch, website and store texts.
 
-| English | Turkish |
-|---|---|
-| family / member | aile / üye |
-| close contact | yakın |
-| emergency contact | acil durum kişisi |
-| "How are you?" | "Nasılsın?" |
-| "I'm OK" | "İyiyim" |
-| "I need help" | "Yardım lazım" |
-| siren / play siren | siren / siren çal |
-| SOS / silent SOS | SOS / sessiz SOS |
-| place, arrival, departure | yer, varış, ayrılış |
-| trip | yolculuk |
-| safety timer | güvenlik sayacı |
-| inactivity | hareketsizlik |
-| precise / approximate location | tam konum / yaklaşık konum |
-| medication, dose | ilaç, doz |
-| health card | sağlık kartı |
-| mood | ruh hali |
-| shopping list, to-do list | alışveriş listesi, görev listesi |
-| appointment, calendar | randevu, takvim |
-| big-button mode | büyük butonlu mod |
-| protection status | koruma durumu |
-| invite, join code | davet, katılma kodu |
+- Feature work writes `tr` and `en`, both by hand, Turkish first. The other five are written later by one native-level writer per language from those two, using `docs/GLOSSARY.md`. A missing translation falls back to English and is reported by the tool; a release needs none missing.
+- App strings live in `app/l10n/<feature>_<lang>.arb`, each key prefixed with the feature name (`medsTitle`). `dart run tool/l10n.dart` in `app/` merges them and generates the Dart code, which is not committed. No string is hard-coded in a widget.
+- Server strings live in `server/src/i18n/<lang>/<feature>.json`. Android strings live in each module's `res/values/strings.xml` (English) and `values-tr`, `values-fr`, `values-de`, `values-es`, `values-pt`, `values-ar`.
+- All of them use ICU plurals and named placeholders. Never glue sentences together from pieces: Arabic has six plural forms and German and Turkish change word order. Give each key a description when the meaning is not obvious.
+- Never put a name next to a Turkish suffix ("Ayşe'nin"). Write "Ayşe: konum kapalı" or "Ayşe konumunu kapattı", so every name works.
+- The person's own language decides the text they receive, not the sender's.
+
+**Right to left.** Everything mirrors in Arabic. In Flutter use only `EdgeInsetsDirectional`, `AlignmentDirectional`, `PositionedDirectional`, `BorderRadiusDirectional`, `TextAlign.start/end`; in Android `start/end` attributes. Arrows and "back" icons mirror; clocks, media controls, maps, phone numbers and codes do not. `left`/`right` in a feature fails the check.
+
+**Voice.** Short, plain, active sentences. A button says what happens: "Siren çal", not "Tamam". An error says what happened and what to do. No exclamation marks in alerts, no jokes in emergencies.
 
 ## Definition of done
 
 1. The behaviour in `docs/FEATURES.md` for your feature works, including the failure cases.
 2. Tests exist and pass; analyzer, formatter and type checker are clean.
-3. Every new screen was rendered to an image with the screenshot harness and looked at: Turkish and English, light and dark, 360x800, and text scale 1.3. The owner asked for very high visual quality that is elegant, simple and clear, so judge each picture against `docs/DESIGN.md` and refine it at least twice before reporting.
+3. Every new screen was rendered to an image with the screenshot harness and looked at: Turkish, English, German (long words) and Arabic (right to left; use the English text mirrored until Arabic exists), light and dark, 360x800, and text scale 1.3. The owner asked for very high visual quality that is elegant, simple and clear, so judge each picture against `docs/DESIGN.md` and refine it at least twice before reporting.
 4. The report says what works and how it was checked, what was not checked, what is missing, and any change needed in someone else's area. Do not claim something works unless you saw it work.
