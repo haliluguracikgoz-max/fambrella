@@ -1,10 +1,13 @@
 {
   "@@locale": "de",
-  "contactWhat": "Diese Person bekommt bei einem SOS eine SMS, wenn es kein Internet gibt oder niemand aus der Familie antwortet. Die App braucht sie dafür nicht.",
+  "contactNew": "Wen tragen wir ein?",
   "contactName": "Name",
-  "contactRelation": "Beziehung",
-  "contactAdd": "Person hinzufügen",
-  "contactRemove": "Person entfernen",
-  "contactRemoveAsk": "{name} entfernen?",
+  "contactRelation": "Beziehung, wenn du magst",
+  "contactWhat": "Bekommt eine SMS, wenn auf ein SOS niemand antwortet, auch ohne App.",
+  "contactTell": "{name} erfährt das nicht von uns. Sag bitte selbst Bescheid.",
+  "contactTellThem": "Die Person erfährt das nicht von uns. Sag bitte selbst Bescheid.",
+  "contactAdd": "Hinzufügen",
+  "contactRemove": "Aus der Liste entfernen",
+  "contactRemoveAsk": "{name} aus der Liste entfernen?",
   "contactRemoveMeans": "Diese Person bekommt bei einem SOS keine SMS mehr und steht auch nicht mehr auf dem Sperrbildschirm."
 }
