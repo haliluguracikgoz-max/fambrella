@@ -252,11 +252,11 @@ internal object SosPlan {
     /** Whether the position is one from the emergency itself and not from before. */
     fun isFresh(r: SosRecord): Boolean = r.point != null && r.point.at >= r.askedAt.minus(FRESH)
 
-    /** Who got an SMS, by name where there is one. */
+    /** Who got an SMS: the numbers as they stood in the list, because two people can have the same name. */
     fun smsTo(r: SosRecord): List<String> =
         r.sms.filter { it.what != What.Clear && it.state in ARRIVES }
             .distinctBy { Phones.key(it.phone) }
-            .map { it.name.ifBlank { it.phone } }
+            .map { it.phone }
 
     // What happens to it
 
