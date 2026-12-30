@@ -1,0 +1,270 @@
+{
+  "@@locale": "en",
+  "coreRetry": "Try again",
+  "coreCancel": "Cancel",
+  "coreClose": "Close",
+  "coreBack": "Back",
+  "coreSave": "Save",
+  "coreDone": "Done",
+  "@coreDone": {
+    "description": "Closes a picker or an editing mode"
+  },
+  "coreDelete": "Delete",
+  "coreEdit": "Edit",
+  "coreAdd": "Add",
+  "coreContinue": "Continue",
+  "coreNotNow": "Not now",
+  "coreSearch": "Search",
+  "@coreSearch": {
+    "description": "Placeholder of a search field"
+  },
+  "coreShare": "Share",
+  "coreCopy": "Copy",
+  "coreCopied": "Copied",
+  "coreMore": "More",
+  "@coreMore": {
+    "description": "Opens further choices"
+  },
+  "coreOn": "On",
+  "@coreOn": {
+    "description": "State of a switch"
+  },
+  "coreOff": "Off",
+  "@coreOff": {
+    "description": "State of a switch"
+  },
+  "coreClear": "Clear",
+  "@coreClear": {
+    "description": "Empties a search field"
+  },
+  "coreLoading": "Loading",
+  "@coreLoading": {
+    "description": "Spoken only"
+  },
+  "coreErrorTitle": "That didn’t work",
+  "coreErrorBody": "The server didn’t answer as expected. Try again in a moment.",
+  "coreErrorSlow": "The connection is too slow right now. Try again in a moment.",
+  "coreOfflineTitle": "No internet connection",
+  "coreOfflineBody": "This page opens by itself as soon as you’re back online.",
+  "coreOfflineSince": "Offline. Last updated {when}.",
+  "@coreOfflineSince": {
+    "description": "Note above data that was saved on the phone. {when} is like \"12 min ago\""
+  },
+  "coreGoneTitle": "Not there any more",
+  "@coreGoneTitle": {
+    "description": "A link leads to something that was deleted"
+  },
+  "coreGoneBody": "It may have been deleted, or it’s no longer shared with you.",
+  "coreGoHome": "Go to the start page",
+  "coreWaitingToSend": "Waiting to be sent",
+  "@coreWaitingToSend": {
+    "description": "Something written offline"
+  },
+  "coreNotSent": "Not sent",
+  "coreTabFamily": "Family",
+  "coreTabMessages": "Messages",
+  "coreTabToday": "Today",
+  "coreTabMenu": "Menu",
+  "coreSos": "SOS",
+  "@coreSos": {
+    "description": "Label on the round red button"
+  },
+  "coreSosSpoken": "SOS, emergency button",
+  "@coreSosSpoken": {
+    "description": "Spoken name of the SOS button"
+  },
+  "coreSosOptions": "Open the emergency options",
+  "@coreSosOptions": {
+    "description": "Spoken action: a short tap on SOS"
+  },
+  "coreHoldHint": "{n, plural, one{Hold for {n} second} other{Hold for {n} seconds}}",
+  "coreHoldMore": "Keep holding",
+  "@coreHoldMore": {
+    "description": "Shown when the button was released too early"
+  },
+  "coreHoldConfirm": "{action}: start now?",
+  "@coreHoldConfirm": {
+    "description": "Question instead of holding, for screen readers. {action} is the button's name"
+  },
+  "coreHoldConfirmYes": "Start now",
+  "coreCanopy": "Family members",
+  "@coreCanopy": {
+    "description": "Spoken name of the row of people at the top"
+  },
+  "coreInvite": "Invite",
+  "coreNoSignal": "No signal",
+  "coreLowBattery": "Low battery",
+  "corePhoneOff": "Phone off",
+  "coreUnreachable": "Unreachable",
+  "coreLate": "Late",
+  "coreEmergency": "Emergency",
+  "coreLocationHidden": "Location off",
+  "@coreLocationHidden": {
+    "description": "The person does not share the location"
+  },
+  "corePlaceSince": "{place}, {since}",
+  "@corePlaceSince": {
+    "description": "{place} is a place name, {since} is like \"for 2 hr\""
+  },
+  "coreLastSeen": "Last seen {when}",
+  "@coreLastSeen": {
+    "description": "{when} is like \"12 min ago\""
+  },
+  "coreNow": "now",
+  "coreJustNow": "just now",
+  "coreMinutesAgo": "{n, plural, other{{n} min ago}}",
+  "coreHoursAgo": "{n, plural, other{{n} hr ago}}",
+  "coreInMinutes": "{n, plural, other{in {n} min}}",
+  "coreInHours": "{n, plural, other{in {n} hr}}",
+  "coreSinceMinutes": "{n, plural, other{for {n} min}}",
+  "@coreSinceMinutes": {
+    "description": "How long somebody has been somewhere"
+  },
+  "coreSinceHours": "{n, plural, other{for {n} hr}}",
+  "coreSinceDays": "{n, plural, one{for {n} day} other{for {n} days}}",
+  "coreTimeLeft": "{duration} left",
+  "@coreTimeLeft": {
+    "description": "{duration} is like \"2 hr 15 min\""
+  },
+  "coreTimeLate": "{duration} late",
+  "@coreTimeLate": {
+    "description": "{duration} is like \"15 min\""
+  },
+  "coreSeconds": "{n, plural, other{{n} sec}}",
+  "@coreSeconds": {
+    "description": "Short unit"
+  },
+  "coreMinutes": "{n, plural, other{{n} min}}",
+  "@coreMinutes": {
+    "description": "Short unit"
+  },
+  "coreHours": "{n, plural, other{{n} hr}}",
+  "@coreHours": {
+    "description": "Short unit"
+  },
+  "coreHoursMinutes": "{h, plural, other{{h} hr}} {m, plural, other{{m} min}}",
+  "@coreHoursMinutes": {
+    "description": "Short units, like \"2 hr 15 min\""
+  },
+  "coreDays": "{n, plural, one{{n} day} other{{n} days}}",
+  "coreSpokenSeconds": "{n, plural, one{{n} second} other{{n} seconds}}",
+  "@coreSpokenSeconds": {
+    "description": "Written out, for screen readers"
+  },
+  "coreSpokenMinutes": "{n, plural, one{{n} minute} other{{n} minutes}}",
+  "@coreSpokenMinutes": {
+    "description": "Written out, for screen readers and roomy places"
+  },
+  "coreSpokenHours": "{n, plural, one{{n} hour} other{{n} hours}}",
+  "coreSpokenHoursMinutes": "{h, plural, one{{h} hour} other{{h} hours}} {m, plural, one{{m} minute} other{{m} minutes}}",
+  "coreToday": "today",
+  "@coreToday": {
+    "description": "Lower case where the language writes it so inside a sentence"
+  },
+  "coreYesterday": "yesterday",
+  "coreTomorrow": "tomorrow",
+  "coreDayTime": "{day}, {time}",
+  "@coreDayTime": {
+    "description": "{day} is \"yesterday\" or \"12 Dec\", {time} is \"14:30\""
+  },
+  "corePercent": "{n}%",
+  "@corePercent": {
+    "description": "A percentage, {n} is a whole number"
+  },
+  "coreMetres": "{n} m",
+  "coreKilometres": "{n} km",
+  "coreBattery": "Battery {level}",
+  "@coreBattery": {
+    "description": "{level} is like \"12%\""
+  },
+  "coreBatteryCharging": "Battery {level}, charging",
+  "coreTwoNames": "{a} and {b}",
+  "@coreTwoNames": {
+    "description": "Joins the last two names of a list"
+  },
+  "coreAndOthers": "{n, plural, other{{names} and {n} more}}",
+  "@coreAndOthers": {
+    "description": "{names} is a list of names"
+  },
+  "coreChooseTime": "Choose a time",
+  "coreChooseDate": "Choose a date",
+  "coreHour": "Hour",
+  "@coreHour": {
+    "description": "Spoken name of the hour wheel"
+  },
+  "coreMinute": "Minute",
+  "@coreMinute": {
+    "description": "Spoken name of the minute wheel"
+  },
+  "corePreviousMonth": "Previous month",
+  "coreNextMonth": "Next month",
+  "coreCodeField": "Code",
+  "@coreCodeField": {
+    "description": "Spoken name of the field for a code"
+  },
+  "coreMenuFamily": "Family",
+  "@coreMenuFamily": {
+    "description": "Group in the menu"
+  },
+  "coreMenuSafety": "Safety",
+  "@coreMenuSafety": {
+    "description": "Group in the menu"
+  },
+  "coreMenuDaily": "Every day",
+  "@coreMenuDaily": {
+    "description": "Group in the menu: medicines, calendar, lists"
+  },
+  "coreMenuApp": "App",
+  "@coreMenuApp": {
+    "description": "Group in the menu: account, language, plan"
+  },
+  "coreNameYou": "{name} (you)",
+  "@coreNameYou": {
+    "description": "The person who uses this phone, in a list of family members."
+  },
+  "coreInvited": "Invited",
+  "coreNoLocation": "Location unknown",
+  "coreRoleOwner": "Owner",
+  "coreRoleAdmin": "Admin",
+  "coreRoleAdult": "Adult",
+  "coreRoleElder": "Older relative",
+  "@coreRoleElder": {
+    "description": "A grandparent or another older relative. Respectful."
+  },
+  "coreRoleChild": "Child",
+  "coreRoleCaregiver": "Caregiver",
+  "coreMap": "Map",
+  "coreSignOut": "Sign out",
+  "coreBadge": "{n, plural, other{{n} new}}",
+  "@coreBadge": {
+    "description": "Spoken by a screen reader for a tab with something new."
+  },
+  "coreAmPm": "AM or PM",
+  "corePersonHome": "{name} is at home",
+  "corePersonSchool": "{name} is at school",
+  "corePersonWork": "{name} is at work",
+  "corePersonMoving": "{name} is on the way",
+  "coreMoving": "On the way",
+  "corePlaceHome": "Home",
+  "corePlaceSchool": "School",
+  "corePlaceWork": "Work",
+  "coreFromHome": "{distance} from home",
+  "coreApproximate": "Approximate location",
+  "coreLocationHiddenByMe": "Your location is off for them",
+  "@corePersonHome": {
+    "description": "Somebody is at home, as a title: \"Zeynep is at home\". No word may depend on gender."
+  },
+  "@corePlaceHome": {
+    "description": "The name a place of this kind gets when the family does not choose another."
+  },
+  "@coreFromHome": {
+    "description": "Somebody is at no known place: \"1.2 km from home\". Starts a line."
+  },
+  "@coreLocationHiddenByMe": {
+    "description": "We do not see this person, because the person who uses this phone does not share with them."
+  },
+  "coreOnTheMap": "On the map",
+  "@coreOnTheMap": {
+    "description": "Where somebody is when we know the position but no place nearby. Stands alone."
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "@@locale": "tr",
+  "moodTitle": "Ruh hali",
+  "moodQuestion": "Bugün nasılsın?",
+  "moodLevel1": "Çok kötü",
+  "moodLevel2": "Kötü",
+  "moodLevel3": "İdare eder",
+  "moodLevel4": "İyi",
+  "moodLevel5": "Çok iyi",
+  "moodNote": "Not",
+  "moodNoteHint": "İstersen neden olduğunu yaz",
+  "moodWeek": "Son yedi gün",
+  "moodNoDay": "kayıt yok",
+  "moodDaySpoken": "{day}: {mood}",
+  "moodVisible": "Ailen ruh halini ve notunu görür. Kötü bir günde yakınlarına haber verilir.",
+  "moodReminder": "Her gün sor",
+  "moodReminderTime": "Saat",
+  "moodChange": "Değiştir"
+}

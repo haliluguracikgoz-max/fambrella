@@ -1,0 +1,300 @@
+import 'package:fambrella/core/l10n/l10n.dart';
+import 'package:fambrella/core/theme/fb_theme.dart';
+import 'package:fambrella/core/ui/fb_icons.dart';
+import 'package:flutter/material.dart';
+
+/// What a person's avatar has to tell. Colour never stands alone: every state has
+/// an icon and words.
+enum FbPersonState {
+  ok,
+  lowBattery,
+  late,
+  noSignal,
+  phoneOff,
+  locationHidden,
+  sos;
+
+  /// The avatar is dimmed: what we show about this person is not current.
+  bool get dimmed =>
+      this == noSignal || this == phoneOff || this == locationHidden;
+
+  bool get warns => this == lowBattery || this == late;
+
+  IconData? get icon => switch (this) {
+    ok => null,
+    lowBattery => FbIconsFill.batteryLow,
+    late => FbIconsFill.clock,
+    noSignal => FbIcons.cellSignalSlash,
+    phoneOff => FbIcons.power,
+    locationHidden => FbIcons.gpsSlash,
+    sos => FbIconsFill.siren,
+  };
+
+  String? words(L10n l10n) => switch (this) {
+    ok => null,
+    lowBattery => l10n.coreLowBattery,
+    late => l10n.coreLate,
+    noSignal => l10n.coreNoSignal,
+    phoneOff => l10n.corePhoneOff,
+    locationHidden => l10n.coreLocationHidden,
+    sos => l10n.coreEmergency,
+  };
+}
+
+/// Turns a photo address into an image. The app puts one above everything that
+/// signs in and keeps files on the phone; without one, initials are shown.
+class FbPhotos extends InheritedWidget {
+  const FbPhotos({required this.resolve, required super.child, super.key});
+
+  final ImageProvider Function(String url) resolve;
+
+  static ImageProvider? maybe(BuildContext context, String? url) {
+    if (url == null || url.isEmpty) return null;
+    return context.dependOnInheritedWidgetOfExactType<FbPhotos>()?.resolve(url);
+  }
+
+  @override
+  bool updateShouldNotify(FbPhotos oldWidget) => resolve != oldWidget.resolve;
+}
+
+/// A person: the photo, or the first letter on the person's own soft colour.
+class FbAvatar extends StatelessWidget {
+  const FbAvatar({
+    required this.name,
+    required this.colorIndex,
+    this.photoUrl,
+    this.size = 44,
+    this.state = FbPersonState.ok,
+    this.onCanopy = false,
+    super.key,
+  });
+
+  final String name;
+  final int colorIndex;
+  final String? photoUrl;
+  final double size;
+  final FbPersonState state;
+
+  /// The canopy is dark in both themes, so its badges use the bright tones.
+  final bool onCanopy;
+
+  static String initial(String name) {
+    final trimmed = name.trim();
+    if (trimmed.isEmpty) return '?';
+    return FbLanguage.tr.upper(trimmed.characters.first);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final photo = FbPhotos.maybe(context, photoUrl);
+    final tint = context.colors.tint(colorIndex);
+    final letter = Center(
+      child: Text(
+        initial(name),
+        textScaler: TextScaler.noScaling,
+        style: TextStyle(
+          fontFamily: FbType.family,
+          fontFamilyFallback: FbType.fallback,
+          fontWeight: FontWeight.w600,
+          fontSize: size * 0.42,
+          height: 1,
+          leadingDistribution: TextLeadingDistribution.even,
+          color: FbColors.inkOnTint,
+        ),
+      ),
+    );
+    Widget face = SizedBox.square(
+      dimension: size,
+      child: ColoredBox(
+        color: tint,
+        child: photo == null
+            ? letter
+            : Image(
+                image: photo,
+                fit: BoxFit.cover,
+                gaplessPlayback: true,
+                errorBuilder: (_, _, _) => letter,
+                frameBuilder: (_, child, frame, sync) =>
+                    sync || frame != null ? child : letter,
+              ),
+      ),
+    );
+    if (state.dimmed)
+      face = Opacity(opacity: onCanopy ? 0.45 : 0.5, child: face);
+
+    final icon = state.icon;
+    if (icon == null) return ExcludeSemantics(child: ClipOval(child: face));
+
+    final badge = (size * 0.42).clamp(18.0, 28.0);
+    return ExcludeSemantics(
+      child: SizedBox.square(
+        dimension: size,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            ClipPath(
+              clipper: _NotchedCircle(
+                badge: badge,
+                textDirection: Directionality.of(context),
+              ),
+              child: face,
+            ),
+            PositionedDirectional(
+              end: -badge * 0.22,
+              bottom: -badge * 0.12,
+              child: _Badge(state: state, size: badge, onCanopy: onCanopy),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Badge extends StatelessWidget {
+  const _Badge({
+    required this.state,
+    required this.size,
+    required this.onCanopy,
+  });
+
+  final FbPersonState state;
+  final double size;
+  final bool onCanopy;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final (background, foreground) = switch (state) {
+      FbPersonState.sos => onCanopy ? (c.onSos, c.sos) : (c.sos, c.onSos),
+      _ when state.warns => (
+        onCanopy ? FbColors.warnOnCanopy : c.warn,
+        onCanopy || c.isDark ? FbColors.inkOnTint : Colors.white,
+      ),
+      _ =>
+        onCanopy
+            ? (
+                Color.alphaBlend(c.onCanopy.withValues(alpha: 0.24), c.canopy),
+                c.onCanopy,
+              )
+            : (c.inkSoft, c.card),
+    };
+    return DecoratedBox(
+      decoration: BoxDecoration(color: background, shape: BoxShape.circle),
+      child: SizedBox.square(
+        dimension: size,
+        child: Icon(state.icon, size: size * 0.68, color: foreground),
+      ),
+    );
+  }
+}
+
+/// The avatar's circle with a clean gap around the badge, so that it sits well on
+/// any background.
+class _NotchedCircle extends CustomClipper<Path> {
+  const _NotchedCircle({required this.badge, required this.textDirection});
+
+  final double badge;
+  final TextDirection textDirection;
+
+  @override
+  Path getClip(Size size) {
+    final centerX = size.width + badge * 0.22 - badge / 2;
+    final center = Offset(
+      textDirection == TextDirection.ltr ? centerX : size.width - centerX,
+      size.height + badge * 0.12 - badge / 2,
+    );
+    return Path.combine(
+      PathOperation.difference,
+      Path()..addOval(Offset.zero & size),
+      Path()..addOval(Rect.fromCircle(center: center, radius: badge / 2 + 2)),
+    );
+  }
+
+  @override
+  bool shouldReclip(_NotchedCircle oldClipper) =>
+      badge != oldClipper.badge || textDirection != oldClipper.textDirection;
+}
+
+/// A few people in little space, for example who takes part in an appointment.
+class FbAvatarStack extends StatelessWidget {
+  const FbAvatarStack({
+    required this.people,
+    this.size = 28,
+    this.max = 4,
+    super.key,
+  });
+
+  final List<({String name, int colorIndex, String? photoUrl})> people;
+  final double size;
+  final int max;
+
+  @override
+  Widget build(BuildContext context) {
+    final shown = people.length > max ? people.take(max - 1).toList() : people;
+    final more = people.length - shown.length;
+    final step = size * 0.76;
+    return ExcludeSemantics(
+      child: SizedBox(
+        width: size + step * (shown.length + (more > 0 ? 1 : 0) - 1),
+        height: size,
+        child: Stack(
+          children: [
+            for (final (i, person) in shown.indexed)
+              PositionedDirectional(
+                start: i * step,
+                child: _Ringed(
+                  size: size,
+                  child: FbAvatar(
+                    name: person.name,
+                    colorIndex: person.colorIndex,
+                    photoUrl: person.photoUrl,
+                    size: size - 3,
+                  ),
+                ),
+              ),
+            if (more > 0)
+              PositionedDirectional(
+                start: shown.length * step,
+                child: _Ringed(
+                  size: size,
+                  child: ColoredBox(
+                    color: context.colors.line,
+                    child: Center(
+                      child: Text(
+                        '+$more',
+                        textScaler: TextScaler.noScaling,
+                        style: context.type.caption.tabular.copyWith(
+                          fontSize: size * 0.4,
+                          height: 1,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Ringed extends StatelessWidget {
+  const _Ringed({required this.size, required this.child});
+
+  final double size;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: size,
+    height: size,
+    padding: const EdgeInsets.all(1.5),
+    decoration: BoxDecoration(
+      color: Theme.of(context).scaffoldBackgroundColor,
+      shape: BoxShape.circle,
+    ),
+    child: ClipOval(child: child),
+  );
+}

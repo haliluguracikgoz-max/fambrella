@@ -1,0 +1,89 @@
+import 'dart:async';
+
+import 'package:fambrella/core/services.dart';
+import 'package:fambrella/core/storage/settings_store.dart';
+import 'package:fambrella/domain/family/family.dart';
+import 'package:fambrella/domain/session/session.dart';
+import 'package:fambrella/modules/links.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+/// How far somebody has come. Decides which part of the app is open.
+enum AppStage {
+  signedOut,
+
+  /// Signed in, but we do not know the families yet.
+  opening,
+  noFamily,
+
+  /// In a family, but name and permissions are not done on this phone.
+  setup,
+
+  /// The big-button interface.
+  simple,
+  ready,
+}
+
+final stageProvider = Provider<AppStage>((ref) {
+  final session = ref.watch(sessionProvider);
+  if (session is! SignedIn) return AppStage.signedOut;
+  final memberships = session.memberships;
+  if (memberships == null) return AppStage.opening;
+  if (memberships.isEmpty) return AppStage.noFamily;
+  if (!ref.watch(setupDoneProvider)) return AppStage.setup;
+  return ref.watch(simpleModeProvider) ? AppStage.simple : AppStage.ready;
+});
+
+/// Whether the person has been through name and permissions on this phone.
+final setupDoneProvider = NotifierProvider<SetupDone, bool>(SetupDone.new);
+
+class SetupDone extends Notifier<bool> {
+  static const _key = 'user.setup';
+
+  @override
+  bool build() {
+    ref.watch(accountKeyProvider);
+    return ref.watch(settingsStoreProvider)[_key] == 'done';
+  }
+
+  /// Opens the app. Called at the end of the onboarding.
+  void finish() {
+    state = true;
+    unawaited(ref.read(settingsStoreProvider).set(_key, 'done'));
+  }
+}
+
+/// Where somebody has to go instead of [path], or null when [path] is fine.
+String? gate(AppStage stage, String path) {
+  bool under(String root) => path == root || path.startsWith('$root/');
+  final isInvite = under('/i');
+  final isEntry =
+      under(Links.welcome) ||
+      under(Links.signIn) ||
+      under(Links.opening) ||
+      under(Links.start);
+  switch (stage) {
+    case AppStage.signedOut:
+      final fits = under(Links.welcome) || under(Links.signIn) || isInvite;
+      return fits ? null : Links.welcome;
+    case AppStage.opening:
+      return path == Links.opening ? null : Links.opening;
+    case AppStage.noFamily:
+      final fits = under(Links.start) || under(Links.settings) || isInvite;
+      return fits ? null : Links.start;
+    case AppStage.setup:
+      // Somebody else's emergency cannot wait for our permissions.
+      final fits =
+          under(Links.start) ||
+          under(Links.settings) ||
+          under('/sos') ||
+          under('/checkins') ||
+          under('/timers');
+      return fits ? null : Links.start;
+    case AppStage.simple:
+      // There are no tabs, but the page for emergencies is always there.
+      final isTab = Links.isTab(path) && path != Links.emergency;
+      return isEntry || isTab ? Links.simple : null;
+    case AppStage.ready:
+      return isEntry || path == Links.simple ? Links.home : null;
+  }
+}

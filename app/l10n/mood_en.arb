@@ -1,0 +1,25 @@
+{
+  "@@locale": "en",
+  "moodTitle": "Mood",
+  "moodQuestion": "How are you today?",
+  "moodLevel1": "Very bad",
+  "moodLevel2": "Not great",
+  "moodLevel3": "Okay",
+  "moodLevel4": "Good",
+  "moodLevel5": "Very good",
+  "moodNote": "Note",
+  "moodNoteHint": "Add why, if you like",
+  "moodWeek": "Last seven days",
+  "moodNoDay": "nothing recorded",
+  "@moodNoDay": {
+    "description": "Read by a screen reader for a day without a mood."
+  },
+  "moodDaySpoken": "{day}: {mood}",
+  "@moodDaySpoken": {
+    "description": "One day of the weekly strip for a screen reader: \"Monday: good\"."
+  },
+  "moodVisible": "Your family sees your mood and your note. On a bad day your close contacts are told.",
+  "moodReminder": "Ask me every day",
+  "moodReminderTime": "Time",
+  "moodChange": "Change"
+}

@@ -1,0 +1,12 @@
+{
+  "@@locale": "en",
+  "settingsTitle": "Settings",
+  "settingsLanguage": "Language",
+  "settingsTheme": "Appearance",
+  "settingsThemeSystem": "Same as phone",
+  "settingsThemeLight": "Light",
+  "settingsThemeDark": "Dark",
+  "settingsAccount": "Account",
+  "settingsSignOutTitle": "Sign out on this phone?",
+  "settingsSignOutBody": "This phone will stop sharing its location and won’t receive alerts."
+}
