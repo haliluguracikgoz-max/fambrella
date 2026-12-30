@@ -4,14 +4,14 @@ import 'package:fambrella/modules/modules.dart';
 /// What Fambrella Plus adds, and buying it.
 final planModule = FeatureModule(
   name: 'plan',
-  routes: [GoRoute(path: '/plan', builder: (_, _) => const PlanScreen())],
+  routes: [GoRoute(path: Links.plan, builder: (_, _) => const PlanScreen())],
   menu: [
     MenuEntry(
       group: MenuGroup.app,
-      order: 10,
-      icon: FbIcons.star,
+      order: 20,
+      icon: FbIcons.sparkle,
       label: (l) => l.planTitle,
-      path: '/plan',
+      path: Links.plan,
     ),
   ],
 );
