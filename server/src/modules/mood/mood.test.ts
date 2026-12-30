@@ -213,7 +213,7 @@ describe('the daily question', () => {
       at: momentOf(today(), '21:30', ZONE).toISOString(),
       expiresAt: momentOf(addDays(today(), 1), '00:00', ZONE).toISOString(),
       title: 'Bugün nasıl geçti?',
-      link: '/mood',
+      link: `/mood?family=${ayse.familyId}`,
     });
 
     await ayse.put('/mood', { day: today(), level: 5 });

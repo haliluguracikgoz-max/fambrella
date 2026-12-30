@@ -529,12 +529,44 @@ void main() {
       await open(tester, app, Links.today);
       expect(find.text('Diş teli kontrolü'), findsOneWidget);
       expect(find.text('16:00'), findsOneWidget);
-      expect(find.text('Can’ın doğum günü'), findsOneWidget);
       expect(find.byIcon(FbIcons.cake), findsOneWidget);
       expect(find.text('Yarınki'), findsNothing);
 
       await tap(tester, find.text('Diş teli kontrolü'));
       expect(app.path, '/calendar/a_2026-12-30');
+    });
+
+    testApp('a birthday begins with the face, as in the calendar', (
+      tester,
+      app,
+    ) async {
+      teachCalendar(
+        app,
+        times: [
+          eventJson('one', 'Can’ın günü', kind: 'birthday', who: ['can']),
+          eventJson('two', 'İkizler', kind: 'birthday', who: ['can', 'elif']),
+        ],
+      );
+      List<Type> frontToEnd(String title) {
+        final row = find.ancestor(
+          of: find.text(title),
+          matching: find.byType(FbTimeRow),
+        );
+        Finder inRow(Finder finder) =>
+            find.descendant(of: row, matching: finder, matchRoot: true);
+        final cake = tester.getCenter(inRow(find.byIcon(FbIcons.cake))).dx;
+        final faces = tester.getCenter(inRow(find.byType(FbAvatar)).first).dx;
+        return faces < cake ? [FbAvatar, Icon] : [Icon, FbAvatar];
+      }
+
+      await open(tester, app, Links.today);
+      expect(frontToEnd('Can’ın günü'), [FbAvatar, Icon]);
+      expect(frontToEnd('İkizler'), [Icon, FbAvatar]);
+
+      unawaited(app.router.push('/calendar'));
+      await tester.settle();
+      expect(frontToEnd('Can’ın günü'), [FbAvatar, Icon]);
+      expect(frontToEnd('İkizler'), [Icon, FbAvatar]);
     });
   });
 
