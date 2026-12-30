@@ -107,7 +107,10 @@ class _ToastState extends State<_Toast> {
                 alignment: AlignmentDirectional.centerEnd,
                 widthFactor: 1,
                 heightFactor: 1,
-                child: Text(label, style: t.label.tinted(color)),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  child: Text(label, style: t.label.tinted(color)),
+                ),
               ),
             ),
           ),

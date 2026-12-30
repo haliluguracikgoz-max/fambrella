@@ -92,7 +92,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       if (before?.valueOrNull == null && lit == null) _showEveryone();
     });
     final words = ref.watch(wordsProvider);
-    final height = MediaQuery.sizeOf(context).height;
     final canopy = FbCanopy.heightOf(context);
     final items = [
       for (final module in ref.watch(featureModulesProvider))
@@ -107,17 +106,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         child: Stack(
           children: [
             Positioned.fill(
-              child: ValueListenableBuilder(
-                valueListenable: _cover,
-                builder: (_, cover, _) => FbMap(
-                  controller: _map,
-                  camera: _firstCamera(locations),
-                  padding: EdgeInsets.only(
-                    top: canopy + 24,
-                    // The sheet has the room below the umbrella.
-                    bottom: (height - canopy) * cover,
+              child: LayoutBuilder(
+                builder: (_, space) => ValueListenableBuilder(
+                  valueListenable: _cover,
+                  builder: (_, cover, _) => FbMap(
+                    controller: _map,
+                    camera: _firstCamera(locations),
+                    padding: EdgeInsets.only(
+                      top: canopy + 24,
+                      // The sheet has the room between the umbrella and the tabs.
+                      bottom: (space.maxHeight - canopy) * cover,
+                    ),
+                    items: items,
                   ),
-                  items: items,
                 ),
               ),
             ),
