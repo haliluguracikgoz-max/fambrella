@@ -122,7 +122,7 @@ Nothing here is stored before the person agreed (`core.md` "Me").
   - Without `remindMin` an appointment gets `[1440, 60]`, all day `[1440, 0]`, counted from 09:00 where the reminded person is. Without `memberIds` the creator is reminded. Of a birthday `memberIds` says whose it is, and everybody else is reminded.
   - `tellClose`: an appointment of an elder is also announced to the elder's close contacts.
   - Whoever made it, whoever is in `memberIds`, admins and caregivers may change it.
-- `GET/POST /lists`, `PATCH/DELETE /lists/:id`, `POST /lists/:id/items`, `PATCH/DELETE /lists/:id/items/:itemId`, `POST /lists/:id/clear-done` · `List = { id, kind: 'shopping'|'tasks', title, items: [{ id, text, amount, assigneeId, dueAt, doneAt, doneBy, position, changedAt }] }`, `dueAt` is a day. A new family has one of each kind
+- `GET/POST /lists`, `PATCH/DELETE /lists/:id`, `POST /lists/:id/items`, `PATCH/DELETE /lists/:id/items/:itemId`, `POST /lists/:id/clear-done` · `List = { id, kind: 'shopping'|'tasks', title, changedAt, items: [{ id, text, amount, assigneeId, dueAt, doneAt, doneBy, position, changedAt }] }`, `dueAt` is a day. A new family has one of each kind
   - Changes carry `at`, the time they were made (`DELETE` as a query): for every field the latest one counts, however late it arrives. Whoever changes what they see takes a time after its `changedAt`; without `at` it is the last word.
   - An item is written with `{ id, text, … }` and changed with `{ done, position, … }`. A change after its removal brings it back, that is how "Geri al" works. The answer is `null` when the item is off the list.
   - `clear-done` takes `itemIds`, the ticked ones the person saw. Two people who write the same get one item.

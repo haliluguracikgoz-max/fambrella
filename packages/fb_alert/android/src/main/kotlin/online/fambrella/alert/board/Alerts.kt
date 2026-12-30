@@ -93,6 +93,7 @@ internal class Alerts(private val world: AlertWorld, private val scope: Coroutin
         withTimeoutOrNull(500) { restored.await() }
         val alert = Alert.of(envelope, world.now()) ?: return false
         val hushed = world.hushed
+        state.value.replacedBy(alert).forEach(::forget)
         change { it.arrived(alert, hushed) }
         // Not on the board: it is over already.
         val now = state.value[alert.key] ?: return true
@@ -210,7 +211,9 @@ internal class Alerts(private val world: AlertWorld, private val scope: Coroutin
     }
 
     /** This person calls for help themselves. Nobody asks any more whether they are well. */
-    fun calledForHelp() = state.value.alerts.filter { !it.kind.isAboutOthers }.forEach { alert ->
+    fun calledForHelp() = state.value.alerts.filter { !it.kind.isAboutOthers }.forEach(::forget)
+
+    private fun forget(alert: Alert) {
         change { it.without(alert.key) }
         world.hide(alert)
     }
@@ -226,9 +229,7 @@ internal class Alerts(private val world: AlertWorld, private val scope: Coroutin
 
     /** The countdown was answered, one way or the other. */
     fun endCrash() {
-        val crash = state.value[Alert.CRASH] ?: return
-        change { it.without(crash.key) }
-        world.hide(crash)
+        forget(state.value[Alert.CRASH] ?: return)
     }
 
     /** Forgets everything, on sign-out. */

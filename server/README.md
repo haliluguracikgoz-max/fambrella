@@ -55,7 +55,7 @@ The tests start PostgreSQL themselves. Settings are listed in `.env.example`; de
 | give phones something to keep: places, reminders, settings           | `ctx.deviceConfig.contribute(part, fn)`, and `ctx.deviceConfig.touch(userIds)` when it really changed                                                                                                                                                                                                                          |
 | handle a device call that may come twice                             | `ctx.phones.once(req.device, 'ok:<at>', async () => …)`                                                                                                                                                                                                                                                                        |
 | keep files, send mail                                                | `ctx.media`, `ctx.mailer`                                                                                                                                                                                                                                                                                                      |
-| limit attempts                                                       | `ctx.limits.take('auth.otp', key, { max: 5, per: '15m' })`. For whoever is not signed in the key is `callerOf(ctx, req)`                                                                                                                                                                                                       |
+| limit attempts                                                       | `ctx.limits.take('auth.otp', key, { max: 5, per: '15m' })`. `check(…)` asks without counting, where only what goes wrong counts. For whoever is not signed in the key is `callerOf(ctx, req)`                                                                                                                                  |
 | sign a device out, let somebody leave, delete a family or an account | `ctx.accounts`, nothing else, because an open SOS outlives all of it. `ctx.accounts.onLeave` runs in the same transaction, the event `member.left` after it                                                                                                                                                                    |
 | respect the plan                                                     | `(await ctx.plan.of(familyId)).limits`                                                                                                                                                                                                                                                                                         |
 | add to the export, delete with the account, clean up old rows        | `ctx.privacy.onExport`, `ctx.privacy.onDelete`, `ctx.cleanup.add`                                                                                                                                                                                                                                                              |
@@ -102,4 +102,30 @@ Always try what must _not_ happen: another family, a role without the right, sha
 
 ## Tables
 
-Edit `src/db/schema/<name>.ts`. Tests build their database from the code, `npm run dev` and `npm run db:push` change the one for development and keep its data (`db:reset` starts over). **Leave `drizzle/` alone**: until the first release there is one migration, and it is written again with `npm run db:migration` when branches are merged. In production `npm run db:migrate` runs before the new version starts.
+Edit `src/db/schema/<name>.ts`. Tests build their database from the code, `npm run dev` and `npm run db:push` change the one for development and keep its data (`db:reset` starts over). **Leave `drizzle/` alone**: until the first release there is one migration, and it is written again with `npm run db:migration` when branches are merged. `scripts/migrate.ts` applies it before a new version starts.
+
+## Deployment
+
+Railway builds the `Dockerfile` in this folder and runs one service from it. `scripts/image.sh` does the same on GitHub with every check: build, migrate, start, answer, stop. The settings are kept in the service, not in a file:
+
+| Setting            | Value                                                                                 |
+| ------------------ | ------------------------------------------------------------------------------------- |
+| Root directory     | `/server`, and `/server/**` as the paths that start a new deployment                  |
+| Pre-deploy command | `node scripts/migrate.ts`                                                             |
+| Start command      | none, it is in the image. Not through `npm`, which keeps the signal to stop to itself |
+| Health check       | `/health`. Railway goes on asking and starts a server anew that is no longer well     |
+| Restart policy     | always                                                                                |
+| Replicas           | 1, never more: limits, the links of the phones and open screens are kept in memory    |
+
+Of the variables in `.env.example` those marked with `*` are needed, and these are different from development:
+
+| Variable                              | Value        | Otherwise                                                                               |
+| ------------------------------------- | ------------ | --------------------------------------------------------------------------------------- |
+| `APP_ENV`                             | `production` | the calls for tests are open, and mails stay here                                       |
+| `HOST`                                | `::`         | the website does not reach the server where the private network has only IPv6           |
+| `CLIENT_IP_HEADER`                    | `x-real-ip`  | everybody shares one limit, because all calls seem to come from the proxy               |
+| `RAILWAY_DEPLOYMENT_DRAINING_SECONDS` | `15`         | the old version is killed at once. It takes up to 9 seconds to finish what it has begun |
+
+For a moment the old version runs next to the new one, so a migration must leave tables that both can use. The phones hear that the server goes and connect to the new one within seconds; what was sent meanwhile waits for them.
+
+Reports are read in the running container: `railway ssh`, then `node scripts/reports.ts`.

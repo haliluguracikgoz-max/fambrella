@@ -18,7 +18,7 @@ class SosRecordTest {
     private val full = SosRecord(
         id = "id-1", serverId = "id-0", kind = SosKind.Crash, askedAt = at, began = began, name = "Ayşe", note = "Asansörde \"kaldım\"",
         point = LocPoint(at = at, lat = 41.0422, lng = 29.0083, accuracy = 12f, source = "sos"),
-        told = SosRecord.Told(SosKind.Crash, at, fresh = true, smsTo = listOf("0555 000 00 01"), at = began + 5),
+        told = SosRecord.Told(SosKind.Crash, at, found = true, smsTo = listOf("0555 000 00 01"), at = began + 5),
         accepted = began + 300, refused = true, alone = true, cutOff = true,
         people = listOf(SosRecord.Person("m1", "Mehmet", null, Reach.Coming)),
         sms = listOf(

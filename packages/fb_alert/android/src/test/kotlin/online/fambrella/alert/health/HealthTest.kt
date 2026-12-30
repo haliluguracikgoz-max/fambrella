@@ -99,6 +99,7 @@ class HealthTest {
         before(view)
         hold(view)
         photograph(view, "health/$name")
+        words(view, name)
         val buttons = view.buttons()
         for (button in buttons) assertTrue(button.height >= look.px(48f), "$name: too small to press")
         assertEquals(page.contacts.size + 1, buttons.size)
@@ -113,7 +114,11 @@ class HealthTest {
         with(Glass("en")) { card("card-en", page(card("\"Bee stings\"", "\"Asthma\"", """{"name":"Antibiotic"},{"name":"Magnesium"}""", "My inhaler is in my bag, front pocket"))!!) }
         with(Glass("de")) { card("card-de", page()!!) }
         with(Glass("fr")) { card("card-fr", page()!!) }
-        with(Glass("ar")) { card("card-ar", page(card("\"البنسلين\"", "\"الربو\"", "", "بخاخي في حقيبتي", name = "Elif"), emergency = "999")!!) }
+        with(Glass("ar")) {
+            val contacts = """{"name":"محمد","phone":"+90 555 000 00 01","relation":"الزوج"},{"name":"","phone":"+90 555 000 00 06"}"""
+            card("card-ar", page(card("\"لسع النحل\"", "\"الربو\"", """{"name":"مضاد حيوي"},{"name":"مغنيسيوم"}""", "بخّاخي في الجيب الأمامي لحقيبتي", contacts, "عائشة"))!!)
+            card("card-ar-latin", page()!!)
+        }
         with(Glass()) {
             card("without-health", page(health = false)!!)
             card("only-people", page(card(allergies = "", conditions = "", medicines = "", notes = null))!!)
@@ -134,6 +139,11 @@ class HealthTest {
             card("card-large-2.0", page()!!)
             card("much-large-2.0", page(much)!!)
         }
+        val long = card(
+            conditions = "\"Schilddrüsenunterfunktion\"", name = "Büyükanneannem Nermin",
+            contacts = """{"name":"Maximilian-Alexander","phone":"+90 555 000 00 01","relation":"Büyük torunu"},{"name":"Elif","phone":"+90 555 000 00 06","relation":"Kızı"}""",
+        )
+        for (scale in listOf(1f, 1.3f, 2f)) with(Glass(textScale = scale)) { card("card-long-$scale", page(long)!!) }
         with(Glass(width = 320, height = 480)) { card("card-small", page()!!) }
         with(Glass(width = 1280, height = 800)) { card("card-tablet", page()!!) }
     }
@@ -158,7 +168,7 @@ class HealthTest {
     @Test fun `a screen reader hears whole sentences`() = with(Glass()) {
         val view = card("card", page()!!)
         val said = texts(view).mapNotNull { it.contentDescription?.toString() }
-        assertEquals(listOf("Ayşe, 41 yaşında", "Kan grubu A Rh+"), said.take(2))
+        assertEquals(listOf("Ayşe, 41\u00A0yaşında", "Kan grubu A Rh+"), said.take(2))
         assertEquals("Mehmet, Eşi, ${context.getString(R.string.fb_alert_call)}", view.buttons()[0].contentDescription)
         assertEquals("Acil çağrı 112", view.buttons()[2].contentDescription)
     }

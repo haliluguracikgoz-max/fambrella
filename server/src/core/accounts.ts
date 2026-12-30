@@ -64,6 +64,8 @@ export interface Accounts {
   /** After a report: no more writing, asking, ringing and inviting. Everything that protects goes on. */
   suspend(userId: string): Promise<void>;
   restore(userId: string): Promise<void>;
+  /** Somebody who tests the app for a shop. They live in a family of their own, away from all real people. */
+  isReview(userId: string): Promise<boolean>;
   /**
    * Where the clocks of this person are now. Announced as `person.timezone` when it is another zone than before. During
    * a silent SOS nothing changes, because it would show that the phone is there; its next word brings it again.
@@ -276,6 +278,11 @@ export function createAccounts(ctx: Ctx): Accounts {
     },
     async restore(userId) {
       await ctx.db.update(users).set({ suspendedAt: null }).where(eq(users.id, userId));
+    },
+
+    async isReview(userId) {
+      const [user] = await ctx.db.select({ review: users.review }).from(users).where(eq(users.id, userId));
+      return user?.review ?? false;
     },
 
     setTimezone: (userId, timezone) =>

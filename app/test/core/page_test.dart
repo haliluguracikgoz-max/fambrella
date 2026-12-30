@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/shots.dart';
+import '../support/spoken.dart';
 
 void main() {
   const empty = FbEmpty(title: 'Henüz ilaç yok', icon: FbIcons.pill);
@@ -99,6 +100,47 @@ void main() {
         .state<ScrollableState>(find.byType(Scrollable).first)
         .position;
     expect(position.maxScrollExtent, 0);
+  });
+
+  testWidgets('its title can be held, and nothing tells that', (tester) async {
+    var held = 0;
+    Future<String> show({VoidCallback? onTitleHeld}) async {
+      await pumpFb(
+        tester,
+        (_) => FbPage(
+          title: 'Market',
+          onTitleHeld: onTitleHeld,
+          body: const SizedBox(height: 2000),
+        ),
+      );
+      return spokenBy(tester);
+    }
+
+    Future<void> hold(Finder title, {required int seconds}) async {
+      final finger = await holdDown(
+        tester,
+        title,
+        Duration(seconds: seconds, milliseconds: 50),
+      );
+      await finger.up();
+      await tester.pump();
+    }
+
+    final plain = await show();
+    await hold(find.text('Market').last, seconds: 2);
+    expect(await show(onTitleHeld: () => held++), plain);
+
+    await tester.tap(find.text('Market').last);
+    await hold(find.text('Market').last, seconds: 1);
+    expect(held, 0);
+    await hold(find.text('Market').last, seconds: 2);
+    expect(held, 1);
+
+    // Scrolled away, it stands in the bar.
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -300));
+    await tester.pump(const Duration(seconds: 1));
+    await hold(find.text('Market').first, seconds: 2);
+    expect(held, 2);
   });
 
   testWidgets('a button that appears does not disturb who is writing', (

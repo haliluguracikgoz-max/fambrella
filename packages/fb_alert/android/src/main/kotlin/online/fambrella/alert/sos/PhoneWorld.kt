@@ -10,6 +10,8 @@ import android.provider.Settings
 import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
@@ -81,12 +83,13 @@ internal class PhoneWorld(
 
     override fun place(): LocPoint? = listOfNotNull(core.ports.location?.last(), finder.last()).maxByOrNull { it.at }
 
-    override suspend fun findPlace(): LocPoint? {
+    /** The location part of the app knows best. In case it has no answer, Android is asked at the same time. */
+    override suspend fun findPlace(): LocPoint? = coroutineScope {
         val began = core.now()
-        val known = core.ports.location?.current(LOOK)
-        if (known != null && known.at >= began.minus(FRESH)) return known
-        val found = withTimeoutOrNull(LOOK.toMillis()) { finder.current() }
-        return listOfNotNull(known, found).maxByOrNull { it.at }
+        val own = async { finder.current(LOOK) }
+        val known = runCatching { core.ports.location?.current(LOOK) }.getOrNull()
+        val good = known != null && known.at >= began.minus(FRESH) && known.accuracy <= Finder.EXACT_M
+        if (good) known.also { own.cancel() } else listOfNotNull(known, own.await()).maxByOrNull { it.at }
     }
 
     override val direct: Boolean get() = sender.direct

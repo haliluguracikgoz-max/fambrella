@@ -40,9 +40,9 @@
 
     <!-- The SOS of this phone -->
     <plurals name="fb_alert_sos_hold">
-        <item quantity="one">Maintenez %1$d seconde</item>
-        <item quantity="many">Maintenez %1$d secondes</item>
-        <item quantity="other">Maintenez %1$d secondes</item>
+        <item quantity="one">Maintenez %1$d\u00A0seconde</item>
+        <item quantity="many">Maintenez %1$d\u00A0secondes</item>
+        <item quantity="other">Maintenez %1$d\u00A0secondes</item>
     </plurals>
     <string name="fb_alert_sos_goes_to">Votre position part vers votre famille</string>
     <string name="fb_alert_sos_longer">Encore un peu plus longtemps</string>
@@ -53,20 +53,20 @@
     <string name="fb_alert_sos_reached">Votre famille est prévenue</string>
     <string name="fb_alert_sos_seen_one">%1$s l\'a vu</string>
     <plurals name="fb_alert_sos_seen_many">
-        <item quantity="one">%1$d personne l\'a vu</item>
-        <item quantity="many">%1$d personnes l\'ont vu</item>
-        <item quantity="other">%1$d personnes l\'ont vu</item>
+        <item quantity="one">%1$d\u00A0personne l\'a vu</item>
+        <item quantity="many">%1$d\u00A0personnes l\'ont vu</item>
+        <item quantity="other">%1$d\u00A0personnes l\'ont vu</item>
     </plurals>
     <string name="fb_alert_sos_coming_one">%1$s arrive</string>
     <plurals name="fb_alert_sos_coming_many">
-        <item quantity="one">%1$d personne arrive</item>
-        <item quantity="many">%1$d personnes arrivent</item>
-        <item quantity="other">%1$d personnes arrivent</item>
+        <item quantity="one">%1$d\u00A0personne arrive</item>
+        <item quantity="many">%1$d\u00A0personnes arrivent</item>
+        <item quantity="other">%1$d\u00A0personnes arrivent</item>
     </plurals>
     <string name="fb_alert_sos_texting">Envoi des SMS</string>
     <string name="fb_alert_sos_texted">SMS envoyés</string>
     <string name="fb_alert_sos_offline">Pas d\'internet, nous continuons d\'essayer</string>
-    <string name="fb_alert_sos_progress">%1$d envoyés, %2$d en attente</string>
+    <string name="fb_alert_sos_progress">%1$d\u00A0envoyés, %2$d\u00A0en attente</string>
     <string name="fb_alert_sos_nobody">Personne n\'est encore prévenu</string>
     <string name="fb_alert_sos_nobody_line">Appelez le numéro d\'urgence</string>
     <string name="fb_alert_sos_airplane">Le mode avion est activé</string>
@@ -108,7 +108,7 @@
     <string name="fb_alert_health_allergy">Allergie</string>
     <string name="fb_alert_health_condition">Maladie</string>
     <string name="fb_alert_health_medicines">Médicaments</string>
-    <string name="fb_alert_health_age">%1$d ans</string>
+    <string name="fb_alert_health_age">%1$d\u00A0ans</string>
     <string name="fb_alert_health_ask_call">Appeler %1$s ?</string>
 
     <!-- The SMS. The words in braces are filled in by the app; special letters are replaced by plain ones on the way -->
