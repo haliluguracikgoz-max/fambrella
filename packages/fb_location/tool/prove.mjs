@@ -628,13 +628,18 @@ const steps = {
     const everyday = { tracking: { enabled: true }, crash: { enabled: true, sensitivity: 'normal', countdownSec: 30 } };
     await mock('config', everyday);
     await until(async () => (await asks()).geofences, 60_000, 2000);
-    say(`while the licence lasts: ${JSON.stringify(await asks())}`);
     for (const [what, config, how] of [
       ['off', { off: true, tracking: { enabled: false, viewerCount: 0 }, crash: { enabled: false }, geofences: [] }, 'as the server sends it'],
       ['off', { off: true }, 'with everything else as before'],
       ['closed', { off: true, alarms: false }, 'and even alarms are closed'],
     ]) {
+      // It ends while somebody watches: that is when the phone holds the most.
       let since = Date.now();
+      await mock('send', { template: 'live.start', sec: 240 });
+      await position(since, (p) => p.source === 'live');
+      const held = await asks();
+      result(`while the licence lasts and somebody watches: ${JSON.stringify(held)}`, held.positions > 0 && held.geofences);
+      since = Date.now();
       await mock('config', { ...(what === 'off' ? everyday : {}), ...config });
       const rests = await until(async () => {
         const now = await asks();
@@ -663,7 +668,9 @@ const steps = {
       await mock('config', { off: false, alarms: true, ...everyday, tracking: { enabled: true, viewerCount: 3 }, geofences: PLACES });
       await open('harness/sync');
       await screenOff();
-      result('they have paid: a position after', await position(since).then((p) => p && (p.came - since) / 1000), 60, ' s');
+      const back = await until(async () => (await arrived(since))[0], 60_000, 500);
+      result('they have paid: a position after', back && (back.came - since) / 1000, 60, ' s');
+      if (back) say(`${metres(back.spot, where(back.recorded).at).toFixed(0)} m off, measured ${((back.came - back.recorded) / 1000).toFixed(0)} s before`);
       result('… Google watches the places again', await until(async () => (await noted(since, /^watches 2 places/)).length, 60_000, 1000));
     }
     await mock('config', { crash: { enabled: false } });
@@ -773,16 +780,22 @@ const steps = {
     say(`it says ${JSON.stringify(word?.body)}`);
   },
 
-  /** What a phone at rest costs: ten minutes in which nothing happens. */
+  /** What a phone at rest costs, with this plugin and without it. */
   async idle() {
-    await screenOff();
-    await sh('dumpsys batterystats --reset');
-    await count('idle-0');
-    const since = Date.now();
-    await sleep(600_000);
-    await count('idle-1');
-    say(`ten minutes at rest: ${(await calls('/device', since)).map((c) => c.path.split('/').at(-1)).join(', ') || 'no call'}`);
-    await showNotes(since);
+    for (const [name, words, config] of [
+      ['idle-with', 'at rest', {}],
+      ['idle-without', 'the same without a licence, so only the core works', { off: true, tracking: { enabled: false }, geofences: [] }],
+    ]) {
+      await mock('config', config);
+      await screenOff();
+      await sleep(20_000);
+      const since = Date.now();
+      await sh('dumpsys batterystats --reset');
+      await sleep(360_000);
+      await count(name);
+      say(`six minutes ${words}: ${(await calls('/device', since)).map((c) => c.path.split('/').at(-1)).join(', ') || 'no call'}`);
+      await showNotes(since);
+    }
   },
 
   /** Puts the phone back in order for the next one. */
