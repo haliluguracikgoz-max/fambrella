@@ -495,7 +495,7 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
 
     // ================================================================== envelopes
 
-    private val receipts: Receipts = Receipts(scope, outbox, ::now) { ids -> line.confirm(ids, ReceiptState.Delivered.id) }
+    private val receipts: Receipts = Receipts(scope, outbox, ::now, { _paused.value }) { line.confirm(it, ReceiptState.Delivered.id) }
 
     private val inbox: Inbox = Inbox(
         db, scope, locks, clock::now,
@@ -1282,7 +1282,9 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
         const val CLOCK_MOVED_MS = 5_000L
         const val ALIVE_MS = 4 * 60_000L
         const val HOLE_MS = 30 * 60_000L
-        const val SETTLE_MS = 20_000L
+
+        /** Long enough for the app to come to the screen. Android freezes a process that nobody needs after ten seconds. */
+        const val SETTLE_MS = 5_000L
 
         /** One screen has gone and the next one comes. Short, because Android soon freezes an app that nobody sees. */
         const val FLICKER_MS = 2_000L

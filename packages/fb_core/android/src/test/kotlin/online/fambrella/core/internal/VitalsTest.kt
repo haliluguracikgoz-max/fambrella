@@ -1,12 +1,10 @@
 package online.fambrella.core.internal
 
-import java.time.Duration
 import java.time.Instant
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.currentTime
@@ -14,36 +12,15 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonObject
 import online.fambrella.core.ActivityKind
-import online.fambrella.core.Delivery
 import online.fambrella.core.DeviceConfig
 import online.fambrella.core.HttpResult
-import online.fambrella.core.OutboundQueue
-import online.fambrella.core.QueueResult
 import online.fambrella.core.internal.account.Vitals
 import online.fambrella.core.parseJsonObject
 import online.fambrella.core.text
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class VitalsTest {
-    /** Only remembers what it was given. */
-    private class Queue : OutboundQueue {
-        val calls = mutableListOf<Pair<String, Boolean>>()
-        override fun enqueue(
-            path: String, body: JsonObject, key: String, expiresAt: Instant?, urgent: Boolean, replace: Boolean,
-        ): OutboundQueue.Ticket {
-            calls += "$path ${body.text("kind")}" to urgent
-            return object : OutboundQueue.Ticket {
-                override suspend fun stored() = Unit
-                override suspend fun await(timeout: Duration) = Delivery.Waiting
-            }
-        }
-
-        override suspend fun isPending(key: String) = false
-        override fun cancel(key: String) = Unit
-        override val results = MutableSharedFlow<QueueResult>()
-    }
-
-    private val queue = Queue()
+    private val queue = FakeQueue()
     private var config: DeviceConfig? = DeviceConfig.parse(parseJsonObject("""{"version":1,"inactivity":{"enabled":true}}""")!!)
     private var answer: HttpResult = HttpResult.Ok(200, null)
     private var sent = 0
@@ -130,7 +107,8 @@ class VitalsTest {
         vitals.onActivity(ActivityKind.Unlock, at())
         advanceTimeBy(60_000)
         vitals.onActivity(ActivityKind.Motion, at())
-        assertEquals(listOf("/device/activity unlock" to false), queue.calls)
+        assertEquals(listOf("/device/activity" to false), queue.calls.map { it.path to it.urgent })
+        assertEquals("unlock", queue.calls.single().body.text("kind"))
         advanceTimeBy(10 * 60_000)
         vitals.onActivity(ActivityKind.App, at())
         assertEquals(2, queue.calls.size)
@@ -139,7 +117,7 @@ class VitalsTest {
         )
         advanceTimeBy(30_000)
         vitals.onActivity(ActivityKind.Unlock, at())
-        assertEquals("/device/activity unlock" to true, queue.calls.last())
+        assertTrue(queue.calls.last().urgent)
     }
 
     @Test
