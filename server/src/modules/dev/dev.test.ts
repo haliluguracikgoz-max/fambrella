@@ -4,7 +4,7 @@ import { createKit } from '../../testing/kit.ts';
 
 declare module '../../core/jobs.ts' {
   interface JobPayload {
-    'dev.test': { name: string };
+    'test.dev': { name: string };
   }
 }
 
@@ -58,11 +58,11 @@ let start: number;
 const plan = (name: string, minute: number) =>
   kit.ctx.jobs.schedule({
     key: `dev.test:${name}`,
-    kind: 'dev.test',
+    kind: 'test.dev',
     runAt: new Date(start + minute * 60_000),
     payload: { name },
   });
-kit.ctx.jobs.handle('dev.test', async ({ name }) => {
+kit.ctx.jobs.handle('test.dev', async ({ name }) => {
   ran.push(`${name} ${(kit.clock.now().getTime() - start) / 60_000}`);
   if (name === 'first') await plan('follows', 20);
 });

@@ -66,7 +66,10 @@ export function createConsents(ctx: Ctx): Consents {
               set: values,
               setWhere: ne(table.version, version),
             });
-        } else await tx.delete(table).where(and(eq(table.userId, userId), eq(table.kind, kind)));
+        } else {
+          await tx.delete(table).where(and(eq(table.userId, userId), eq(table.kind, kind)));
+          if (kind === 'health') await ctx.markers.set('noHealth', userId);
+        }
         if (given && before) return;
         for (const listener of listeners.get(kind) ?? []) await listener(userId, given);
       }),
