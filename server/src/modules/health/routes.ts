@@ -3,7 +3,6 @@ import type { Ctx } from '../../core/ctx.ts';
 import { familyRoutes, MemberParam, userRoutes, type App } from '../../core/http.ts';
 import { Nothing } from '../../core/shapes.ts';
 import { readCard, writeCard } from './card.ts';
-import { consents } from './consent.ts';
 import { HealthCard, NewHealthCard } from './shapes.ts';
 
 export async function routes(app: App, ctx: Ctx): Promise<void> {
@@ -19,7 +18,7 @@ export async function routes(app: App, ctx: Ctx): Promise<void> {
       ({ me, params, body }) => writeCard(ctx, me, params.mid, body),
     );
   });
-  // Stands in for the route of core.
+  // Stands in for `PUT /me/consents/:kind` of the module `me`.
   await userRoutes(app, ctx, (routes) => {
     routes.put(
       '/me/consents/health',
@@ -29,7 +28,7 @@ export async function routes(app: App, ctx: Ctx): Promise<void> {
           response: { 204: Nothing },
         },
       },
-      ({ user, body }) => consents(ctx).set(user.id, 'health', body),
+      ({ user, body }) => ctx.consents.set(user.id, 'health', body),
     );
   });
 }
