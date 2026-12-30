@@ -2,7 +2,7 @@
 // moves on it goes up, until it is the canopy of home.
 const n = (v) => Math.round(v * 100) / 100;
 
-/** `count` panels across the phone, one lit, with or without a face in them. `{ who, place: true }` keeps a place free for somebody. */
+/** `count` panels across the phone, one lit, with or without a face in them. `{ who, place: true }` keeps a place free for somebody, `kept` for somebody who is invited: then with the letter. */
 export function umbrella(k, { count = 3, lit, edge = 380, lean = 0.55, faces = [], size = 72, depth = Math.min(24, (360 / count) * 0.18) } = {}) {
   const w = 360 / count, at = (x, y) => 180 + (x - 180) * (1 - lean * Math.max(0, 1 - y / edge) ** 2);
   const seam = (i) => (k.rtl ? 360 - i * w : i * w);
@@ -13,7 +13,7 @@ export function umbrella(k, { count = 3, lit, edge = 380, lean = 0.55, faces = [
   };
   const all = Array.from({ length: count + 6 }, (_, i) => i - 3);
   const drop = 8, h = edge + drop + 4;
-  const face = (who) => who.place ? `<span style="width:${size}px;height:${size}px;border-radius:50%;box-shadow:inset 0 0 0 1.5px color-mix(in srgb, var(--on-canopy) 56%, transparent);display:block"></span>` : k.avatar(who.who ?? who, { size });
+  const face = (who) => who.place ? `<span style="width:${size}px;height:${size}px;border-radius:50%;box-shadow:inset 0 0 0 1.5px color-mix(in srgb, var(--on-canopy) 56%, transparent);display:grid;place-items:center;font:500 ${size * .36}px/1 Figtree;color:color-mix(in srgb, var(--on-canopy) 70%, transparent)">${who.kept ? k.name(who.who)[0] : ''}</span>` : k.avatar(who.who ?? who, { size });
   const people = faces.map((who, i) => who ? `<div style="position:absolute;top:${edge - depth - size - 44 + (i === lit ? drop : 0)}px;left:${n((seam(i) + seam(i + 1)) / 2 - 80)}px;width:160px;display:grid;justify-items:center;color:${i === lit ? 'var(--on-sun)' : 'var(--on-canopy)'}">${face(who)}${who.bare ? '' : `<span class="label" style="margin-top:8px">${k.name(who.who ?? who)}</span>`}</div>` : '').join('');
   return `<div style="position:absolute;z-index:5;inset:0 0 auto;height:${h}px"><svg width="360" height="${h}" viewBox="0 0 360 ${h}" style="position:absolute" stroke-width="2.5" stroke-linejoin="round">
     <path d="${all.map((i) => shape(i, 0)).join('')}" fill="var(--canopy)" stroke="var(--canopy)"/>

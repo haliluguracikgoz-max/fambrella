@@ -1,6 +1,6 @@
 {
   "askTitle": "{name} hat Gesundheitsdaten für dich eingetragen",
-  "askBody": "Dürfen wir sie speichern? Bis du zustimmst, sieht sie sonst niemand, und es kommen keine Erinnerungen.",
+  "askBody": "Dürfen wir sie speichern? Bis du zustimmst, sieht sie nur die Person, die sie eingetragen hat, und es kommen keine Erinnerungen.",
   "yesTitle": "{name} hat zugestimmt",
   "yesBody": "Die Gesundheitsdaten, die du eingetragen hast, sind gespeichert.",
   "yesBodyMeds": "Die Gesundheitsdaten, die du eingetragen hast, sind gespeichert. Ab jetzt kommen auch die Erinnerungen an die Medikamente.",
