@@ -277,7 +277,7 @@ void main() {
         final l10n = app.l10n;
         // Two columns would have one head each.
         expect(find.byType(FbCheck), findsNothing);
-        expect(find.text(l10n.placesArrives), findsNWidgets(4));
+        expect(find.text(l10n.placesArrives), findsNWidgets(5));
         Finder answer(String label) =>
             find.bySemanticsLabel(RegExp('.*$label.*'));
 

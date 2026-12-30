@@ -53,6 +53,25 @@ void main() {
   FbButton button(WidgetTester tester) =>
       tester.widget(find.widgetWithText(FbButton, 'Yola çık'));
 
+  for (final (look, isBelow) in [(Look.tr, false), (Look.trHuge, true)]) {
+    testApp('the time stands ${isBelow ? 'below' : 'beside'} the name, $look', (
+      tester,
+      app,
+    ) async {
+      usual(app);
+      await app.open(tester, path: Links.setOff());
+      await tester.settle();
+      final name = tester.getRect(find.text('Üsküdar'));
+      final time = tester.getRect(find.widgetWithText(FbButton, '10:10 gibi'));
+      expect(time.top >= name.bottom, isBelow);
+      // It belongs to its place and can be changed there.
+      expect(time.bottom, lessThan(tester.getRect(find.text('Ev')).top));
+      await tester.tap(find.text('10:10 gibi'));
+      await tester.settle();
+      expect(find.byType(FbSheet), findsOneWidget);
+    }, look: look);
+  }
+
   testApp('sets off with one tap, like the last time', (tester, app) async {
     usual(app);
     await app.open(tester, path: Links.setOff());
