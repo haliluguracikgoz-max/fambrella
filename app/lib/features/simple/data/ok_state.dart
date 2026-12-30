@@ -25,6 +25,16 @@ final okStateProvider = Provider.autoDispose<OkState>((ref) {
   return isOnline && ok.attempts == 0 ? OkState.sending : OkState.waiting;
 });
 
+/// The id of one that has reached the family. That none waits any more does not mean that:
+/// after a day it is not sent, see `CheckinActions`.
+final okArrivedProvider = StreamProvider.autoDispose<String>(
+  (ref) => ref
+      .watch(outboxProvider.notifier)
+      .results
+      .where((result) => result.sent && _isOk(result.item))
+      .map((result) => result.item.id),
+);
+
 /// "İyiyim", in place of one that was refused. Within a minute that one is sent again,
 /// because a second one would count as said already.
 Future<void> sayOk(WidgetRef ref) async {

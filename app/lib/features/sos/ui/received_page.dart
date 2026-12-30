@@ -323,18 +323,21 @@ class _Nothing extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        FbData(
-          value: answer,
-          onRetry: ref.read(sosProvider(id).notifier).refresh,
-          skeleton: const FbSkeletonRows(count: 3),
-          gone: FbGone(
-            action: FbButton.outline(
-              context.l10n.coreClose,
-              expand: false,
-              onPressed: () => fbGoBack(context),
+        FbTitleAbove(
+          isThere: false,
+          child: FbData(
+            value: answer,
+            onRetry: ref.read(sosProvider(id).notifier).refresh,
+            skeleton: const FbSkeletonRows(count: 3),
+            gone: FbGone(
+              action: FbButton.outline(
+                context.l10n.coreClose,
+                expand: false,
+                onPressed: () => fbGoBack(context),
+              ),
             ),
+            builder: (_, _) => const SizedBox.shrink(),
           ),
-          builder: (_, _) => const SizedBox.shrink(),
         ),
         if (!isGone) const EmergencyCallRow(),
       ],

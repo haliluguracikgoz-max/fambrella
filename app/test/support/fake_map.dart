@@ -154,6 +154,19 @@ class FakeNativeMap extends ml.MapLibrePlatform {
     String? promoteId,
   }) async => sources[sourceId] = geojson;
 
+  /// Only for those that say it: how much of a shape the map may leave out.
+  final tolerances = <String, double?>{};
+
+  @override
+  Future<void> addSource(
+    String sourceId,
+    ml.SourceProperties properties,
+  ) async {
+    final source = properties as ml.GeojsonSourceProperties;
+    sources[sourceId] = source.data! as Json;
+    tolerances[sourceId] = source.tolerance;
+  }
+
   @override
   Future<void> setGeoJsonSource(String sourceId, Json geojson) async =>
       sources[sourceId] = geojson;
