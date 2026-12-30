@@ -7,14 +7,14 @@
     "question": "“Nasılsın?” “İyiyim.”\nTek dokunuş yeter",
     "place": "“Vardım” yazmana\ngerek kalmaz",
     "chat": "Ailenin kendi sohbeti",
-    "simple": "İsteyene\nbirkaç büyük düğme"
+    "simple": "İsteyene\nbirkaç büyük buton"
   },
   "alt": {
     "map": "Haritada altı aile üyesi. Altında herkes için bir satır: Zeynep kütüphanede, Mehmet yolda.",
-    "sos": "Acil durum ekranı: ortada büyük kırmızı bir SOS düğmesi, altında “Sessiz SOS” ve “Acil çağrı”.",
-    "coming": "Haritada yardım isteyen Zeynep. Altında “Geliyorum” ve “Ara” düğmeleri. Ayşe yolda, 4 dakika uzakta.",
-    "sharing": "Konum paylaşımı: her aile üyesinin yanında bir açma kapama düğmesi. Seçenekler tam konum, yaklaşık konum ve kapalı.",
-    "question": "Tam ekran soru: Ayşe nasıl olduğunu soruyor. Altında “İyiyim” ve “Yardım lazım” düğmeleri.",
+    "sos": "Acil durum ekranı: ortada büyük kırmızı bir SOS butonu, altında “Sessiz SOS” ve “Acil çağrı”.",
+    "coming": "Haritada yardım isteyen Zeynep. Altında “Geliyorum” ve “Ara” butonları. Ayşe yolda, 4 dakika uzakta.",
+    "sharing": "Konum paylaşımı: her aile üyesinin yanında bir açma kapama butonu. Seçenekler tam konum, yaklaşık konum ve kapalı.",
+    "question": "Tam ekran soru: Ayşe nasıl olduğunu soruyor. Altında “İyiyim” ve “Yardım lazım” butonları.",
     "place": "Haritada bir daire olarak kütüphane, içinde Zeynep. Altında, kimin gelişini ve ayrılışını haber alacağını seçtiğin işaretler.",
     "chat": "Aile sohbeti: yazılar, bir sesli mesaj ve “Yoldayım” gibi hazır yanıtlar.",
     "simple": "Büyük butonlu mod: “İyiyim”, “Ara”, “Mesajlar” ve “Yardım iste”, her biri ekran genişliğinde."
