@@ -13,14 +13,21 @@ abstract interface class MapSurface {
   void move(MapCamera camera, {required bool animate});
 }
 
-/// Moves the map from outside.
+/// Moves the map from outside and knows where it looks.
 class FbMapController {
   MapSurface? _surface;
   MapCamera? _wanted;
 
   /// The point in the middle of the uncovered part, for choosing a place by moving the
-  /// map under a fixed pin. Changes while the map moves.
+  /// map under a fixed pin. Changes while the map moves, whoever moves it.
   final center = ValueNotifier<GeoPoint?>(null);
+
+  /// How close the map looks. Changes together with [center], so that what lies above the
+  /// map can keep its real size.
+  final zoom = ValueNotifier<double?>(null);
+
+  /// The map could not be loaded, so nobody can choose a point on it.
+  final hasFailed = ValueNotifier(false);
 
   /// Also works before the map is ready.
   void move(MapCamera camera, {bool animate = true}) {
@@ -40,7 +47,11 @@ class FbMapController {
     if (identical(_surface, surface)) _surface = null;
   }
 
-  void dispose() => center.dispose();
+  void dispose() {
+    center.dispose();
+    zoom.dispose();
+    hasFailed.dispose();
+  }
 }
 
 /// Everything a map implementation gets.

@@ -18,7 +18,7 @@ export 'package:fambrella/core/ui/fb_field.dart';
 export 'package:fambrella/core/ui/fb_hold_button.dart';
 export 'package:fambrella/core/ui/fb_icon_button.dart';
 export 'package:fambrella/core/ui/fb_icons.dart';
-export 'package:fambrella/core/ui/fb_measure.dart' show namesThatFit;
+export 'package:fambrella/core/ui/fb_measure.dart';
 export 'package:fambrella/core/ui/fb_page.dart';
 export 'package:fambrella/core/ui/fb_pickers.dart';
 export 'package:fambrella/core/ui/fb_picture.dart' hide FbPicturePart;
