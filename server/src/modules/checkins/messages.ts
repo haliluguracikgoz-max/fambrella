@@ -9,6 +9,10 @@ import { BUTTONS_LIVE, isReachable, lastWords, mayRing, tags, type Question } fr
 /** Everything people read on their phones about a question. */
 
 const link = ({ id }: Question) => `/checkins/${id}`;
+/** "Nasılsın?" is what somebody asks. "İyi misin?" is asked when there is reason to worry. */
+const wording = ({ askers }: Question): Text => ({
+  key: askers.length > 0 ? 'checkins.howAreYou' : 'checkins.areYouOk',
+});
 const minutesSince = (then: Date, now: Date) => Math.round((now.getTime() - then.getTime()) / 60_000);
 /** A button that was pressed without internet can arrive hours later. Then the time says so. */
 const isLate = (at: Date, now: Date) => at < plus(now, '-5m');
@@ -26,7 +30,7 @@ export async function sendQuestion(ctx: Ctx, question: Question, person: Member)
     ...(first && { about: first.memberId, evenFrozen: true }),
     priority: loud ? 'critical' : 'high',
     channel: 'checkin',
-    title: { key: 'checkins.areYouOk' },
+    title: question.step === 1 ? wording(question) : { key: 'checkins.areYouOk' },
     body: await whoAsks(ctx, question, person),
     tag: tags.ask(question.id),
     link: link(question),
@@ -84,7 +88,7 @@ export function unanswered(
   { now, reachable, isWider = false }: { now: Date; reachable: boolean; isWider?: boolean },
 ): Extract<AlarmText, { type: 'checkin.unanswered' }> {
   const isLast = question.step === 4;
-  const params = { minutes: minutesSince(question.askedAt, now) };
+  const params = { question: wording(question), minutes: minutesSince(question.askedAt, now) };
   const title = reachable
     ? isLast
       ? 'checkins.stillSilent'
@@ -97,7 +101,10 @@ export function unanswered(
     if (!reachable) return { key: 'checkins.phoneOff', params };
     // Why the server asked is for those who hear first. A trip, for example, is a matter of its followers.
     if (isLast || question.askers.length > 0) return { key: 'checkins.noAnswer', params };
-    return { key: 'checkins.noAnswerEither', params: { why: why(question, person, now, 'them') } };
+    return {
+      key: 'checkins.noAnswerEither',
+      params: { why: why(question, person, now, 'them'), question: params.question },
+    };
   };
   return {
     type: 'checkin.unanswered',

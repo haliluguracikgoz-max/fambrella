@@ -8,7 +8,7 @@ const kit = await createKit();
 const { at, feed, home, last, leave, liveHere, meant, reads, safe, sos, tablet, token } = stories(kit);
 
 /** "30 dakika içinde “İyiyim” demezsen Mehmet ve Nermin haber alır." */
-const start = (who: TestMember, chosen: TestMember[], more: object = {}): Promise<Json> =>
+const start = async (who: TestMember, chosen: TestMember[], more: object = {}): Promise<Json> =>
   who.post('/timers', { id: randomUUID(), minutes: 30, alertIds: chosen.map(({ id }) => id), ...more });
 const active = async (who: TestMember): Promise<Json[]> => (await who.get('/timers?status=active')).items;
 /** Where this person sees the other one. */

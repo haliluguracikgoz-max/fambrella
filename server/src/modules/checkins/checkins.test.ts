@@ -16,7 +16,7 @@ describe('asking', () => {
     expect(kit.pushes(nermin)).toMatchObject([
       {
         type: 'checkin.ask',
-        title: 'İyi misin?',
+        title: 'Nasılsın?',
         body: 'Ayşe soruyor: “Evde misin?”',
         priority: 'high',
         memberId: ayse.id,
@@ -93,9 +93,9 @@ describe('asking', () => {
 
     expect(second.id).toBe(first.id);
     expect(reads(nermin)).toEqual([
-      'İyi misin? | Ayşe soruyor',
-      'İyi misin? | Ayşe ve Mehmet soruyor',
-      'İyi misin? | Ayşe ve 2 kişi daha soruyor',
+      'Nasılsın? | Ayşe soruyor',
+      'Nasılsın? | Ayşe ve Mehmet soruyor',
+      'Nasılsın? | Ayşe ve 2 kişi daha soruyor',
     ]);
     // On her phone the newest replaces the others, and the time goes on from the first one.
     expect(new Set(kit.pushes(nermin).map((push) => push.notify?.tag)).size).toBe(1);
@@ -159,7 +159,7 @@ describe('asking', () => {
 
     await ask(mehmet, nermin, 'Neden yazmıyorsun?');
 
-    expect(reads(nermin)).toEqual(['İyi misin? | Mehmet soruyor']);
+    expect(reads(nermin)).toEqual(['Nasılsın? | Mehmet soruyor']);
     expect((await open(nermin))[0]).toMatchObject({ fromIds: [mehmet.id], note: null, noteFromId: null });
     // Whoever wrote them does not learn it.
     expect((await open(mehmet))[0]).toMatchObject({ note: 'Neden yazmıyorsun?' });
@@ -312,7 +312,7 @@ describe('nobody answers', () => {
     expect([ayse, kemal, mehmet, can].flatMap((other) => kit.pushes(other))).toEqual([]);
 
     await kit.clock.advance('5m');
-    const text = 'Nermin yanıt vermiyor | “İyi misin?” sorusuna 10 dakikadır yanıt yok.';
+    const text = 'Nermin yanıt vermiyor | “Nasılsın?” sorusuna 10 dakikadır yanıt yok.';
     expect(reads(kemal)).toEqual([text]);
     expect(last(kemal)).toMatchObject({
       type: 'checkin.unanswered',
@@ -338,7 +338,7 @@ describe('nobody answers', () => {
 
     kit.clear();
     await kit.clock.advance('10m');
-    const still = 'Nermin hâlâ yanıt vermiyor | “İyi misin?” sorusuna 20 dakikadır yanıt yok.';
+    const still = 'Nermin hâlâ yanıt vermiyor | “Nasılsın?” sorusuna 20 dakikadır yanıt yok.';
     for (const other of [ayse, kemal, mehmet, can]) expect(reads(other)).toEqual([still]);
     // Only for the close contact it rings like an alarm.
     expect(last(kemal).priority).toBe('critical');
@@ -383,7 +383,7 @@ describe('nobody answers', () => {
     await kit.clock.advance('20s');
 
     const wider =
-      'Nermin yanıt vermiyor | “İyi misin?” sorusuna 10 dakikadır yanıt yok, henüz kimseye de ulaşamadık.';
+      'Nermin yanıt vermiyor | “Nasılsın?” sorusuna 10 dakikadır yanıt yok, henüz kimseye de ulaşamadık.';
     expect(reads(mehmet)).toEqual([wider]);
     expect(reads(can)).toEqual([wider]);
     const { told } = (await open(ayse))[0];
@@ -402,8 +402,8 @@ describe('nobody answers', () => {
 
     const why = 'Telefonu kapalı ya da internetsiz olabilir.';
     expect(reads(kemal)).toEqual([
-      `Nermin: telefonuna ulaşılamıyor | “İyi misin?” sorusuna 10 dakikadır yanıt yok. ${why}`,
-      `Nermin: telefonuna hâlâ ulaşılamıyor | “İyi misin?” sorusuna 20 dakikadır yanıt yok. ${why}`,
+      `Nermin: telefonuna ulaşılamıyor | “Nasılsın?” sorusuna 10 dakikadır yanıt yok. ${why}`,
+      `Nermin: telefonuna hâlâ ulaşılamıyor | “Nasılsın?” sorusuna 20 dakikadır yanıt yok. ${why}`,
     ]);
     expect(await feed(mehmet, 'checkin')).toMatchObject([{ data: { reachable: false } }]);
     // The question waits for her, once and with the newest words.

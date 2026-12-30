@@ -100,7 +100,7 @@ describe('nobody has seen anything of the person', () => {
     await ask(ayse, nermin);
     await kit.clock.to(at('13:04'));
     expect(questions(nermin)).toEqual([
-      'İyi misin? | Ayşe soruyor',
+      'Nasılsın? | Ayşe soruyor',
       'İyi misin? | Ayşe 5 dakikadır yanıt bekliyor',
     ]);
     expect(await open(nermin)).toMatchObject([{ kind: 'ask' }]);

@@ -109,11 +109,11 @@ describe('a silent SOS', () => {
     await kit.clock.advance('4m');
     const why = 'Telefonu kapalı ya da internetsiz olabilir.';
     expect(reads(kemal)).toEqual([
-      `Nermin: telefonuna ulaşılamıyor | “İyi misin?” sorusuna 10 dakikadır yanıt yok. ${why}`,
+      `Nermin: telefonuna ulaşılamıyor | “Nasılsın?” sorusuna 10 dakikadır yanıt yok. ${why}`,
     ]);
     await kit.clock.advance('10m');
     expect(reads(kemal).slice(1)).toEqual([
-      `Nermin: telefonuna hâlâ ulaşılamıyor | “İyi misin?” sorusuna 20 dakikadır yanıt yok. ${why}`,
+      `Nermin: telefonuna hâlâ ulaşılamıyor | “Nasılsın?” sorusuna 20 dakikadır yanıt yok. ${why}`,
     ]);
     expect(await kemal.get(`/checkins/${id}`)).toMatchObject({ state: 'open', step: 4 });
     expect([ayse, mehmet].flatMap((one) => kit.pushes(one))).toEqual([]);
@@ -168,15 +168,19 @@ describe('a silent SOS', () => {
 });
 
 describe('a late trip', () => {
+  const trip = ({ familyId, id: memberId }: TestMember, followers: TestMember[], tripId: string) => ({
+    tripId,
+    familyId,
+    memberId,
+    followerIds: followers.map((one) => one.id),
+    destName: 'Ev',
+  });
   const late = async (who: TestMember, followers: TestMember[], tripId: string) => {
-    const { familyId, id: memberId } = who;
-    const followerIds = followers.map((one) => one.id);
-    await kit.ctx.bus.emit('trip.late', { tripId, familyId, memberId, followerIds, at: kit.clock.now() });
+    await kit.ctx.bus.emit('trip.late', { ...trip(who, followers, tripId), dueAt: kit.clock.now() });
     await kit.settle();
   };
-  const arrives = async (who: TestMember, tripId: string) => {
-    const { familyId, id: memberId } = who;
-    await kit.ctx.bus.emit('trip.arrived', { tripId, familyId, memberId, at: kit.clock.now() });
+  const arrives = async (who: TestMember, followers: TestMember[], tripId: string) => {
+    await kit.ctx.bus.emit('trip.arrived', { ...trip(who, followers, tripId), at: kit.clock.now() });
     await kit.settle();
   };
   const TRIP = '5a1f0000-0000-4000-8000-000000000001';
@@ -228,7 +232,7 @@ describe('a late trip', () => {
     await zeynep.phone.post('/activity', { at: kit.clock.now(), kind: 'unlock' });
     expect(await open(mehmet)).toHaveLength(1);
 
-    await arrives(zeynep, TRIP);
+    await arrives(zeynep, [mehmet], TRIP);
 
     expect(reads(mehmet)).toEqual(['Zeynep vardı | Soru kendiliğinden kapandı.']);
     expect(await open(mehmet)).toEqual([]);
@@ -252,7 +256,7 @@ describe('a late trip', () => {
     expect(kit.pushes(zeynep, 'checkin.ask')).toHaveLength(1);
     expect(await open(mehmet)).toMatchObject([{ id, kind: 'ask', fromIds: [ayse.id] }]);
     // Ayşe wants to hear it from her, so arriving is not enough for her.
-    await arrives(zeynep, TRIP);
+    await arrives(zeynep, [mehmet], TRIP);
     expect(await open(ayse)).toMatchObject([{ id, state: 'open' }]);
     expect(await open(mehmet)).toEqual([]);
   });
