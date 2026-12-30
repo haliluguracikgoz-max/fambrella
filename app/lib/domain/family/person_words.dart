@@ -77,6 +77,7 @@ class PersonWords {
         return words(
           presence!.isOff ? l10n.coreAppOff : l10n.coreProtectionOff,
           when: sinceSeen,
+          withBattery: false,
         );
       case PresenceState.ok || PresenceState.lowBattery || null:
     }

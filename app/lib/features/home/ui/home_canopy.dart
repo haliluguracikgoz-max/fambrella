@@ -208,6 +208,7 @@ class _Alone extends StatelessWidget {
                 edge: edge,
                 face: 56,
                 opens: true,
+                hasArrow: false,
               ),
             ),
             Padding(

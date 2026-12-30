@@ -27,6 +27,13 @@ void teachToday(TestApp app) {
       ),
     'kemal': Recorded(todayDay)
       ..stay('00:00', '06:51', at: positions['kemal']!),
+    'uroma': Recorded(todayDay)
+      ..stay(
+        '00:00',
+        '09:41',
+        at: positions['uroma']!,
+        place: const ('grandparents', 'Üsküdar', 'other'),
+      ),
   };
   for (final MapEntry(key: id, value: day) in days.entries) {
     teachDays(app, id, [day.json]);

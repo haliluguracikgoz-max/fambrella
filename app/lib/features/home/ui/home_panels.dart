@@ -113,7 +113,8 @@ HomePanel myPanel(
         ? _MyHead(me, onClose: () => light(null))
         : _Card(card, onClose: () => light(null)),
     actions: card == null ? _actions(family, me) : null,
-    body: _Below(family, me, child: TodayPart(me)),
+    body: TodayPart(me),
+    more: PersonActionRows(family: family, member: me),
   );
 }
 
@@ -127,12 +128,14 @@ HomePanel personPanel(
   required bool hasMap,
 }) {
   void close() => light(null);
+  final rows = PersonActionRows(family: family, member: member);
   final card = personCardOf(context, ref, member);
   if (card != null) {
     return HomePanel(
       about: (member.id, 'card'),
       title: _Card(card, onClose: close),
-      body: _Below(family, member, child: TodayPart(member)),
+      body: TodayPart(member),
+      more: rows,
     );
   }
 
@@ -148,7 +151,7 @@ HomePanel personPanel(
           member,
           switchedOffAt: isPaused ? member.presence?.lastSeenAt : null,
         )
-      : null;
+      : const SizedBox(height: FbSpace.x6);
   if (isPaused) {
     return HomePanel(
       about: (member.id, 'protection off', sight),
@@ -166,20 +169,18 @@ HomePanel personPanel(
                   : context.l10n.homeTheirProtectionOff,
             ),
           ),
-          _Below(family, member, child: day),
+          day,
         ],
       ),
+      more: rows,
     );
   }
   return HomePanel(
     about: (member.id, sight),
     title: head,
     actions: _actions(family, member),
-    body: _Below(
-      family,
-      member,
-      child: sight == _Sight.hiddenByMe ? _ShareAgain(member) : day,
-    ),
+    body: sight == _Sight.hiddenByMe ? _ShareAgain(member) : day,
+    more: rows,
   );
 }
 
@@ -401,24 +402,6 @@ HistoryDay? _todayOf(WidgetRef ref, Member member) => ref
     .watch(historyProvider((memberId: member.id, day: ref.watch(dayProvider))))
     .valueOrNull
     ?.value;
-
-/// What stands under the actions: usually the day, then the rows of other features.
-class _Below extends StatelessWidget {
-  const _Below(this.family, this.member, {required this.child});
-
-  final FamilyState family;
-  final Member member;
-  final Widget? child;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      child ?? const SizedBox(height: FbSpace.x6),
-      PersonActionRows(family: family, member: member),
-    ],
-  );
-}
 
 /// Whoever has switched the protection off still hears a call and reads a message, and
 /// so does somebody on whose phone Fambrella is off.

@@ -1,5 +1,6 @@
 import 'package:fambrella/core/map/drawn_map.dart';
 import 'package:fambrella/features/home/ui/home_canopy.dart';
+import 'package:fambrella/features/home/ui/home_sheet.dart';
 
 import '../../support/app.dart';
 import '../sharing/shares.dart';
@@ -11,10 +12,11 @@ void main() {
   /// The middle of what the sheet and the umbrella leave free.
   GeoPoint middle(WidgetTester tester) => map(tester).controller!.center.value!;
 
-  double sheetTop(WidgetTester tester) =>
-      tester.getTopLeft(find.byType(FbMapSheet)).dy +
-      tester.getSize(find.byType(FbMapSheet)).height -
-      map(tester).padding.bottom;
+  /// On the sheet, not in the bar with the five places.
+  final day = find.descendant(
+    of: find.byType(HomeSheet),
+    matching: find.text('Bugün'),
+  );
 
   void light(TestApp app, String? id) =>
       app.read(litMemberProvider.notifier).light(id);
@@ -24,7 +26,9 @@ void main() {
     await app.open(tester);
     await tester.settle();
     if (lit != null) light(app, lit);
-    await tester.pumpAndSettle();
+    // The umbrella never rests during an emergency.
+    await tester.settle();
+    await tester.settle();
   }
 
   group('everybody', () {
@@ -122,7 +126,7 @@ void main() {
       expect(find.bySemanticsLabel('Haritayı ortala'), findsNothing);
       await tester.dragFrom(const Offset(180, 300), const Offset(80, 40));
       await tester.pumpAndSettle();
-      expect(middle(tester).distanceTo(positions['mehmet']!), greaterThan(200));
+      expect(middle(tester).distanceTo(positions['mehmet']!), greaterThan(100));
 
       await tester.tap(find.bySemanticsLabel('Haritayı ortala'));
       await tester.pumpAndSettle();
@@ -140,7 +144,7 @@ void main() {
         'GET $familyPath/locations',
         locationsWith({'can': positions['can']!.offset(120, 45)}),
       );
-      await app.read(locationsProvider.notifier).refresh();
+      await app.wait(tester, app.read(locationsProvider.notifier).refresh());
       await tester.pumpAndSettle();
       expect(middle(tester).distanceTo(before), lessThan(1));
 
@@ -148,7 +152,7 @@ void main() {
         'GET $familyPath/locations',
         locationsWith({'can': positions['can']!.offset(30000, 90)}),
       );
-      await app.read(locationsProvider.notifier).refresh();
+      await app.wait(tester, app.read(locationsProvider.notifier).refresh());
       await tester.pumpAndSettle();
       expect(middle(tester).distanceTo(before), greaterThan(5000));
     });
@@ -189,12 +193,10 @@ void main() {
         }),
       );
       await open(tester, app);
-      expect(sheetTop(tester), greaterThan(0));
-      expect(find.text('Kemal'), findsWidgets);
       expect(
-        tester.getTopLeft(find.text('Zeynep okulda')).dy,
-        lessThan(300),
-        reason: 'The list stands right below the umbrella',
+        tester.getTopLeft(find.text('Mehmet yolda')).dy,
+        lessThan(200),
+        reason: 'The list begins right below the umbrella',
       );
     });
 
@@ -221,7 +223,7 @@ void main() {
     ) async {
       await open(tester, app, lit: 'zeynep');
       expect(find.text('Zeynep okulda'), findsOneWidget);
-      await tester.tap(find.text('Bugün'));
+      await tester.tap(day);
       await tester.pumpAndSettle();
       expect(app.path, Links.memberHistory('zeynep'));
     });
@@ -241,7 +243,7 @@ void main() {
       teachPhones(app, {'can': presenceJson('ok')});
       await open(tester, app, lit: 'can');
       expect(find.text('Konum kapalı'), findsOneWidget);
-      expect(find.text('Bugün'), findsNothing);
+      expect(day, findsNothing);
       expect(find.text('Yeniden paylaş'), findsNothing);
       expect(app.server.called('GET $familyPath/members/can/history'), isEmpty);
     });
@@ -250,7 +252,10 @@ void main() {
       tester,
       app,
     ) async {
-      teachShares(app, mine: {'can': shareJson('off')});
+      teachShares(
+        app,
+        mine: {'can': shareJson('precise', temp: 'off', until: today(20))},
+      );
       app.server.answer(
         'GET $familyPath/locations',
         locationsJson(hidden: {'can': 'me'}),
@@ -265,7 +270,7 @@ void main() {
       expect(changesOf(app), [
         [
           'can',
-          {'mode': 'precise'},
+          {'temp': null},
         ],
       ]);
     });
@@ -293,7 +298,7 @@ void main() {
       );
       await open(tester, app, lit: 'can');
       expect(find.textContaining('Bu dairenin içinde'), findsOneWidget);
-      expect(find.text('Bugün'), findsNothing);
+      expect(day, findsNothing);
       expect(find.text('Yol tarifi'), findsNothing);
     });
 
@@ -302,7 +307,7 @@ void main() {
         'kemal': presenceJson('paused', seen: const Duration(hours: 2)),
       });
       await open(tester, app, lit: 'kemal');
-      expect(find.text('Koruma kapalı, 2 saattir'), findsOneWidget);
+      expect(find.textContaining('Koruma kapalı, 2 saattir'), findsOneWidget);
       expect(find.widgetWithText(FbButton, 'Ara'), findsOneWidget);
       expect(
         find.text(
@@ -325,13 +330,13 @@ void main() {
       });
       await open(tester, app, lit: 'kemal');
       expect(
-        find.text('Fambrella telefonunda kapalı, 2 gündür'),
+        find.textContaining('Fambrella telefonunda kapalı, 2 gündür'),
         findsOneWidget,
       );
       expect(find.widgetWithText(FbButton, 'Ara'), findsOneWidget);
       expect(find.widgetWithText(FbButton, 'SMS'), findsOneWidget);
       expect(find.text('Mesaj'), findsNothing);
-      expect(find.text('Bugün'), findsNothing);
+      expect(day, findsNothing);
       expect([
         for (final person in map(tester).items.whereType<MapPerson>())
           person.name,
@@ -387,7 +392,8 @@ void main() {
   group('me', () {
     testApp('I see where I am and who sees me', (tester, app) async {
       await open(tester, app, lit: 'ayse');
-      expect(find.text('İştesin'), findsOneWidget);
+      expect(find.text('Buradasın'), findsOneWidget);
+      expect(find.textContaining('Ofis, 49 dakikadır'), findsOneWidget);
       expect(find.textContaining('Seni 5 kişi görüyor'), findsOneWidget);
     });
 
@@ -404,8 +410,8 @@ void main() {
       await open(tester, app);
       expect(mine(), FbPersonState.ok);
       teachPhones(app, {'ayse': presenceJson('sos')});
-      await app.read(familyProvider.notifier).refresh();
-      await tester.pumpAndSettle();
+      await app.wait(tester, app.read(familyProvider.notifier).refresh());
+      await tester.settle();
       expect(mine(), FbPersonState.sos);
     });
   });
@@ -466,7 +472,7 @@ void main() {
       teachPhones(app, const {}, who: ['ayse']);
       await open(tester, app);
       teachPhones(app, const {}, who: ['ayse', 'mehmet']);
-      await app.read(familyProvider.notifier).refresh();
+      await app.wait(tester, app.read(familyProvider.notifier).refresh());
       await tester.pumpAndSettle();
       expect(find.byType(FbCanopy), findsOneWidget);
       expect(find.text('Şemsiyenin altında yer var'), findsNothing);

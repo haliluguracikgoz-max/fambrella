@@ -16,6 +16,7 @@ class HomePanel {
     required this.body,
     this.title,
     this.actions,
+    this.more,
     this.part = 0.5,
   });
 
@@ -30,6 +31,10 @@ class HomePanel {
   /// would be left for it.
   final Widget? actions;
   final Widget body;
+
+  /// What matters less. Of this the sheet shows only the beginning until it is pulled up,
+  /// so that the map keeps its room.
+  final Widget? more;
 
   /// How much of the page the sheet takes when it has more to say than that.
   final double part;
@@ -54,10 +59,11 @@ class HomeSheet extends StatefulWidget {
 
   /// How much of the map the sheet is going to cover, said when it sets out. A sheet that
   /// is pulled up all the way counts like one in the middle: nobody looks at the map then.
-  /// Also said when it speaks of something else and covers as much as before.
-  final ValueChanged<double> onCover;
+  /// Also said when it speaks of something else and covers as much as before. With
+  /// `hidesMap` nothing useful is left of the map.
+  final void Function(double height, {required bool hidesMap}) onCover;
 
-  /// Stands as high as it can, because there is no map to look at.
+  /// Takes the whole page below the umbrella, because there is no map to look at.
   final bool isTall;
 
   /// Floats above the end of the sheet, for example "centre again".
@@ -71,6 +77,9 @@ class _HomeSheetState extends State<HomeSheet>
     with SingleTickerProviderStateMixin {
   static const _headerAt = 16.0;
 
+  /// Half a row says that there is more.
+  static const _peep = 28.0;
+
   final _sheet = DraggableScrollableController();
 
   /// The present height, for what floats above the sheet.
@@ -78,9 +87,7 @@ class _HomeSheetState extends State<HomeSheet>
 
   /// The way to another height. The animation of the sheet itself does not end when the
   /// heights change, and two of them would pull at it.
-  late final _way = AnimationController(vsync: this)
-    ..addListener(_walk)
-    ..addStatusListener(_arrive);
+  late final AnimationController _way;
   double _from = 0;
   double _to = 0;
 
@@ -90,6 +97,7 @@ class _HomeSheetState extends State<HomeSheet>
   double? _title;
   double? _actions;
   double? _body;
+  double? _more;
   bool _isGathering = false;
 
   /// The panel that [_steps] belong to.
@@ -114,6 +122,9 @@ class _HomeSheetState extends State<HomeSheet>
   @override
   void initState() {
     super.initState();
+    _way = AnimationController(vsync: this)
+      ..addListener(_walk)
+      ..addStatusListener(_arrive);
     _sheet.addListener(_follow);
   }
 
@@ -121,7 +132,7 @@ class _HomeSheetState extends State<HomeSheet>
   void didUpdateWidget(HomeSheet oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.panel.about != oldWidget.panel.about) {
-      _title = _actions = _body = null;
+      _title = _actions = _body = _more = null;
       return;
     }
     if (widget.isTall != oldWidget.isTall) _level = _start;
@@ -162,18 +173,19 @@ class _HomeSheetState extends State<HomeSheet>
     final panel = widget.panel;
     final title = panel.title == null ? 0.0 : _title;
     final actions = panel.actions == null ? 0.0 : _actions;
+    final more = panel.more == null ? 0.0 : _more;
     final body = _body;
-    if (title == null || actions == null || body == null) return;
+    if (title == null || actions == null || body == null || more == null) {
+      return;
+    }
 
+    final end = MediaQuery.paddingOf(context).bottom;
+    final needed = _headerAt + title + actions + body;
     final steps = SheetSteps.of(
       screen: _screen,
       room: _room,
-      content:
-          _headerAt +
-          title +
-          actions +
-          body +
-          MediaQuery.paddingOf(context).bottom,
+      content: math.max(needed + more + end, widget.isTall ? _room : 0),
+      rest: needed + math.min(more, _peep) + end,
       part: panel.part,
       title: panel.title == null ? null : _headerAt + title,
     );
@@ -234,7 +246,10 @@ class _HomeSheetState extends State<HomeSheet>
     _tell();
   }
 
-  void _tell() => widget.onCover(math.min(_to, _steps!.middle));
+  void _tell() => widget.onCover(
+    math.min(_to, _steps!.middle),
+    hidesMap: _to > _room - FbSize.touch,
+  );
 
   void _onDown() {
     _fingers++;
@@ -362,6 +377,18 @@ class _HomeSheetState extends State<HomeSheet>
             ),
           ),
         ),
+        if (panel.more case final more?)
+          SliverToBoxAdapter(
+            child: _Appearing(
+              child: FbMeasured(
+                onHeight: (height) {
+                  _more = height;
+                  _gather();
+                },
+                child: more,
+              ),
+            ),
+          ),
       ],
     );
   }

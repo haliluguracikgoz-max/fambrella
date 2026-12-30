@@ -63,7 +63,7 @@ enum FbPersonState {
     noSignal || notReached => FbIcons.cellSignalSlash,
     phoneOff => FbIcons.power,
     locationHidden => FbIcons.gpsSlash,
-    paused => FbIconsFill.shieldSlash,
+    paused => FbIconsFill.pause,
     sos || ringing => FbIconsFill.siren,
     seen => FbIcons.check,
     coming => FbIconsFill.personSimpleRun,
@@ -114,6 +114,7 @@ class FbAvatar extends StatelessWidget {
     this.size = 44,
     this.state = FbPersonState.ok,
     this.onCanopy = false,
+    this.isLit = false,
     super.key,
   });
 
@@ -127,6 +128,10 @@ class FbAvatar extends StatelessWidget {
 
   /// The canopy is dark in both themes, so its badges use the bright tones.
   final bool onCanopy;
+
+  /// Stands on the yellow panel. A pale face is mixed with white there; mixed with the
+  /// yellow it would turn to mud.
+  final bool isLit;
 
   static String initial(String name) {
     final trimmed = name.trim();
@@ -158,16 +163,24 @@ class FbAvatar extends StatelessWidget {
       final index? => (c.tint(index), FbColors.inkOnTint),
       null => (c.plus, c.ink),
     };
-    final letter = _letter(name, size, onTint);
+    final isMixed = state.dimmed && isLit;
+    final letter = _letter(
+      name,
+      size,
+      isMixed ? onTint.withValues(alpha: 0.56) : onTint,
+    );
     Widget face = SizedBox.square(
       dimension: size,
       child: ColoredBox(
-        color: tint,
+        color: isMixed
+            ? Color.alphaBlend(tint.withValues(alpha: 0.36), Colors.white)
+            : tint,
         child: photo == null
             ? letter
             : Image(
                 image: photo,
                 fit: BoxFit.cover,
+                opacity: isMixed ? const AlwaysStoppedAnimation(0.5) : null,
                 gaplessPlayback: true,
                 errorBuilder: (_, _, _) => letter,
                 frameBuilder: (_, child, frame, sync) =>
@@ -175,7 +188,7 @@ class FbAvatar extends StatelessWidget {
               ),
       ),
     );
-    if (state.dimmed) {
+    if (state.dimmed && !isMixed) {
       face = Opacity(opacity: onCanopy ? 0.45 : 0.5, child: face);
     }
 

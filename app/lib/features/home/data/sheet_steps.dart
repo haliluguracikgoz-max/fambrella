@@ -16,17 +16,19 @@ class SheetSteps {
   });
 
   /// [screen] is the height of the page, [room] what is left below the umbrella,
-  /// [content] everything the sheet has to say. In the middle it takes [part] of the page.
-  /// At the lowest its [title] is still there, or a row and a half of a list.
+  /// [content] everything the sheet has to say. In the middle it takes [part] of the page,
+  /// or only [rest] where that already holds what matters. At the lowest its [title] is
+  /// still there, or a row and a half of a list.
   factory SheetSteps.of({
     required double screen,
     required double room,
     required double content,
     required double part,
+    double rest = double.infinity,
     double? title,
   }) {
     final high = math.min(content, room);
-    final half = math.min(high, screen * part);
+    final half = [high, screen * part, rest].reduce(math.min);
     // Nobody pulls for a few pixels more.
     final middle = high - half < 48 ? high : half;
     return SheetSteps(

@@ -6,11 +6,13 @@ void main() {
     required double content,
     double? title,
     double part = 0.5,
+    double rest = double.infinity,
   }) => SheetSteps.of(
     screen: 800,
     room: 640,
     content: content,
     part: part,
+    rest: rest,
     title: title,
   );
 
@@ -26,6 +28,15 @@ void main() {
       steps(content: 300, title: 130),
       const SheetSteps(low: 130, middle: 300, high: 300),
     );
+  });
+
+  test('what matters less waits below, and the map keeps its room', () {
+    expect(
+      steps(content: 900, title: 130, rest: 280),
+      const SheetSteps(low: 130, middle: 280, high: 640),
+    );
+    expect(steps(content: 900, title: 130, rest: 460).middle, 400);
+    expect(steps(content: 320, title: 130, rest: 280).middle, 320);
   });
 
   test('for a few pixels more nobody has to pull', () {

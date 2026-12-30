@@ -30,6 +30,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   /// How much of the map the sheet covers.
   double _cover = 0;
 
+  /// The sheet stands right below the umbrella. A finger or a screen reader then finds
+  /// nothing on the map.
+  bool _isHidden = false;
+
   /// Somebody else is lit, and the map looks there as soon as the sheet sets out.
   bool _isLookingAway = false;
 
@@ -117,9 +121,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     for (final person in _everybody().values) ...person.extent,
   ];
 
-  MapCamera _camera() {
+  /// Who stands out on the map. As long as nobody else has joined, that is me.
+  String? _shining(FamilyState? family) {
+    if (family == null) return null;
     final lit = ref.read(litMemberProvider);
-    if (_locations[lit ?? ''] case final location?) {
+    if (lit != null) return family.member(lit)?.isActive ?? false ? lit : null;
+    return family.others.isEmpty && !_isOff ? family.myId : null;
+  }
+
+  MapCamera _camera() {
+    final shining = _shining(ref.read(familyNowProvider));
+    if (_locations[shining ?? ''] case final location?) {
       return location.approximate
           ? MapFit(_marker(location).extent)
           : MapAt.person(location.at);
@@ -137,22 +149,27 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   /// People have moved.
   void _follow(Locations? before, Locations now) {
     if (_isByHand || _isLookingAway) return;
-    final lit = ref.read(litMemberProvider);
-    final location = now[lit ?? ''];
+    final shining = _shining(ref.read(familyNowProvider));
+    final location = now[shining ?? ''];
     if (location != null) {
       final last = before?[location.memberId];
       final isSame =
           last?.at == location.at && last?.radiusM == location.radiusM;
       if (!isSame) _look(animate: before != null);
-    } else if (before?[lit ?? ''] != null) {
+    } else if (before?[shining ?? ''] != null) {
       _look();
     } else if (needsNewLook(_shown, _spread())) {
       _look(animate: _shown.isNotEmpty);
     }
   }
 
-  void _onCover(double height) {
-    if (height != _cover) setState(() => _cover = height);
+  void _onCover(double height, {required bool hidesMap}) {
+    if (height != _cover || hidesMap != _isHidden) {
+      setState(() {
+        _cover = height;
+        _isHidden = hidesMap;
+      });
+    }
     if (_isLookingAway) _lookAfterFrame();
   }
 
@@ -247,24 +264,27 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
           child: Stack(
             fit: StackFit.expand,
             children: [
-              FbMap(
-                controller: _map,
-                camera: _atFirst,
-                padding: EdgeInsets.only(top: roof, bottom: _cover),
-                onMovedByHand: () {
-                  if (!_isByHand) setState(() => _isByHand = true);
-                },
-                items: [
-                  for (final module in ref.watch(featureModulesProvider))
-                    ...?module.mapLayer?.call(context, ref),
-                  if (family != null)
-                    ..._people(
-                      family,
-                      locations,
-                      isLit ? lit : null,
-                      isOff: isOff,
-                    ),
-                ],
+              IgnorePointer(
+                ignoring: _isHidden,
+                child: FbMap(
+                  controller: _map,
+                  camera: _atFirst,
+                  padding: EdgeInsets.only(top: roof, bottom: _cover),
+                  onMovedByHand: () {
+                    if (!_isByHand) setState(() => _isByHand = true);
+                  },
+                  items: [
+                    for (final module in ref.watch(featureModulesProvider))
+                      ...?module.mapLayer?.call(context, ref),
+                    if (family != null)
+                      ..._people(
+                        family,
+                        locations,
+                        _shining(family),
+                        isOff: isOff,
+                      ),
+                  ],
+                ),
               ),
               PositionedDirectional(
                 top: roof + 8,

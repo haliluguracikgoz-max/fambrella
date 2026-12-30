@@ -133,8 +133,8 @@ Json presenceJson(
   'state': state,
   'off': off,
   'lastSeenAt': ago(seen),
-  'battery': {'pct': battery, 'charging': charging},
-  'ringer': ringer,
+  'battery': off ? null : {'pct': battery, 'charging': charging},
+  'ringer': off ? null : ringer,
   'place': place == null
       ? null
       : {

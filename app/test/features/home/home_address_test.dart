@@ -64,6 +64,7 @@ void main() {
         locationsJson(approximate: {'zeynep': 1500}, hidden: {'can': 'them'}),
       );
       await app.open(tester, path: Links.member('mehmet'), leadsTo: Links.home);
+      await tester.settle();
       expect(action('Yol tarifi'), findsOneWidget);
       for (final id in ['zeynep', 'can']) {
         app.read(litMemberProvider.notifier).light(id);
