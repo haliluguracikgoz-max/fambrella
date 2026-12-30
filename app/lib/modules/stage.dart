@@ -86,6 +86,7 @@ String? gate(AppStage stage, String path) {
       final fits =
           under(Links.start) ||
           under(Links.settings) ||
+          under(Links.locationDisclosure) ||
           under('/checkins') ||
           under('/timers');
       return fits ? null : Links.start;

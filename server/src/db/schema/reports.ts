@@ -6,6 +6,7 @@ export const REPORT_KINDS = ['message', 'photo', 'member'] as const;
 export const REPORT_REASONS = ['harassment', 'sexual', 'child', 'danger', 'other'] as const;
 export type ReportReason = (typeof REPORT_REASONS)[number];
 export const REPORT_OUTCOMES = ['nothing', 'suspended'] as const;
+export type ReportOutcome = (typeof REPORT_OUTCOMES)[number];
 
 const bytes = customType<{ data: Buffer }>({ dataType: () => 'bytea' });
 

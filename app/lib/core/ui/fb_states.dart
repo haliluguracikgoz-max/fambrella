@@ -55,16 +55,26 @@ class FbData<T> extends StatelessWidget {
       final showEmpty = empty != null && (isEmpty?.call(data) ?? false);
       final content = showEmpty ? empty! : builder(context, data);
       if (!cached.isOffline) return content;
+      final note = Padding(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+        child: FbOfflineNote(since: cached.at),
+      );
+      // A message goes to the middle of what the note leaves free.
+      if (content is FbMessage) {
+        return IntrinsicHeight(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              note,
+              Expanded(child: content),
+            ],
+          ),
+        );
+      }
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-            child: FbOfflineNote(since: cached.at),
-          ),
-          content,
-        ],
+        children: [note, content],
       );
     }
     final error = value.error;

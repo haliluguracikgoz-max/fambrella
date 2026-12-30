@@ -4,5 +4,7 @@ declare module '../../core/jobs.ts' {
     'reports.mail': { reportId: string };
     /** Decided by whoever reads the reports, done by the running server. */
     'reports.suspend': { reportId: string };
+    /** Suspending the account was a mistake. */
+    'reports.restore': { reportId: string };
   }
 }
