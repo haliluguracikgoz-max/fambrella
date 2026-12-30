@@ -5623,6 +5623,88 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
+    "public.place_beliefs": {
+      "name": "place_beliefs",
+      "schema": "",
+      "columns": {
+        "member_id": {
+          "name": "member_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "viewer_id": {
+          "name": "viewer_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "stays": {
+          "name": "stays",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "place_beliefs_viewer_idx": {
+          "name": "place_beliefs_viewer_idx",
+          "columns": [
+            {
+              "expression": "viewer_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "place_beliefs_member_id_members_id_fk": {
+          "name": "place_beliefs_member_id_members_id_fk",
+          "tableFrom": "place_beliefs",
+          "tableTo": "members",
+          "columnsFrom": [
+            "member_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "place_beliefs_viewer_id_members_id_fk": {
+          "name": "place_beliefs_viewer_id_members_id_fk",
+          "tableFrom": "place_beliefs",
+          "tableTo": "members",
+          "columnsFrom": [
+            "viewer_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "place_beliefs_member_id_viewer_id_pk": {
+          "name": "place_beliefs_member_id_viewer_id_pk",
+          "columns": [
+            "member_id",
+            "viewer_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
     "public.place_events": {
       "name": "place_events",
       "schema": "",
@@ -9144,6 +9226,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "0e8d522b-0b3b-4898-9fc4-a2adbdf4a7f6",
+  "id": "d46e3f16-1449-4a40-b4a5-3a8aff3c8237",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }
