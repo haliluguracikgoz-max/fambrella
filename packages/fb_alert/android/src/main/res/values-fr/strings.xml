@@ -21,7 +21,7 @@
 
     <!-- Somebody else needs help -->
     <string name="fb_alert_sos_title">%1$s a besoin d’aide</string>
-    <string name="fb_alert_silent_title">N’appelez pas, n’écrivez pas</string>
+    <string name="fb_alert_silent_title">Ne l’appelez pas, ne lui écrivez pas</string>
     <string name="fb_alert_silent_line">%1$s demande de l’aide en silence</string>
     <string name="fb_alert_coming_told">Votre famille sait que vous arrivez</string>
     <string name="fb_alert_now">à l’instant</string>
@@ -29,8 +29,8 @@
 
     <!-- The safety timer of the person -->
     <string name="fb_alert_due_title">Temps écoulé</string>
-    <string name="fb_alert_due_names">À zéro, nous préviendrons %1$s</string>
-    <string name="fb_alert_due_someone">À zéro, nous préviendrons vos proches de confiance</string>
+    <string name="fb_alert_due_names">Sans réponse, nous préviendrons %1$s</string>
+    <string name="fb_alert_due_someone">Sans réponse, nous préviendrons vos proches de confiance</string>
     <string name="fb_alert_due_now">L’alerte part maintenant</string>
 
     <!-- After a suspected crash -->
@@ -68,7 +68,7 @@
     <string name="fb_alert_sos_offline">Pas d’Internet, nous continuons d’essayer</string>
     <string name="fb_alert_sos_progress">Envoyés\u00A0: %1$d, en attente\u00A0: %2$d</string>
     <string name="fb_alert_sos_nobody">Personne n’est encore prévenu</string>
-    <string name="fb_alert_sos_nobody_line">Appelez le numéro d’urgence</string>
+    <string name="fb_alert_sos_nobody_line">Appelez les secours</string>
     <string name="fb_alert_sos_airplane">Le mode avion est activé</string>
     <string name="fb_alert_sos_airplane_line">Désactivez-le pour que le SOS parte</string>
     <string name="fb_alert_sos_texted_person">%1$s\u00A0: SMS envoyé</string>
@@ -107,7 +107,7 @@
     <!-- The card on the lock screen -->
     <string name="fb_alert_health_title">Fiche médicale</string>
     <string name="fb_alert_health_plain">Fiche d’urgence</string>
-    <string name="fb_alert_health_hint">Appuyez en cas d’urgence</string>
+    <string name="fb_alert_health_hint">Secours\u00A0: appuyez pour lire</string>
     <string name="fb_alert_health_blood">Groupe sanguin %1$s</string>
     <string name="fb_alert_health_allergy">Allergie</string>
     <string name="fb_alert_health_condition">Maladie</string>
@@ -121,7 +121,7 @@
     <string name="fb_sms_help">{name} a besoin d’aide.</string>
     <string name="fb_sms_crash">{name} a peut-être eu un accident.</string>
     <string name="fb_sms_call">Appelez tout de suite.</string>
-    <string name="fb_sms_no_call">N’appelez pas, n’écrivez pas.</string>
+    <string name="fb_sms_no_call">Ne l’appelez pas, ne lui écrivez pas.</string>
     <string name="fb_sms_place">Position : {link}</string>
     <string name="fb_sms_old_place">Dernière position ({time}) : {link}</string>
     <string name="fb_sms_no_place">Position inconnue.</string>

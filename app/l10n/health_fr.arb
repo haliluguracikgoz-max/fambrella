@@ -13,7 +13,7 @@
   "healthDisclaimer": "Fambrella n’est pas un dispositif médical ; pour toute décision de santé, consultez votre médecin.",
   "healthAgree": "J’accepte",
   "healthReadable": "Lisible sur l’écran verrouillé",
-  "healthReadableWhy": "Toute personne qui vous aide la voit sans code",
+  "healthReadableWhy": "Visible sans code par qui a votre téléphone",
   "healthPrivate": "Visible seulement par vous, les admins et les aides à domicile",
   "healthOnlyThey": "Modifiable seulement par {name}",
   "healthYears": "{n, plural, one{{n} an} other{{n} ans}}",
@@ -28,6 +28,7 @@
   "healthAddCondition": "Ajouter une maladie",
   "healthAddNote": "Ajouter une note",
   "healthAddPerson": "Ajouter une personne",
+  "healthWaiting": "Visible par vous seulement, jusqu’à ce que {name} accepte",
   "healthBlood": "Groupe sanguin",
   "healthBloodUnknown": "Je ne sais pas",
   "healthBirth": "Date de naissance",
@@ -40,6 +41,5 @@
   "healthRemove": "Effacer cette ligne",
   "healthShare": "Partager la fiche",
   "healthBornOn": "Date de naissance : {date}",
-  "healthEnteredBy": "Informations saisies par la personne ou sa famille. {date}",
-  "healthWaiting": "Visible par vous seulement, jusqu’à ce que {name} accepte"
+  "healthEnteredBy": "Informations saisies par la personne ou sa famille. {date}"
 }
