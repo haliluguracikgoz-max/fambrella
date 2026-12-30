@@ -85,6 +85,18 @@ void main() {
     expect(app.read(isClosedProvider), isFalse);
   });
 
+  testData('only the last days of a single year offer the next', (time, app) {
+    bool offers(Json licence) => Licence.fromJson(licence).isYearNearlyOver;
+    expect(offers(paidYearJson(until: '2027-01-01T20:00:00.000Z')), isTrue);
+    expect(offers(paidYearJson(until: '2027-01-03T20:00:00.000Z')), isFalse);
+    expect(offers(paidYearJson(until: ago(second))), isFalse);
+    final cancelled = {
+      ...paidLicenceJson(renews: false),
+      'until': '2027-01-01T20:00:00.000Z',
+    };
+    expect(offers(cancelled), isFalse);
+  });
+
   testData('what is broken on the phone counts as unknown', (time, app) {
     app.settings.set('user.licence', '{"state":');
     expect(app.read(licenceProvider), isNull);

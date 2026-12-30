@@ -293,6 +293,10 @@
   "@coreProtectionOff": {
     "description": "Somebody has stopped Fambrella on their own phone. Where the person is, in a list"
   },
+  "coreAppOff": "Fambrella is off on their phone",
+  "@coreAppOff": {
+    "description": "About somebody else whose subscription has ended. Neutral, never a word about money. “for 2 days” may follow after a comma"
+  },
   "coreAnswerSending": "Sending",
   "@coreAnswerSending": {
     "description": "During an emergency, about one person: the message is on its way to their phone"

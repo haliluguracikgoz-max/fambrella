@@ -14,6 +14,6 @@
   "historySwitchedOff": "Koruma kapatıldı",
   "historyUnnamed": "Adsız yer",
   "historyEmpty": "Bu günden kayıt yok",
-  "historyEmptyToday": "Bugün henüz kayıt yok",
+  "historyEmptyToday": "Henüz kayıt yok",
   "historyEmptyBody": "Telefon kapalıydı ya da konum paylaşılmıyordu."
 }

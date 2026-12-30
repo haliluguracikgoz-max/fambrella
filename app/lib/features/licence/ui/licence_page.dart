@@ -55,7 +55,8 @@ class _LicencePageState extends ConsumerState<LicencePage> {
 
   void _lookAgain() {
     _follow();
-    if (ref.read(offerProvider).hasError) ref.invalidate(offerProvider);
+    final offer = offerProvider(ref.read(productProvider));
+    if (ref.read(offer).hasError) ref.invalidate(offer);
   }
 
   void _follow() => unawaited(ref.read(purchaseProvider.notifier).follow());
@@ -68,9 +69,9 @@ class _LicencePageState extends ConsumerState<LicencePage> {
     setState(() => _problem = const ApiError.offline());
   }
 
-  Future<void> _buy() async {
+  Future<void> _buy(Product product) async {
     setState(() => _isBuying = true);
-    await _trade(ref.read(purchaseProvider.notifier).buy);
+    await _trade(() => ref.read(purchaseProvider.notifier).buy(product));
     if (mounted) setState(() => _isBuying = false);
   }
 
@@ -95,26 +96,36 @@ class _LicencePageState extends ConsumerState<LicencePage> {
         showFbToast(context, context.l10n.licenceNothing);
       }
     } on ShopError catch (e) {
-      if (mounted) showFbToast(context, e.text(context.l10n));
+      if (mounted) {
+        showFbToast(context, e.text(context.l10n, ref.read(productProvider)));
+      }
     }
   }
 
-  /// One account of the store pays for one e-mail. There are two ways out.
+  /// One account of the store has one subscription. Whoever sees this mostly pays for
+  /// somebody of the family, and that works with a single year.
   Future<void> _showElsewhere() async {
     final l10n = context.l10n;
-    final mail = ref.read(userProvider)?.email ?? '';
+    final mail = context.format.isolate(ref.read(userProvider)?.email ?? '');
+    final year = await _priceOfYear();
+    if (!mounted) return;
     final signsIn = await showFbSheet<bool>(
       context,
       builder: (context) => FbSheet(
         title: l10n.licenceOtherTitle,
-        message: l10n.licenceOtherLine(mail: context.format.isolate(mail)),
+        message: year == null
+            ? l10n.licenceOtherLine(mail: mail)
+            : l10n.licenceOtherOnce(
+                mail: mail,
+                price: context.format.isolate(year),
+              ),
         actions: [
           FbButton(
             l10n.licenceOtherSignIn,
             onPressed: () => Navigator.of(context).pop(true),
           ),
           FbButton.quiet(
-            l10n.licenceOtherStore,
+            year == null ? l10n.licenceOtherStore : l10n.licenceOtherPay,
             expand: true,
             onPressed: () => Navigator.of(context).pop(false),
           ),
@@ -128,10 +139,20 @@ class _LicencePageState extends ConsumerState<LicencePage> {
       if (await askToSignOut(context, ref)) await session.signOut();
       return;
     }
+    if (year != null) return _buy(Product.year);
     final isOpen = await ref.read(openOutsideProvider)(
       Uri.https('play.google.com', '/store'),
     );
     if (!isOpen && mounted) showFbToast(context, l10n.licenceSilent);
+  }
+
+  /// Null when the store does not say. Then only the other account is left.
+  Future<String?> _priceOfYear() async {
+    try {
+      return (await ref.read(offerProvider(Product.year).future)).price;
+    } on ShopError {
+      return null;
+    }
   }
 
   Future<void> _retry() async {
@@ -139,7 +160,7 @@ class _LicencePageState extends ConsumerState<LicencePage> {
     if (ref.read(licenceProvider)?.id.isEmpty ?? true) {
       await ref.read(licenceProvider.notifier).ask();
     }
-    if (mounted) ref.invalidate(offerProvider);
+    if (mounted) ref.invalidate(offerProvider(ref.read(productProvider)));
   }
 
   @override
@@ -166,19 +187,20 @@ class _LicencePageState extends ConsumerState<LicencePage> {
   );
 
   Widget _form(Licence licence) {
-    if (licence.state == LicenceState.active) {
-      return switch (_openedFrom) {
-        null => ActivePage(licence),
-        final from => OpenedPage(
-          licence,
-          wasClosed: from == LicenceState.ended,
-        ),
-      };
+    if (_openedFrom case final from?
+        when licence.state == LicenceState.active) {
+      return OpenedPage(licence, wasClosed: from == LicenceState.ended);
     }
-    final step = ref.watch(purchaseProvider);
+    // Nothing is for sale, so the store need not be asked.
+    if (licence.state == LicenceState.active && !licence.isYearNearlyOver) {
+      return ActivePage(licence);
+    }
+    final product = ref.watch(productProvider);
+    final purchase = ref.watch(purchaseProvider);
     final desk = Desk(
-      offer: ref.watch(offerProvider),
-      onBuy: () => unawaited(_buy()),
+      product: product,
+      offer: ref.watch(offerProvider(product)),
+      onBuy: () => unawaited(_buy(product)),
       onRestore: () => unawaited(_restore()),
       onRetry: () => unawaited(_retry()),
       onPayOtherwise: () =>
@@ -189,16 +211,17 @@ class _LicencePageState extends ConsumerState<LicencePage> {
       isAskingAgain: _isAskingAgain,
     );
     // While a button turns, the page stays as it is.
-    final isOnItsWay = step != PurchaseStep.begun && !desk.isBusy;
-    final shown = isOnItsWay ? step : null;
+    final isOnItsWay = purchase?.step != PurchaseStep.begun && !desk.isBusy;
+    final shown = isOnItsWay ? purchase : null;
     return switch (licence.state) {
-      LicenceState.trial => TrialPage(licence, desk, step: shown),
+      LicenceState.active => ActivePage(licence, desk: desk, purchase: shown),
+      LicenceState.trial => TrialPage(licence, desk, purchase: shown),
       _ when ref.watch(simpleModeProvider) => BigClosedPage(
         licence,
         desk,
-        step: shown,
+        purchase: shown,
       ),
-      _ => ClosedPage(licence, desk, step: shown),
+      _ => ClosedPage(licence, desk, purchase: shown),
     };
   }
 }

@@ -115,7 +115,7 @@ Google Play forbids code that is only switched off by a server, so what may have
 
 Without `FB_HEALTH` the role *caregiver* is called "Yardımcı" (helper).
 
-Never in any manifest: `CAMERA`, `READ_SMS`, `RECEIVE_SMS`, `READ_CONTACTS`, `READ_MEDIA_*`, `QUERY_ALL_PACKAGES`, `AD_ID`, `USE_EXACT_ALARM`, `ACTIVITY_RECOGNITION`, and no `isMonitoringTool`. Contacts and photos come from the system's pickers. `android.hardware.telephony` is `required="false"`. The merged release manifest is checked by a test.
+Never in any manifest: `CAMERA`, `READ_SMS`, `RECEIVE_SMS`, `READ_CONTACTS`, `READ_MEDIA_*`, `QUERY_ALL_PACKAGES`, `AD_ID`, `USE_EXACT_ALARM`, `ACTIVITY_RECOGNITION`, no `isMonitoringTool`, and nothing of the Amazon store that `purchases_flutter` brings along. Contacts and photos come from the system's pickers. `android.hardware.telephony` is `required="false"`. The merged release manifest is checked by a test.
 
 ### Rules for the other plugins
 
