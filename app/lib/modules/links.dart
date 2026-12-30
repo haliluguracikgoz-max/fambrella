@@ -19,8 +19,13 @@ abstract final class Links {
   /// Name, creating or joining a family, permissions.
   static const start = '/start';
 
-  /// The big-button interface.
+  /// The big-button interface. `gate` leads everybody who uses it to its pages.
   static const simple = '/simple';
+
+  /// What the open page [path] shows, as an address of the contract: the big
+  /// `/simple/chat/1` is `/chat/1`.
+  static String standsFor(String path) =>
+      path.startsWith('$simple/') ? path.substring(simple.length) : path;
 
   /// The SOS tab: the big button, silent SOS and the emergency number.
   static const emergency = '/emergency';

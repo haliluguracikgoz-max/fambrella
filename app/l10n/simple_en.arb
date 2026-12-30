@@ -1,7 +1,68 @@
 {
   "@@locale": "en",
   "simpleMenu": "Big-button mode",
+  "@simpleMenu": {
+    "description": "A switch in the settings of a person. The app then shows a few very large buttons, made for somebody of eighty."
+  },
+  "simpleMenuLine": "The app becomes a few large buttons",
+  "simpleSettings": "Settings",
+  "simpleOk": "I’m OK",
+  "@simpleOk": {
+    "description": "The first large button. One tap tells the whole family."
+  },
+  "simpleOkTelling": "Telling your family",
+  "@simpleOkTelling": {
+    "description": "On the same button while it is being sent."
+  },
+  "simpleOkTold": "Your family knows",
+  "@simpleOkTold": {
+    "description": "On the same button for three seconds after it has arrived."
+  },
+  "simpleOkWaiting": "They’ll know when the internet is back",
+  "simpleOkNobody": "There is nobody else in your family yet",
+  "simpleOkFailed": "That didn’t reach them, please try again",
+  "simpleAsking": "{count, plural, one{{names} is asking} other{{names} are asking}}",
+  "@simpleAsking": {
+    "description": "Below “I’m OK” while somebody has asked “How are you?”. {names} is a list like “Ayşe and Zeynep”."
+  },
   "simpleCall": "Call",
+  "simpleCallTitle": "Who shall we call?",
+  "simpleCallNobody": "When somebody in your family adds their phone number, you see them here.",
+  "simpleCallNotHere": "This device cannot make calls",
+  "simpleAtHome": "At home",
+  "@simpleAtHome": {
+    "description": "Below a name on a large button: where the person is right now."
+  },
+  "simpleAtSchool": "At school",
+  "simpleAtWork": "At work",
   "simpleHelp": "Get help",
-  "simpleLeave": "Back to the normal view"
+  "@simpleHelp": {
+    "description": "The red button, has to be held for two seconds. Starts an SOS."
+  },
+  "simpleHelpRunning": "Asking for help",
+  "@simpleHelpRunning": {
+    "description": "On the red button while the person's own SOS is running."
+  },
+  "simpleHelpAsk": "Call for help?",
+  "simpleHelpAskLine": "Your family is told at once and sees where you are.",
+  "simpleHelpYes": "Get help",
+  "simpleHelpNo": "No, I’m fine",
+  "simpleLeaveAsk": "Leave the big buttons?",
+  "simpleLeaveLine": "The app goes back to its usual look.",
+  "simpleLeaveNo": "No, keep them",
+  "simpleLeaveYes": "Yes, leave",
+  "simpleIntroTitle": "Everything is bigger now",
+  "@simpleIntroTitle": {
+    "description": "The first page after big-button mode was switched on, perhaps by somebody else in the family."
+  },
+  "simpleIntroLine": "Just tap a button. Nothing bad happens if it’s the wrong one: we ask first when it matters.",
+  "simpleIntroStart": "Let’s start",
+  "simpleIntroBack": "Back to the usual look",
+  "simpleSuggestTitle": "Would you like big buttons?",
+  "@simpleSuggestTitle": {
+    "description": "Asked once, after an older relative has joined the family on their own phone."
+  },
+  "simpleSuggestLine": "Only a few big buttons stay on the screen. You can go back whenever you like.",
+  "simpleSuggestYes": "Yes, please",
+  "simpleSuggestNo": "Not now"
 }

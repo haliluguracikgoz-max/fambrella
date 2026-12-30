@@ -1,21 +1,43 @@
-import 'dart:async';
-
-import 'package:fambrella/features/simple/ui/simple_screen.dart';
+import 'package:fambrella/features/simple/data/big_mode.dart';
+import 'package:fambrella/features/simple/simple_links.dart';
+import 'package:fambrella/features/simple/ui/big_call.dart';
+import 'package:fambrella/features/simple/ui/big_home.dart';
+import 'package:fambrella/features/simple/ui/big_switch.dart';
+import 'package:fambrella/features/simple/ui/suggestion_opener.dart';
 import 'package:fambrella/modules/modules.dart';
 
-/// The big-button interface. The tiles come from other features.
+/// The big-button mode: another interface for the same family. `gate` keeps everybody
+/// who uses it on these pages and everybody else away from them.
 final simpleModule = FeatureModule(
   name: 'simple',
   routes: [
-    GoRoute(path: Links.simple, builder: (_, _) => const SimpleScreen()),
-  ],
-  simpleTiles: [
-    SimpleTile(
-      order: 90,
-      icon: FbIconsFill.siren,
-      label: (l) => l.simpleHelp,
-      isEmergency: true,
-      onPressed: (context, ref) => unawaited(startSos(context, ref)),
+    GoRoute(
+      path: Links.simple,
+      builder: (_, _) => const BigHome(),
+      routes: [
+        GoRoute(
+          path: SimpleLinks.call.split('/').last,
+          builder: (_, _) => const BigCall(),
+        ),
+      ],
     ),
   ],
+  homeBanners: (ref) => [
+    if (ref.watch(suggestionProvider))
+      HomeBanner(
+        id: 'simple',
+        priority: HomeBannerPriority.offline,
+        builder: (_) => const SuggestionOpener(),
+      ),
+  ],
+  personSettings: [
+    PersonSetting(
+      group: PersonSettingGroup.profile,
+      order: 60,
+      isVisible: (family, member) =>
+          member.isActive && family.canEdit(member, Editable.profile),
+      builder: (_, _, member) => BigButtonsSwitch(member),
+    ),
+  ],
+  onStart: (ref) async => ref.read(introProvider),
 );

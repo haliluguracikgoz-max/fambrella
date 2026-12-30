@@ -66,6 +66,7 @@ flutter:
   generate: true
   assets:
     - assets/pictures/
+    - assets/sounds/
     - assets/fonts/OFL-Figtree.txt
     - assets/fonts/OFL-IBMPlexSansArabic.txt
     - assets/fonts/LICENSE-Phosphor.txt

@@ -51,11 +51,52 @@ void main() {
       expect(gate(AppStage.setup, Links.timer('1')), isNull);
     });
 
-    test('keeps the big-button interface to its own page', () {
-      expect(gate(AppStage.simple, Links.home), Links.simple);
-      expect(gate(AppStage.simple, Links.menu), Links.simple);
-      expect(gate(AppStage.simple, Links.simple), isNull);
-      expect(gate(AppStage.simple, Links.member('zeynep')), isNull);
+    group('keeps whoever has the big buttons inside:', () {
+      String? big(String path) => gate(AppStage.simple, path);
+
+      test('what has no big page leads to the large tiles', () {
+        for (final path in [
+          Links.home,
+          Links.menu,
+          Links.settings,
+          Links.sharing,
+          Links.protection,
+          Links.devices,
+          Links.mood,
+          Links.event('1'),
+          Links.list('1'),
+          Links.trip('1'),
+          Links.welcome,
+        ]) {
+          expect(big(path), Links.simple, reason: path);
+        }
+        expect(big(Links.simple), isNull);
+      });
+
+      test('what has one opens there', () {
+        expect(big(Links.chat('1')), '/simple/chat/1');
+        expect(big(Links.messages), '/simple/chat');
+        expect(big(Links.today), '/simple/meds');
+        expect(big(Links.med('1')), '/simple/meds');
+        expect(big(Links.member('zeynep')), '/simple/call');
+        expect(big(Links.memberHistory('zeynep')), '/simple/call');
+        for (final path in ['/simple/chat/1', '/simple/meds', '/simple/call']) {
+          expect(big(path), isNull, reason: path);
+          expect(gate(AppStage.ready, path), Links.home, reason: path);
+        }
+      });
+
+      test('who asks for them comes through', () {
+        for (final path in [
+          Links.checkin('1'),
+          Links.timer('1'),
+          Links.healthConsent,
+          Links.locationDisclosure,
+          Links.invite('K7M4QX'),
+        ]) {
+          expect(big(path), isNull, reason: path);
+        }
+      });
     });
 
     test('leads whoever is inside past the entrance', () {

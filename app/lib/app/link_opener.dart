@@ -49,7 +49,8 @@ class LinkOpener {
     final isOut = stage == AppStage.signedOut || stage == AppStage.signInAgain;
     if (isOut && !_worksSignedOut(path)) return;
     _waiting = null;
-    _show(path);
+    // With the big buttons another page stands for it.
+    _show(gate(stage, path) ?? path);
   }
 
   /// Whoever is still in the first minutes sees who invites them, and joins when it is
@@ -69,7 +70,7 @@ class LinkOpener {
 
   void _show(String path) {
     final router = _ref.read(routerProvider);
-    if (Links.isTab(path)) {
+    if (Links.isTab(path) || path == Links.simple) {
       router.go(path);
     } else if (router.state.uri.path != path) {
       unawaited(router.push(path));

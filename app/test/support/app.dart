@@ -47,6 +47,8 @@ class TestApp {
         'app.language': look.language.code,
         if (me != null) ...{
           'user.setup': 'done',
+          // Elders are asked once whether they would like the big buttons.
+          'user.simple.suggested': 'done',
           'user.memberships': jsonEncode(listToJson([membershipJson(me: me)])),
         },
       }) {

@@ -76,7 +76,7 @@ class AppController {
   void _tellPage() {
     final path = _router.routerDelegate.currentConfiguration.isEmpty
         ? ''
-        : _router.state.uri.path;
+        : Links.standsFor(_router.state.uri.path);
     final page = _isVisible && Links.isKnown(path) ? path : null;
     if (page == _toldPage) return;
     _toldPage = page;

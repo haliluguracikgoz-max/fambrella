@@ -1,0 +1,167 @@
+import 'package:fambrella/modules/modules.dart';
+import 'package:flutter/material.dart';
+
+/// What a tile is filled with. Of all tiles on a page one is [main] and one [emergency]
+/// at most.
+enum BigTone {
+  plain,
+  main,
+  emergency;
+
+  /// The surface, and what stands on it.
+  (Color, Color) colors(FbColors c) => switch (this) {
+    plain => (c.card, c.ink),
+    main => (c.action, c.onAction),
+    emergency => (c.sos, c.onSos),
+  };
+}
+
+/// The surface of everything large that can be pressed.
+class BigCard extends StatelessWidget {
+  const BigCard({
+    required this.onTap,
+    required this.child,
+    this.tone = BigTone.plain,
+    super.key,
+  });
+
+  final VoidCallback? onTap;
+  final BigTone tone;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final (fill, ink) = tone.colors(c);
+    final isPlain = tone == BigTone.plain;
+    return Semantics(
+      container: true,
+      button: true,
+      child: FbTap(
+        onTap: onTap,
+        color: fill,
+        borderRadius: FbRadius.cardAll,
+        side: isPlain ? BorderSide(color: c.line) : BorderSide.none,
+        pressedColor: isPlain ? null : ink.withValues(alpha: 0.14),
+        child: child,
+      ),
+    );
+  }
+}
+
+/// One of the large buttons: a sign, a word, and at its end what is new.
+class BigTile extends StatelessWidget {
+  const BigTile({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.trail,
+    this.line,
+    this.tone = BigTone.plain,
+    super.key,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback? onTap;
+  final Widget? trail;
+  final String? line;
+  final BigTone tone;
+
+  @override
+  Widget build(BuildContext context) => BigCard(
+    onTap: onTap,
+    tone: tone,
+    child: BigTileWords(
+      icon: icon,
+      label: label,
+      trail: trail,
+      line: line,
+      color: tone.colors(context.colors).$2,
+    ),
+  );
+}
+
+/// What stands on a [BigTile]. In large text [trail] moves below the word.
+class BigTileWords extends StatelessWidget {
+  const BigTileWords({
+    required this.icon,
+    required this.label,
+    required this.color,
+    this.trail,
+    this.line,
+    super.key,
+  });
+
+  final IconData icon;
+  final String label;
+  final Color color;
+  final Widget? trail;
+
+  /// Always below the word.
+  final String? line;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.type;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+      child: Row(
+        spacing: 20,
+        children: [
+          Icon(icon, size: 40, color: color),
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                OverflowBar(
+                  alignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(label, style: t.title.tinted(color)),
+                    ?trail,
+                  ],
+                ),
+                if (line case final line?)
+                  Text(
+                    line,
+                    style: t.heading
+                        .copyWith(fontWeight: FontWeight.w500)
+                        .tinted(color),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// "2 yeni" or "21:00" at the end of a tile. Only one of them is lit.
+class BigNews extends StatelessWidget {
+  const BigNews(this.text, {this.isLit = false, super.key});
+
+  final String text;
+  final bool isLit;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final words = Text(
+      text,
+      style: context.type.heading
+          .copyWith(fontWeight: isLit ? FontWeight.w600 : FontWeight.w500)
+          .tabular
+          .tinted(isLit ? c.onSun : c.ink),
+    );
+    if (!isLit) return words;
+    return DecoratedBox(
+      decoration: BoxDecoration(color: c.sun, borderRadius: FbRadius.fieldAll),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        child: words,
+      ),
+    );
+  }
+}
