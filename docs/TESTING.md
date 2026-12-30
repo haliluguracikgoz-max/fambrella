@@ -64,7 +64,7 @@ Two comparisons are worth knowing, because they find what nobody thought of. `ac
 | the whole call of an SOS, half under | 287 ms | 167 ms | 485 ms | 181 ms |
 | processors the server used | 0.71 | 0.40 | 0.81 | 0.53 |
 
-75 to 80 calls a second, up to 460 MB, 3 of 20 database connections, no deadlock. After a restart of 2 to 4 seconds all 1000 phones were back within 18. In the second half of the job 5,000 phones only hold their connection: 22 KB each, and all are back 20 seconds after a restart.
+75 to 80 calls a second, up to 460 MB, 3 of 20 database connections, no deadlock. After a restart of 2 to 4 seconds all 1000 phones were back within 18. In the second half of the job 5,000 phones only hold their connection: 21 KB each, and all are back 20 seconds after a restart.
 
 **Two runs of the same code differ by a factor of two**, because GitHub's machines do. The call that does nothing shows how fast the machine was, and everything else follows it. So only what differs more than that, or what is compared within one run, says something about the code.
 
