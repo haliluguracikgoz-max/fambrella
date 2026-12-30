@@ -202,17 +202,21 @@ class _ConsentScreenState extends ConsumerState<ConsentScreen> {
     final asked = _asked ??= card?.valueOrNull?.value.asked;
     final by = asked == null ? null : family?.member(asked.by);
     final isKnown = _isKnown(card);
+    final hasBigButtons = ref.watch(simpleModeProvider);
     return FbPage(
       hasBack: false,
       body: _Appearing(
         isThere: isKnown,
-        child: _Words(asked: by == null ? null : (by, asked!.what)),
+        child: _Words(
+          asked: by == null ? null : (by, asked!.what),
+          isSmall: hasBigButtons,
+        ),
       ),
       bottom: _Appearing(
         isThere: isKnown,
         child: _Answer(
           error: _error,
-          child: ref.watch(simpleModeProvider)
+          child: hasBigButtons
               ? Column(
                   spacing: 12,
                   children: [
@@ -289,9 +293,12 @@ class _Answer extends StatelessWidget {
 /// The words of docs/PLAY.md 5.5, all of them and unchanged. Above them the picture, or
 /// the face of whoever has entered something.
 class _Words extends StatelessWidget {
-  const _Words({this.asked, this.given});
+  const _Words({this.asked, this.given, this.isSmall = false});
 
   final (Member, AskedWhat)? asked;
+
+  /// The face leaves more room for the words, above two tall buttons.
+  final bool isSmall;
 
   /// When they said yes.
   final DateTime? given;
@@ -354,7 +361,7 @@ class _Words extends StatelessWidget {
           child: Center(
             child: MemberAvatar(
               asked.$1,
-              size: context.textScale > 1.15 ? 88 : 112,
+              size: isSmall || context.textScale > 1.15 ? 88 : 112,
               showState: false,
             ),
           ),
