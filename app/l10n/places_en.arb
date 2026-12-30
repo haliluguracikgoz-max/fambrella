@@ -17,7 +17,7 @@
   "placesSizeHome": "Within {distance} counts as home",
   "placesSizeSchool": "Within {distance} counts as school",
   "placesSizeWork": "Within {distance} counts as work",
-  "placesSizeNamed": "Within {distance} counts as here",
+  "placesSizeNamed": "Within {distance} counts as this place",
   "placesSize": "Size of the place",
   "placesChoose": "Right here",
   "placesImHere": "I’m here",

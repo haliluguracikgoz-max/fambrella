@@ -63,7 +63,7 @@
       { "title": "If there’s no answer", "text": "First, the question is asked again. Then the person’s close contacts are told, and finally the whole family." },
       { "only": "health", "title": "Medicines", "text": "Reminders come on time, even without internet. If a dose is missed or a medicine runs low, close contacts are told too." },
       { "title": "Inactivity", "text": "Turn it on if you like. If a phone isn’t used or moved for hours during the day, it asks if its owner is OK. If there’s no answer, close contacts are told." },
-      { "title": "{{#health}}Health card{{/health}}{{^health}}Emergency card{{/health}}", "text": "{{#health}}Blood group, allergies{{/health}}{{^health}}Name{{/health}} and emergency contacts. On the lock screen too, if the person wants it there." },
+      { "title": "{{#health}}Health card{{/health}}{{^health}}Emergency card{{/health}}", "text": "{{#health}}Blood type, allergies{{/health}}{{^health}}Name{{/health}} and emergency contacts. On the lock screen too, if the person wants it there." },
       { "title": "Big-button mode", "text": "For anyone who finds phones difficult: one screen, a few big buttons. No menu, no map." }
     ]
   },

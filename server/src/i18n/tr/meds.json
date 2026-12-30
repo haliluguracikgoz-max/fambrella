@@ -21,7 +21,7 @@
   "missedOfflineBody": "{med}, saat {time}. Telefonuna ulaşılamıyordu, almış olabilir.",
   "silentBody": "Telefonundaki bir bildirime bir süredir yanıt yok. Onu bir arar mısın?",
   "@silentBody": "Unutulan doz, ilaçlarını görmeye yetkisi olmayan birine. İlaç, doz, hatırlatma ya da sağlık sözü geçmez. Başlık: Nermin yanıt vermiyor",
-  "silentOfflineBody": "Kapalı ya da internetsiz olabilir. Onu bir arar mısın?",
+  "silentOfflineBody": "Kapalı ya da internetsiz olabilir. Aramayı dene ya da yakındaki birinden bakmasını iste.",
   "@silentOfflineBody": "Aynısı, telefona ulaşılamıyorsa. Başlık: Nermin: telefonuna ulaşılamıyor",
   "silentOverTitle": "{name}: aramana gerek kalmadı",
   "@silentOverTitle": "Doz sonradan işaretlendi; yine ilaçtan söz edilmez",

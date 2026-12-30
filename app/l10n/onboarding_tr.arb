@@ -60,7 +60,7 @@
   "onboardingNotifyTitle": "Ailen sana ulaşabilsin",
   "onboardingNotifyBody": "Bildirimler kapalıyken SOS, siren ve “Nasılsın?” bu telefona gelmez.",
   "onboardingNotifyYes": "Bildirimlere izin ver",
-  "onboardingBatteryTitle": "Telefonun uyurken de açık kalsın",
+  "onboardingBatteryTitle": "Telefonu kullanmazken de çalışsın",
   "onboardingBatteryBody": "SOS ve siren saniyeler içinde gelsin diye Fambrella sunucumuza bağlı kalır. Bunun için pil kısıtlaması olmadan çalışması gerekir. Bağlıyken bir bildirim görürsün. Koruma durumu sayfasından durdurabilirsin.",
   "onboardingBatteryYes": "Pil kısıtlamasını kaldır",
   "onboardingSmsTitle": "İnternet yoksa SMS gitsin",

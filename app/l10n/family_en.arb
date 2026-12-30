@@ -20,7 +20,7 @@
   "familyLeaveTitle": "Leave the family?",
   "familyLeaveBody": "Your SOS no longer reaches anybody here, and you no longer see their location, messages or alerts.",
   "familyDelete": "Delete the family",
-  "familyDeleteTitle": "Delete {family}?",
+  "familyDeleteTitle": "Delete the family “{family}”?",
   "familyDeleteBody": "It is deleted for everybody, at once and for good. Everybody is told. An SOS no longer reaches anybody here.",
   "familyDeleteAloneBody": "It is deleted at once and for good.",
   "familyHeirTitle": "Who shall take over {family}?",
@@ -46,7 +46,7 @@
     "description": "Below \"Who are you inviting?\". It is true for everybody: adults have a yearly subscription, somebody aged 13–17 buys single years. So do not say subscription here."
   },
   "familyWhoHint": "Their name, if you like",
-  "familyRoleMeans": "{role, select, elder{Admins help with the safety settings} child{Sets the safety settings together with the admins} caregiver{Looks after medicines, locations start switched off} helper{Helps the family, locations start switched off} other{Decides about everything of their own}}",
+  "familyRoleMeans": "{role, select, elder{Admins help with the safety settings} child{Sets the safety settings together with the admins} caregiver{Looks after medicines. At first you don’t see each other’s location.} helper{Helps the family. At first you don’t see each other’s location.} other{Decides about everything of their own}}",
   "@familyRoleMeans": {
     "description": "Below each kind of member while inviting: adult (other), older relative (elder), aged 13–17 (child), caregiver."
   },

@@ -42,7 +42,7 @@
   "checkinsTakenBackBy": "{name} soruyu geri aldı",
   "checkinsSaysYouTalked": "{name} seninle konuştuğunu söyledi",
   "checkinsClosed": "Soru kapandı",
-  "checkinsClosedAfter": "12 saat boyunca yanıt gelmedi",
+  "checkinsClosedAfter": "Sorular 12 saat sonra kendiliğinden kapanır",
   "checkinsStillAnswer": "Yine de yanıt verebilirsin",
 
   "checkinsNoAnswerYet": "{name} henüz yanıt vermedi",
@@ -78,7 +78,7 @@
   "checkinsYouTookBack": "Soruyu geri aldın",
   "checkinsYouSettled": "“Konuştum, iyi” dedin",
   "checkinsSettledBy": "{name}: “Konuştum, iyi”",
-  "checkinsLapsed": "12 saat geçti, soru kapandı",
+  "checkinsLapsed": "12 saat sonra kendiliğinden kapandı",
 
   "checkinsCall": "Ara",
   "checkinsCallPerson": "Ara: {name}",

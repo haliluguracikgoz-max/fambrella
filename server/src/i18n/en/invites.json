@@ -9,7 +9,7 @@
   "mailCode": "If the app asks for it, your invite code is {code}",
   "mailButton": "Open the invitation",
   "@mailNote": "Small, below a line.",
-  "mailNote": "The invitation works once. If you don't know this person, you can delete this e-mail; nobody can see you unless you join.",
+  "mailNote": "The invitation works once. If you don't know this person, you can delete this email; nobody can see you unless you join.",
   "@hasJoined": "An admin wants to withdraw or renew an invitation that was used a moment ago.",
   "hasJoined": "This invitation was used and the person is in the family now. If you want, you can remove them on the members page.",
   "@alreadyIn": "Somebody who is in the family opens an invitation to it.",

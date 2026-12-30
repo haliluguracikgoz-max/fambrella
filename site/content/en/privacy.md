@@ -36,7 +36,7 @@ This policy covers the Fambrella app and this website. It also contains the info
 | **Location:** your precise location and how accurate it is, speed, direction, altitude, and how you’re moving, such as on foot or in a vehicle | The map, arrival and departure notifications, trips, location history, emergencies | 30 days; your route during an SOS for 90 days; your last known location until there’s a newer one, but no longer than 30 days |
 | **Places, activity and notifications:** places such as home, school and work; arrivals, departures and alerts | Telling your family who arrived where, listing what happened in the family | Places until you or your family delete them, activity and notifications for 90 days |
 {{#health}}
-| **Health:** medicines, doses, how much is left in the box; blood group, allergies, medical conditions, date of birth, notes; mood | Reminding you to take your medicines, showing your health card in an emergency, letting your family know how your day went | Until you delete it or your account; past doses for up to 400 days, even if you delete the medicine |
+| **Health:** medicines, doses, how much is left in the box; blood type, allergies, medical conditions, date of birth, notes; mood | Reminding you to take your medicines, showing your health card in an emergency, letting your family know how your day went | Until you delete it or your account; past doses for up to 400 days, even if you delete the medicine |
 {{/health}}
 | **Messages:** written messages, quick replies, voice messages; whether they were sent, delivered and read | Family chat and private chats | Written messages until you delete them or your account, voice messages for 90 days |
 | **What you report to us:** a message, a photo or a person; the reason you choose and any note you write | Looking into abuse, taking action if needed | Until 90 days after our review ends, but no longer than one year |
@@ -235,7 +235,7 @@ This section was prepared in line with Article 10 of the Turkish Personal Data 
 | Location, type of movement, saved places, phone status; records of SOS alerts, sirens, “How are you?” questions, safety timers and trips | Location sharing, arrival and departure notifications, trips, location history, SOS, siren and other alerts | Performance of a contract, Art. 5/2-c |
 | Messages, voice messages, calendar and list entries | Communication within the family, shared calendar and lists, reminders | Performance of a contract, Art. 5/2-c |
 {{#health}}
-| Medicines, doses, blood group, allergies, medical conditions, date of birth, health notes, mood | Medicine reminders, showing the health card, sharing mood with the family | Explicit consent, Art. 6/3-a |
+| Medicines, doses, blood type, allergies, medical conditions, date of birth, health notes, mood | Medicine reminders, showing the health card, sharing mood with the family | Explicit consent, Art. 6/3-a |
 {{/health}}
 | Location{{#health}} and health card{{/health}} of a person who is unable to give consent | Protecting that person’s life and physical integrity | Actual impossibility of obtaining consent, Art. 5/2-b{{#health}} and 6/3-c{{/health}} |
 | Name, phone number, email address and relationship of emergency contacts and people who have been invited | Reaching them in an emergency, delivering the invitation | Legitimate interests, Art. 5/2-f |

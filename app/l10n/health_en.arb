@@ -101,7 +101,7 @@
   "healthBloodSure": "Only choose what you’re sure of.",
   "healthBloodUnknown": "I don’t know",
   "@healthBloodUnknown": {
-    "description": "Leaves the blood group empty."
+    "description": "Leaves the blood type empty."
   },
   "healthBirth": "Date of birth",
   "healthDay": "Day",

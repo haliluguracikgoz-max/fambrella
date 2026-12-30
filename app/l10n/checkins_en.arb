@@ -54,7 +54,7 @@
   "checkinsTakenBackBy": "{name} took the question back",
   "checkinsSaysYouTalked": "{name} says you two talked",
   "checkinsClosed": "The question is closed",
-  "checkinsClosedAfter": "There was no answer for 12 hours",
+  "checkinsClosedAfter": "Questions close by themselves after 12 hours",
   "checkinsStillAnswer": "You can still answer",
 
   "checkinsNoAnswerYet": "{name} hasn’t answered yet",
@@ -70,7 +70,7 @@
   "checkinsYouAndAsked": "{names} asked",
   "checkinsTheyAsked": "{n, plural, one{{names} asked} other{{names} asked}}",
   "checkinsAskedQuiet": "No activity, so we asked",
-  "checkinsAskedLate": "Not there on time, so we asked",
+  "checkinsAskedLate": "The expected time has passed, so we asked",
   "checkinsArrivedThere": "The phone received it",
   "checkinsLouder": "{when, select, ahead{Will be asked again, louder} now{Asking again, louder} other{Asked again, louder}}",
   "checkinsAgain": "{when, select, ahead{Will be asked again} now{Asking again} other{Asked again}}",
@@ -90,7 +90,7 @@
   "checkinsYouTookBack": "You took the question back",
   "checkinsYouSettled": "You said “We talked, all is well”",
   "checkinsSettledBy": "{name}: “We talked, all is well”",
-  "checkinsLapsed": "12 hours passed, the question closed",
+  "checkinsLapsed": "Closed by itself after 12 hours",
 
   "checkinsCall": "Call",
   "checkinsCallPerson": "Call {name}",
