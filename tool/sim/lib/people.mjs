@@ -3,7 +3,6 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import { App } from './app.mjs';
 import { Dev } from './dev.mjs';
-import { Link } from './link.mjs';
 import { Network } from './net.mjs';
 import { Phone } from './phone.mjs';
 import { Screen } from './screen.mjs';
@@ -250,6 +249,5 @@ export class Run {
   end() {
     for (const person of this.people) person.dispose();
     this.people.clear();
-    Link.tidyUp();
   }
 }

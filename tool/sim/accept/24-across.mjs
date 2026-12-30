@@ -63,6 +63,14 @@ export default feature(24, 'Across all features', ({ proves, onPhone }) => {
     await soon(async () => assert.equal((await page(mehmet)).link.connected, false));
   });
 
+  proves('`POST /protection/test` (204) sends the caller\'s own phones a real message through the link, so that "Koruma durumu" can show that the whole way works', async ({ household }) => {
+    const { ayse, zeynep } = await household(FAMILY);
+    const before = zeynep.phone.deliveries.length;
+    await zeynep.post('/protection/test');
+    await soon(() => assert.ok(zeynep.phone.deliveries.slice(before).some(({ via }) => via === 'link'), 'nothing came through the link'));
+    await ayse.phone.envelopes.none();
+  });
+
   proves('**Korumayı durdur**: at the end of "Koruma durumu", which the ongoing notification opens, the person can stop, after the phone\'s own lock, the connection, location and everything else on this phone until they switch it on again.', async ({ household, world, settled }) => {
     const { ayse, mehmet } = await household(FAMILY);
     await mehmet.phone.goTo(AT.work);

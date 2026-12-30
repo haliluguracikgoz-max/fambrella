@@ -34,6 +34,19 @@ export default feature(13, 'Safety timer', ({ proves, onPhone }) => {
     assert.equal(Date.parse(endsAt) - Date.parse(timer.endsAt), 15 * 60_000);
   });
 
+  proves('a second press with the same one adds nothing', async ({ household }) => {
+    const { ayse, zeynep } = await household(FAMILY);
+    const { id, endsAt } = await zeynep.make('/timers', { minutes: 15, note: null, alertIds: ids(ayse) });
+    for (let presses = 0; presses < 2; presses++) await zeynep.post(`/timers/${id}/extend`, { minutes: 15, endsAt });
+    assert.equal(Date.parse((await zeynep.get(`/timers/${id}`)).endsAt) - Date.parse(endsAt), 15 * 60_000);
+  });
+
+  proves('One runs at a time: a second one is 409 with `details.timerId`', async ({ household }) => {
+    const { ayse, zeynep } = await household(FAMILY);
+    const { id } = await zeynep.make('/timers', { minutes: 15, note: null, alertIds: ids(ayse) });
+    await assert.rejects(zeynep.make('/timers', { minutes: 30, note: null, alertIds: ids(ayse) }), { status: 409, details: { timerId: id } });
+  });
+
   onPhone('It runs only once the server has it; without connection the screen says at once that it did not start.', 'the screen');
 
   proves('A warning comes 2 min before the end, also without internet.', async (stage) => {

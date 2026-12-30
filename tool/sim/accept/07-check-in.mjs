@@ -30,8 +30,8 @@ export default feature(7, '"Nasılsın?" and "İyiyim"', ({ proves }) => {
     const { id } = asked.find(({ toId }) => toId === nermin.id);
     await nermin.post(`/checkins/${id}/answer`, { answer: 'ok', note: 'Çay içiyorum' });
     await mehmet.hears('checkin', 'Nermin');
-    const { state, note } = await kept(mehmet, id);
-    assert.deepEqual([state, note], ['ok', 'Çay içiyorum']);
+    const { state, endedBy, answerNote } = await kept(mehmet, id);
+    assert.deepEqual([state, endedBy, answerNote], ['ok', 'answer', 'Çay içiyorum']);
   });
 
   proves('No answer: the question runs through the same steps as 6.', async ({ household, world }) => {
@@ -141,6 +141,36 @@ export default feature(7, '"Nasılsın?" and "İyiyim"', ({ proves }) => {
     await world.pass('17.5 min', { step: '1 min' });
     const { data } = await ayse.phone.alarms.next('timer.alert');
     assert.deepEqual([data.name, data.point, data.place], ['Zeynep', null, null]);
+  });
+
+  proves('It ends the question for everybody and tells all of them who said so. Because the one who says it could be the danger, the whole family reads it in the feed (`checkin.settled`), with the fact that the person has not answered.', async ({ household, world }) => {
+    const { ayse, mehmet, zeynep, nermin } = await household(FAMILY);
+    const [{ id }] = await ask(mehmet, nermin);
+    const asked = await question(nermin);
+    assert.equal(await zeynep.tries('POST', `/checkins/${id}/settle`), 404, 'she knows of no question');
+    assert.ok((await nermin.tries('POST', `/checkins/${id}/settle`)) >= 400, 'never for oneself');
+    await world.pass('10.2 min', { step: '5.1 min' });
+    await ayse.hears('checkin', 'Nermin');
+    await ayse.post(`/checkins/${id}/settle`);
+    await mehmet.hears('checkin', 'Ayşe', 'Nermin');
+    const { state, endedBy, closedBy, answeredAt } = await mehmet.get(`/checkins/${id}`);
+    assert.notEqual(state, 'open');
+    assert.deepEqual([endedBy, closedBy, answeredAt], ['settled', ayse.id, null]);
+    const { actorId, subjectId } = (await zeynep.list('/feed')).find(({ type }) => type === 'checkin.settled');
+    assert.deepEqual([actorId, subjectId], [ayse.id, nermin.id]);
+    await soon(() => assert.ok(!nermin.phone.shown.has(asked.notify.tag), 'the question still stands on her screen'));
+    await world.pass('15 min');
+    await zeynep.hearsNothing('checkin');
+  });
+
+  proves('A step that comes more than a minute late, because the server was away, waits two more minutes: the answer may be on its way.', async ({ household, world }) => {
+    const { mehmet, nermin } = await household(FAMILY);
+    await ask(mehmet, nermin);
+    await question(nermin);
+    await world.pass('8 min', { step: '8 min' }); // nothing happened meanwhile, as if the server had been away
+    await nermin.phone.envelopes.none('checkin.ask');
+    await world.pass('2.1 min', { step: '30 s' });
+    assert.equal((await question(nermin)).data.level, 2);
   });
 
   proves('Anyone can also send "İyiyim" to the family without being asked.', async ({ household }) => {

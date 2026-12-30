@@ -21,7 +21,7 @@ export default feature(6, 'Inactivity', ({ proves }) => {
   proves('Off until switched on for a member.', async ({ household, world }) => {
     const { ayse, nermin } = await household(FAMILY);
     const { inactivity } = await nermin.get(`/members/${nermin.id}/safety`);
-    assert.deepEqual(inactivity, { enabled: false, hours: 4, from: '09:00', to: '22:00' });
+    assert.deepEqual(inactivity, { enabled: false, hours: 4, from: '09:00', to: '22:00', pausedUntil: null });
     assert.equal(nermin.phone.config.inactivity.enabled, false);
     await world.until('08:50');
     await nermin.phone.use();
@@ -108,6 +108,19 @@ export default feature(6, 'Inactivity', ({ proves }) => {
     await world.pass('30 min');
     for (const person of [ayse, mehmet]) await person.hearsNothing('checkin');
   });
+
+  proves('`pausedUntil` is the day on which it starts again by itself, for a stay in hospital; until then nobody is asked and nobody told', async (stage) => {
+    const { world } = stage;
+    const { ayse, nermin } = await quietMorning(stage);
+    await nermin.setSafety(nermin, { inactivity: { pausedUntil: world.today(2) } });
+    for (const days of [1, 1]) {
+      await world.pass(`${days} d`, { step: '30 min' });
+      await nermin.phone.envelopes.none('checkin.ask', { during: 0 });
+    }
+    await ayse.hearsNothing('checkin');
+    await world.until('13:01', { step: '30 min' });
+    await isAsked(nermin, 1);
+  }, { within: '4 min' });
 
   proves('A phone without connection is reported as "telefonuna ulaşılamıyor", never as "hareketsiz": while it cannot be reached no question starts (10 applies)', async (stage) => {
     const { world } = stage;

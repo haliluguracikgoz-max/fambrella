@@ -3,11 +3,12 @@
 //   node tool/sim/accept.mjs              everything, on a server of its own
 //   node tool/sim/accept.mjs 11 15-17     only these numbers; 0 is signing in, from 24 on what concerns all features
 //   node tool/sim/accept.mjs 3 --only 60  only the tests with these words
+//   node tool/sim/accept.mjs --servers 4  the same on four servers at once, for a machine that has nothing else to do
 //   node tool/sim/accept.mjs --open       lists the sentences nobody tests yet and the quotes that no longer stand in the
 //                                         documents, without running anything
 //   node tool/sim/accept.mjs --api http://localhost:8787     a server in development that runs already; its clock is moved
 //
-// Every test has a family of its own. They run one after the other, because they all move the same clock.
+// Every test has a family of its own. On one server they run one after the other, because they all move the same clock.
 
 import { parseArgs } from 'node:util';
 import { allFeatures, prove } from './lib/accept.mjs';
@@ -18,7 +19,10 @@ const START = '2027-03-01T09:00:00.000Z'; // a Monday, noon in Istanbul
 
 const { values: options, positionals } = parseArgs({
   allowPositionals: true,
-  options: { api: { type: 'string' }, only: { type: 'string' }, open: { type: 'boolean' }, trace: { type: 'boolean' } },
+  options: {
+    api: { type: 'string' }, only: { type: 'string' }, servers: { type: 'string', default: '1' },
+    open: { type: 'boolean' }, trace: { type: 'boolean' },
+  },
 });
 const wanted = positionals.flatMap((text) => {
   const [from, to = from] = text.split('-').map(Number);
@@ -38,37 +42,45 @@ if (options.open) {
   process.exit();
 }
 
-const server = options.api ? null : await startServer({ purpose: 'accept', fresh: true });
-const api = options.api ?? server.api;
-try {
-  const dev = new Dev(api);
-  if (!(await dev.there())) throw new Error(`${api} has no development calls. Is it running with APP_ENV=development?`);
-  if (server) await dev.setClock(START);
-  process.exitCode = (await run()) ? 0 : 1;
-} finally {
-  await server?.stop();
+const results = [];
+const waiting = [...features];
+const ends = await Promise.allSettled(Array.from({ length: options.api ? 1 : Number(options.servers) }, (_, i) => work(i)));
+const broken = ends.find(({ status }) => status === 'rejected');
+if (broken) throw broken.reason;
+process.exitCode = table(results.sort((a, b) => a.number - b.number)) ? 0 : 1;
+
+/** Takes one feature after the other, on a server of its own. */
+async function work(i) {
+  const server = options.api ? null : await startServer({ purpose: `accept${i || ''}`, fresh: true });
+  try {
+    const api = options.api ?? server.api;
+    const dev = new Dev(api);
+    if (!(await dev.there())) throw new Error(`${api} has no development calls. Is it running with APP_ENV=development?`);
+    if (server) await dev.setClock(START);
+    while (waiting.length) await proveFeature(waiting.shift(), { api, server });
+  } finally {
+    await server?.stop();
+  }
 }
 
-async function run() {
-  const results = [];
-  for (const { number, title, tests, open } of features) {
-    const count = { proven: 0, onPhone: 0, missing: 0, failed: 0, open: open.length };
-    console.log(`\n${number}  ${title}`);
-    for (const test of tests.filter(({ words }) => !options.only || words.includes(options.only))) {
-      const began = performance.now();
-      const { state, reason, trace } = await prove(test, { api, server });
-      count[state]++;
-      const seconds = (performance.now() - began) / 1000;
-      console.log(`   ${MARK[state]} ${cut(test.words.replace(/\*/g, ''), 110)}${seconds > 1 ? ` ${seconds.toFixed(0)} s` : ''}`);
-      if (state === 'failed' || state === 'missing') {
-        console.log(indent(reason, 7));
-        if (options.trace) console.log(indent(trace?.join('\n') ?? '', 9));
-        results.push({ number, words: test.words, state, reason });
-      }
+async function proveFeature({ number, title, tests, open }, where) {
+  const count = { proven: 0, onPhone: 0, missing: 0, failed: 0, open: open.length };
+  const lines = [`\n${number}  ${title}`];
+  for (const test of tests.filter(({ words }) => !options.only || words.includes(options.only))) {
+    const began = performance.now();
+    const { state, reason, trace } = await prove(test, where);
+    count[state]++;
+    const seconds = (performance.now() - began) / 1000;
+    lines.push(`   ${MARK[state]} ${cut(test.words.replace(/\*/g, ''), 110)}${seconds > 1 ? ` ${seconds.toFixed(0)} s` : ''}`);
+    if (state === 'failed' || state === 'missing') {
+      lines.push(indent(reason, 7));
+      if (options.trace) lines.push(indent(trace?.join('\n') ?? '', 9));
+      results.push({ number, words: test.words, state, reason });
     }
-    results.push({ number, title, count });
+    if (options.servers === '1') console.log(lines.splice(0).join('\n')); // otherwise a whole feature at once
   }
-  return table(results);
+  if (lines.length) console.log(lines.join('\n'));
+  results.push({ number, title, count });
 }
 
 function table(results) {
