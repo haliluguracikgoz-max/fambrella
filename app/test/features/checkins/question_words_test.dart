@@ -481,7 +481,7 @@ void main() {
         '21:37 Sordun - over',
         '21:42 Daha yüksek sesle soruldu - over',
         '21:47 Mehmet haber almadı (Mehmet) - over',
-        '09:37 12 saat geçti, soru kapandı',
+        '09:37 12 saat sonra kendiliğinden kapandı',
       ],
     );
   });

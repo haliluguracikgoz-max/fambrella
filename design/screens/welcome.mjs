@@ -184,7 +184,7 @@ export default {
   'location-1': { looks: ['tr', 'en', 'big'], render: (k) => disclosure(k, 1) },
   'location-2': { render: (k) => disclosure(k, 2) },
   'permission-notifications': { render: (k) => permission(k, 'permission-notification', k.t('Ailen sana ulaşabilsin', 'So that your family can reach you'), k.t('Bildirimler kapalıyken SOS, siren ve “Nasılsın?” bu telefona gelmez.', 'With notifications off, SOS, siren and “How are you?” cannot reach this phone.'), k.t('Bildirimlere izin ver', 'Allow notifications'), '1 / 3') },
-  'permission-battery': { looks: ['tr', 'en'], render: (k) => permission(k, 'permission-battery', k.t('Telefonun uyurken de açık kalsın', 'Open, even while your phone sleeps'), k.t(...CONNECTED), k.t('Pil kısıtlamasını kaldır', 'Remove battery restrictions'), '2 / 3') },
+  'permission-battery': { looks: ['tr', 'en'], render: (k) => permission(k, 'permission-battery', k.t('Telefonu kullanmazken de çalışsın', 'Works even while you’re not using your phone'), k.t(...CONNECTED), k.t('Pil kısıtlamasını kaldır', 'Remove battery restrictions'), '2 / 3') },
   'permission-sound': { looks: ['tr', 'en', 'dark'], render: sound },
   'permission-sms': { render: (k) => permission(k, 'no-signal', k.t('İnternet yoksa SMS gitsin', 'A text message without internet'), k.t(...SMS), k.t('SMS’e izin ver', 'Allow text messages')) },
   'invite-joined': { looks: ['tr', 'dark'], render: joined },

@@ -185,7 +185,7 @@ void main() {
             closedBy: 'nermin',
           ),
         ),
-        startsWith('Mehmet iyi | Nermin konuştu, 09:38 · 900 m kaldı'),
+        startsWith('Mehmet iyi | Nermin: “Konuştum, iyi”, 09:38 · 900 m kaldı'),
       );
       expect(
         seen(
