@@ -210,24 +210,12 @@ class _FbUmbrellaState extends State<FbUmbrella>
 
   static const _smallestName = 11.0;
 
-  /// A face with its name.
-  double _personHeight(TextScaler names) =>
-      widget.face + _Person.gap + names.scale(20);
-
   /// With this much of it the faces still hang below the clock.
   double _leastEdge(BuildContext context, TextScaler names) {
     final clock = MediaQuery.paddingOf(context).top;
     if (widget.places.every((place) => place == null)) return clock + 144;
-    return clock + 4 + _personHeight(names) + _Places.gap + 24;
-  }
-
-  /// Whether faces hang low enough for the arrow above them, once the umbrella has
-  /// arrived.
-  bool _hangsBelowArrow(BuildContext context, TextScaler names, Size size) {
-    final arrow = MediaQuery.paddingOf(context).top + 4 + 36;
-    final pose = _to.fitting(size.height);
-    final low = pose.edge - pose.depth(size.width) - _Places.gap;
-    return low - _personHeight(names) > arrow + 4;
+    final name = names.scale(20);
+    return clock + 4 + widget.face + _Person.gap + name + _Places.gap + 24;
   }
 
   /// Until it has arrived, a face has the size of the page before.
@@ -241,44 +229,37 @@ class _FbUmbrellaState extends State<FbUmbrella>
     final names = _names(context);
     final around = _to.edge == 0
         ? null
-        : LayoutBuilder(
-            builder: (context, room) {
-              final hasRings = _hangsBelowArrow(context, names, room.biggest);
-              return CustomMultiChildLayout(
-                delegate: _Places(
-                  pose: _now,
-                  ids: [
-                    for (final (i, place) in widget.places.indexed)
-                      if (place != null) (place.id, i - widget.lit),
-                  ],
-                  height: _to.edge,
-                  least: math.min(_leastEdge(context, names), _to.edge),
-                  rtl: rtl,
-                  relayout: moving,
-                ),
-                children: [
-                  for (final (i, place) in widget.places.indexed)
-                    if (place != null)
-                      LayoutId(
-                        id: place.id,
-                        child: AnimatedOpacity(
-                          key: ValueKey(place.id),
-                          duration: FbMotion.fast,
-                          opacity: hasRings || !place._isOrnament ? 1 : 0,
-                          child: _Person(
-                            place: place,
-                            size: widget.face,
-                            isHere: _alreadyHere.contains(place.id),
-                            scale: _faceScale,
-                            moving: moving,
-                            color: i == widget.lit ? c.onSun : c.onCanopy,
-                            textScaler: names,
-                          ),
-                        ),
-                      ),
-                ],
-              );
-            },
+        : CustomMultiChildLayout(
+            delegate: _Places(
+              pose: _now,
+              ids: [
+                for (final (i, place) in widget.places.indexed)
+                  if (place != null)
+                    (place.id, i - widget.lit, isOrnament: place._isOrnament),
+              ],
+              height: _to.edge,
+              least: math.min(_leastEdge(context, names), _to.edge),
+              arrow: MediaQuery.paddingOf(context).top + 44,
+              rtl: rtl,
+              relayout: moving,
+            ),
+            children: [
+              for (final (i, place) in widget.places.indexed)
+                if (place != null)
+                  LayoutId(
+                    id: place.id,
+                    child: _Person(
+                      key: ValueKey(place.id),
+                      place: place,
+                      size: widget.face,
+                      isHere: _alreadyHere.contains(place.id),
+                      scale: _faceScale,
+                      moving: moving,
+                      color: i == widget.lit ? c.onSun : c.onCanopy,
+                      textScaler: names,
+                    ),
+                  ),
+            ],
           );
     return IgnorePointer(
       ignoring: _to.edge == 0,
@@ -533,6 +514,7 @@ class _Places extends MultiChildLayoutDelegate {
     required this.ids,
     required this.height,
     required this.least,
+    required this.arrow,
     required this.rtl,
     required super.relayout,
   });
@@ -546,9 +528,12 @@ class _Places extends MultiChildLayoutDelegate {
   final _Pose Function(double height) pose;
 
   /// Everybody, and how many panels they hang away from the yellow one.
-  final List<(Object, int)> ids;
+  final List<(Object, int, {bool isOrnament})> ids;
   final double height;
   final double least;
+
+  /// Where the arrow back ends.
+  final double arrow;
   final bool rtl;
 
   @override
@@ -565,16 +550,16 @@ class _Places extends MultiChildLayoutDelegate {
   void performLayout(Size size) {
     final p = pose(size.height);
     final panel = size.width * p.panel;
-    for (final (id, away) in ids) {
+    for (final (id, away, :isOrnament) in ids) {
       final box = layoutChild(id, BoxConstraints(maxWidth: panel - beside));
       final x = size.width * p.middle + away * panel;
       final low = p.edge - p.depth(size.width) - gap;
+      var top = low - box.height + (away == 0 ? FbUmbrella.drop * p.glow : 0);
+      // An empty ring that would touch the arrow is pulled up and out of sight.
+      if (isOrnament && top < arrow) top -= (arrow - top) * 100;
       positionChild(
         id,
-        Offset(
-          (rtl ? size.width - x : x) - box.width / 2,
-          low - box.height + (away == 0 ? FbUmbrella.drop * p.glow : 0),
-        ),
+        Offset((rtl ? size.width - x : x) - box.width / 2, top),
       );
     }
   }
@@ -593,6 +578,7 @@ class _Person extends StatefulWidget {
     required this.moving,
     required this.color,
     required this.textScaler,
+    super.key,
   });
 
   /// Between a face and its name.
