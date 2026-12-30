@@ -3,12 +3,13 @@ package online.fambrella.alert.sos
 import android.util.Log
 import java.time.Instant
 import java.util.UUID
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -34,16 +35,16 @@ internal interface SosWorld {
 
     fun setup(): SosSetup
 
-    suspend fun load(): JsonObject?
+    suspend fun load(): SosRecord?
 
     /** Returns when it is safely on disk. Null deletes it. */
-    suspend fun save(record: JsonObject?)
+    suspend fun save(record: SosRecord?)
 
     /** Hands the call to the queue; it takes the place of an earlier one that was not sent yet. */
     suspend fun tell(id: String, body: JsonObject)
 
-    /** Withdraws a start that was not sent yet and says that it is over. */
-    suspend fun tellEnd(id: String, reason: SosEnd)
+    /** Withdraws a start that was not sent yet and says that it is over. The server knows it as [knownAs]. */
+    suspend fun tellEnd(id: String, knownAs: String, reason: SosEnd)
 
     /** Whether the queue still has a call for this SOS. */
     suspend fun isTelling(id: String): Boolean
@@ -71,7 +72,12 @@ internal interface SosWorld {
  * Carries out what [SosPlan] says, one step after the other and always in this order: remember, then do. Everything
  * that happens comes in from any thread, changes the record at once and wakes the loop.
  */
-internal class SosDriver(private val world: SosWorld, private val scope: CoroutineScope) {
+internal class SosDriver(
+    private val world: SosWorld,
+    private val scope: CoroutineScope,
+    /** What is known about an SOS from before a restart until its record has been read. */
+    private val marked: OwnSos? = null,
+) {
     private val record = MutableStateFlow<SosRecord?>(null)
     private val kick = Channel<Unit>(Channel.CONFLATED)
     private val restored = CompletableDeferred<Unit>()
@@ -82,23 +88,26 @@ internal class SosDriver(private val world: SosWorld, private val scope: Corouti
     val current: StateFlow<SosRecord?> = record
 
     /** For the other plugins: null as soon as it is over. */
-    val sos = MutableStateFlow<OwnSos?>(null)
+    val sos = MutableStateFlow(marked)
 
     /** True while nothing on this phone may give the person away. */
-    val quiet = MutableStateFlow(false)
+    val quiet = MutableStateFlow(marked?.kind == SosKind.Silent)
 
     /** Messages that the person has to send from the SMS app. */
     val byHand = MutableStateFlow<List<Sms>>(emptyList())
 
     /** Reads what was left over, then works for as long as the process lives. */
     suspend fun run() {
-        SosRecord.parse(attempt { world.load() })?.let { stored ->
-            saved = stored
-            // A call that got lost with the process is made again.
-            val lost = !stored.over && stored.accepted == null && attempt { world.isTelling(stored.id) } != true
-            synchronized(this) { set(if (lost) stored.copy(told = null) else stored) }
-            if (!stored.over && !SosPlan.isFresh(stored)) look()
+        val stored = attempt { world.load() }
+        saved = stored
+        // A call that got lost with the process is made again.
+        val lost = stored?.over == false && stored.accepted == null && attempt { world.isTelling(stored.id) } != true
+        // Unless a new one has begun meanwhile: whoever asks for help does not wait for the disk.
+        val first = synchronized(this) {
+            (record.value == null).also { if (it) set(if (lost) stored?.copy(told = null) else stored) }
         }
+        if (!first) stored?.let { sayOver(it) }
+        if (record.value?.let { !it.over && !SosPlan.isFresh(it) } == true) look()
         restored.complete(Unit)
         while (true) {
             val againMs = step()
@@ -114,14 +123,13 @@ internal class SosDriver(private val world: SosWorld, private val scope: Corouti
      * silent one loud; a crash that the phone suspects meanwhile does not.
      */
     fun start(kind: SosKind, note: String?, id: String?, at: Instant?): String {
-        // Nobody may be asked to wait for help, but a second SOS next to a forgotten one helps nobody either.
-        if (!restored.isCompleted) runBlocking { withTimeoutOrNull(1500) { restored.await() } }
+        // Nobody may be asked to wait for help, but a second SOS next to one from before a restart helps nobody either.
+        if (marked != null && !restored.isCompleted) runBlocking { withTimeoutOrNull(1500) { restored.await() } }
         val asked = at ?: world.time()
         val started = synchronized(this) {
             val before = record.value
             val running = before?.takeIf { !it.over }
-            // The next one starts before the server has heard that the last one is over.
-            before?.ending?.takeIf { !it.told }?.let { scope.launch { attempt { world.tellEnd(before.shownId, it.reason) } } }
+            if (before?.over == true) scope.launch { sayOver(before) }
             val next = when {
                 running == null -> SosRecord(
                     id = id ?: UUID.randomUUID().toString(), kind = kind, askedAt = asked, began = world.now(),
@@ -143,7 +151,7 @@ internal class SosDriver(private val world: SosWorld, private val scope: Corouti
         if (record.value?.isCalled(id) == true) {
             change(id) { SosPlan.ended(it, reason, world.time(), world.now()) }
         } else {
-            scope.launch { attempt { world.tellEnd(id, reason) } }
+            scope.launch { attempt { world.tellEnd(id, id, reason) } }
         }
     }
 
@@ -198,6 +206,11 @@ internal class SosDriver(private val world: SosWorld, private val scope: Corouti
         wake()
     }
 
+    /** The next one has begun before the server has heard that this one is over. */
+    private suspend fun sayOver(r: SosRecord) {
+        r.ending?.takeIf { !it.told }?.let { attempt { world.tellEnd(r.id, r.shownId, it.reason) } }
+    }
+
     private suspend fun step(): Long? {
         while (true) {
             val around = SosPlan.Around(search?.isActive == true, world.direct, world.radioOff)
@@ -216,8 +229,8 @@ internal class SosDriver(private val world: SosWorld, private val scope: Corouti
                 next.done -> synchronized(this) { if (record.value == next.record) set(null) }
                 next.tellEnd -> {
                     val reason = next.record.ending?.reason ?: SosEnd.Safe
-                    if (attempt { world.tellEnd(next.record.shownId, reason) } == null) delay(5000)
-                    else change(id) { it.copy(ending = it.ending?.copy(told = true)) }
+                    if (attempt { world.tellEnd(id, next.record.shownId, reason) } == null) delay(5000)
+                    else change(id) { r -> r.copy(ending = r.ending?.let { if (it.reason == reason) it.copy(told = true) else it }) }
                 }
                 next.tell -> {
                     locate(id)
@@ -265,16 +278,16 @@ internal class SosDriver(private val world: SosWorld, private val scope: Corouti
 
     private suspend fun remember(now: SosRecord?) {
         if (now == saved) return
-        attempt { world.save(now?.toJson()) }
+        attempt { world.save(now) }
         saved = now
     }
 
     /** A full disk or a broken service must never keep the next step from happening. */
     private suspend fun <T> attempt(what: suspend () -> T): T? = try {
         what()
-    } catch (e: CancellationException) {
-        throw e
     } catch (e: Exception) {
+        // Something that was cancelled inside is a failure like any other. Only when this phone stops, we stop.
+        currentCoroutineContext().ensureActive()
         Log.w("FbAlert", "A step of the SOS failed: ${e.javaClass.simpleName}")
         null
     }

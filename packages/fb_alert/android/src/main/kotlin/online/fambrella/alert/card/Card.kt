@@ -1,5 +1,6 @@
 package online.fambrella.alert.card
 
+import android.content.Intent
 import online.fambrella.core.Face
 
 /** What a full-screen card shows. The view knows nothing else, so that a card can be looked at without a phone. */
@@ -63,4 +64,26 @@ internal sealed interface Press {
     data object StartSos : Press
     data class Pick(val key: String) : Press
     data object Close : Press
+
+    /** For a button in a notification. [Open], [Pick] and [Close] never get there. */
+    fun putInto(intent: Intent): Intent = when (this) {
+        is Answer -> intent.putExtra(TOKEN, token).putExtra(ID, id)
+        is Call -> intent.putExtra(PHONE, phone)
+        else -> intent.putExtra(NAME, toString())
+    }
+
+    companion object {
+        private const val TOKEN = "token"
+        private const val ID = "id"
+        private const val PHONE = "phone"
+        private const val NAME = "press"
+
+        /** What [putInto] has written, or null. */
+        fun of(intent: Intent): Press? {
+            val name = intent.getStringExtra(NAME)
+            return intent.getStringExtra(TOKEN)?.let { Answer(it, intent.getStringExtra(ID).orEmpty()) }
+                ?: intent.getStringExtra(PHONE)?.let(::Call)
+                ?: listOf(Emergency, AllWell, GetHelp, StartSos).firstOrNull { it.toString() == name }
+        }
+    }
 }

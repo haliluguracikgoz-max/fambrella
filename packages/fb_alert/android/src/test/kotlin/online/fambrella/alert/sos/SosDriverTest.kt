@@ -25,9 +25,11 @@ import online.fambrella.core.SmsRecipient
 import online.fambrella.core.SosEnd
 import online.fambrella.core.SosKind
 import online.fambrella.core.SosStage
+import online.fambrella.core.objects
 import online.fambrella.core.parseJsonObject
 import online.fambrella.core.text
 import online.fambrella.core.texts
+import online.fambrella.core.time
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class SosDriverTest {
@@ -558,14 +560,58 @@ class SosDriverTest {
         w.online = false
         w.network = { phone, _ -> if (phone.endsWith("01")) State.Failed else State.Sent }
         val id = w.driver.start(SosKind.Sos, null, "0b7a", null)
-        pass(11)
-        val json = SosView.json(w.driver.current.value!!, w.setup)
-        assertEquals(id, json.text("id"))
-        assertEquals("sms", json.text("stage"))
-        assertEquals(
-            """[{"name":"Kemal","sent":true},{"name":"Mehmet","sent":false},{"name":"Zeynep","sent":true}]""",
-            json["sms"].toString(),
-        )
-        assertFalse(json.containsValue(JsonNull))
+        fun json(canText: Boolean = true) = SosView.json(w.driver.current.value!!, w.setup, canText)
+        fun texts(canText: Boolean = true) = json(canText).objects("sms").map { "${it.text("name")} ${it.text("state")}" }
+
+        // Whom to call is known from the first moment, also where nothing can be sent.
+        assertEquals(listOf("Kemal waiting", "Mehmet waiting", "Zeynep waiting"), texts())
+        assertEquals(listOf("Kemal none", "Mehmet none", "Zeynep none"), texts(canText = false))
+        pass(9)
+        assertEquals(listOf("Kemal sending", "Mehmet sending", "Zeynep sending"), texts())
+        pass(2)
+        assertEquals(listOf("Kemal sent", "Mehmet failed", "Zeynep sent"), texts())
+        assertEquals("""{"memberId":"m2","name":"Zeynep","phone":"0555 000 00 02","state":"sent"}""", json().objects("sms").last().toString())
+        assertEquals(id, json().text("id"))
+        assertEquals("sending", json().text("stage"))
+        assertEquals(w.zero, json().time("startedAt"))
+        assertEquals("[]", json()["unreached"].toString())
+        assertFalse(json().containsValue(JsonNull))
+    }
+
+    @Test fun `whoever leaves the list still stands in it once they got a message`() = story { w ->
+        w.online = false
+        w.driver.start(SosKind.Silent, null, null, null)
+        pass(16)
+        w.setup = w.setup.copy(silentRecipients = listOf(SmsRecipient("Kemal", "+90 555 000 00 06")))
+        fun texts() = SosView.json(w.driver.current.value!!, w.setup, true).objects("sms").map { it.text("name") }
+        assertEquals(listOf("Kemal", "Zeynep"), texts())
+        w.driver.end(w.driver.current.value!!.id, SosEnd.Safe)
+        assertEquals(listOf("Zeynep"), texts())
+    }
+
+    @Test fun `what dart gets when the server knows`() = story { w ->
+        val id = w.driver.start(SosKind.Sos, null, null, null)
+        pass(2)
+        w.driver.reached(reach(id, reached = """["m1"]""", seen = """["m1"]""", unreached = zeynepUnreached))
+        pass(1)
+        fun json() = SosView.json(w.driver.current.value!!, w.setup, true)
+        assertEquals("sent", json().text("stage"))
+        assertEquals(listOf("m1"), json().texts("reached"))
+        assertEquals(listOf("m1"), json().texts("seen"))
+        assertEquals(emptyList(), json().texts("coming"))
+        assertEquals(zeynepUnreached, json()["unreached"].toString())
+        w.driver.end(id, SosEnd.Safe)
+        assertEquals("ended", json().text("stage"))
+    }
+
+    @Test fun `safe turns out to have been a mistake`() = story { w ->
+        val id = w.driver.start(SosKind.Sos, null, null, null)
+        pass(5)
+        w.driver.end(id, SosEnd.Safe)
+        pass(20)
+        assertNull(w.driver.current.value)
+        w.driver.end(id, SosEnd.Mistake)
+        pass(1)
+        assertEquals(listOf("5s end safe", "25s end mistake"), w.log("end"))
     }
 }

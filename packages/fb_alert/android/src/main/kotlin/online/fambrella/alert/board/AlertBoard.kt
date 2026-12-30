@@ -62,7 +62,7 @@ internal data class AlertBoard(
 
     /** The person has pressed the answer [id]. The card stays until it has said what became of it. */
     fun answered(key: String, id: String, now: Moment): AlertBoard =
-        change(key) { it.copy(phase = Phase.Answered, open = true, answer = Answer(id, Reply.Sending, now)) }
+        change(key) { it.copy(phase = Phase.Answered, open = true, answer = Answer(id, Reply.Sending, now), noticed = true) }
 
     /** What became of the answer. */
     fun replied(key: String, reply: Reply, now: Moment): AlertBoard =

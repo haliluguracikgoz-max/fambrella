@@ -13,6 +13,7 @@ import online.fambrella.core.OwnSos
 import online.fambrella.core.Reach
 import online.fambrella.core.SosPerson
 import online.fambrella.core.SosStage
+import online.fambrella.core.toIso
 
 /** How an own SOS looks to the screens, the watch and Dart. */
 internal object SosView {
@@ -52,31 +53,57 @@ internal object SosView {
         return family + others
     }
 
-    /** For Dart: `SosProgress` in `lib/fb_alert.dart`. */
-    fun json(r: SosRecord, setup: SosSetup): JsonObject = buildJsonObject {
+    /** For Dart: `SosProgress` in `lib/fb_alert.dart`. [canText]: this phone can send text messages by itself. */
+    fun json(r: SosRecord, setup: SosSetup, canText: Boolean): JsonObject = buildJsonObject {
         val people = people(r, setup)
         fun ids(least: Reach) = people.filter { it.reach >= least }.mapNotNull { it.memberId }
         put("id", r.shownId)
         put("kind", r.kind.id)
-        put("stage", if (r.over) "ended" else stage(r).id)
+        put("startedAt", r.askedAt.toIso())
+        put("stage", if (r.over) "ended" else if (r.accepted != null) "sent" else "sending")
         putJsonArray("sms") {
-            r.sms.filter { it.what != Sms.What.Clear }.distinctBy { Phones.key(it.phone) }.forEach { sms ->
+            texts(r, setup).forEach { (phone, name, sms) ->
                 add(buildJsonObject {
-                    put("name", sms.name.ifBlank { sms.phone })
-                    put("sent", sent(sms)?.let(::JsonPrimitive) ?: JsonNull)
+                    put("memberId", (sms?.memberId ?: setup.member(phone)?.memberId)?.let(::JsonPrimitive) ?: JsonNull)
+                    put("name", name.ifBlank { phone })
+                    put("phone", phone)
+                    put("state", state(sms, canText))
                 })
             }
         }
         putJsonArray("reached") { ids(Reach.Reached).forEach { add(it) } }
         putJsonArray("seen") { ids(Reach.Seen).forEach { add(it) } }
         putJsonArray("coming") { ids(Reach.Coming).forEach { add(it) } }
+        putJsonArray("unreached") {
+            r.people.filter { it.reach == Reach.Unreached }.forEach { person ->
+                add(buildJsonObject {
+                    put("memberId", person.memberId)
+                    put("name", person.name)
+                    put("phone", person.phone?.let(::JsonPrimitive) ?: JsonNull)
+                })
+            }
+        }
     }
 
-    /** True: sent, false: did not work so far, null: on its way. */
-    fun sent(sms: Sms): Boolean? = when (sms.state) {
-        Sms.State.Sent, Sms.State.Delivered, Sms.State.Handed -> true
-        Sms.State.Failed -> false
-        Sms.State.Waiting -> if (sms.tries > 1) false else null
-        Sms.State.Sending -> null
+    /**
+     * Everybody this phone writes to, from the first moment on and in the order of the list: also those who will only
+     * get a message when nobody can be told otherwise. So there is always somebody to call. After the end only those
+     * it has written to.
+     */
+    private fun texts(r: SosRecord, setup: SosSetup): List<Triple<String, String, Sms?>> {
+        val written = r.sms.filter { it.what != Sms.What.Clear }.associateBy { Phones.key(it.phone) }
+        val planned = if (r.over || r.cutOff) emptyList() else setup.recipients(r.kind)
+        val listed = planned.map { Triple(it.phone, it.name, written[Phones.key(it.phone)]) }
+        val keys = planned.map { Phones.key(it.phone) }.toSet()
+        return listed + written.filterKeys { it !in keys }.values.map { Triple(it.phone, it.name, it) }
+    }
+
+    /** How far it has got with one person. */
+    private fun state(sms: Sms?, canText: Boolean): String = when (sms?.state) {
+        Sms.State.Sending -> "sending"
+        Sms.State.Sent, Sms.State.Handed -> "sent"
+        Sms.State.Delivered -> "delivered"
+        Sms.State.Failed -> "failed"
+        Sms.State.Waiting, null -> if (!canText) "none" else if (sms != null && sms.tries > 1) "failed" else "waiting"
     }
 }

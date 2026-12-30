@@ -1,16 +1,18 @@
 package online.fambrella.alert.board
 
 import android.util.Log
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonObject
+import online.fambrella.alert.AlertTypes
 import online.fambrella.alert.Moment
 import online.fambrella.alert.board.Alert.Phase
 import online.fambrella.alert.board.Alert.Reply
@@ -82,6 +84,9 @@ internal class Alerts(private val world: AlertWorld, private val scope: Coroutin
         }
     }
 
+    /** Waits until what was there before a restart is known again. */
+    suspend fun awaitRestored() = restored.await()
+
     /** An envelope that may ring. Returns whether the person has been told; false leaves it to the core. */
     suspend fun arrived(envelope: Envelope): Boolean {
         // What rings waits for nothing for long, not even for our own memory.
@@ -93,18 +98,18 @@ internal class Alerts(private val world: AlertWorld, private val scope: Coroutin
         val now = state.value[alert.key] ?: return true
         return when {
             hushed -> {
-                world.receipt(envelope.id, ReceiptState.Failed)
+                report(envelope, ReceiptState.Failed)
                 true
             }
             now.phase == Phase.Answered -> {
-                world.receipt(envelope.id, ReceiptState.Answered)
+                report(envelope, ReceiptState.Answered)
                 true
             }
             now.phase == Phase.Quiet -> show(now, call = true)
             else -> {
                 val shown = scope.launch { attempt { show(now, call = true) } }
                 val heard = attempt { world.isHeard() } == true
-                world.receipt(envelope.id, if (heard) ReceiptState.Ringing else ReceiptState.Failed)
+                report(envelope, if (heard) ReceiptState.Ringing else ReceiptState.Failed)
                 shown.join()
                 heard || attempt { show(now, call = true) } == true
             }
@@ -121,7 +126,7 @@ internal class Alerts(private val world: AlertWorld, private val scope: Coroutin
     suspend fun answer(key: String, id: String, token: String) {
         val alert = state.value[key]?.takeIf { it.answer == null } ?: return
         change { it.answered(key, id, world.now()) }
-        alert.message?.let { world.receipt(it.id, ReceiptState.Answered) }
+        alert.message?.let { report(it, ReceiptState.Answered) }
         follow(alert)
         val slow = scope.launch {
             delay(SLOW_MS)
@@ -130,6 +135,11 @@ internal class Alerts(private val world: AlertWorld, private val scope: Coroutin
         val reply = attempt { world.send(alert, id, token) } ?: Reply.Waiting
         slow.cancel()
         replied(key, reply)
+    }
+
+    /** The server knows nothing of what this phone tells itself. */
+    private fun report(envelope: Envelope, state: ReceiptState) {
+        if (envelope.type != AlertTypes.REMINDER_TIMER) world.receipt(envelope.id, state)
     }
 
     private fun replied(key: String, reply: Reply) {
@@ -148,6 +158,17 @@ internal class Alerts(private val world: AlertWorld, private val scope: Coroutin
     fun closed(key: String) {
         noticed(key)
         byHand(key) { it.closed(key) }
+    }
+
+    /**
+     * The person has wiped the notification away: seen, and not wanted there. Only what must not be stopped by
+     * accident comes back.
+     */
+    fun wiped(key: String) {
+        noticed(key)
+        val before = state.value[key] ?: return
+        change { it.closed(key) }
+        if (state.value[key] == before && before.phase == Phase.Ringing) scope.launch { attempt { show(before, call = false) } }
     }
 
     /** The person wants to see this one. */
@@ -186,6 +207,12 @@ internal class Alerts(private val world: AlertWorld, private val scope: Coroutin
         } else {
             there.forEach { scope.launch { attempt { show(it, call = false) } } }
         }
+    }
+
+    /** This person calls for help themselves. Nobody asks any more whether they are well. */
+    fun calledForHelp() = state.value.alerts.filter { !it.kind.isAboutOthers }.forEach { alert ->
+        change { it.without(alert.key) }
+        world.hide(alert)
     }
 
     /** The countdown after a suspected crash. A drill tells nobody. A second blow does not make it any longer. */
@@ -261,9 +288,9 @@ internal class Alerts(private val world: AlertWorld, private val scope: Coroutin
 
     private suspend fun <T> attempt(what: suspend () -> T): T? = try {
         what()
-    } catch (e: CancellationException) {
-        throw e
     } catch (e: Exception) {
+        // Something that was cancelled inside is a failure like any other. Only when we are to stop, we stop.
+        currentCoroutineContext().ensureActive()
         Log.w("FbAlert", "An alert could not be handled completely: ${e.javaClass.simpleName}")
         null
     }

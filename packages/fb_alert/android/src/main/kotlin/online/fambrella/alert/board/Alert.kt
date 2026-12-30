@@ -55,7 +55,10 @@ internal data class Alert(
         Siren(3, false),
 
         /** "How are you?", asked louder. */
-        Question(4, false),
+        Question(4, false);
+
+        /** Somebody else is in danger or calls. The others ask whether this person is well. */
+        val isAboutOthers: Boolean get() = this != Crash && this != Due && this != Question
     }
 
     enum class Phase { Ringing, Quiet, Answered }

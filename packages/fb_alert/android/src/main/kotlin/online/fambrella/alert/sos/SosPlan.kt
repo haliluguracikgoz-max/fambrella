@@ -50,6 +50,9 @@ internal object SosPlan {
     /** After this long without a result a message counts as not sent. */
     const val RESULT_MS = 120_000L
 
+    /** So long an SOS that is over can still be seen, so that every screen notices how it ended. */
+    const val SHOWN_MS = 5_000L
+
     /** Messages that say that it is over are given up after this time. */
     const val CLEAR_MS = 3_600_000L
 
@@ -100,6 +103,8 @@ internal object SosPlan {
         val lifeMs = LIFE_MS - (now - record.began)
         if (!record.over) times += lifeMs
         var r = if (record.over || lifeMs > 0) record else expired(record, now)
+        // After a restart the family is only known a moment later.
+        if (r.name.isEmpty() && !r.cutOff) r = r.copy(name = setup.myName)
         r = r.copy(sms = r.sms.map { settle(it, now, times) })
         r = if (r.over) farewell(r, now) else alarm(r, setup, around, now, times)
 
@@ -115,8 +120,8 @@ internal object SosPlan {
         if (!r.over && untilBadNews > 0) times += untilBadNews
 
         val busy = r.sms.any { it.state == State.Sending } || waiting.isNotEmpty()
-        val gaveUp = r.ending != null && now - r.ending.since >= CLEAR_MS
-        if (r.ending != null && busy && !gaveUp) times += CLEAR_MS - (now - r.ending.since)
+        val goneMs = r.ending?.let { ending -> (if (busy) CLEAR_MS else SHOWN_MS) - (now - ending.since) }
+        if (goneMs != null) times += goneMs
         return Next(
             record = r,
             tell = !r.over && toTell(r, now, times),
@@ -124,7 +129,7 @@ internal object SosPlan {
             send = send,
             byHand = byHand,
             againMs = times.minOrNull()?.coerceAtLeast(50),
-            done = r.ending != null && r.ending.told && (!busy || gaveUp),
+            done = r.ending != null && r.ending.told && goneMs != null && goneMs <= 0,
         )
     }
 
@@ -372,9 +377,13 @@ internal object SosPlan {
     fun radioBack(r: SosRecord): SosRecord =
         r.copy(sms = r.sms.map { if (it.state == State.Waiting) it.copy(tries = 0) else it })
 
-    /** The person has ended it on this phone. */
-    fun ended(r: SosRecord, reason: SosEnd, at: Instant, now: Moment): SosRecord =
-        if (r.over) r else r.copy(ending = SosRecord.Ending(reason, at, now, confirmed = true, told = r.cutOff))
+    /** The person has ended it on this phone. After "I'm safe" they may still say that it was a mistake. */
+    fun ended(r: SosRecord, reason: SosEnd, at: Instant, now: Moment): SosRecord = when {
+        r.ending == null -> r.copy(ending = SosRecord.Ending(reason, at, now, confirmed = true, told = r.cutOff))
+        r.ending.confirmed && reason == SosEnd.Mistake && r.ending.reason != reason ->
+            r.copy(ending = r.ending.copy(reason = reason, told = r.cutOff))
+        else -> r
+    }
 
     /** The time is up, and nobody has said that all is well. */
     private fun expired(r: SosRecord, now: Moment): SosRecord =

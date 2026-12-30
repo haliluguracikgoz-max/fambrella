@@ -66,10 +66,10 @@ internal class FakeWorld(private val time: TestCoroutineScheduler, val scope: Co
     override fun now() = Moment(boot, time.currentTime - bootedAt, zero.toEpochMilli() + time.currentTime)
     override fun time(): Instant = zero.plusMillis(time.currentTime)
     override fun setup() = setup
-    override suspend fun load() = disk?.let(::parseJsonObject)
-    override suspend fun save(record: JsonObject?) {
+    override suspend fun load() = SosRecord.parse(disk?.let(::parseJsonObject))
+    override suspend fun save(record: SosRecord?) {
         if (diskFull) throw java.io.IOException("full")
-        disk = record?.toString()
+        disk = record?.toJson()?.toString()
     }
 
     override suspend fun tell(id: String, body: JsonObject) {
@@ -89,9 +89,9 @@ internal class FakeWorld(private val time: TestCoroutineScheduler, val scope: Co
         }
     }
 
-    override suspend fun tellEnd(id: String, reason: SosEnd) {
+    override suspend fun tellEnd(id: String, knownAs: String, reason: SosEnd) {
         waiting = null
-        note("end ${reason.id}")
+        note("end ${reason.id}" + if (knownAs == id) "" else " of $knownAs")
     }
 
     override suspend fun isTelling(id: String) = waiting?.first == id
