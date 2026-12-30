@@ -7,6 +7,7 @@
   "chatVoice": "Message vocal, {length}",
   "chatDeleted": "Ce message a été supprimé",
   "chatDeletedByMe": "Vous avez supprimé ce message",
+  "chatRemoved": "Ce message a été retiré",
   "chatMuted": "En sourdine",
   "chatTyping": "En train d’écrire…",
   "chatTypingName": "{name} écrit…",
