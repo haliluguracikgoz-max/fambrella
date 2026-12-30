@@ -77,7 +77,7 @@ const me = (k) => {
   ${personSheet(k, {
     title: t('İştesin', 'You are at work', 'أنت في العمل'),
     line: t('5 saattir · Seni 4 kişi görüyor', 'For 5 hr · 4 people see you', 'منذ 5 ساعات · يراك 4 أشخاص'),
-    does: [['path', t('Yola çık', 'Set off', 'انطلاق')], ['check', t('İyiyim', 'I’m OK', 'أنا بخير')], ['eye', t('Paylaşım', 'Sharing', 'المشاركة')]],
+    does: [['path', t('Yola çık', 'Set off', 'انطلاق')], ['check', t('İyiyim', 'I’m OK', 'أنا بخير')], ['timer', t('Sayaç', 'Timer', 'مؤقّت')], ['eye', t('Paylaşım', 'Sharing', 'المشاركة')]],
     day: [
       { when: '08:52', what: t('İş', 'Work', 'العمل') },
       { when: '08:37', what: t('Yürüyerek 1,1 km', 'On foot, 1.1 km', 'مشيًا، 1.1 كم'), value: t('15 dk', '15 min', '15 د'), quiet: true },

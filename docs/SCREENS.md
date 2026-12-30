@@ -164,7 +164,7 @@ Canopy, map, sheet at its middle height (0.5), tab bar.
 
 ### `map/me`: my own panel
 - The only sentence that says "you": "Evdesin", "Okuldasın", "İştesin", "Yoldasın" (You are at home, at school, at work, on the way), everywhere else "Buradasın" / "You are here" with the place in the line. My battery stands in my status bar; the line says who sees me instead: "5 saattir · Seni 4 kişi görüyor", or "Seni kimse görmüyor".
-- Three actions at the distance of four: "Yola çık" (`path`), "İyiyim" (`check`), "Paylaşım" (`eye`). "İyiyim" answers with the toast "Ailene haber verildi", the other two lead to `places/trip-start` and `map/sharing`. While a trip runs its card stands here (`places/trip-mine`).
+- Four actions from margin to margin, all of them about me: "Yola çık" (`path`), "İyiyim" (`check`), "Sayaç" (`timer`), "Paylaşım" (`eye`). "İyiyim" answers with the toast "Ailene haber verildi", the others lead to `places/trip-start`, `safety/timer-start` and `map/sharing`. With large letters two by two. While a trip runs its card stands here (`places/trip-mine`). Asking everybody is not one of them, see `map/everybody`.
 
 ### `map/home-named`, `map/home-lines`: the two lines about a person
 
@@ -196,6 +196,7 @@ The first thing one sees every day: nobody is lit, the map shows the family, the
 
 - **Rows of 60**: face 44, the two lines from `map/home-lines` in small, title as `body`, line as `caption`. So "Mehmet işte" / "4 saattir", for other places "Zeynep" / "Spor salonu, 40 dakikadır". Battery only at 15 % or less, in `warn`. No arrow, no number at the end, no title above the list; I am not in it, I know where I am. Order as in the canopy. Since before today: "Dünden beri" / "Since yesterday".
 - The sheet stands at 288, so that four rows and a half show. Tapping a row, a face in the canopy or a marker lights the person.
+- **The last row asks all of them** (`map/everybody-up`, the sheet pulled up): "Herkese “Nasılsın?” diye sor" / "Ask everyone how they are", `handWaving` 24 in the middle of the place of the face, words at 76, 60 high, only with at least two others. A tap asks at once and opens the page with one row per person, where it can be taken back. It stands here and not on my own panel, because what is about everybody belongs where everybody is, and because a row has the room to say what the tap sends to every phone.
 - **Whoever is close together shares one marker** (`FbMarkerGroup`): markers whose tips are less than 48 apart become one white pill of 44 with faces of 38 every 33, ring 3, one tip in the middle, me last, at most three faces, then "+2". Tapping zooms in until they part. Two people at one address never part: there a tap on a face lights it.
 - Places are not drawn at this scale. From zoom 14 on they are small white discs of 28 with an icon of 16, and only where nobody stands.
 - The camera fits everybody with 64 below the canopy and 24 above the sheet, never closer than zoom 15. Somebody more than 300 km away does not pull it out: the face waits without a tip at the edge of the map, in the right direction; tapping flies there.

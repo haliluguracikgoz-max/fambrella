@@ -88,11 +88,14 @@ const wholeFamily = (k, { without = [], shift = [0, 0] } = {}) => {
   return mapWith(k.map('family', without.includes('mehmet') ? [] : [{ who: 'mehmet' }], { shift }), `${together(k, elders, at('elders'))}${together(k, near, at('kadikoy'))}${k.many ? `${together(k, ['selin', 'burak'], [300 + shift[0], 330 + shift[1]])}${k.marker('hasan', { x: 44 + shift[0], y: 306 + shift[1] })}` : ''}`);
 };
 
-const everybody = (k) => {
+/** The end of the list: what goes to everybody stands where everybody is, and says what a tap sends. */
+const askAll = (k) => `<div class="member" data-tap><span style="width:44px;display:grid;place-items:center">${k.icon('handWaving')}</span><span class="texts"><span class="body">${k.t('Herkese “Nasılsın?” diye sor', 'Ask everyone how they are', 'اسأل الجميع عن أحوالهم')}</span></span></div>`;
+
+const everybody = (k, height = 288) => {
   const { t } = k;
   const since = (h) => t(`${h} saattir`, `For ${h} hr`);
   return home(k, {
-    map: wholeFamily(k), canopy: k.canopy(everyone({ nermin: 'lowBattery' })), unread: 'messages',
+    map: wholeFamily(k, { shift: [0, height > 288 ? 28 : 0] }), canopy: k.canopy(everyone({ nermin: 'lowBattery' })), unread: 'messages',
     sheetHtml: sheet(list(k, [
       member(k, 'mehmet', t('Mehmet işte', 'Mehmet is at work'), since(4)),
       member(k, 'zeynep', t('Zeynep okulda', 'Zeynep is at school'), since(5)),
@@ -100,7 +103,8 @@ const everybody = (k) => {
       member(k, 'nermin', t('Nermin evde', 'Nermin is at home'), `${t('Dünden beri', 'Since yesterday')} · ${low(k, 12)}`),
       member(k, 'kemal', t('Kemal evde', 'Kemal is at home'), since(2)),
       ...(k.many ? [member(k, 'selin', 'Selin işte', since(3)), member(k, 'burak', 'Burak yolda', since(1))] : []),
-    ]), 288),
+      askAll(k),
+    ]), height),
   });
 };
 
@@ -245,7 +249,8 @@ const alone = (k) => {
 };
 
 export default {
-  everybody: { looks: ['tr', 'dark'], render: everybody },
+  everybody: { looks: ['tr', 'dark'], render: (k) => everybody(k) },
+  'everybody-up': { looks: ['tr', 'dark', 'big'], render: (k) => everybody(k, k.scale > 1 ? 560 : 393) },
   hidden: { render: hidden },
   'hidden-by-me': { render: hiddenByMe },
   approximate: { render: approximate },
