@@ -7,12 +7,6 @@ import { reports as table, users, type ReportOutcome } from '../../db/schema/ind
 import { hoursFor } from './desk.ts';
 import { NewReport, report } from './report.ts';
 
-/** `ctx.accounts` comes with the next commit of core. */
-interface Accounts {
-  suspend(userId: string): Promise<void>;
-  restore(userId: string): Promise<void>;
-}
-
 /** What people tell us about a message, a photo or a person. We read it with `scripts/reports.ts`. */
 export const reports: FbModule = {
   name: 'reports',
@@ -79,6 +73,6 @@ async function decide(ctx: Ctx, reportId: string, outcome: ReportOutcome): Promi
     .where(eq(table.id, reportId))
     .returning({ userId: table.userId });
   if (!row?.userId) return;
-  const { accounts } = ctx as Ctx & { accounts: Accounts };
+  const { accounts } = ctx;
   await (outcome === 'suspended' ? accounts.suspend(row.userId) : accounts.restore(row.userId));
 }
