@@ -112,4 +112,4 @@ Nothing here is stored before the person agreed (`core.md` "Me").
   - Like the feed, `GET /moods` shows nothing from before the caller joined, and whoever leaves takes their moods along.
 
 ## Today
-- `GET /today` → `{ day, doses, events, tasks, trips, timers, myMood }`
+- `GET /today` → `{ day, doses, events, tasks, trips, timers, myMood }`, the day of the caller where they are: their own doses, trips, timers and mood, the tasks that are theirs or nobody's, and the events of the whole family

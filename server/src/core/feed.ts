@@ -144,17 +144,17 @@ export function createFeed(ctx: Ctx): Feed {
         const [old] = await ctx.db.select().from(feedEntries).where(isIt).for('update');
         if (!old) return undefined;
         const hear = await mayHear(old.visibleTo);
-        const now = { data, visibleTo: [...hear, ...without(await readersAt(old.at), hear)] };
+        const newer = { data, visibleTo: [...hear, ...without(await readersAt(old.at), hear)] };
         const { id, ...rest } = old;
         if (hear.length === old.visibleTo.length) {
           const isRow = eq(feedEntries.id, id);
-          const [changed] = await ctx.db.update(feedEntries).set(now).where(isRow).returning();
+          const [changed] = await ctx.db.update(feedEntries).set(newer).where(isRow).returning();
           return changed;
         }
         await takeFrom(old, hear);
         const [another] = await ctx.db
           .insert(feedEntries)
-          .values({ ...rest, ...now })
+          .values({ ...rest, ...newer })
           .returning();
         return another;
       };
