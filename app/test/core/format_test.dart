@@ -2,7 +2,7 @@ import 'package:clock/clock.dart';
 import 'package:fambrella/core/l10n/l10n.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../support/plain_words.dart';
+import '../support/plain_words.dart' show plain;
 
 void main() {
   setUpAll(FbFormat.prepare);

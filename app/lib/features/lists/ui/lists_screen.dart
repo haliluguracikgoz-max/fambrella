@@ -70,7 +70,15 @@ class _ListEntry extends StatelessWidget {
                 ? l10n.listsNothingNeeded
                 : l10n.listsNothingToDo
           : open.take(3).map((item) => item.text).join(', '),
-      value: open.isEmpty ? null : context.format.number(open.length),
+      // Always at the end of the line, also next to several lines of words.
+      trailing: open.isEmpty
+          ? null
+          : Text(
+              context.format.number(open.length),
+              style: context.type.caption.tabular.tinted(
+                context.colors.inkSoft,
+              ),
+            ),
       onTap: () => context.push(Links.list(list.id)),
     );
   }
