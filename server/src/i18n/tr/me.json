@@ -4,5 +4,5 @@
   "@main": "{model} is the name of the device, for example Pixel 9.",
   "main": "Konumun artık {model} {kind, select, tablet {tabletinden} other {telefonundan}} paylaşılıyor. Bunu sen yapmadıysan cihazlarına bak.",
   "@ownsFamilies": "The person wants to delete their account. Shown with the names of these families and what can be done.",
-  "ownsFamilies": "Başka üyeleri olan bir ailenin kurucususun. Önce kuruculuğu devret ya da aileyi sil."
+  "ownsFamilies": "Başka üyeleri olan bir ailenin ana yöneticisisin. Önce aileyi devret ya da sil."
 }

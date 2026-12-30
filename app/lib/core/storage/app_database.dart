@@ -6,12 +6,16 @@ import 'package:sqflite/sqflite.dart';
 class AppDatabase {
   AppDatabase(this.db);
 
-  static const _version = 1;
+  static const _version = 2;
 
   static Future<AppDatabase> open() async {
     final path = p.join(await getDatabasesPath(), 'fambrella.db');
-    Future<Database> attempt() =>
-        openDatabase(path, version: _version, onCreate: create);
+    Future<Database> attempt() => openDatabase(
+      path,
+      version: _version,
+      onCreate: create,
+      onUpgrade: upgrade,
+    );
     try {
       return AppDatabase(await attempt());
     } on DatabaseException {
@@ -39,8 +43,19 @@ class AppDatabase {
         file TEXT,
         created INTEGER NOT NULL,
         attempts INTEGER NOT NULL DEFAULT 0,
-        failed TEXT
+        failed TEXT,
+        lasts INTEGER,
+        asks INTEGER NOT NULL DEFAULT 0
       )''');
+  }
+
+  static Future<void> upgrade(Database db, int from, int to) async {
+    if (from < 2) {
+      await db.execute('ALTER TABLE outbox ADD COLUMN lasts INTEGER');
+      await db.execute(
+        'ALTER TABLE outbox ADD COLUMN asks INTEGER NOT NULL DEFAULT 0',
+      );
+    }
   }
 
   final Database db;

@@ -54,6 +54,7 @@ Of some things Turkish has two words. We write one:
 
 | Idea | We write | Not |
 |---|---|---|
+| the roles that look after a family | Ana yönetici (there is one), Yönetici | Aile kurucusu: whoever takes the family over has not founded it |
 | button | buton, as in "büyük butonlu mod"; butonu basılı tut | düğme; butona basılı tut |
 | one thing to do | görev | iş: that is also the place of work |
 | an answer | yanıt | cevap |

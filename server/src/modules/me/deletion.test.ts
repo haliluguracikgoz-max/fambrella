@@ -44,7 +44,7 @@ describe('deleting the account in the app', () => {
 
     const { message, details } = await ayse.user.delete('/me', SURE).fails('conflict');
     expect(message).toBe(
-      'Başka üyeleri olan bir ailenin kurucususun. Önce kuruculuğu devret ya da aileyi sil.',
+      'Başka üyeleri olan bir ailenin ana yöneticisisin. Önce aileyi devret ya da sil.',
     );
     expect(details.families).toHaveLength(2);
     expect(details.families).toEqual(

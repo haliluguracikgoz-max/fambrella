@@ -269,7 +269,7 @@ describe('handing the family over', () => {
   test('makes somebody else the owner, and the old one can leave', async () => {
     const { ayse, elif, can } = await everyRole();
     const { message } = await ayse.post('/leave').fails('conflict');
-    expect(message).toBe('Aile kurucusu sensin. Ayrılmak için önce aileyi devret ya da sil.');
+    expect(message).toBe('Ana yönetici sensin. Ayrılmak için önce aileyi devret ya da sil.');
     const state = await ayse.post('/owner', { memberId: elif.id });
     // The answer was lost.
     expect(await ayse.post('/owner', { memberId: elif.id })).toEqual(state);
@@ -277,7 +277,7 @@ describe('handing the family over', () => {
     const roles = state.members.map((one: Json) => [one.displayName, one.role]);
     expect(Object.fromEntries(roles)).toMatchObject({ Ayşe: 'admin', Elif: 'owner', Mehmet: 'admin' });
     expect(messages(elif)).toEqual([
-      'Ayşe aileyi sana devretti: Artık aile kurucusu sensin. Aileyi yalnızca sen devredebilir ya da silebilirsin.',
+      'Ayşe aileyi sana devretti: Artık ana yönetici sensin. Aileyi yalnızca sen devredebilir ya da silebilirsin.',
     ]);
     expect(await newsOf(can)).toMatchObject([
       { type: 'member.role', actorId: ayse.id, subjectId: elif.id, data: { role: 'owner' } },

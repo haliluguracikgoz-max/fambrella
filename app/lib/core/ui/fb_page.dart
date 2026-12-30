@@ -113,6 +113,21 @@ class FbPage extends StatefulWidget {
   State<FbPage> createState() => _FbPageState();
 }
 
+/// Says whether a title stands above. Where none does, the words of a message are the
+/// title. A page knows it by itself, only a sheet over a map has to say it.
+class FbTitleAbove extends InheritedWidget {
+  const FbTitleAbove({required this.isThere, required super.child, super.key});
+
+  final bool isThere;
+
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<FbTitleAbove>()?.isThere ??
+      true;
+
+  @override
+  bool updateShouldNotify(FbTitleAbove old) => isThere != old.isThere;
+}
+
 class _FbPageState extends State<FbPage> {
   final _titleKey = GlobalKey();
   final _scrolled = ValueNotifier(false);
@@ -217,7 +232,10 @@ class _FbPageState extends State<FbPage> {
                 context: context,
                 removeTop: true,
                 removeBottom: widget.bottom != null,
-                child: scroll,
+                child: FbTitleAbove(
+                  isThere: widget.title != null,
+                  child: scroll,
+                ),
               ),
             ),
             if (widget.bottom != null)

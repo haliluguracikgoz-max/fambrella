@@ -81,10 +81,10 @@ final onboardingModule = FeatureModule(
       pageBuilder: (_, state) => fbStepPage(
         state,
         LocationPage(
-          onDone: (context, {required isAllowed}) {
-            ProviderScope.containerOf(
-              context,
-            ).read(answeredProvider.notifier).add(StartStep.location);
+          onDone: (context, {required isAllowed, required isYes}) {
+            ProviderScope.containerOf(context)
+                .read(answeredProvider.notifier)
+                .add(StartStep.location, isYes: isYes);
             goOn(context);
           },
         ),

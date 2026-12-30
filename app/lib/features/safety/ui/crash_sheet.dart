@@ -49,7 +49,11 @@ class _CrashSheetState extends ConsumerState<_CrashSheet> with FbSending {
         if (problem case final problem?) FbProblem(problem),
         FbButton.outline(
           l10n.safetyTry,
-          onPressed: () => unawaited(context.push(Links.crashDrill)),
+          onPressed: () {
+            final router = GoRouter.of(context);
+            Navigator.of(context).pop();
+            unawaited(router.push(Links.crashDrill));
+          },
         ),
       ],
       children: [

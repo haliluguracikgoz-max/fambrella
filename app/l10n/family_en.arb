@@ -25,7 +25,7 @@
   "familyDeleteAloneBody": "It is deleted at once and for good.",
   "familyHeirTitle": "Who shall take over {family}?",
   "familyHeirBody": "You stay in the family as an admin.",
-  "familyHeirAccountBody": "You founded this family. Hand it over before you delete your account.",
+  "familyHeirAccountBody": "You are the owner of this family. Hand it over before you delete your account.",
   "familyNoHeir": "There is no adult to take over",
   "@familyNoHeir": {
     "description": "The title in place of \"Who shall take over Smith?\": only children, caregivers or people who have not joined yet are left."
@@ -102,7 +102,7 @@
   "@familyEmergency": {
     "description": "People outside the family, for example a neighbour."
   },
-  "familyContactsMean": "They get a text message if an SOS stays without an answer",
+  "familyContactsMean": "They get a text message if an SOS stays without an answer or there’s no internet",
   "familyContactsNobody": "Let somebody outside the family know too",
   "familyContactAdd": "Add somebody",
   "familySmsMissing": "Text messages are not allowed",

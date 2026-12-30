@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart' show TextField;
+import 'package:flutter/material.dart' show Text, TextField;
 import 'package:flutter/services.dart';
 
 import '../../support/app.dart';
@@ -82,12 +82,38 @@ void main() {
     app.server.emit('member.changed', {'memberId': 'nermin'});
     await tester.settle();
     expect(faces(), isEmpty);
+    Color? colorOf(String words) =>
+        tester.widget<Text>(find.text(words)).style!.color;
+    final colors = tester.element(find.byType(FbRow).first).colors;
     expect(
-      find.text(
-        'Kemal ve Mehmet: Fambrella telefonlarında kapalı\n'
-        'Bu yüzden ailedeki diğer herkes haber alır',
-      ),
-      findsOneWidget,
+      colorOf('Kemal ve Mehmet: Fambrella telefonlarında kapalı'),
+      colors.warn,
+    );
+    expect(
+      colorOf('Bu yüzden ailedeki diğer herkes haber alır'),
+      colors.inkSoft,
+      reason: 'the good news is no warning',
+    );
+
+    // With nobody left at all there is no good news.
+    app.server
+      ..answer(
+        'GET $familyPath',
+        familyJson(
+          who: ['ayse', 'mehmet', 'nermin'],
+          change: {
+            for (final id in ['ayse', 'mehmet']) id: appOffJson(),
+            'nermin': {
+              'closeContactIds': ['mehmet'],
+            },
+          },
+        ),
+      )
+      ..emit('member.changed', {'memberId': 'nermin'});
+    await tester.settle();
+    expect(
+      colorOf('Mehmet: Fambrella telefonunda kapalı\nŞu an kimse haber almaz'),
+      colors.warn,
     );
   });
 

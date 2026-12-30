@@ -1,0 +1,67 @@
+/* Help: the questions as rows, each opens its answer in place. */
+
+.text > .remark {
+  margin-block: 1.75rem 0;
+}
+
+.text details {
+  border-block-end: 1px solid var(--line);
+}
+
+.text summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-block-size: 4rem;
+  padding-block: 1rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.text summary::-webkit-details-marker {
+  display: none;
+}
+
+.text summary h3 {
+  margin: 0;
+  font-size: 1.125rem;
+  line-height: calc(1.5rem + var(--lead));
+  text-wrap: pretty;
+}
+
+.text summary:hover h3 {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.text summary svg {
+  flex: none;
+  inline-size: 1rem;
+  block-size: 1rem;
+  color: var(--ink-soft);
+  transition: rotate 0.2s ease-out;
+}
+
+.text [open] summary svg {
+  rotate: 180deg;
+}
+
+.answer {
+  padding-block-end: 1.5rem;
+  padding-inline-end: 2rem;
+  /* Whoever comes by a link to an answer also sees its question. */
+  scroll-margin-block-start: 6rem;
+}
+
+@media print {
+  .text summary svg {
+    display: none;
+  }
+
+  .text details::details-content {
+    content-visibility: visible;
+    block-size: auto;
+  }
+}

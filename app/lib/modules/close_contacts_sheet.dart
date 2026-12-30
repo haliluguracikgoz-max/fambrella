@@ -7,8 +7,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The close contacts of [member] as far as they hear anything, and in words what is wrong
-/// with the others: Fambrella is off on their phones. Null when nothing is.
-({List<Member> hearing, String? trouble}) closeContactsNow(
+/// with the others: Fambrella is off on their phones. If nobody of them is left, also who
+/// is told instead. That nobody is told at all belongs to the trouble.
+({List<Member> hearing, String? trouble, String? instead}) closeContactsNow(
   BuildContext context,
   FamilyState family,
   Member member,
@@ -34,13 +35,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
               n: silent.length,
               names: context.format.names(silent),
             ),
-            ?instead,
+            if (instead case (:final words, isGood: false)) words,
           ].join('\n'),
+    instead: instead != null && instead.isGood ? instead.words : null,
   );
 }
 
-/// Null as long as one of [chosen] hears it. Otherwise the server tells everybody else.
-String? _toldInstead(
+/// Null as long as one of [chosen] hears it. Otherwise the server tells everybody else, as
+/// far as there is anybody.
+({String words, bool isGood})? _toldInstead(
   L10n l10n,
   FamilyState family,
   Member member,
@@ -52,7 +55,10 @@ String? _toldInstead(
   final hasOthers = family.active.any(
     (other) => other.id != member.id && !other.hearsNothing,
   );
-  return l10n.closeInstead(who: hasOthers ? 'family' : 'nobody');
+  return (
+    words: l10n.closeInstead(who: hasOthers ? 'family' : 'nobody'),
+    isGood: hasOthers,
+  );
 }
 
 /// "Nermin için önce kim haber alsın?" Asks who is told first when something is wrong
@@ -131,7 +137,7 @@ class _CloseContactsSheetState extends ConsumerState<_CloseContactsSheet>
               _toldInstead(l10n, family, member, [
                 for (final person in people)
                   if (chosen.contains(person.id)) person,
-              ]) ??
+              ])?.words ??
               l10n.closeNobody,
           children: [
             for (final person in people)
@@ -183,7 +189,7 @@ class _PersonRow extends StatelessWidget {
           trailing: Semantics(
             label: place > 0 ? format.number(place) : null,
             excludeSemantics: true,
-            child: FbCheckMark.place(place),
+            child: FbCheckMark.place(place, isIdle: person.hearsNothing),
           ),
         ),
       ),

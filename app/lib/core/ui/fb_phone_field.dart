@@ -71,7 +71,7 @@ class _FbPhoneFieldState extends State<FbPhoneField> {
     final typed = widget.controller.text;
     final number = PhoneNumber.read(typed, countryCode: widget.countryCode);
     if (number == null) return null;
-    final dialled = context.format.isolate('$number');
+    final dialled = context.format.phone(number);
     // Half a number is not wrong as long as somebody types.
     if (number.seemsWrong && !_focus.hasFocus) {
       return context.l10n.phoneCheck(number: dialled);

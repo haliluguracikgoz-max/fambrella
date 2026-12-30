@@ -86,10 +86,7 @@ class _Rows extends ConsumerWidget {
             if (phone != null)
               FbRow(
                 icon: FbIcons.phone,
-                // Never broken in two, rather a little smaller.
-                title: context.format.isolate(
-                  '$phone'.replaceAll(' ', '\u00A0'),
-                ),
+                title: context.format.phone(phone),
                 onTap: isMe ? editPhone : () => callNumber(phone.dialled),
               )
             else if (canEditPhone)
@@ -161,12 +158,17 @@ class _CloseContactsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (:hearing, :trouble) = closeContactsNow(context, family, member);
+    final (:hearing, :trouble, :instead) = closeContactsNow(
+      context,
+      family,
+      member,
+    );
     return FbRow(
       icon: FbIcons.usersThree,
       title: context.l10n.familyClose(whose: family.whose(member)),
       subtitle: trouble,
       subtitleColor: context.colors.warn,
+      note: instead,
       trailing: hearing.isEmpty
           ? null
           : FbAvatarStack(

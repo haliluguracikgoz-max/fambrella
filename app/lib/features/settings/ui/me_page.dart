@@ -37,7 +37,10 @@ class _MePageState extends ConsumerState<MePage> {
         children: [
           PageHead(
             title: TextSpan(
-              text: user.displayName ?? l10n.settingsNameAdd,
+              text: switch (user.displayName) {
+                final name? => context.format.isolate(name),
+                null => l10n.settingsNameAdd,
+              },
               children: [
                 fbIconSpan(
                   context,
@@ -58,7 +61,9 @@ class _MePageState extends ConsumerState<MePage> {
           ),
           FbRow(
             icon: FbIcons.phone,
-            title: phone == null ? l10n.settingsPhoneAdd : '$phone',
+            title: phone == null
+                ? l10n.settingsPhoneAdd
+                : context.format.phone(phone),
             subtitle: phone == null
                 ? l10n.settingsPhoneAddDetail
                 : l10n.settingsPhoneDetail,
