@@ -5,6 +5,7 @@ import 'package:collection/collection.dart';
 import 'package:fambrella/core/api/json.dart';
 import 'package:fambrella/core/map/geo.dart';
 import 'package:fambrella/core/map/glides.dart';
+import 'package:fambrella/core/map/map_proof.dart';
 import 'package:fambrella/core/map/map_scene.dart';
 import 'package:fambrella/core/map/marker_painter.dart';
 import 'package:flutter/widgets.dart';
@@ -122,8 +123,9 @@ class NativeScene {
           2,
           ['get', 'offset'],
         ],
+        // Nothing makes a marker give way, but the names of the map give way to it.
         iconAllowOverlap: true,
-        iconIgnorePlacement: true,
+        iconIgnorePlacement: false,
         symbolSortKey: ['get', 'order'],
       ),
       enableInteraction: false,
@@ -140,25 +142,49 @@ class NativeScene {
   ];
 
   /// Shows [scene] with everything where [glides] has it right now. Sends only what is
-  /// not the same as before.
-  Future<void> show(MapScene scene, Glides glides) async {
+  /// not the same as before. With [proof] a square for [MapProof] stands there, above
+  /// all; without [symbols] everything is left out that [paintSymbols] draws.
+  Future<void> show(
+    MapScene scene,
+    Glides glides, {
+    GeoPoint? proof,
+    bool symbols = true,
+  }) async {
     // Read at once, because the way goes on while images are being drawn.
     final areas = [
       for (final area in scene.areas) areaFeature(area, glides.middleOf(area)),
     ];
     final places = [for (final marker in scene.markers) glides.placeOf(marker)];
     final markers = <Json>[
-      for (final (i, marker) in scene.markers.indexed)
-        markerFeature(
-          marker,
-          places[i],
-          image: await _imageOf(marker.painter),
-          order: i,
-        ),
+      if (symbols)
+        for (final (i, marker) in scene.markers.indexed)
+          markerFeature(
+            marker,
+            places[i],
+            image: await _imageOf(marker.painter),
+            order: i,
+          ),
+      if (proof != null) await _proofAt(proof, order: scene.markers.length),
     ];
     await _send(_areas, areas);
-    await _send(_ways, [for (final way in scene.ways) wayFeature(way)]);
+    await _send(_ways, [
+      for (final way in scene.ways)
+        if (symbols || !way.isDotted) wayFeature(way),
+    ]);
     await _send(_markers, markers);
+  }
+
+  bool _hasProof = false;
+
+  Future<Json> _proofAt(GeoPoint at, {required int order}) async {
+    if (!_hasProof) await _map.addImage(MapProof.image, MapProof.bytes);
+    _hasProof = true;
+    final half = MapProof.width / ratio / 2;
+    return _feature('Point', _position(at), {
+      'image': MapProof.image,
+      'offset': [-half, -half],
+      'order': order,
+    });
   }
 
   Future<String> _imageOf(MarkerPainter painter) async {
