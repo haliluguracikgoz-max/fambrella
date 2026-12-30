@@ -60,7 +60,7 @@ const WORDS = {
 async function asks(word) {
   await times.of('a message to him', () => kate.post(`/conversations/${kate.fid}/messages`, { id: crypto.randomUUID(), kind: 'text', body: word }));
   const written = performance.now();
-  const answer = await WORDS[word](word === 'go' ? '4 min' : '45 s');
+  const answer = await WORDS[word](word === 'go' ? '12 min' : '45 s'); // still on his way, he finishes it first
   times.add(`"${word}" on the phone, from the moment it was due`, performance.now() - written - TIME_TO_LOCK);
   await answer();
 }

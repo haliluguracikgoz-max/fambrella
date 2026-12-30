@@ -10,7 +10,8 @@ import { reviewContacts as table } from '../../db/schema/index.ts';
  */
 const KEPT = '1h';
 
-const forgetting = (deviceId: string) => `review:contacts:${deviceId}`;
+/** Below the device, so that it goes with the account, see `core/accounts.ts`. */
+const forgetting = (deviceId: string) => `device:${deviceId}:review-contacts`;
 
 const alive = (ctx: Ctx, deviceId: string) =>
   and(eq(table.deviceId, deviceId), gt(table.usedAt, plus(ctx.clock.now(), `-${KEPT}`)));

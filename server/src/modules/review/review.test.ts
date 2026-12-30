@@ -139,7 +139,7 @@ test('asked to go again before he is ready, he sets out as soon as he has arrive
   await clock.advance('7m');
   await write('go');
   await write('go');
-  await clock.advance('9m');
+  await clock.advance('4m');
   expect(ways()).toEqual(['leave', 'arrive', 'leave']);
   await clock.advance('20m');
   expect(ways()).toEqual(['leave', 'arrive', 'leave', 'arrive']);

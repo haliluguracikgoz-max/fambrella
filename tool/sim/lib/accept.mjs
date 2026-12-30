@@ -2,6 +2,7 @@
 // changed there no longer fits its test, and one that nobody quotes is reported as open.
 
 import { readFileSync, readdirSync } from 'node:fs';
+import { errorsIn } from './logged.mjs';
 import { Run } from './people.mjs';
 import { ms, sleep } from './time.mjs';
 
@@ -134,9 +135,6 @@ export function trace(run, count = 14) {
   }
   return lines.slice(-count).map(({ at, text, times }) => `${new Date(at).toISOString().slice(5, 19)} ${text}${times > 1 ? ` (${times} times)` : ''}`);
 }
-
-/** What went wrong inside the server, without its long way there. */
-const errorsIn = (log) => log.filter((line) => line.includes('"level":"error"')).map((line) => line.slice(0, 600));
 
 const problem = (body) => (body?.error ? ` ${body.error.code}: ${body.error.message}` : '');
 
