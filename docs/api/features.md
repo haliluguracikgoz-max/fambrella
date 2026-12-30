@@ -4,7 +4,7 @@ All paths start with `/v1/families/:fid`. "Self" is the member the record belong
 
 ## Sharing and positions
 - `GET /locations` → `{ items: [{ memberId, point: LocPoint, approximate, radiusM }], hidden: [{ memberId, reason: 'me'|'them'|'no_data' }] }`
-  - `point` is the newest one the caller was allowed to see when it was recorded. Nothing from a time when sharing was off appears later.
+  - `point` is the newest one the caller was allowed to see when it was recorded. Nothing from a time when sharing was off appears later; the last point from before that time does, because it may be all there is when a phone falls silent. An approximate one appears after such a time only with the next word of the phone: there is one circle for everybody, and it may have moved meanwhile.
   - `approximate`: `point` has only `at` and the centre of the circle, `accuracy` equals `radiusM`, `speed`, `heading` and `altitude` are null, `motion` is `unknown`, `source` is `moving`. The circle is the same for everybody who sees this person approximately.
   - `source` never says `sos` to anybody else, it says `live`.
   - `reason` is `me` when both sides are off, because that is what the caller can change.

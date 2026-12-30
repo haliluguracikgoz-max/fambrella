@@ -7,7 +7,7 @@ export type View = 'precise' | 'approximate' | 'none';
 
 export interface Sight {
   view: View;
-  /** Since when without interruption. Nothing recorded before may be shown because of this view. */
+  /** Since when without interruption. Nothing is shown because of this view that was recorded before. */
   since: Date;
   /** With `none`: whose switch is off, seen from the viewer. */
   blockedBy: 'me' | 'them' | null;

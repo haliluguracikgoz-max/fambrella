@@ -50,7 +50,7 @@ describe('who sees whom', () => {
     expect(kit.events(can, 'share.changed')).toEqual([]);
   });
 
-  test('nothing from a time when it was off is ever shown, not even the last point before', async () => {
+  test('nothing from a time when it was off is ever shown, only the last point before', async () => {
     const { ayse, can } = await kit.family({ members: { ayse: 'owner', can: 'child' } });
     await can.phone.at(home);
     await can.put(`/shares/${ayse.id}`, { mode: 'off' });
@@ -60,13 +60,15 @@ describe('who sees whom', () => {
     await kit.clock.advance('10m');
     await can.put(`/shares/${ayse.id}`, { mode: 'precise' });
 
-    expect(await sightOf(ayse, can)).toBe('no_data');
+    // If his phone dies now, it is all that his family has.
+    const before = new Date(kit.clock.now().getTime() - 20 * 60_000).toISOString();
+    expect(await sightOf(ayse, can)).toMatchObject({ ...home, at: before });
     expect(kit.events(ayse, 'location.updated')).toEqual([]);
 
-    await can.phone.at(home);
-    expect(await sightOf(ayse, can)).toMatchObject(home);
+    await can.phone.at(school);
+    expect(await sightOf(ayse, can)).toMatchObject(school);
     expect(kit.events(ayse, 'location.updated')).toMatchObject([
-      { data: { memberId: can.id, approximate: false, point: home } },
+      { data: { memberId: can.id, approximate: false, point: school } },
     ]);
   });
 
