@@ -4,6 +4,8 @@ import type { CheckinKind } from '../../db/schema/index.ts';
 
 declare module '../../core/bus.ts' {
   interface BusEvents {
+    /** The server asked by itself, or a question that was open already is now about this trip as well. */
+    'checkin.asked': { checkinId: string; familyId: string; memberId: string; tripId: string | null };
     /** "Yardım lazım". */
     'checkin.help': {
       checkinId: string | null;

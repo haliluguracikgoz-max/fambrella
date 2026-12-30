@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, exists, gt, inArray, isNull, or, type SQL } from 'drizzle-orm';
+import { and, arrayContains, asc, desc, eq, exists, gt, inArray, isNull, or, type SQL } from 'drizzle-orm';
 import type { Member } from '../../core/access.ts';
 import type { Ctx } from '../../core/ctx.ts';
 import type { KnownSos } from '../../core/emergencies.ts';
@@ -49,8 +49,11 @@ export const askerIds = ({ askers }: Question) => askers.map((asker) => asker.me
 export const toldIds = ({ told }: Question) => told.map((one) => one.memberId);
 /** Whoever asked or was told: everybody who waits for news. */
 export const waitingIds = (question: Question) => [...new Set([...askerIds(question), ...toldIds(question)])];
-export const maySee = (question: Question, memberId: string) =>
-  question.toId === memberId || waitingIds(question).includes(memberId);
+/** Who may see it: also whoever follows the trip it is about, because the traveller chose them. */
+export const viewerIds = (question: Question) => [
+  ...new Set([question.toId, ...waitingIds(question), ...(question.followerIds ?? [])]),
+];
+export const maySee = (question: Question, memberId: string) => viewerIds(question).includes(memberId);
 
 /** The notifications of one question. On every phone a newer one replaces the older with the same tag. */
 export const tags = {
@@ -141,7 +144,12 @@ export async function questionsOf(ctx: Ctx, me: Member, state: 'open' | 'recent'
     .where(
       and(
         eq(checkins.familyId, me.familyId),
-        or(eq(checkins.toId, me.id), exists(asked), exists(told)),
+        or(
+          eq(checkins.toId, me.id),
+          exists(asked),
+          exists(told),
+          arrayContains(checkins.followerIds, [me.id]),
+        ),
         state === 'open'
           ? eq(checkins.state, 'open')
           : gt(checkins.askedAt, plus(ctx.clock.now(), `-${DAYS_BACK}`)),
@@ -290,7 +298,7 @@ export async function lastWords(ctx: Ctx, { askers }: Question, readerId: string
 
 /** Open screens fetch it again. */
 export function changed(ctx: Ctx, question: Question, more: string[] = []): void {
-  ctx.ws.toMembers([...new Set([question.toId, ...waitingIds(question), ...more])], {
+  ctx.ws.toMembers([...new Set([...viewerIds(question), ...more])], {
     type: 'checkin.changed',
     familyId: question.familyId,
     data: { id: question.id, memberId: question.toId },

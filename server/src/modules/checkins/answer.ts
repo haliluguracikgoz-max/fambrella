@@ -108,11 +108,7 @@ export async function answer(
 }
 
 /** "İyiyim" that is not said to one question: the whole family hears it. `key` is the same if it arrives twice. */
-export async function sayOk(
-  ctx: Ctx,
-  me: Member,
-  { at, note, key }: Said & { key: string },
-): Promise<void> {
+export async function sayOk(ctx: Ctx, me: Member, { at, note, key }: Said & { key: string }): Promise<void> {
   await ctx.db.transaction(async () => {
     const [question] = await lock(
       ctx,
@@ -254,7 +250,12 @@ export async function arrived(ctx: Ctx, tripId: string, at: Date): Promise<void>
       // Nobody who is left out may learn it now. It is said when the SOS is over.
       const runAt = plus(ctx.clock.now(), '5m');
       const key = `checkin:${question.id}:arrived`;
-      return ctx.jobs.schedule({ key, kind: 'checkin.arrived', runAt, payload: { tripId, at: at.toISOString() } });
+      return ctx.jobs.schedule({
+        key,
+        kind: 'checkin.arrived',
+        runAt,
+        payload: { tripId, at: at.toISOString() },
+      });
     }
     if (question.askers.length > 0) {
       await tx.update(checkins).set({ cause: null, followerIds: null }).where(eq(checkins.id, question.id));

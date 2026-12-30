@@ -83,9 +83,7 @@ export async function alertText(
   const point = items.find((item) => !item.approximate)?.point ?? null;
   const place = whereText(await whereIs(ctx, person.familyId, point));
   // Only what is known: that there is no answer, not that something has happened.
-  const what: Text = note
-    ? { key: 'timers.ranOutFor', params: { note } }
-    : { key: 'timers.ranOut' };
+  const what: Text = note ? { key: 'timers.ranOutFor', params: { note } } : { key: 'timers.ranOut' };
   return {
     type: 'timer.alert',
     priority: 'critical',
@@ -156,10 +154,7 @@ async function tellNews(ctx: Ctx, timer: Timer, person: Member, to: string[], ne
       familyId: timer.familyId,
       actorId: person.id,
       data: { timerId: timer.id, note: isChosen ? timer.note : null },
-      visibleTo: [
-        ...(isChosen ? [person.id] : []),
-        ...to.filter((id) => chosen.includes(id) === isChosen),
-      ],
+      visibleTo: [...(isChosen ? [person.id] : []), ...to.filter((id) => chosen.includes(id) === isChosen)],
       evenFrozen: true,
     });
   }

@@ -61,6 +61,12 @@ function listen(ctx: Ctx): void {
   ctx.bus.on('device.heartbeat', async ({ userId, lastActivityAt }) => {
     if (lastActivityAt) await noticed(ctx, userId, lastActivityAt);
   });
+  // An answer is one on any device, and it is enough for the other families of the person too.
+  ctx.bus.on('checkin.answered', async ({ familyId, memberId, answer, at }) => {
+    if (answer !== 'ok') return;
+    const me = (await ctx.access.family(familyId)).find((member) => member.id === memberId);
+    if (me) await noticed(ctx, me.userId, at);
+  });
 
   ctx.bus.on('trip.late', async ({ tripId, familyId, memberId, followerIds }) => {
     const person = await ctx.access.member({ familyId }, memberId);

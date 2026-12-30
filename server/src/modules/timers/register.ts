@@ -7,16 +7,7 @@ import { members, timers } from '../../db/schema/index.ts';
 import { alert, noteReached, over, ring, tellCircle } from './clockwork.ts';
 import { buttons, due, MORE_MIN } from './messages.ts';
 import { Timer } from './shapes.ts';
-import {
-  activeOf,
-  extend,
-  giveUp,
-  lockOpen,
-  openTimers,
-  stop,
-  tags,
-  takeOver,
-} from './timers.ts';
+import { activeOf, extend, giveUp, lockOpen, openTimers, stop, tags, takeOver } from './timers.ts';
 
 const KEPT = '30d';
 /** The first, soft reminder comes so long before the end. */

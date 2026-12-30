@@ -57,7 +57,10 @@ export async function takeStep(ctx: Ctx, checkinId: string): Promise<void> {
     ...(step === 3 && { closeAt: now }),
     ...(step === 4 && { familyAt: now }),
   };
-  await ctx.db.update(checkins).set({ step, nextStepAt, ...taken }).where(eq(checkins.id, checkinId));
+  await ctx.db
+    .update(checkins)
+    .set({ step, nextStepAt, ...taken })
+    .where(eq(checkins.id, checkinId));
   if (nextStepAt) await scheduleStep(ctx, checkinId, nextStepAt);
 
   const next = { ...question, step, nextStepAt, ...taken };

@@ -1,29 +1,15 @@
 import { randomUUID } from 'node:crypto';
 import { describe, expect, test } from 'vitest';
-import { createKit, type TestMember } from '../../testing/kit.ts';
-import { DEFAULTS, type SafetySettings } from '../safety/settings.ts';
+import { createKit } from '../../testing/kit.ts';
 import { stories } from './testing.ts';
 
-// It is Monday, 1 March 2027, noon in Istanbul.
 const kit = await createKit();
-const { ask, block, close, feed, last, leave, open, reads, token } = stories(kit);
-
-/** Nermin is asked. Kemal is her close contact, Ayşe the owner. */
-async function family() {
-  const people = await kit.family({
-    members: { ayse: 'owner', mehmet: 'adult', nermin: 'elder', kemal: 'elder', can: 'child' },
-  });
-  await close(people.nermin, [people.kemal]);
-  return people;
-}
-const at = (time: string) => `2027-03-01T${time}${time.length === 5 ? ':00' : ''}.000Z`;
-/** Changes the safety settings of a member. */
-const set = (by: TestMember, whose: TestMember, change: Partial<SafetySettings>) =>
-  by.put(`/members/${whose.id}/safety`, { ...DEFAULTS, ...change });
+const { ask, at, block, family, feed, home, last, leave, newDay, open, reads, set, tablet, token } =
+  stories(kit);
 
 describe('asking', () => {
   test('the phone shows who asks, with two answers, and whoever asked sees that it arrived', async () => {
-    const { ayse, nermin, kemal, mehmet } = await family();
+    const { ayse, nermin, kemal, mehmet } = await home();
 
     const question = await ask(ayse, nermin, 'Evde misin?');
 
@@ -83,7 +69,7 @@ describe('asking', () => {
   });
 
   test('one request asks several people, each of them once', async () => {
-    const { ayse, nermin, can } = await family();
+    const { ayse, nermin, can } = await home();
     const body = { id: randomUUID(), memberIds: [nermin.id, can.id, nermin.id] };
 
     const { items } = await ayse.post('/checkins', body);
@@ -97,7 +83,7 @@ describe('asking', () => {
   });
 
   test('several people who ask the same person become one question', async () => {
-    const { ayse, nermin, mehmet, kemal } = await family();
+    const { ayse, nermin, mehmet, kemal } = await home();
 
     const first = await ask(ayse, nermin);
     await kit.clock.advance('1m');
@@ -125,7 +111,7 @@ describe('asking', () => {
   });
 
   test('two who ask at the very same moment too', async () => {
-    const { ayse, nermin, mehmet } = await family();
+    const { ayse, nermin, mehmet } = await home();
 
     const [a, b] = await Promise.all([ask(ayse, nermin), ask(mehmet, nermin)]);
 
@@ -134,8 +120,8 @@ describe('asking', () => {
   });
 
   test('only people of the family can be asked, and not oneself', async () => {
-    const { ayse, nermin } = await family();
-    const { elif } = await kit.family({ name: 'Demir', members: { elif: 'owner' } });
+    const { ayse, nermin } = await home();
+    const { elif } = await family({ name: 'Demir', members: { elif: 'owner' } });
 
     await ayse.post('/checkins', { memberIds: [ayse.id] }).fails('invalid_request');
     await ayse.post('/checkins', { memberIds: [] }).fails('invalid_request');
@@ -146,7 +132,7 @@ describe('asking', () => {
   });
 
   test('three times within an hour, then it is enough', async () => {
-    const { ayse, nermin, mehmet, can } = await family();
+    const { ayse, nermin, mehmet, can } = await home();
     for (let i = 0; i < 3; i += 1) {
       await ask(ayse, nermin);
       await kit.clock.advance('1m');
@@ -168,7 +154,7 @@ describe('asking', () => {
   });
 
   test('the words of somebody they have blocked are not shown, the question is', async () => {
-    const { ayse, nermin, mehmet } = await family();
+    const { ayse, nermin, mehmet } = await home();
     await block(nermin, mehmet);
 
     await ask(mehmet, nermin, 'Neden yazmıyorsun?');
@@ -183,7 +169,7 @@ describe('asking', () => {
   });
 
   test('the widget and the watch show it with both answers', async () => {
-    const { ayse, nermin } = await family();
+    const { ayse, nermin } = await home();
     const question = await ask(ayse, nermin);
 
     const { summary } = await nermin.phone.get('/config');
@@ -199,7 +185,7 @@ describe('asking', () => {
   });
 
   test('the watch asks through the phone', async () => {
-    const { ayse, nermin } = await family();
+    const { ayse, nermin } = await home();
     const body = { id: randomUUID(), memberIds: [nermin.id] };
 
     const { items } = await ayse.phone.post('/checkins', body);
@@ -213,8 +199,8 @@ describe('asking', () => {
 
 describe('an answer', () => {
   test('on one device ends it on all of them, and nothing follows', async () => {
-    const { ayse, nermin, kemal, mehmet } = await family();
-    const tablet = await kit.user('Nermin', { email: nermin.email, kind: 'tablet' });
+    const { ayse, nermin, kemal, mehmet } = await home();
+    const other = await tablet(nermin);
     const { id } = await ask(ayse, nermin);
     await kit.clock.advance('2m');
 
@@ -224,7 +210,7 @@ describe('an answer', () => {
     expect(reads(ayse)).toEqual(['Nermin iyi | “İyiyim” dedi']);
     expect(last(ayse).notify).toMatchObject({ link: `/checkins/${id}`, channel: 'checkin' });
     const gone = expect.objectContaining({ type: 'cancel', data: { tag: `checkin:${id}` } });
-    expect(tablet.phone.received).toContainEqual(gone);
+    expect(other.phone.received).toContainEqual(gone);
     expect(kit.pushes(nermin)).toHaveLength(1);
     expect([...kit.pushes(kemal), ...kit.pushes(mehmet)]).toEqual([]);
     expect(await open(ayse)).toEqual([]);
@@ -241,7 +227,7 @@ describe('an answer', () => {
   });
 
   test('in the app may carry a few words', async () => {
-    const { ayse, nermin } = await family();
+    const { ayse, nermin } = await home();
     const { id } = await ask(ayse, nermin);
 
     const body = { answer: 'ok', note: ' Mutfaktaydım, duymadım ' };
@@ -254,7 +240,7 @@ describe('an answer', () => {
   });
 
   test('belongs to the person who was asked alone', async () => {
-    const { ayse, nermin, mehmet } = await family();
+    const { ayse, nermin, mehmet } = await home();
     const { id } = await ask(ayse, nermin);
 
     await ayse.post(`/checkins/${id}/answer`, { answer: 'ok' }).fails('forbidden');
@@ -264,7 +250,7 @@ describe('an answer', () => {
   });
 
   test('pressed without internet counts with its own time, and calms those who were alarmed', async () => {
-    const { ayse, nermin, kemal } = await family();
+    const { ayse, nermin, kemal } = await home();
     await ask(ayse, nermin);
     const ok = token(last(nermin), 'ok');
     await nermin.phone.offline();
@@ -278,9 +264,9 @@ describe('an answer', () => {
   });
 
   test('at the last second is an answer: nobody is alarmed', async () => {
-    const { ayse, nermin, kemal } = await family();
+    const { ayse, nermin, kemal } = await home();
     await ask(ayse, nermin);
-    await kit.clock.to('2027-03-01T09:09:59.900Z');
+    await kit.clock.to(at('09:09:59.900'));
 
     await nermin.phone.press(last(nermin), 'ok');
     await kit.clock.advance('1h');
@@ -290,9 +276,9 @@ describe('an answer', () => {
   });
 
   test('in the same moment as the alarm: whoever was alarmed hears the answer too', async () => {
-    const { ayse, nermin, kemal } = await family();
+    const { ayse, nermin, kemal } = await home();
     const { id } = await ask(ayse, nermin);
-    await kit.clock.to('2027-03-01T09:09:59.900Z');
+    await kit.clock.to(at('09:09:59.900'));
     const ok = { token: token(last(nermin), 'ok'), at: at('09:10') };
 
     // Both at once, and in either order it has to end well.
@@ -309,7 +295,7 @@ describe('an answer', () => {
 
 describe('nobody answers', () => {
   test('it is asked louder, then the close contacts hear of it, then the whole family', async () => {
-    const { ayse, nermin, kemal, mehmet, can } = await family();
+    const { ayse, nermin, kemal, mehmet, can } = await home();
     const { id } = await ask(ayse, nermin);
     kit.clear();
 
@@ -368,7 +354,7 @@ describe('nobody answers', () => {
   });
 
   test('everybody who hears of it finds it in the feed once', async () => {
-    const { ayse, nermin, kemal, mehmet } = await family();
+    const { ayse, nermin, kemal, mehmet } = await home();
     const { id } = await ask(ayse, nermin);
     const entry = {
       type: 'checkin.unanswered',
@@ -387,7 +373,7 @@ describe('nobody answers', () => {
   });
 
   test('no alarm ends with nobody: after 20 seconds the next circle hears', async () => {
-    const { ayse, nermin, kemal, mehmet, can } = await family();
+    const { ayse, nermin, kemal, mehmet, can } = await home();
     await ask(ayse, nermin);
     // Kemal's phone has lost its network without a word.
     kemal.phone.vanish();
@@ -407,7 +393,7 @@ describe('nobody answers', () => {
   });
 
   test('a phone that cannot be reached is not a person who does not answer', async () => {
-    const { ayse, nermin, kemal, mehmet } = await family();
+    const { ayse, nermin, kemal, mehmet } = await home();
     await nermin.phone.offline();
     await kit.clock.advance('3m');
 
@@ -426,8 +412,8 @@ describe('nobody answers', () => {
   });
 
   test('only the main device says whether they can be reached', async () => {
-    const { ayse, nermin } = await family();
-    await kit.user('Nermin', { email: nermin.email, kind: 'tablet' });
+    const { ayse, nermin } = await home();
+    await tablet(nermin);
     await nermin.phone.offline();
     expect((await ask(ayse, nermin)).reachable).toBe(true);
     // A lift, or the way from Wi-Fi to mobile data, says nothing yet. Three minutes do.
@@ -436,12 +422,13 @@ describe('nobody answers', () => {
   });
 
   test('after twelve hours it ends without a word', async () => {
-    const { ayse, nermin, kemal } = await family();
+    const { ayse, nermin, kemal } = await home();
     const { id } = await ask(ayse, nermin);
-    await kit.clock.advance('11h');
+    await kit.clock.advance('30m');
+    await kit.clock.jump('11h');
     kit.clear();
 
-    await kit.clock.advance('1h');
+    await kit.clock.advance('30m');
 
     expect([ayse, nermin, kemal].flatMap((one) => kit.pushes(one))).toEqual([]);
     expect(await ayse.get(`/checkins/${id}`)).toMatchObject({ state: 'expired', endedAt: at('21:00') });
@@ -450,7 +437,7 @@ describe('nobody answers', () => {
   });
 
   test('somebody who has left the family is not looked for any more', async () => {
-    const { ayse, nermin, kemal } = await family();
+    const { ayse, nermin, kemal } = await home();
     await ask(ayse, nermin);
 
     await leave(nermin);
@@ -465,7 +452,7 @@ describe('"Nasılsın?" is no siren by the back door', () => {
   const again = { priority: 'high', data: { level: 1 }, body: 'Mehmet 5 dakikadır yanıt bekliyor' };
 
   test('it rings only when somebody asks who may sound one', async () => {
-    const { nermin, kemal, mehmet } = await family();
+    const { nermin, kemal, mehmet } = await home();
     await set(nermin, nermin, { siren: { allow: 'close' } });
 
     expect(await ask(mehmet, nermin)).toMatchObject({ loud: false });
@@ -478,7 +465,7 @@ describe('"Nasılsın?" is no siren by the back door', () => {
   });
 
   test('never when the person allows nobody, and the next step comes all the same', async () => {
-    const { nermin, mehmet, kemal } = await family();
+    const { nermin, mehmet, kemal } = await home();
     await set(nermin, nermin, { siren: { allow: 'nobody' } });
 
     await ask(mehmet, nermin);
@@ -489,9 +476,8 @@ describe('"Nasılsın?" is no siren by the back door', () => {
   });
 
   test('nor from one child to another', async () => {
-    const { can, zeynep } = await kit.family({
-      members: { ayse: 'owner', can: 'child', zeynep: 'child' },
-    });
+    await newDay();
+    const { can, zeynep } = await family({ members: { ayse: 'owner', can: 'child', zeynep: 'child' } });
     await ask(can, zeynep);
     await kit.clock.advance('5m');
     expect(last(zeynep)).toMatchObject({ priority: 'high', data: { level: 1 } });
@@ -500,15 +486,15 @@ describe('"Nasılsın?" is no siren by the back door', () => {
 
 describe('the times of that person', () => {
   test('two families with different rules at the same time', async () => {
-    const ours = await family();
-    const theirs = await kit.family({ name: 'Demir', members: { elif: 'owner', kemal: 'elder' } });
+    const ours = await home();
+    const theirs = await family({ name: 'Demir', members: { elif: 'owner', kemal: 'elder' } });
     await set(ours.nermin, ours.nermin, { escalation: { louderMin: 10, closeMin: 30, familyMin: 60 } });
 
     const a = await ask(ours.ayse, ours.nermin);
     const b = await ask(theirs.elif, theirs.kemal);
 
-    expect(a.steps).toEqual([at('09:00'), at('09:10'), at('09:30'), at('10:00')]);
-    expect(b.steps).toEqual([at('09:00'), at('09:05'), at('09:10'), at('09:20')]);
+    expect(a.steps).toEqual([at('09:01'), at('09:11'), at('09:31'), at('10:01')]);
+    expect(b.steps).toEqual([at('09:01'), at('09:06'), at('09:11'), at('09:21')]);
     await kit.clock.advance('10m');
     expect(kit.pushes(ours.kemal)).toEqual([]);
     expect(kit.pushes(theirs.elif)).toHaveLength(1);
@@ -517,7 +503,7 @@ describe('the times of that person', () => {
   });
 
   test('a change in the middle counts at once', async () => {
-    const { ayse, nermin, kemal, mehmet } = await family();
+    const { ayse, nermin, kemal, mehmet } = await home();
     await ask(ayse, nermin);
     await kit.clock.advance('7m');
     kit.clear();
@@ -536,7 +522,7 @@ describe('the times of that person', () => {
 
 describe('the server restarts', () => {
   test('between the steps: none is lost, and none comes twice', async () => {
-    const { ayse, nermin, kemal, mehmet } = await family();
+    const { ayse, nermin, kemal, mehmet } = await home();
     await ask(ayse, nermin);
     for (let i = 0; i < 5; i += 1) {
       await kit.restart();
@@ -548,7 +534,7 @@ describe('the server restarts', () => {
   });
 
   test('after a long time away the phones first get the time to bring the answer', async () => {
-    const { ayse, nermin, kemal, mehmet } = await family();
+    const { ayse, nermin, kemal, mehmet } = await home();
     await ask(ayse, nermin);
     await kit.clock.advance('5m');
     kit.clear();

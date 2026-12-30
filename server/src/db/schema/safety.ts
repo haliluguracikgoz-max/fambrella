@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { boolean, check, date, pgTable, smallint, text, uuid } from 'drizzle-orm/pg-core';
+import { boolean, check, date, index, pgTable, primaryKey, smallint, text, uuid } from 'drizzle-orm/pg-core';
 import { at, choice, oneOf } from '../columns.ts';
 import { members } from './families.ts';
 
@@ -46,15 +46,37 @@ export const safetySettings = pgTable(
 );
 export type SafetySettingsRow = typeof safetySettings.$inferSelect;
 
-/** What the close contacts were already told about the phone, so that each thing is said once. */
+/** What was already said about the phone of a member, so that each thing is said once. */
 export const safetyNotices = pgTable('safety_notices', {
   memberId: uuid('member_id')
     .primaryKey()
     .references(() => members.id, { onDelete: 'cascade' }),
-  /** Forgotten when the phone is charged. */
+  /** The close contacts heard of the low battery. Forgotten when the phone is charged. */
   lowBatteryAt: at('low_battery_at'),
-  /** The other two are forgotten when the phone is heard again. */
-  unreachableAt: at('unreachable_at'),
-  poweredOffAt: at('powered_off_at'),
+  /** The family read that the phone was switched off. Forgotten when they read that it is on again. */
+  offAt: at('off_at'),
 });
-export type SafetyNoticesRow = typeof safetyNotices.$inferSelect;
+
+export const PHONE_NEWS = ['off', 'unreachable', 'paused'] as const;
+export type PhoneNews = (typeof PHONE_NEWS)[number];
+
+/** Who heard what about the phone of a member. The row goes when they hear that it is back. */
+export const safetyTold = pgTable(
+  'safety_told',
+  {
+    memberId: uuid('member_id')
+      .notNull()
+      .references(() => members.id, { onDelete: 'cascade' }),
+    receiverId: uuid('receiver_id')
+      .notNull()
+      .references(() => members.id, { onDelete: 'cascade' }),
+    news: choice('news', PHONE_NEWS).notNull(),
+    at: at('at').notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.memberId, t.receiverId] }),
+    index('safety_told_receiver_idx').on(t.receiverId),
+    oneOf('safety_told_news_check', t.news, PHONE_NEWS),
+  ],
+);
+export type SafetyToldRow = typeof safetyTold.$inferSelect;

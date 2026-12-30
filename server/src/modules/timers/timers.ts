@@ -61,7 +61,13 @@ async function withPeople(ctx: Ctx, rows: TimerRow[]): Promise<Timer[]> {
 
 /** Only to look at them. */
 export const openTimers = async (ctx: Ctx, where: SQL): Promise<Timer[]> =>
-  withPeople(ctx, await ctx.db.select().from(timers).where(and(where, isNull(timers.finishedAt))));
+  withPeople(
+    ctx,
+    await ctx.db
+      .select()
+      .from(timers)
+      .where(and(where, isNull(timers.finishedAt))),
+  );
 
 /** Reads a timer in order to change it. "İyiyim" and the alert wait for each other here, so only one of them happens. */
 async function lock(ctx: Ctx, where: SQL | undefined): Promise<Timer | null> {
@@ -209,13 +215,8 @@ export async function extend(
     await quiet(ctx, me, timer);
     await tx.update(timers).set(values).where(eq(timers.id, id));
     // Until the next alert the timer is a matter of the person alone again.
-    await tx
-      .delete(timerAlerts)
-      .where(and(eq(timerAlerts.timerId, id), isNull(timerAlerts.position)));
-    await tx
-      .update(timerAlerts)
-      .set({ toldAt: null, reachedAt: null })
-      .where(eq(timerAlerts.timerId, id));
+    await tx.delete(timerAlerts).where(and(eq(timerAlerts.timerId, id), isNull(timerAlerts.position)));
+    await tx.update(timerAlerts).set({ toldAt: null, reachedAt: null }).where(eq(timerAlerts.timerId, id));
     const next: Timer = {
       ...timer,
       ...values,
@@ -306,10 +307,7 @@ export async function takeOver(
     const timer = await lockOpen(ctx, person.id);
     if (!timer || timer.status === 'running') return;
     const told = toldIds(timer);
-    await ctx.link.withdraw(
-      knownBy ? told.filter((id) => knownBy.includes(id)) : told,
-      tags.alert(timer),
-    );
+    await ctx.link.withdraw(knownBy ? told.filter((id) => knownBy.includes(id)) : told, tags.alert(timer));
     if (!knownBy) await finish(ctx, person, timer, timer.status === 'alerted' ? 'alerted' : 'cancelled');
   });
 }

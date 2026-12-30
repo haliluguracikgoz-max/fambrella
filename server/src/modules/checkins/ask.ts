@@ -97,8 +97,7 @@ async function askOne(
 }
 
 export type Cause =
-  | { cause: 'inactivity'; quietSince: Date }
-  | { cause: 'trip_late'; tripId: string; followerIds: string[] };
+  { cause: 'inactivity'; quietSince: Date } | { cause: 'trip_late'; tripId: string; followerIds: string[] };
 
 /** The server asks by itself. */
 export async function askBySystem(ctx: Ctx, person: Member, why: Cause): Promise<void> {
@@ -108,13 +107,25 @@ export async function askBySystem(ctx: Ctx, person: Member, why: Cause): Promise
     const sos = await ctx.emergencies.running(person.userId);
     if (sos && sos.kind !== 'silent') return;
     const open = await lockOpen(ctx, person.id);
-    if (!open) return void (await send(ctx, person, await create(ctx, person, why)));
+    if (!open) {
+      const { id } = await send(ctx, person, await create(ctx, person, why));
+      return announce(ctx, person, id, why);
+    }
     // Somebody is asking already. Now it also ends when they arrive, and the followers hear of it.
     if (why.cause === 'inactivity') return;
     await tx.update(checkins).set(why).where(eq(checkins.id, open.id));
-    changed(ctx, open, why.followerIds);
+    changed(ctx, { ...open, ...why });
+    await announce(ctx, person, open.id, why);
   });
 }
+
+const announce = (ctx: Ctx, { id: memberId, familyId }: Member, checkinId: string, why: Cause) =>
+  ctx.bus.emit('checkin.asked', {
+    checkinId,
+    familyId,
+    memberId,
+    tripId: why.cause === 'trip_late' ? why.tripId : null,
+  });
 
 async function create(ctx: Ctx, person: Member, why?: Cause): Promise<string> {
   const now = ctx.clock.now();
