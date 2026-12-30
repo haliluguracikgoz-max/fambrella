@@ -2,6 +2,6 @@
 <resources>
     <!-- Short answers shown on the watch -->
     <string name="fb_wear_sent">Gesendet</string>
-    <string name="fb_wear_waiting">Dein Telefon ist offline. Es wird später gesendet.</string>
-    <string name="fb_wear_signed_out">Melde dich zuerst auf dem Telefon an</string>
+    <string name="fb_wear_waiting">Wird gesendet, sobald dein Handy online ist.</string>
+    <string name="fb_wear_signed_out">Melde dich zuerst auf dem Handy an</string>
 </resources>

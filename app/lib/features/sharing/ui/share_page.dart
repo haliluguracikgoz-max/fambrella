@@ -189,7 +189,7 @@ class _SharePageState extends ConsumerState<SharePage> {
           FbChoiceRow(
             title: switch (choice) {
               ShareMode.precise => l10n.sharingPrecise,
-              ShareMode.approximate => l10n.sharingApproximate,
+              ShareMode.approximate => l10n.coreApproximate,
               ShareMode.off => l10n.sharingOff,
             },
             subtitle: _meaning(l10n, choice),

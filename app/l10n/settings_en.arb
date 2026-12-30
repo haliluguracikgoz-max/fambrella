@@ -30,7 +30,7 @@
   "settingsPhoneAddDetail": "So your family can call you",
   "settingsSignOut": "Sign out on this phone",
   "settingsSignOutTitle": "Sign out on this phone?",
-  "settingsSignOutBody": "SOS, sirens, location and reminders stop on this phone.",
+  "settingsSignOutBody": "SOS, siren, location and reminders stop on this phone.",
   "settingsSignOutUnsent": "{n, plural, one{{n} change that hasn’t been sent yet will be lost.} other{{n} changes that haven’t been sent yet will be lost.}}",
 
   "settingsNotifyTitle": "What do you want to hear about?",
