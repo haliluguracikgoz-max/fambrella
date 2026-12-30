@@ -61,6 +61,8 @@ const AROUND = 120;
 const AWAY = 200;
 /** Places are entered and left a little outside their circle. */
 const EDGE = 50;
+/** So near to the middle of a spot somebody is there, and how long it takes at most to walk in from its edge. */
+const DOOR = { near: 40, within: 4 * MINUTE };
 /** Whoever rests moves less than this between the two halves of a visit. */
 const REST = 80;
 /** What a line may lose when it is thinned out. */
@@ -88,7 +90,7 @@ const LOOK_BACK = { fixes: 150, clusters: 60 };
 export function readTrack(fixes: Fix[], { from, to, spots }: { from: Date; to: Date; spots: Spot[] }): Track {
   const track: Track = { line: [], stays: [], moves: [] };
   for (const stretch of stretches(believable(withoutVague(inOrder(fixes))))) {
-    for (const { stay, motion, path } of partsOf(settle(gather(stretch, spots), spots))) {
+    for (const { stay, motion, path } of partsOf(fromDoorToDoor(settle(gather(stretch, spots), spots)))) {
       const shown = cut(path, from, to);
       const [first, last] = [shown[0], shown.at(-1)];
       if (!first || !last) continue;
@@ -99,16 +101,11 @@ export function readTrack(fixes: Fix[], { from, to, spots }: { from: Date; to: D
         const distanceM = Math.round(lengthOf(shown));
         track.moves.push({ from: first.at, to: last.at, distanceM, motion });
       }
-      for (const fix of shown) {
-        // The line begins and ends where the stays around it do.
-        if (track.line.at(-1)?.at.getTime() === fix.at.getTime()) {
-          if (!stay) continue;
-          track.line.pop();
-        }
-        track.line.push(fix);
-      }
+      track.line.push(...shown);
     }
   }
+  // A move begins and ends where the stays around it do.
+  track.line = track.line.filter((fix, i) => fix.at.getTime() !== track.line[i - 1]?.at.getTime());
   return track;
 }
 
@@ -425,35 +422,56 @@ interface Part {
   path: Fix[];
 }
 
+/** The last steps to the middle of a spot and the first ones out of it belong to the way, not to the stay. */
+function fromDoorToDoor({ stays, ways }: Settled): Settled {
+  for (const [i, stay] of stays.entries()) {
+    const { centre, fixes } = stay;
+    const isThere = (fix: Fix) => metresBetween(centre, fix) <= Math.max(DOOR.near, fix.accuracy);
+    const [came, left] = [fixes.findIndex(isThere), fixes.findLastIndex(isThere)];
+    const [first, last] = [fixes[came], fixes[left]];
+    const [way, next] = [ways[i], ways[i + 1]];
+    if (!first || !last || !way || !next) continue;
+    const isReached = way.length > 0 || i > 0;
+    if (isReached && seconds(stay.first, first) <= DOOR.within) {
+      way.push(...fixes.slice(0, came));
+      stay.first = first;
+    }
+    const isLeft = next.length > 0 || i < stays.length - 1;
+    if (isLeft && seconds(last, stay.last) <= DOOR.within) {
+      next.unshift(...fixes.slice(left + 1));
+      stay.last = last;
+    }
+  }
+  return { stays, ways };
+}
+
 function partsOf({ stays, ways }: Settled): Part[] {
   return ways.flatMap((way, i) => {
     const [before, stay] = [stays[i - 1], stays[i]];
     const path = [
-      ...(before ? [leaving(before, way[0] ?? stay?.first)] : []),
+      ...(before ? [{ ...before.last, ...before.centre, at: leftAt(before, way[0] ?? stay?.first) }] : []),
       ...withoutSpikes(way),
-      ...(stay ? [stay.first] : []),
+      ...(stay ? [{ ...stay.first, ...stay.centre }] : []),
     ];
     const parts: Part[] = pieces(path)
       .filter((piece) => piece.length > 1)
       .map((piece) => ({ stay: null, motion: motionOf(piece), path: thin(piece) }));
     if (!stay) return parts;
-    const { at: end } = leaving(stay, ways[i + 1]?.[0] ?? stays[i + 1]?.first);
+    const end = leftAt(stay, ways[i + 1]?.[0] ?? stays[i + 1]?.first);
     const rest = [stay.first.at, end].map((at) => ({ ...stay.last, ...stay.centre, at }));
     return [...parts, { stay, motion: 'still', path: rest }];
   });
 }
 
 /**
- * When somebody left, and from where. Often that is the last position that still belongs to the stay, at its edge: time
- * and distance of the way both count from there. But a phone at rest looks up only every quarter of an hour. Then the
- * moment is worked out backwards from the first position on the way, if that one is near enough to know.
+ * A phone at rest looks up only every quarter of an hour. So the moment somebody left is worked out backwards from the
+ * first position on the way, if that one is near enough to know.
  */
-function leaving({ centre, last }: Cluster, next: Fix | undefined): Fix {
+function leftAt({ centre, last }: Cluster, next: Fix | undefined): Date {
   const way = next ? metresBetween(centre, next) : Infinity;
-  if (!next || way > 1500) return last;
+  if (!next || way > 1500) return last.at;
   const pace = Math.max((next.motion === 'vehicle' ? BY_VEHICLE : ON_FOOT).usual, next.speed ?? 0);
-  const at = new Date(next.at.getTime() - (way / pace) * 1000);
-  return at > last.at ? { ...last, ...centre, at } : last;
+  return new Date(Math.max(last.at.getTime(), next.at.getTime() - (way / pace) * 1000));
 }
 
 /** Without single positions that lie far off the way and come straight back. */
@@ -486,11 +504,20 @@ function pieces(path: Fix[]): Fix[][] {
   return result;
 }
 
-/** What the phone said for most of the way. When it said nothing, the pace tells. */
+/**
+ * What the phone said for most of the way. When it said nothing, the pace tells. Each leg counts from its beginning to
+ * its end, because positions on foot tremble and would add up to more than the ride.
+ */
 function motionOf(path: Fix[]): Motion {
-  const covered = new Map<Motion, number>();
+  const legs: { motion: Motion; from: Fix; to: Fix }[] = [];
   for (const { from, to } of steps(path)) {
     const motion = [to, from].map((fix) => fix.motion).find((one) => one !== 'still') ?? 'unknown';
+    const leg = legs.at(-1);
+    if (leg?.motion === motion) leg.to = to;
+    else legs.push({ motion, from, to });
+  }
+  const covered = new Map<Motion, number>();
+  for (const { motion, from, to } of legs) {
     covered.set(motion, (covered.get(motion) ?? 0) + metresBetween(from, to));
   }
   const said = [...covered].toSorted((a, b) => b[1] - a[1])[0]?.[0] ?? 'unknown';
