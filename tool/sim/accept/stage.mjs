@@ -68,6 +68,13 @@ export const prescribe = (writer, person, more = {}) => writer.make('/meds', {
   memberId: person.id, name: 'Tansiyon ilacı', dose: '1 tablet', times: ['09:00'], days: { kind: 'daily' }, ...more,
 });
 
+/** Zeynep's aunt, who has no app. */
+export const SELIN = { name: 'Selin', phone: '+905550000008', relation: 'Teyze' };
+
+/** Emergency contacts from outside the family. Every person who has them has an entry of their own. */
+export const knows = (person, ...contacts) =>
+  person.put(`/members/${person.id}/emergency-contacts`, { items: contacts.map((contact) => ({ id: randomUUID(), ...contact })) });
+
 export const ids = (...people) => people.map(({ id }) => id);
 
 /** The same things in any order. */

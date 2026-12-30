@@ -1,13 +1,11 @@
 import assert from 'node:assert/strict';
-import { randomUUID } from 'node:crypto';
 import { feature } from '../lib/accept.mjs';
-import { prescribe } from './stage.mjs';
+import { SELIN, knows, prescribe } from './stage.mjs';
 
 const CARD = {
   bloodType: 'A+', allergies: ['Penisilin'], conditions: ['Astım'], notes: 'İnhaler çantanın ön cebinde', birthDate: '2010-01-17',
   includeMeds: true, showOnLockScreen: true,
 };
-const SELIN = { id: randomUUID(), name: 'Selin', phone: '+905550000008', relation: 'Teyze' };
 
 /** Zeynep has filled in her card and shows it on the locked phone. */
 async function withCard({ household }) {
@@ -15,7 +13,7 @@ async function withCard({ household }) {
   const { zeynep } = people;
   await zeynep.app.consent('health');
   await prescribe(zeynep, zeynep, { name: 'Ventolin', dose: '1 puf' });
-  await zeynep.put(`/members/${zeynep.id}/emergency-contacts`, { items: [SELIN] });
+  await knows(zeynep, SELIN);
   await zeynep.put(`/members/${zeynep.id}/health-card`, CARD);
   return people;
 }
@@ -28,7 +26,7 @@ export default feature(16, 'Health card on the lock screen', ({ proves, onPhone 
     );
     assert.deepEqual(healthCard, {
       name: 'Zeynep', birthDate: CARD.birthDate, bloodType: 'A+', allergies: ['Penisilin'], conditions: ['Astım'], notes: CARD.notes,
-      medicines: [{ name: 'Ventolin', dose: '1 puf' }], contacts: [{ name: 'Selin', phone: SELIN.phone, relation: 'Teyze' }],
+      medicines: [{ name: 'Ventolin', dose: '1 puf' }], contacts: [SELIN],
     });
   });
 

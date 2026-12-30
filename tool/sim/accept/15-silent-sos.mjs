@@ -1,14 +1,11 @@
 import assert from 'node:assert/strict';
-import { randomUUID } from 'node:crypto';
 import { feature } from '../lib/accept.mjs';
 import { shift } from '../lib/geo.mjs';
-import { AT, ids, near, prescribe, same, soon, wordsOf, write } from './stage.mjs';
+import { AT, SELIN, ids, knows, near, prescribe, same, soon, wordsOf, write } from './stage.mjs';
 
 const FAMILY = { ayse: 'owner', mehmet: 'adult', zeynep: 'child', nermin: 'elder' };
-const SELIN = { id: randomUUID(), name: 'Selin', phone: '+905550000008', relation: 'Teyze' };
 
 const chooses = (person, to, contacts = 'all') => person.put(`/members/${person.id}/silent-sos`, { to: ids(...to), contacts });
-const contactsOf = (person, ...items) => person.put(`/members/${person.id}/emergency-contacts`, { items });
 const gets = ({ name, phone }) => phone.envelopes.next('sos.start', { what: `${name}: the silent SOS` });
 
 export default feature(15, 'Silent SOS', ({ proves, onPhone, explains }) => {
@@ -67,7 +64,7 @@ export default feature(15, 'Silent SOS', ({ proves, onPhone, explains }) => {
 
   proves('So everyone can choose who gets their silent SOS: **the whole family** or chosen people; emergency contacts from outside the family are included unless taken off.', async ({ household }) => {
     const { ayse, mehmet, zeynep, nermin } = await household(FAMILY);
-    await contactsOf(zeynep, SELIN);
+    await knows(zeynep, SELIN);
     const { to, contacts } = await zeynep.get(`/members/${zeynep.id}/silent-sos`);
     assert.deepEqual([to, contacts], ['family', 'all']);
     const numbers = () => zeynep.phone.config.sos.silentSmsRecipients.map(({ phone }) => phone);
