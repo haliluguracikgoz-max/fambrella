@@ -86,16 +86,14 @@
   },
   "simpleHelp": "Get help",
   "@simpleHelp": {
-    "description": "The red button, has to be held for two seconds. Starts an SOS."
+    "description": "The red button, has to be held for two seconds. Starts an SOS. Also the red answer below “Do you need help?”."
   },
-  "simpleHelpRunning": "Asking for help",
+  "simpleHelpRunning": "Getting help",
   "@simpleHelpRunning": {
     "description": "On the red button while the person's own SOS is running."
   },
-  "simpleHelpAsk": "Call for help?",
+  "simpleHelpAsk": "Do you need help?",
   "simpleHelpAskLine": "Your family is told at once and sees where you are.",
-  "simpleHelpYes": "Get help",
-  "simpleHelpNo": "No, I’m fine",
   "simpleLeaveAsk": "Leave the big buttons?",
   "simpleLeaveLine": "The app goes back to its usual look.",
   "simpleLeaveNo": "No, keep them",

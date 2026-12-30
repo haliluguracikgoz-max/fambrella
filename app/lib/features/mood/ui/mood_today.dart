@@ -8,48 +8,70 @@ import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 
 /// Below the list of "Bugün": the question, and once it is answered only the answer.
-/// Both lead to the week of everybody.
+/// Below both the way to the week, as soon as somebody in the family is in it.
 class MoodToday extends ConsumerWidget {
   const MoodToday({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final mine = ref.watch(myMoodProvider);
-    void openWeek() => unawaited(context.push(Links.mood));
+    final hasWeek = ref.watch(
+      weekMoodsProvider.select(
+        (week) => week.valueOrNull?.value.isNotEmpty ?? false,
+      ),
+    );
     return AnimatedSize(
       duration: context.reduceMotion ? Duration.zero : FbMotion.fast,
       curve: FbMotion.ease,
       alignment: Alignment.topCenter,
-      child: mine == null
-          ? _Question(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (mine == null)
+            _Question(
               onAnswer: (level) => unawaited(answerMood(context, level)),
-              onTap: openWeek,
             )
-          : _Answered(mine, onTap: openWeek),
+          else
+            _Answered(mine),
+          if (hasWeek)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Padding(
+                // The words begin at the margin, the button around them earlier.
+                padding: const EdgeInsets.symmetric(
+                  horizontal: FbSpace.margin - 14,
+                  vertical: FbSpace.x1,
+                ),
+                child: FbButton.quiet(
+                  context.l10n.moodWeekTitle,
+                  dense: true,
+                  onPressed: () => unawaited(context.push(Links.mood)),
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
 
 class _Question extends StatelessWidget {
-  const _Question({required this.onAnswer, required this.onTap});
+  const _Question({required this.onAnswer});
 
   final ValueChanged<int> onAnswer;
-  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      const SizedBox(height: FbSpace.group - FbSpace.item),
-      FbTap(
-        onTap: onTap,
-        child: const Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: FbSpace.margin,
-            vertical: FbSpace.item,
-          ),
-          child: _Title(),
+      const Padding(
+        padding: EdgeInsetsDirectional.fromSTEB(
+          FbSpace.margin,
+          FbSpace.group,
+          FbSpace.margin,
+          FbSpace.item,
         ),
+        child: _Title(),
       ),
       Padding(
         padding: EdgeInsets.symmetric(
@@ -62,10 +84,9 @@ class _Question extends StatelessWidget {
 }
 
 class _Answered extends StatelessWidget {
-  const _Answered(this.mood, {required this.onTap});
+  const _Answered(this.mood);
 
   final Mood mood;
-  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -75,34 +96,31 @@ class _Answered extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(height: FbSpace.group),
-        FbTap(
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsetsDirectional.only(
-              start: FbSpace.margin,
-              end: FbSpace.margin - 14,
-            ),
-            // In large text the answer moves below the question.
-            child: OverflowBar(
-              alignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const _Title(),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Semantics(
-                      label: l10n.moodLevel(level: '${mood.level}'),
-                      child: MoodFace(mood.level, size: 40),
-                    ),
-                    FbButton.quiet(
-                      l10n.moodChange,
-                      dense: true,
-                      onPressed: () => unawaited(changeMood(context)),
-                    ),
-                  ],
-                ),
-              ],
-            ),
+        Padding(
+          padding: const EdgeInsetsDirectional.only(
+            start: FbSpace.margin,
+            end: FbSpace.margin - 14,
+          ),
+          // In large text the answer moves below the question.
+          child: OverflowBar(
+            alignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const _Title(),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Semantics(
+                    label: l10n.moodLevel(level: '${mood.level}'),
+                    child: MoodFace(mood.level, size: 40),
+                  ),
+                  FbButton.quiet(
+                    l10n.moodChange,
+                    dense: true,
+                    onPressed: () => unawaited(changeMood(context)),
+                  ),
+                ],
+              ),
+            ],
           ),
         ),
         if (note != null)

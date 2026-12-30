@@ -18,12 +18,12 @@ Future<bool> askForHelp(BuildContext context) async =>
               line: l10n.simpleHelpAskLine,
               actions: [
                 FbButton.emergency(
-                  l10n.simpleHelpYes,
+                  l10n.simpleHelp,
                   tall: true,
                   onPressed: () => answer(yes: true),
                 ),
                 FbButton.outline(
-                  l10n.simpleHelpNo,
+                  l10n.coreCancel,
                   tall: true,
                   onPressed: () => answer(yes: false),
                 ),

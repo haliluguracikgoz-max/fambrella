@@ -155,7 +155,7 @@ class TodaySource {
   /// Entries of the day, in any order.
   final TodayItems Function(BuildContext context, WidgetRef ref)? items;
 
-  /// Something below the list, for example "Bugün nasılsın?". It keeps the distance of
+  /// Something below the list, for example "Keyfin nasıl?". It keeps the distance of
   /// [FbSpace.group] itself, because what one touches may reach into it.
   final Widget? Function(BuildContext context, WidgetRef ref)? footer;
 

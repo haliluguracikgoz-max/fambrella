@@ -248,15 +248,15 @@ void main() {
       await open(tester, app);
       await tester.tap(find.text('Yardım iste'));
       await tester.settle();
-      expect(find.text('Yardım çağrılsın mı?'), findsOneWidget);
-      await tester.tap(find.text('Hayır, iyiyim'));
+      expect(find.text('Yardım istiyor musun?'), findsOneWidget);
+      await tester.tap(find.text('Vazgeç'));
       await tester.settle();
       expect(app.phone.alert.calls, isEmpty);
       expect(app.path, Links.simple);
 
       await tester.tap(find.text('Yardım iste'));
       await tester.settle();
-      await tester.tap(find.text('Yardım çağır'));
+      await tester.tap(find.text('Yardım iste'));
       await tester.settle();
       expect(app.phone.alert.calls, contains('startSos sos'));
     });
@@ -410,7 +410,7 @@ void main() {
       // It cannot hold, so it is asked.
       tester.semantics.tap(find.semantics.byLabel('Yardım iste'));
       await tester.settle();
-      expect(find.text('Yardım çağrılsın mı?'), findsOneWidget);
+      expect(find.text('Yardım istiyor musun?'), findsOneWidget);
     });
 
     for (final size in const [Size(360, 640), Size(360, 800)]) {

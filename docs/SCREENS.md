@@ -331,7 +331,7 @@ Maps here have no canopy: the fade under the clock and the floating buttons are 
 
 ### `daily/today`, `daily/today-busy`, `daily/today-answered`: what needs me now, and what comes next
 
-- The date is the title. One list in the order of the day: doses, appointments, then after 12 more pixels the tasks without a time, their circle on the first line where the others have their time. After 32: "Bugün nasılsın?" with five faces of 48 from margin to margin.
+- The date is the title. One list in the order of the day: doses, appointments, then after 12 more pixels the tasks without a time, their circle on the first line where the others have their time. After 32: "Keyfin nasıl?" with five faces of 48 from margin to margin. Below them, and below the answer, the text button "Bu hafta nasıldık?", as soon as somebody in the family has chosen a face in these seven days.
 - **Exactly one entry is lit**: the time in a yellow pill (radius 12, 4 above and below, 7 at the sides, `label`), its title grows to `heading`, and it opens its action. Lit is what needs an answer now: a question, a running trip or timer (above the list, without a time), a dose that is due, otherwise the next entry within the hour. After "Aldım" the entry turns quiet, the light moves on.
 - **Only the lit entry has a filled button.** A missed dose further down keeps "Aldım" as an outline (it is filled when nothing is lit), without "10 dk ertele", which comes too late. Small filled buttons are at least 104 wide.
 - **Without a time** a sign of 20 in `inkSoft` stands where the times stand; lit it gets the same pill (34 x 32, from 13). A question carries the face of whoever asks at its end. A birthday begins with the face (28), the cake stands quietly at the end.

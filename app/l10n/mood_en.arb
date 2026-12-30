@@ -1,6 +1,9 @@
 {
   "@@locale": "en",
-  "moodQuestion": "How are you today?",
+  "moodQuestion": "How’s your mood?",
+  "@moodQuestion": {
+    "description": "The mood of today. Not the question “How are you?” that the family asks: that one waits for an answer and is about safety."
+  },
   "moodLevel": "{level, select, 1{Very bad} 2{Not great} 3{Okay} 4{Good} other{Very good}}",
   "moodIntro": "One face a day, a sentence if you like. Your family sees it, and on a bad day your close contacts are told.",
   "moodVisible": "Your family sees it. On a bad day your close contacts are told.",

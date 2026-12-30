@@ -49,7 +49,12 @@ void main() {
           messageJson('f1', from: 'can', at: at(9, 30), read: everybody),
         ],
         ayse: [
-          fromAyse('a1', 'Anneciğim, akşama geliyoruz', at: at(8, 10), isRead: false),
+          fromAyse(
+            'a1',
+            'Anneciğim, akşama geliyoruz',
+            at: at(8, 10),
+            isRead: false,
+          ),
           fromAyse('a2', 'Bir şey lazım mı?', at: at(8, 11), isRead: false),
         ],
       );
@@ -286,7 +291,10 @@ void main() {
       app,
     ) async {
       NerminsChat(app);
-      app.server.fail('GET ${conversation(_ayse)}/messages');
+      app.server.on(
+        'GET ${conversation(_ayse)}/messages',
+        (_) => throw const FakeError(500, 'internal'),
+      );
       await _open(tester, app, bigChat(_ayse));
       expect(find.byType(FbErrorState), findsOne);
       expect(find.text('Konuş'), findsOne, reason: 'It waits on the phone');
@@ -335,7 +343,10 @@ void main() {
     ) async {
       final chat = NerminsChat(
         app,
-        ayse: [..._yesterday(2), toAyse('old', 'İyiyim', at: at(8, 0))],
+        ayse: [
+          ..._yesterday(2),
+          toAyse('old', 'İyiyim', at: at(8, 0)),
+        ],
       );
       await _open(tester, app, bigChat(_ayse));
       await _tap(tester, 'Yanıt seç');
@@ -343,7 +354,10 @@ void main() {
       final id = chat.sentTo(_ayse).single['id'];
       app.server.answer('DELETE $familyPath/messages/$id', null);
       await _tap(tester, 'Yanlış bastım');
-      expect(app.server.called('DELETE $familyPath/messages/$id'), hasLength(1));
+      expect(
+        app.server.called('DELETE $familyPath/messages/$id'),
+        hasLength(1),
+      );
       expect(app.server.called('DELETE $familyPath/messages/old'), isEmpty);
       expect(find.text('Yoldayım'), findsNothing);
       expect(find.text(app.l10n.chatDeletedByMe), findsOne);
@@ -562,7 +576,13 @@ void main() {
       NerminsChat(
         app,
         ayse: [
-          messageJson('v1', to: _ayse, from: 'ayse', at: at(9, 0), voiceSeconds: 12),
+          messageJson(
+            'v1',
+            to: _ayse,
+            from: 'ayse',
+            at: at(9, 0),
+            voiceSeconds: 12,
+          ),
         ],
       );
       await _open(tester, app, bigChat(_ayse));
@@ -579,7 +599,13 @@ void main() {
       NerminsChat(
         app,
         ayse: [
-          messageJson('v1', to: _ayse, from: 'ayse', at: at(9, 0), voiceSeconds: 12),
+          messageJson(
+            'v1',
+            to: _ayse,
+            from: 'ayse',
+            at: at(9, 0),
+            voiceSeconds: 12,
+          ),
         ],
       );
       await _open(tester, app, bigChat(_ayse));

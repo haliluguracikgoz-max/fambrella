@@ -2,12 +2,12 @@ import 'dart:async';
 import 'dart:ui' show Size;
 
 import 'package:fambrella/features/simple/ui/big_leave.dart';
+import 'package:fambrella/features/simple/ui/big_tile.dart';
 import 'package:flutter/material.dart'
-    show MaterialPageRoute, Navigator, NavigatorState;
+    show MaterialPageRoute, Navigator, NavigatorState, TextField;
 
-import '../../support/app.dart';
 import '../meds/meds_samples.dart';
-import 'simple_samples.dart';
+import 'big_chat_samples.dart';
 
 void main() {
   void shot(
@@ -237,6 +237,241 @@ void main() {
     ),
   );
   shot('no medicines', path: meds, prepare: (app) => teachMeds(app, []));
+
+  final ayse = withNermin('ayse');
+
+  /// What Ayşe and Nermin have said to each other this morning.
+  List<Json> morning(TestApp app, {bool isRead = false}) {
+    String words(String tr, String en, String ar) =>
+        switch (app.look.language) {
+          FbLanguage.tr => tr,
+          FbLanguage.ar => ar,
+          _ => en,
+        };
+    return [
+      fromAyse(
+        'a0',
+        words(
+          'Uyandın mı anneciğim?',
+          'Are you up, mum?',
+          'هل استيقظتِ يا أمي؟',
+        ),
+        at: at(8, 5),
+      ),
+      toAyse(
+        'a1',
+        words('Uyandım, çay koydum', 'Yes, the tea is on', 'نعم، وضعت الشاي'),
+        at: at(8, 12),
+      ),
+      fromAyse(
+        'a2',
+        words(
+          'Akşama geliyoruz. Bir şey lazım mı?',
+          'We’re coming tonight. Do you need anything?',
+          'سنأتي مساءً. هل تحتاجين شيئًا؟',
+        ),
+        at: at(9, 20),
+        isRead: isRead,
+      ),
+      messageJson(
+        'a3',
+        to: ayse,
+        from: 'ayse',
+        at: at(9, 21),
+        voiceSeconds: 12,
+        read: isRead ? ['nermin'] : [],
+      ),
+    ];
+  }
+
+  shot(
+    'home with messages',
+    looks: const [Look.tr, Look.trDark, Look.de, Look.ar, Look.trHuge],
+    prepare: (app) => NerminsChat(app, ayse: morning(app)),
+  );
+  shot(
+    'home with messages and a dose',
+    prepare: (app) {
+      NerminsChat(app, ayse: morning(app));
+      MedsServer(app, [dueNow('drops', 'Göz damlası', '2 damla')]);
+    },
+  );
+  shot(
+    'messages new',
+    path: bigChat(ayse),
+    looks: const [
+      Look.tr,
+      Look.trDark,
+      Look.en,
+      Look.de,
+      Look.ar,
+      Look.trLarge,
+      Look.trHuge,
+      Look.arHuge,
+    ],
+    prepare: (app) => NerminsChat(app, ayse: morning(app)),
+  );
+  shot(
+    'messages read',
+    path: bigChat(ayse),
+    looks: [
+      Look.tr,
+      Look.trDark,
+      Look.tr.copyWith(size: const Size(360, 640)),
+    ],
+    prepare: (app) => NerminsChat(
+      app,
+      ayse: [
+        ...morning(app, isRead: true),
+        toAyse('a4', 'Ekmek alır mısınız?', at: at(9, 30)),
+      ],
+    ),
+  );
+  shot(
+    'messages of the family and news elsewhere',
+    path: bigChat(familyId),
+    looks: const [Look.tr, Look.trDark, Look.ar, Look.trHuge],
+    prepare: (app) => NerminsChat(
+      app,
+      ayse: morning(app),
+      family: [
+        for (final message in ChatSamples(app.look.language).family)
+          {
+            ...message,
+            'readBy': ['nermin'],
+          },
+      ],
+    ),
+  );
+  shot(
+    'messages none',
+    path: bigChat(familyId),
+    looks: const [Look.tr, Look.trHuge],
+    prepare: NerminsChat.new,
+  );
+  shot(
+    'messages closed',
+    path: bigChat(ayse),
+    prepare: (app) => NerminsChat(
+      app,
+      ayse: morning(app, isRead: true),
+      change: {
+        ayse: {'writable': false},
+      },
+    ),
+  );
+  Future<void> tap(WidgetTester tester, String words) async {
+    await tester.tap(find.text(words).last);
+    await tester.settle();
+  }
+
+  shot(
+    'messages people',
+    path: bigChat(ayse),
+    looks: const [Look.tr, Look.trDark, Look.ar, Look.trHuge],
+    prepare: (app) => NerminsChat(
+      app,
+      ayse: morning(app, isRead: true),
+      family: [messageJson('f1', from: 'can', at: at(9, 0), body: 'Günaydın')],
+    ),
+    act: (tester, app) => tap(tester, app.l10n.simpleChatPeople),
+  );
+  shot(
+    'messages replies',
+    path: bigChat(ayse),
+    looks: const [Look.tr, Look.trDark, Look.en, Look.ar, Look.trHuge],
+    prepare: (app) => NerminsChat(app, ayse: morning(app)),
+    act: (tester, app) => tap(tester, app.l10n.simpleChatReply),
+  );
+  shot(
+    'messages writing',
+    path: bigChat(ayse),
+    looks: const [Look.tr, Look.trHuge],
+    prepare: (app) => NerminsChat(app, ayse: morning(app)),
+    act: (tester, app) async {
+      await tap(tester, app.l10n.simpleChatReply);
+      await tester.ensureVisible(find.text(app.l10n.simpleChatOwn));
+      await tester.pump();
+      await tap(tester, app.l10n.simpleChatOwn);
+      await tester.enterText(
+        find.byType(TextField),
+        'Börek yaptım, bekliyorum',
+      );
+      await tester.settle();
+    },
+  );
+  shot(
+    'messages sent',
+    path: bigChat(ayse),
+    looks: const [Look.tr, Look.trDark, Look.en, Look.ar, Look.trHuge],
+    prepare: (app) => NerminsChat(app, ayse: morning(app)),
+    act: (tester, app) async {
+      await tap(tester, app.l10n.simpleChatReply);
+      await tester.tap(find.byType(BigTile).first);
+      await tester.settle();
+    },
+  );
+  shot(
+    'messages waiting for the internet',
+    path: bigChat(ayse),
+    looks: const [Look.tr, Look.trHuge],
+    prepare: (app) => NerminsChat(app, ayse: morning(app)),
+    act: (tester, app) async {
+      app.setOnline(false);
+      await tester.settle();
+      await tap(tester, app.l10n.simpleChatReply);
+      await tester.tap(find.byType(BigTile).first);
+      await tester.settle();
+    },
+  );
+  shot(
+    'messages refused',
+    path: bigChat(ayse),
+    prepare: (app) {
+      NerminsChat(app, ayse: morning(app));
+      app.server.on(
+        'POST ${conversation(ayse)}/messages',
+        (_) => throw FakeError(
+          409,
+          'conflict',
+          message: ChatSamples(app.look.language).closed,
+        ),
+      );
+    },
+    act: (tester, app) async {
+      await tap(tester, app.l10n.simpleChatReply);
+      await tester.tap(find.byType(BigTile).first);
+      await tester.settle();
+    },
+  );
+  shot(
+    'messages listening',
+    path: bigChat(ayse),
+    looks: const [Look.tr, Look.trDark, Look.en, Look.ar, Look.trHuge],
+    prepare: (app) {
+      usePhoneFolder();
+      NerminsChat(app, ayse: morning(app));
+    },
+    act: (tester, app) async {
+      final microphone = FakeMicrophone();
+      await tester.tap(find.text(app.l10n.simpleChatTalk));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      microphone.hear(wave.take(12));
+      await tester.pump(const Duration(seconds: 7));
+      await tester.pump(const Duration(milliseconds: 400));
+    },
+  );
+  shot(
+    'messages microphone forbidden',
+    path: bigChat(ayse),
+    looks: const [Look.tr, Look.trHuge],
+    prepare: (app) => NerminsChat(app, ayse: morning(app)),
+    act: (tester, app) async {
+      FakeMicrophone(isAllowedAlready: false, saysYes: false);
+      await tap(tester, app.l10n.simpleChatTalk);
+    },
+  );
 
   shot(
     'introduction',

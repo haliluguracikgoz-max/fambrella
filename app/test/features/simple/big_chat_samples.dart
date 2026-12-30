@@ -117,15 +117,19 @@ class NerminsChat {
 }
 
 /// Something that Ayşe has written to Nermin.
-Json fromAyse(String id, String body, {required String at, bool isRead = true}) =>
-    messageJson(
-      id,
-      to: withNermin('ayse'),
-      from: 'ayse',
-      at: at,
-      body: body,
-      read: isRead ? ['nermin'] : [],
-    );
+Json fromAyse(
+  String id,
+  String body, {
+  required String at,
+  bool isRead = true,
+}) => messageJson(
+  id,
+  to: withNermin('ayse'),
+  from: 'ayse',
+  at: at,
+  body: body,
+  read: isRead ? ['nermin'] : [],
+);
 
 /// And the other way round.
 Json toAyse(String id, String body, {required String at}) => messageJson(
