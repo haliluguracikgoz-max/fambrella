@@ -38,15 +38,15 @@ class PhoneWatchTest {
     fun `a person takes the phone and unlocks it`() {
         unlocks.onScreenOff()
         unlocks.onScreenOn(0, isLocked = true)
-        assertTrue(unlocks.isPerson(1_000))
-        assertFalse(unlocks.isPerson(1_100), "Android tells it twice")
+        assertTrue(unlocks.isPerson(1_000, isSecure = false))
+        assertFalse(unlocks.isPerson(1_100, isSecure = false), "Android tells it twice")
     }
 
     @Test
     fun `without a lock screen the screen alone proves nothing`() {
         unlocks.onScreenOff()
         unlocks.onScreenOn(0, isLocked = false)
-        assertFalse(unlocks.isPerson(1_000))
+        assertFalse(unlocks.isPerson(1_000, isSecure = false))
     }
 
     @Test
@@ -54,10 +54,10 @@ class PhoneWatchTest {
         unlocks.onScreenOff()
         unlocks.onAlert(1_000)
         unlocks.onScreenOn(1_100, isLocked = true)
-        assertFalse(unlocks.isPerson(1_500))
+        assertFalse(unlocks.isPerson(1_500, isSecure = false))
         unlocks.onScreenOff()
         unlocks.onScreenOn(119_000, isLocked = true)
-        assertTrue(unlocks.isPerson(120_000), "later it is one again")
+        assertTrue(unlocks.isPerson(120_000, isSecure = false), "later it is one again")
     }
 
     @Test
@@ -65,7 +65,17 @@ class PhoneWatchTest {
         unlocks.onScreenOff()
         unlocks.onScreenOn(1_000, isLocked = true)
         unlocks.onAlert(1_800)
-        assertFalse(unlocks.isPerson(2_500))
+        assertFalse(unlocks.isPerson(2_500, isSecure = false))
+    }
+
+    @Test
+    fun `whoever opens the phone with a finger before the screen is on is a person`() {
+        unlocks.onScreenOff()
+        assertTrue(unlocks.isPerson(1_000, isSecure = true))
+        unlocks.onScreenOn(1_100, isLocked = false)
+        unlocks.onScreenOff()
+        unlocks.onAlert(200_000)
+        assertFalse(unlocks.isPerson(203_000, isSecure = true), "our alert may open a phone that trusts its surroundings")
     }
 
     @Test
@@ -73,6 +83,6 @@ class PhoneWatchTest {
         unlocks.onScreenOff()
         unlocks.onScreenOn(0, isLocked = true)
         unlocks.onAlert(30_000)
-        assertTrue(unlocks.isPerson(31_000))
+        assertTrue(unlocks.isPerson(31_000, isSecure = false))
     }
 }

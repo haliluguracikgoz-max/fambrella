@@ -38,7 +38,7 @@ internal class UnlockWatch {
         isOn = false
     }
 
-    /** The screen came on. [isLocked] when the lock screen shows, or when it takes a code or a finger to get past it. */
+    /** The screen came on. [isLocked] when the lock screen shows. */
     fun onScreenOn(now: Long, isLocked: Boolean) {
         isOn = true
         onAt = now
@@ -50,10 +50,13 @@ internal class UnlockWatch {
         if (!isOn || now - onAt < LATE_MS) alertAt = now
     }
 
-    /** Android says that the lock screen is gone. Returns whether a person did it. */
-    fun isPerson(now: Long): Boolean {
+    /**
+     * Android says that the lock screen is gone. Returns whether a person did it. When it takes a code or a finger
+     * ([isSecure]) there was always one. That matters because a finger may open the phone before the screen is on.
+     */
+    fun isPerson(now: Long, isSecure: Boolean): Boolean {
         val isOurs = now - alertAt < OURS_MS
-        return (wasLocked && !isOurs).also { wasLocked = false }
+        return ((wasLocked || isSecure) && !isOurs).also { wasLocked = false }
     }
 
     private companion object {

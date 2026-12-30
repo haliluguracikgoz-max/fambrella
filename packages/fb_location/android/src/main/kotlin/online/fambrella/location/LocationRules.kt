@@ -1,5 +1,8 @@
 package online.fambrella.location
 
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+
 /** Why there are no positions although somebody waits for them. [id] is what Dart calls it. */
 internal enum class Obstacle(val id: String) {
     Permission("permission"),
@@ -56,6 +59,38 @@ internal data class Situation(
         viewers == 0 -> Line.Recorded
         mayExactly -> Line.Shared(viewers)
         else -> Line.SharedRoughly(viewers)
+    }
+}
+
+/** What the app shows about it. The names are those in Dart. */
+internal data class Outlook(
+    val mode: String = OFF,
+    /** Why it is paused. */
+    val reason: String? = null,
+    /** The person allows only the approximate position. */
+    val isApproximate: Boolean = false,
+) {
+    /** For the bridge to Dart. */
+    fun toJson(): String = buildJsonObject {
+        put("mode", mode)
+        put("reason", reason)
+        put("approximate", isApproximate)
+    }.toString()
+
+    companion object {
+        const val OFF = "off"
+        const val PAUSED = "paused"
+
+        /** What follows from the [situation]. */
+        fun of(situation: Situation, isMoving: Boolean, isServiceRunning: Boolean): Outlook {
+            val obstacle = situation.obstacle?.id ?: "service".takeIf { !isServiceRunning }
+            return when {
+                !situation.isNeeded || !situation.isShared -> Outlook()
+                obstacle != null -> Outlook(PAUSED, obstacle)
+                situation.hasSos || situation.isLive -> Outlook("live", isApproximate = !situation.mayExactly)
+                else -> Outlook(if (isMoving) "moving" else "still", isApproximate = !situation.mayExactly)
+            }
+        }
     }
 }
 

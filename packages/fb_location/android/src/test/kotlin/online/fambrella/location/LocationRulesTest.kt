@@ -71,4 +71,18 @@ class LocationRulesTest {
         assertEquals(Line.SharedRoughly(3), shared.copy(mayExactly = false).line)
         assertEquals(Line.Live, shared.copy(isTracked = false, viewers = 0, hasSos = true).line)
     }
+
+    @Test
+    fun `the app shows how it goes, and why it does not`() {
+        fun Situation.shown(isMoving: Boolean = false, isServiceRunning: Boolean = true) =
+            Outlook.of(this, isMoving, isServiceRunning)
+        assertEquals(Outlook("still"), shared.shown())
+        assertEquals(Outlook("moving"), shared.shown(isMoving = true))
+        assertEquals(Outlook("live"), shared.copy(isLive = true).shown(isMoving = true))
+        assertEquals(Outlook("still", isApproximate = true), shared.copy(mayExactly = false).shown())
+        assertEquals(Outlook("paused", "locationOff"), shared.copy(isLocationOn = false).shown())
+        assertEquals(Outlook("paused", "service"), shared.shown(isServiceRunning = false))
+        assertEquals(Outlook("off"), shared.copy(isTracked = false, detectsCrashes = true).shown())
+        assertEquals("""{"mode":"paused","reason":"service","approximate":false}""", Outlook("paused", "service").toJson())
+    }
 }

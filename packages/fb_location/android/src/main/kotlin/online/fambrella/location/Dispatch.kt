@@ -14,6 +14,9 @@ internal class Dispatch {
     private var failedAt = 0L
     private var talkedAt = 0L
 
+    /** False while the last try has found nobody. */
+    val isAnswered: Boolean get() = failures == 0
+
     /** A position waits. With [urgent] somebody waits for it. */
     fun onKept(now: Long, urgent: Boolean) {
         if (waitsSince == null) waitsSince = now
