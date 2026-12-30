@@ -74,6 +74,7 @@ void main() {
         findsOneWidget,
       );
       await tester.tap(find.bySemanticsLabel(RegExp('^Nermin')));
+      await tester.settle();
       await tester.tap(find.bySemanticsLabel(RegExp('^Mehmet')));
       await tester.settle();
       expect(
