@@ -248,11 +248,13 @@ class _EventPageState extends ConsumerState<_EventPage> {
     // The page may only close once it has been built with that.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      if (day != null && context.canPop()) {
-        context.pop(day);
-      } else {
-        fbGoBack(context);
-      }
+      whenInFront(context, () {
+        if (day != null && context.canPop()) {
+          context.pop(day);
+        } else {
+          fbGoBack(context);
+        }
+      });
     });
   }
 

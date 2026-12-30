@@ -6,6 +6,7 @@ import 'package:fambrella/core/ui/fb_fading_end.dart';
 import 'package:fambrella/core/ui/fb_head.dart';
 import 'package:fambrella/core/ui/fb_icon_button.dart';
 import 'package:fambrella/core/ui/fb_icons.dart';
+import 'package:fambrella/core/ui/fb_in_front.dart';
 import 'package:fambrella/core/ui/fb_tap.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
@@ -428,17 +429,17 @@ class _TitleWithEnd extends StatelessWidget {
   }
 }
 
-/// Back, or to the start page when this page was opened by a link. Nothing happens when
-/// something has opened above it while it waited for the server: that may be the own SOS.
-void fbGoBack(BuildContext context) {
-  if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
+/// Back, or to the start page when this page was opened by a link. When something has
+/// opened above it while it waited for the server, for example the own SOS, the page
+/// leaves as soon as that is closed.
+void fbGoBack(BuildContext context) => whenInFront(context, () {
   final navigator = Navigator.of(context);
   if (navigator.canPop()) {
     navigator.maybePop();
   } else {
     GoRouter.maybeOf(context)?.go('/home');
   }
-}
+});
 
 /// Clock, battery and navigation bar of the phone on top of our colours.
 SystemUiOverlayStyle fbSystemBars(BuildContext context, {bool? darkBehind}) {

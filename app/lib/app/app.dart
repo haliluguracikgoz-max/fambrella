@@ -69,6 +69,10 @@ class _FrameState extends ConsumerState<_Frame> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(pathProvider, (before, now) {
+      if (!isEmergencyPage(now) || isEmergencyPage(before ?? '')) return;
+      ScaffoldMessenger.of(context).clearSnackBars();
+    });
     final isIn = ref.watch(sessionProvider) is SignedIn;
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: fbSystemBars(context),
@@ -76,17 +80,21 @@ class _FrameState extends ConsumerState<_Frame> {
         maxScaleFactor: 2,
         child: FbPhotos(
           resolve: _photo,
-          child: Listener(
-            behavior: HitTestBehavior.translucent,
-            onPointerDown: (_) => ref.read(lastTouchProvider).now(),
-            child: Stack(
-              children: [
-                StripFrame(child: widget.child),
-                if (isIn)
-                  for (final module in ref.watch(featureModulesProvider))
-                    if (module.overlay?.call(context, ref) case final overlay?)
-                      Positioned.fill(child: overlay),
-              ],
+          child: FbToasts(
+            isEmergency: () => isEmergencyPage(ref.read(pathProvider)),
+            child: Listener(
+              behavior: HitTestBehavior.translucent,
+              onPointerDown: (_) => ref.read(lastTouchProvider).now(),
+              child: Stack(
+                children: [
+                  StripFrame(child: widget.child),
+                  if (isIn)
+                    for (final module in ref.watch(featureModulesProvider))
+                      if (module.overlay?.call(context, ref)
+                          case final overlay?)
+                        Positioned.fill(child: overlay),
+                ],
+              ),
             ),
           ),
         ),

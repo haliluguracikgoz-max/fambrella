@@ -245,7 +245,7 @@ class _InvitePageState extends ConsumerState<InvitePage> with FbSending {
               : removeMember(context, ref, member);
           if (!await ending || !mounted) return;
           ref.read(stageProvider) == AppStage.setup
-              ? context.go(Links.start)
+              ? whenInFront(context, () => context.go(Links.start))
               : fbGoBack(context);
         },
       ),

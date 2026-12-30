@@ -3,9 +3,21 @@
 /// be the page of the own SOS, and somebody in need would lose it.
 ///
 /// A sheet closes itself with `closeFbSheet(context)`, a page with `fbGoBack(context)`,
-/// everything else goes through `whenInFront(context, …)` or asks `context.isInFront`. An
-/// exception says why, as with the rules in `house.dart`.
+/// everything else goes through `whenInFront(context, …)` or asks `context.isInFront`.
+/// What nobody has tapped on goes through `openByItself`. An exception says why, as with
+/// the rules in `house.dart`: `// check:ignore why` on the line or on the one above.
 library;
+
+import 'dart:io';
+
+/// What is looked at: everything but `core/ui`, where the ways out are.
+Map<String, String> sourcesOfApp() => {
+  for (final file in Directory('lib').listSync(recursive: true))
+    if (file is File && file.path.endsWith('.dart'))
+      if (file.path.replaceAll(r'\', '/') case final path
+          when !path.startsWith('lib/core/ui/'))
+        path: file.readAsStringSync(),
+};
 
 /// `path:line: what`, for the [sources] of the app by their path. Whoever calls a function
 /// that moves something moves too, so all of them are looked at together.
@@ -47,7 +59,7 @@ List<String> movesAfterWaiting(Map<String, String> sources) {
             moving[file.path]!,
             asking[file.path]!,
           ))
-            ?file.reader.lineOf(at),
+            file.reader.lineOf(at),
       }.toList()..sort())
         '${file.path}:$line: moves after waiting, whatever lies on top by now',
   ];
@@ -72,9 +84,18 @@ class _Wait extends _Step {
   final String? name;
 }
 
-/// `whenInFront(…)` or `isInFront`.
+/// `whenInFront(…)`, `isInFront` or `openByItself(…)`.
 class _Look extends _Step {
   const _Look();
+}
+
+/// Only one of several ways is taken: `if … else …` and the cases of a `switch`.
+enum _Turn { begins, other, ends }
+
+class _Way extends _Step {
+  const _Way(this.turn);
+
+  final _Turn turn;
 }
 
 class _Call extends _Step {
@@ -113,14 +134,25 @@ class _Function {
 
   /// Whether it moves something without having waited or looked itself.
   bool moves(Set<String> moving) => steps
+      .where((step) => step is! _Way)
       .takeWhile((step) => step is _Call)
       .any((step) => _isMove(step, moving));
 
   /// The places where it moves something after waiting.
   Iterable<int> broken(Set<String> moving, Set<String> asking) sync* {
     var hasWaited = isLater;
+    // Whether it had waited before the ways part, and whether it has on one of them.
+    final ways = <({bool before, bool after})>[];
     for (final step in steps) {
       switch (step) {
+        case _Way(turn: _Turn.begins):
+          ways.add((before: hasWaited, after: false));
+        case _Way(turn: _Turn.other):
+          final (:before, :after) = ways.removeLast();
+          ways.add((before: before, after: after || hasWaited));
+          hasWaited = before;
+        case _Way(turn: _Turn.ends):
+          hasWaited |= ways.removeLast().after;
         case _Wait(:final name):
           if (!asking.contains(name)) hasWaited = true;
         case _Look():
@@ -142,6 +174,8 @@ class _Block {
     this.isArrow = false,
     this.isSwitch = false,
     this.startsLater = false,
+    this.ways = 0,
+    this.wait,
   });
 
   final _Function? function;
@@ -150,6 +184,12 @@ class _Block {
 
   /// The brackets of something like `stream.listen(…)`.
   final bool startsLater;
+
+  /// How many [_Turn]s end with it: one more for every `else if`.
+  final int ways;
+
+  /// `await` stands before the brackets of what it waits for, but that begins first.
+  final _Wait? wait;
 }
 
 /// Reads a source as far as needed: which function calls what, in which order.
@@ -175,7 +215,9 @@ class _Reader {
   final _starts = <int, int>{};
   late final List<String> _lines = source.split('\n');
 
-  static final _step = RegExp(r'=>|[(\[{,;)\]}]|\b(?:await|isInFront)\b');
+  static final _step = RegExp(
+    r'=>|[(\[{,;)\]}]|\b(?:await|isInFront|case|default)\b',
+  );
   static final _awaited = RegExp(
     r'\s*((?:[\w.\s!?]|\([^()]*\))*?\w)(?:<[^()]*>)?\(',
   );
@@ -198,12 +240,17 @@ class _Reader {
   static final _types = RegExp(r'<[^()]*>$');
   static final _async = RegExp(r'\b(?:async|sync)\b\*?$');
   static final _body = RegExp(r'\s*(?:(?:async|sync)\b\*?\s*)?(?:=>|\{)');
+  static final _else = RegExp(r'\s*else\b');
   static final _ignored = RegExp(r'//\s*check:ignore \S');
   static const _words = {'if', 'for', 'while', 'switch', 'catch'};
 
   List<_Function> functions() {
     final all = <_Function>[];
     final open = <_Block>[];
+    // What `await` waits for, by the bracket that begins it.
+    final waits = <int, _Wait>{};
+    // Of an `if` whose `else` comes next.
+    var ways = 0;
     void add(_Step? step) {
       if (step == null) return;
       final around = open.lastWhere(
@@ -213,38 +260,73 @@ class _Reader {
       around.function?.steps.add(step);
     }
 
+    void close(int at) {
+      while (open.isNotEmpty && open.last.isArrow) {
+        open.removeLast();
+      }
+      if (!_starts.containsKey(at) || open.isEmpty) return;
+      final block = open.removeLast();
+      add(block.wait);
+      if (block.ways == 0) return;
+      if (_else.matchAsPrefix(code, at + 1) != null) {
+        ways = block.ways;
+        return add(const _Way(_Turn.other));
+      }
+      for (var i = 0; i < block.ways; i++) {
+        add(const _Way(_Turn.ends));
+      }
+    }
+
+    /// Opens the block of a function, of a way, or any other.
+    void enter(int at, {required bool isArrow}) {
+      final around = open.lastOrNull;
+      if (isArrow && (around?.isSwitch ?? false)) return;
+      final function = _functionAt(at, around);
+      if (function != null) all.add(function);
+      if (isArrow && function == null) return;
+      final word = function == null ? _wordBefore(at) : null;
+      final isElse = !isArrow && _before(at).endsWith(' else');
+      final parts = word == 'if' || word == 'switch';
+      if (parts) add(const _Way(_Turn.begins));
+      open.add(
+        _Block(
+          function: function,
+          isArrow: isArrow,
+          isSwitch: word == 'switch',
+          ways: (parts ? 1 : 0) + (isElse || word == 'if' ? ways : 0),
+        ),
+      );
+      if (isElse || word == 'if') ways = 0;
+    }
+
     for (final match in _step.allMatches(code)) {
       final at = match.start;
-      final sign = match[0]!;
-      if (',;)]}'.contains(sign)) {
-        while (open.isNotEmpty && open.last.isArrow) {
-          open.removeLast();
-        }
-        if (_starts.containsKey(at) && open.isNotEmpty) open.removeLast();
-      } else if (sign == 'await') {
-        add(_waitAt(match.end));
-      } else if (sign == 'isInFront') {
-        add(const _Look());
-      } else if (sign == '=>' || sign == '{') {
-        final isArrow = sign == '=>';
-        final around = open.lastOrNull;
-        final function = isArrow && (around?.isSwitch ?? false)
-            ? null
-            : _functionAt(at, around);
-        if (function != null) all.add(function);
-        if (isArrow && function == null) continue;
-        open.add(
-          _Block(
-            function: function,
-            isArrow: isArrow,
-            isSwitch: function == null && _wordBefore(at) == 'switch',
-          ),
-        );
-      } else {
-        if (sign == '(') add(_callAt(at));
-        open.add(
-          _Block(startsLater: sign == '(' && _later.hasMatch(_before(at))),
-        );
+      switch (match[0]!) {
+        case ',' || ';' || ')' || ']' || '}':
+          close(at);
+        case 'await':
+          final (:wait, :bracket) = _waitAt(match.end);
+          if (wait != null && bracket != null) {
+            waits[bracket] = wait;
+          } else {
+            add(wait);
+          }
+        case 'isInFront':
+          add(const _Look());
+        case 'case' || 'default':
+          if (open.lastOrNull?.isSwitch ?? false) {
+            add(const _Way(_Turn.other));
+          }
+        case final sign && ('=>' || '{'):
+          enter(at, isArrow: sign == '=>');
+        case final sign:
+          if (sign == '(') add(_callAt(at));
+          open.add(
+            _Block(
+              startsLater: sign == '(' && _later.hasMatch(_before(at)),
+              wait: waits.remove(at),
+            ),
+          );
       }
     }
     return all;
@@ -295,10 +377,11 @@ class _Reader {
     final before = _before(at);
     final name = _name.stringMatch(before);
     if (name == null || _words.contains(name)) return null;
-    if (name == 'whenInFront') return const _Look();
+    if (name == 'whenInFront' || name == 'openByItself') return const _Look();
     // The brackets behind the name of a new function.
     final end = _ends[at];
     if (end != null && _body.matchAsPrefix(code, end + 1) != null) return null;
+    if (_isIgnored(at)) return null;
     final opens = _opens.hasMatch(before);
     return _Call(
       _ownName(before),
@@ -308,12 +391,19 @@ class _Reader {
     );
   }
 
-  /// What `await` waits for: null when that is a page or a sheet it has just opened.
-  _Wait? _waitAt(int at) {
-    if (_awaitsPush.matchAsPrefix(code, at) != null) return null;
-    final call = _awaited.matchAsPrefix(code, at)?[1];
-    if (call == null) return const _Wait(null);
-    return _opens.hasMatch(call) ? null : _Wait(_ownName(call));
+  /// What `await` waits for and where that begins. Nothing when it is a page or a sheet
+  /// it has just opened.
+  ({_Wait? wait, int? bracket}) _waitAt(int at) {
+    if (_awaitsPush.matchAsPrefix(code, at) != null) {
+      return (wait: null, bracket: null);
+    }
+    final match = _awaited.matchAsPrefix(code, at);
+    if (match == null) return (wait: const _Wait(null), bracket: null);
+    final call = match[1]!;
+    return (
+      wait: _opens.hasMatch(call) ? null : _Wait(_ownName(call)),
+      bracket: match.end - 1,
+    );
   }
 
   /// The function that [call] ends with, unless it belongs to something else: `a.save`.
@@ -322,11 +412,14 @@ class _Reader {
     return call.endsWith('.$name') ? null : name;
   }
 
-  /// The line of [at], counted from 1. Null when somebody has said why it is fine.
-  int? lineOf(int at) {
-    final line = '\n'.allMatches(code.substring(0, at)).length;
+  /// The line of [at], counted from 1.
+  int lineOf(int at) => '\n'.allMatches(code.substring(0, at)).length + 1;
+
+  /// Somebody has said why it is fine.
+  bool _isIgnored(int at) {
+    final line = lineOf(at) - 1;
     final said = [if (line > 0) _lines[line - 1], _lines[line]];
-    return said.any(_ignored.hasMatch) ? null : line + 1;
+    return said.any(_ignored.hasMatch);
   }
 }
 

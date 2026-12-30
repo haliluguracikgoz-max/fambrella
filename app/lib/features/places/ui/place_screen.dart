@@ -104,7 +104,7 @@ class _PlaceState extends ConsumerState<_Place> {
 
   Future<void> _edit() async {
     final isGone = await context.push<bool>(editPlacePath(_place.id));
-    if ((isGone ?? false) && mounted) context.pop();
+    if ((isGone ?? false) && mounted) fbGoBack(context);
   }
 
   @override

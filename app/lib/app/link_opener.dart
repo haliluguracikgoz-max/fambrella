@@ -48,6 +48,7 @@ class LinkOpener {
   void _openLater() {
     final waiting = _waiting;
     if (waiting == null) return;
+    // check:ignore they are on that page already
     if (waiting.path == _ref.read(pathProvider)) return _openWaiting();
     _callOff ??= openByItself(_ref.read(routerProvider), () {
       _callOff = null;

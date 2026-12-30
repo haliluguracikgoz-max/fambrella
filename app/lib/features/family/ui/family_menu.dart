@@ -53,7 +53,7 @@ Future<void> showFamilyMenu(
         isRed: true,
         act: () async {
           if (await deleteFamily(context, ref, family) && context.mounted) {
-            context.go(Links.home);
+            whenInFront(context, () => context.go(Links.home));
           }
         },
       )
@@ -92,7 +92,7 @@ class _NameSheetState extends ConsumerState<_NameSheet> with FbSending {
     final isSaved = await send(
       () => ref.read(familyCallsProvider).rename(name),
     );
-    if (isSaved && mounted) Navigator.of(context).pop();
+    if (isSaved && mounted) closeFbSheet(context);
   }
 
   @override
