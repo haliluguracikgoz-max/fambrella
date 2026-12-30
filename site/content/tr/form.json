@@ -1,0 +1,32 @@
+{
+  "email": "Hesabındaki e-posta adresi",
+  "send": "Kod gönder",
+  "back": "Vazgeç",
+  "code": {
+    "title": "Kodu gir.",
+    "text": "{email} adresine altı haneli bir kod gönderdik. Kod 10 dakika geçerlidir. Gelmediyse istenmeyen postalara da bak.",
+    "label": "E-postadaki kod",
+    "warning": "Hesabın ve bilgilerin silinir. Bu işlem geri alınamaz.",
+    "delete": "Hesabımı sil",
+    "again": "Yeni kod gönder"
+  },
+  "families": {
+    "title": "Kurucusu olduğun aile de silinir.",
+    "text": "Hesabını silersen aşağıda adı yazan her aile, içinde paylaşılan her şeyle birlikte bütün üyeler için silinir. Aile kalsın istiyorsan önce uygulamada kuruculuğu yetişkin bir üyeye devret.",
+    "delete": "Aileyle birlikte sil"
+  },
+  "done": {
+    "title": "Bu adrese kayıtlı bir hesap artık yok.",
+    "text": "{email} ile açılmış bir hesap varsa bilgileriyle birlikte silindi. Başka bir adresle de hesap açtıysan onu ayrıca sil.{{#billing}} Aboneliğin varsa onu Google Play’den iptal etmeyi unutma.{{/billing}}",
+    "home": "Ana sayfaya dön"
+  },
+  "errors": {
+    "email": "Bu adres eksik ya da yanlış görünüyor. Yeniden yazar mısın?",
+    "code": "Bu kod doğru değil.",
+    "left": "Kalan deneme hakkın: {left}",
+    "expired": "Bu kod artık geçerli değil. Yeni bir kod iste.",
+    "wait": "Biraz hızlı oldu. Bir dakika bekleyip tekrar dene.",
+    "often": "Çok fazla deneme oldu. Daha sonra tekrar dene ya da {support} adresine yaz.",
+    "down": "Şu an sunucumuza ulaşamıyoruz. Birazdan tekrar dene ya da {support} adresine yaz."
+  }
+}

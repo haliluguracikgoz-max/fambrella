@@ -1,6 +1,7 @@
 import 'package:clock/clock.dart' as time_source;
 import 'package:fambrella/core/l10n/fb_language.dart';
 import 'package:fambrella/core/l10n/glue.dart';
+import 'package:fambrella/core/l10n/phone_number.dart';
 import 'package:fambrella/generated_l10n/l10n.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
@@ -242,6 +243,9 @@ class FbFormat {
     return format.format(value);
   }
 
+  /// Between the parts of a sentence or a list that is put together: Arabic has its own.
+  String get comma => language.isRtl ? '، ' : ', ';
+
   // People
 
   /// "Ayşe, Mehmet and Can", "Ayşe, Mehmet and 3 more".
@@ -250,7 +254,6 @@ class FbFormat {
     // Two Latin names side by side would swap in an Arabic sentence.
     final names = [for (final name in people) isolate(name)];
     if (names.length == 1) return names.single;
-    final comma = language.isRtl ? '، ' : ', ';
     if (names.length > max) {
       return l10n.coreAndOthers(
         names: names.take(max - 1).join(comma),
@@ -280,6 +283,10 @@ class FbFormat {
   /// turns into "+A Rh" in Arabic.
   String isolate(String text) =>
       Bidi.hasAnyRtl(text) == language.isRtl ? text : '\u2068$text\u2069';
+
+  /// A telephone number for the eye. It is one word, because nobody dials half of it.
+  String phone(PhoneNumber number) =>
+      isolate('$number'.replaceAll(' ', '\u00a0'));
 
   /// An e-mail address keeps its direction in Arabic and may wrap after the "@", but
   /// nowhere else.

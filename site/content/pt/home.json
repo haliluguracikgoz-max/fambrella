@@ -1,0 +1,95 @@
+{
+  "meta": {
+    "title": "Fambrella: A família toda debaixo do mesmo guarda-chuva",
+    "description": "Localização compartilhada dos dois lados, botão de emergência, {{#health}}lembretes de remédio, {{/health}}mensagens e calendário da família. Sem anúncios e sem venda de dados."
+  },
+  "hero": {
+    "title": "A família toda debaixo do mesmo guarda-chuva.",
+    "text": "Assim você sabe que está todo mundo bem. E, em uma emergência, a família inteira é avisada ao mesmo tempo.",
+    "pick": "Toque em alguém da família",
+    "people": [
+      { "name": "Lourdes", "says": "{{#health}}{name} tomou o remédio da manhã às 8h30{{/health}}{{^health}}{name} colocou limão na lista de compras{{/health}}" },
+      { "name": "Geraldo", "says": "{name} disse “Estou bem” há 10 minutos" },
+      { "name": "Renata", "says": "{name} chega em casa em 14 minutos" },
+      { "name": "Davi", "says": "{name} chegou à escola às 8h42" },
+      { "name": "Júlia", "says": "{name} está na biblioteca, com 15% de bateria" }
+    ]
+  },
+  "where": {
+    "title": "Nem precisa pedir “avisa quando chegar”.",
+    "text": "Sua família aparece no mapa, debaixo do guarda-chuva. Quando alguém chega à escola, ao trabalho ou em casa, você recebe um aviso.",
+    "figure": { "title": "Davi chegou à escola", "time": "8h42" },
+    "items": [
+      { "title": "Trajetos", "text": "Diga para onde vai e quem pode ver seu trajeto. Quando você chega, essas pessoas são avisadas e o compartilhamento termina sozinho." },
+      { "title": "Histórico de localização", "text": "O dia em uma só linha no mapa: onde a pessoa parou e por quanto tempo. Você só vê a parte que foi compartilhada com você." }
+    ]
+  },
+  "mutual": {
+    "title": "Quem você vê também vê você.",
+    "text": "Ninguém vê onde você está sem que você saiba. O compartilhamento vale para os dois lados, e você decide com quem, pessoa por pessoa.",
+    "figure": {
+      "you": "Você",
+      "other": "Renata",
+      "switch": "Compartilhar minha localização com Renata",
+      "on": "Vocês se veem no mapa.",
+      "off": "Vocês não se veem no mapa."
+    },
+    "items": [
+      { "title": "Pessoa por pessoa", "text": "Para cada membro da família, escolha: localização exata, aproximada ou desativada. Se quiser, só por uma hora ou até a noite." },
+      { "title": "Tudo às claras", "text": "Seu celular sempre mostra com quantas pessoas você compartilha a localização, e só você pode mudar isso. Se um adolescente desativar o compartilhamento, os admins da família são avisados." },
+      { "title": "Sem anúncios, sem venda de dados", "text": "Seus dados não são usados para anúncios nem vendidos a ninguém. Quando quiser, você pode baixar ou apagar tudo." }
+    ],
+    "note": "O Fambrella coleta dados de localização mesmo quando o aplicativo está fechado ou não está em uso. Faz isso para que estes recursos funcionem: localização em tempo real, avisos de chegada e saída, trajetos, temporizador de segurança, SOS, detecção de acidente e histórico de localização.",
+    "link": "Ler a política de privacidade"
+  },
+  "sos": {
+    "title": "Se algo der errado, você não está só.",
+    "text": "Segure o botão SOS por 2 segundos. Todos os celulares da família tocam, mesmo no silencioso. Até o SOS terminar, todo mundo vê onde você está, inclusive as pessoas para quem você desativou a localização.",
+    "figure": { "title": "Júlia precisa de ajuda", "place": "Perto da Praça dos Ipês, agora", "coming": "Estou indo", "call": "Ligar" },
+    "items": [
+      { "title": "SOS silencioso", "text": "Seu celular não faz nenhum som, e nada na tela mostra que você pediu ajuda. Quem recebe o alerta vê primeiro: “Não ligue nem mande mensagem.”" },
+      { "title": "SOS por SMS", "text": "{{#sms}}Sem internet, sua localização vai por SMS para os números da família e dos contatos de emergência salvos no app. Se o celular de alguém da família não tocar, essa pessoa também recebe um SMS.{{/sms}}{{^sms}}Sem internet, o app prepara um SMS com a sua localização. Com um toque, você envia para os números da família e dos contatos de emergência salvos no app.{{/sms}}" },
+      { "title": "Temporizador de segurança", "text": "Vai voltar a pé para casa, sem companhia? Defina um tempo. Se ele acabar e você não disser “Estou bem”, as pessoas que você escolheu são avisadas." },
+      { "title": "Detecção de acidente", "text": "Ative se quiser. No carro, se o celular perceber uma batida forte, começa uma contagem regressiva de 30 segundos. Sem resposta, sua família recebe um SOS." },
+      { "title": "Sirene", "text": "O jeito de chamar quem deixou o celular no silencioso. Em até 10 segundos, você vê se ele está tocando. Cada pessoa escolhe quem pode tocar a sirene no celular dela." }
+    ],
+    "note": "O Fambrella não substitui os serviços de emergência nem liga para eles por conta própria. A detecção de acidente pode errar, e os alertas dependem da rede e das configurações do celular. Em uma emergência, ligue primeiro para o número de emergência local ou para o 112."
+  },
+  "care": {
+    "title": "Perto, mesmo de longe.",
+    "text": "Um toque pergunta “Tudo bem?”, um toque responde “Estou bem”.{{#health}} E, na hora do remédio, o celular avisa.{{/health}}",
+    "figure": { "from": "Renata pergunta", "question": "Tudo bem?", "ok": "Estou bem", "help": "Preciso de ajuda" },
+    "items": [
+      { "title": "Se a resposta não vier", "text": "Primeiro, a pergunta é repetida. Depois são avisadas as pessoas de confiança e, por fim, a família inteira." },
+      { "only": "health", "title": "Remédios", "text": "O lembrete toca na hora certa, mesmo sem internet. Se uma dose não for tomada ou a caixa estiver acabando, as pessoas de confiança também ficam sabendo." },
+      { "title": "Inatividade", "text": "Ative se quiser. Se o celular passar horas parado e sem uso durante o dia, ele pergunta se está tudo bem. Sem resposta, avisa as pessoas de confiança." },
+      { "title": "{{#health}}Ficha médica{{/health}}{{^health}}Ficha de emergência{{/health}}", "text": "{{#health}}Tipo sanguíneo, alergias{{/health}}{{^health}}Nome{{/health}} e contatos de emergência. Se a pessoa quiser, também na tela de bloqueio." },
+      { "title": "Modo simples", "text": "Para quem não se dá muito bem com celular: uma só tela, com poucos botões grandes. Sem menu, sem mapa." }
+    ]
+  },
+  "daily": {
+    "title": "O dia a dia também cabe aqui.",
+    "text": "Quem compra o pão? A que horas é a reunião da escola? Uma pessoa anota, todo mundo vê.",
+    "figure": {
+      "title": "Compras",
+      "items": [
+        { "text": "Leite, 2 litros", "who": "Davi", "done": true },
+        { "text": "Pão", "who": "Renata", "done": false },
+        { "text": "Limão, 4 unidades", "who": "", "done": false }
+      ]
+    },
+    "items": [
+      { "title": "Mensagens", "text": "Com a família toda ou só entre duas pessoas: texto, áudio e respostas prontas, como “Estou a caminho”." },
+      { "title": "Calendário da família", "text": "Compromissos e aniversários, com lembretes que chegam a tempo." }
+    ]
+  },
+  "price": {
+    "only": "billing",
+    "title": "Os primeiros 7 dias são grátis.",
+    "text": "Com todos os recursos e sem pedir cartão. Depois, 4,99 dólares americanos por ano para cada conta; o Google Play mostra o preço exato na sua moeda. A assinatura vale em todo celular em que você entrar com o mesmo e-mail."
+  },
+  "end": {
+    "title": "Guarde um lugar para a sua família.",
+    "text": "Uma pessoa cria a família e convida as outras por link ou código."
+  }
+}
