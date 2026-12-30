@@ -87,7 +87,7 @@ class WayInTest {
     private fun cardOpened(): Boolean = generateSequence { shadowOf(phone).nextStartedActivity }.toList()
         .any { it.component?.className == AlertActivity::class.java.name }
 
-    private fun <A : Activity> ActivityController<A>.close() {
+    private fun <A : Activity> ActivityController<A>.finished() {
         get().finish()
         pause().stop().destroy()
     }
@@ -146,7 +146,7 @@ class WayInTest {
                 assertTrue(lies(first) && lies(second), "$name, $what: both lie in the notifications")
                 assertFalse(page.get().isFinishing)
 
-                page.close()
+                page.finished()
                 val loudest = part.alerts.board.value.sounding!!.tag
                 assertTrue(pass(3000) { fills(loudest) || cardOpened() }, "$name, $what: the page is left, and the call is back")
                 assertTrue(pass(3000) { vibrator.isVibrating })
@@ -178,7 +178,7 @@ class WayInTest {
         app.pause().stop()
         val card = Robolectric.buildActivity(AlertActivity::class.java).setup()
         pass(500)
-        card.close()
+        card.finished()
         pass(500)
         cardOpened()
         app.restart().resume()
