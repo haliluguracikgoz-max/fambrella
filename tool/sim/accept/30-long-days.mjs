@@ -62,8 +62,10 @@ export default feature(30, 'Long days', ({ also }) => {
       zeynep: ['checkin.unanswered: Nermin'], elif: ['checkin.unanswered: Nermin'], mehmet: ['checkin.unanswered: Nermin'],
     });
     await world.pass('10 min');
-    await now('Twenty minutes after the first question', {
-      zeynep: ['checkin.unanswered: Nermin + 20 dakika'], elif: ['checkin.unanswered: Nermin + 20 dakika'], mehmet: ['checkin.unanswered: Nermin + 20 dakika'],
+    await world.pass('21 s');
+    await now('Twenty minutes after the first question. Ayşe cannot be woken, so Elif is, who looks after Nermin', {
+      zeynep: ['checkin.unanswered: Nermin + 20 dakika'], mehmet: ['checkin.unanswered: Nermin + 20 dakika'],
+      elif: ['! checkin.unanswered: Nermin + 20 dakika', '? checkin.unanswered: Nermin + 20 dakika'],
     });
 
     await zeynep.make('/sirens', { memberIds: ids(nermin), message: 'Babaanne, iyi misin?' });
@@ -71,7 +73,7 @@ export default feature(30, 'Long days', ({ also }) => {
     await nermin.phone.answerSiren();
     await now('Nermin reaches the phone', { zeynep: ['siren.answered: Nermin'] });
     const { id } = await nermin.phone.sos();
-    await now('She holds the red button', { zeynep: ['! sos.start: Nermin'], elif: ['! sos.start: Nermin'], mehmet: ['! sos.start: Nermin'] });
+    await now('She holds the red button', { zeynep: ['! sos.start: Nermin + not bilinmiyor'], elif: ['! sos.start: Nermin + not bilinmiyor'], mehmet: ['! sos.start: Nermin + not bilinmiyor'] });
     near((await sosOf(mehmet, id)).point, AT.kuzguncuk);
     await world.pass('25 s');
     await soon(() => assert.deepEqual(nermin.phone.sms.map(({ to }) => to), [ayse.number]));
@@ -79,7 +81,11 @@ export default feature(30, 'Long days', ({ also }) => {
     await now('Mehmet is coming');
     await soon(() => assert.deepEqual(nermin.phone.emergency.reach?.coming, [mehmet.id]), { within: '15 s' });
 
-    await world.pass('10 min');
+    for (const wait of ['35 s', '2 min']) {
+      await world.pass(wait);
+      await now('It rings again for whoever has not looked yet, and says where she is', { zeynep: ['! sos.start: Nermin + not bilinmiyor'], elif: ['! sos.start: Nermin + not bilinmiyor'] });
+    }
+    await world.pass('7 min');
     nermin.phone.battery = { pct: 1, charging: false };
     await nermin.phone.switchOff();
     await now('Her phone is empty', {});
@@ -100,7 +106,7 @@ export default feature(30, 'Long days', ({ also }) => {
 
     await world.until('21:30');
     ayse.network.back();
-    await now('Ayşe has landed. She reads what was, and nothing rings', {});
+    await now('Ayşe has landed. She reads how it ended, and nothing rings', { ayse: ['sos.end: Nermin güvende', 'dose.taken: Nermin'] });
     assert.deepEqual(await running(ayse), []);
   }, { within: '8 min' });
 
@@ -121,7 +127,7 @@ export default feature(30, 'Long days', ({ also }) => {
 
     const trip = await zeynep.make('/trips', { dest: { placeId: library.id }, followerIds: ids(ayse), dueAt: world.later('60 min') });
     const timer = await zeynep.make('/timers', { minutes: 45, note: 'Karanlık yol', alertIds: ids(ayse) });
-    await now('Zeynep sets out for the library. Her mother may follow her', { ayse: ['trip.started: Zeynep + Kütüphane'] });
+    await now('Zeynep sets out for the library. Her mother may follow her', { ayse: ['trip.news: Zeynep + Kütüphane'], zeynep: ['trip.own: Ayşe + Kütüphane'] });
     await zeynep.phone.goTo(AT.school, { motion: 'walking', speed: 1.4 });
     await soon(async () => near((await ayse.locates(zeynep)).point, AT.school));
     await ayse.make('/checkins', { memberIds: ids(zeynep) });
@@ -138,7 +144,7 @@ export default feature(30, 'Long days', ({ also }) => {
     }
     for (const person of [mehmet, elif]) {
       near((await person.locates(atFathers)).point, AT.home);
-      assert.ok(!JSON.stringify([await person.list('/feed'), await person.get(), await person.list('/trips?status=recent')]).includes('Kütüphane'));
+      assert.ok(!JSON.stringify([await person.list('/feed'), await person.get(), await person.list('/trips')]).includes('Kütüphane'));
     }
     await world.pass('25 min');
     await now('Half an hour after the question she has not answered');
@@ -189,7 +195,7 @@ export default feature(30, 'Long days', ({ also }) => {
     await lost.phone.goTo(AT.kadikoy, { motion: 'vehicle', speed: 8 });
     await lost.phone.goTo(AT.uskudar, { motion: 'vehicle', speed: 8 });
     await world.pass('2 min');
-    await now('The bus drives away with the phone', { ayse: ['place.left: Can + okul'] });
+    await now('The bus drives away with the phone', { ayse: ['place.event: Can + okuldan çıktı'] });
     const tablet = await can.signIn({ kind: 'tablet', model: 'Galaxy Tab' });
     await now('Can signs in on the tablet at home, and the phone on the bus says so', { can: ['device.added: Galaxy Tab'] });
     await tablet.phone.goTo(AT.home);

@@ -316,6 +316,7 @@ export class Phone {
       this.#goLive(null);
     } else if (type === 'cancel') {
       this.shown.delete(data.tag);
+      if (this.siren?.notify?.tag === data.tag) this.siren = null; // answered on another device
     } else if (type === 'siren.stop') {
       if (this.siren?.data.sirenId === data.sirenId) this.siren = null;
     } else if (type === 'sos.reach') {

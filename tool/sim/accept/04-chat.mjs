@@ -11,7 +11,7 @@ const read = async (person, talk = person.fid) => person.list(`/conversations/${
 const find = async (person, id, talk) => (await read(person, talk)).find((message) => message.id === id);
 
 /** Any word that tells of a report, or that somebody else had a hand in it. */
-const REPORT = /bildir|şikâyet|şikayet|ihbar|\breport|kısıtla|askıya|suspend|\b(biz|tarafımızdan|destek|support|moderat)/i;
+const REPORT = /bildir|şikâyet|şikayet|[iİ]hbar|\breport|kısıtla|askıya|suspend|\b(biz|tarafımızdan|destek|support|moderat)/i;
 
 /** Reports it, and gives the id with which we find the report. */
 async function reported(person, kind, targetId) {

@@ -151,7 +151,7 @@ export default feature(0, 'Signing in, and several devices', ({ proves, onPhone,
   }, { within: '3 min' });
 
   onPhone('*Critical*: sound and full-screen even when the phone is silent or on Do Not Disturb.', 'the sound and the full screen');
-  always('This is kept for SOS, siren, "Yardım lazım", the alert of a safety timer and the last step of an unanswered question (close contacts only), and on the person\'s own phone for the louder question and the timer that has run out.');
+  always('This is kept for SOS, siren, "Yardım lazım", the alert of a safety timer and the last step of an unanswered question (for the close contacts, and for others only when none of these is reached, see 6), and on the person\'s own phone for the louder question and the timer that has run out.');
 
   proves('*Reached*: the person\'s main device really rang, or they answered on any device. That a phone has received something is not enough, because a phone in a drawer receives too.', async ({ household }) => {
     const { ayse, nermin } = await household({ ayse: 'owner', nermin: 'elder' });

@@ -14,7 +14,7 @@ const answer = (person, dose, state, at) => person.post(`/doses/${dose.id}`, { s
 const dosesOf = (person, from, to = from) => person.list(`/doses?memberId=${person.id}&from=${from}&to=${to}`);
 
 /** Any word from which somebody could guess that a person takes medicine. */
-const MEDICINE = /ila[çc]|\bdoz|\bhap|kutu|tablet|tansiyon|sağlık|\bmeds?\b|\bdose|medic|health/i;
+const MEDICINE = /[iİ]la[çc]|\bdoz|\bhap|kutu|tablet|tansiyon|sağlık|\bmeds?\b|\bdose|medic|health/i;
 
 export default feature(2, 'Medication', ({ proves, onPhone }) => {
   proves('A medicine has a name, dose text, times of day, days (daily, chosen weekdays, or every N days), start and optional end, note, and how many units are left and used per dose.', async ({ household, world }) => {

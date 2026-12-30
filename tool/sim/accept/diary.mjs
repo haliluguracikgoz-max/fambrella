@@ -4,8 +4,10 @@
 //   const now = diary(run, { ayse, mehmet });
 //   await now('18:00  Nobody answers', {
 //     ayse: ['! checkin.silent: Nermin'],            an alarm (sound and full screen) of this type with this word
-//     mehmet: [],                                    nothing at all
+//     mehmet: ['sos.start: Nermin + not bilinmiyor'] both, and the second word must not be there
 //   });
+//
+//   ayse: ['? checkin.unanswered: Nermin'],        this may be there and need not
 //
 // Whoever is not mentioned gets nothing. `node tool/sim/accept.mjs 30 --tell` prints the diary with the real sentences.
 
@@ -27,7 +29,8 @@ const shown = ({ type, loud, text }) => `${loud ? '! ' : ''}${type}: ${text}`;
 function read(line) {
   const [, loud, type, words = ''] = /^(! )?([\w.]+)(?:: (.*))?$/.exec(line) ?? assert.fail(`"${line}" is no line of a diary`);
   const parts = words.split(' + ').filter(Boolean).map(small);
-  return (one) => one.type === type && one.loud === Boolean(loud) && parts.every((part) => small(one.text).includes(part));
+  const fits = (text) => (part) => (part.startsWith('not ') ? !text.includes(part.slice(4)) : text.includes(part));
+  return (one) => one.type === type && one.loud === Boolean(loud) && parts.every(fits(small(one.text)));
 }
 
 export function diary(run, people) {
@@ -40,9 +43,10 @@ export function diary(run, people) {
     const compare = (key) => {
       const left = fresh(people[key]);
       const missing = (expected[key] ?? []).filter((line) => {
-        const at = left.findIndex(read(line));
+        const mayBe = line.startsWith('? ');
+        const at = left.findIndex(read(mayBe ? line.slice(2) : line));
         if (at >= 0) left.splice(at, 1);
-        return at < 0;
+        return at < 0 && !mayBe;
       });
       return { missing, left };
     };

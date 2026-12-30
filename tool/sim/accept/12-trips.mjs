@@ -5,8 +5,8 @@ import { AT, PLACES, ids, near, soon } from './stage.mjs';
 const FAMILY = { ayse: 'owner', mehmet: 'adult', zeynep: 'child', nermin: 'elder' };
 
 /** Zeynep walks from home to the library, and Mehmet follows her. Ayşe is her close contact. */
-async function onTheWay({ household, world }, { minutes, off = false } = {}) {
-  const people = await household(FAMILY);
+async function onTheWay({ household, world }, { minutes, off = false, family = FAMILY } = {}) {
+  const people = await household(family);
   const { mehmet, zeynep } = people;
   await zeynep.phone.goTo(AT.home);
   if (off) await zeynep.put('/shares', { mode: 'off' });
@@ -90,6 +90,19 @@ export default feature(12, 'Trips', ({ proves }) => {
     await soon(async () => assert.equal((await tripOf(mehmet, trip)).status, 'arrived'));
     await world.pass('15 min');
     await ayse.hearsNothing('checkin', 'Zeynep');
+  }, { within: '3 min' });
+
+  proves('they are asked if they are OK, which runs through 6', async (stage) => {
+    const { world } = stage;
+    const isLoud = ({ notify }) => notify?.channel === 'checkin';
+    const { ayse, mehmet, zeynep, nermin } = await onTheWay(stage, { minutes: 20, family: { ayse: 'owner', mehmet: 'adult', zeynep: 'child', nermin: 'admin' } });
+    await world.pass('36 min', { step: '2 min' });
+    await isAsked(zeynep);
+    ayse.network.lose();
+    await world.pass('20 min', { step: '5 min' });
+    await world.pass('21 s');
+    await nermin.phone.alarms.next(isLoud, { what: 'the loud question, because the close contact cannot be reached' });
+    await mehmet.phone.alarms.none(isLoud);
   }, { within: '3 min' });
 
   proves('**3 h** after the chosen or first expected arrival a trip ends by itself, and traveller and followers are told.', async (stage) => {

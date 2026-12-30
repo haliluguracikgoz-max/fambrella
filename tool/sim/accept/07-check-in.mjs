@@ -51,6 +51,17 @@ export default feature(7, '"Nasılsın?" and "İyiyim"', ({ proves }) => {
     assert.equal((await kept(mehmet, id)).step, 4);
   });
 
+  proves('No answer: the question runs through the same steps as 6.', async ({ household, world }) => {
+    const { ayse, mehmet, kemal, zeynep, nermin } = await household({ ...FAMILY, mehmet: 'admin', kemal: 'adult' });
+    await ask(kemal, nermin);
+    await question(nermin);
+    ayse.network.lose();
+    await world.pass('20.2 min', { step: '5 min' });
+    await world.pass('21 s');
+    await isWoken(mehmet);
+    for (const person of [kemal, zeynep]) await isNotWoken(person);
+  });
+
   proves('The louder sound comes only from somebody who may also sound a siren there (3).', async ({ household, world }) => {
     const { ayse, mehmet, nermin } = await household(FAMILY);
     await nermin.setSafety(nermin, { siren: { allow: 'close' } });
@@ -143,6 +154,15 @@ export default feature(7, '"Nasılsın?" and "İyiyim"', ({ proves }) => {
     await world.pass('17.5 min', { step: '1 min' });
     const { data } = await ayse.phone.alarms.next('timer.alert');
     assert.deepEqual([data.name, data.point, data.place], ['Zeynep', null, null]);
+  });
+
+  proves('"Yardım lazım" and the alert of a timer are critical in every circle.', async ({ household, world }) => {
+    const { ayse, mehmet, zeynep, nermin } = await household(FAMILY);
+    await zeynep.make('/timers', { minutes: 15, note: 'Eve yürüyorum', alertIds: ids(mehmet) });
+    for (const { network } of [ayse, mehmet]) network.lose();
+    await world.pass('17.1 min', { step: '1 min' });
+    for (let circle = 0; circle < 2; circle++) await world.pass('21 s');
+    await nermin.phone.alarms.next('timer.alert', { what: 'the alert, because neither the chosen one nor the close contact can be reached' });
   });
 
   proves('It ends the question for everybody and tells all of them who said so. Because the one who says it could be the danger, the whole family reads it in the feed (`checkin.settled`), with the fact that the person has not answered.', async ({ household, world }) => {

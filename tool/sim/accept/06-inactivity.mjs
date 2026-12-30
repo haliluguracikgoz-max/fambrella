@@ -6,8 +6,8 @@ import { AT, ids, wordsOf, write } from './stage.mjs';
 const FAMILY = { ayse: 'owner', mehmet: 'adult', nermin: 'elder' };
 
 /** Ayşe is Nermin's close contact, Mehmet is not. Nobody has touched Nermin's phone since ten to nine. */
-async function quietMorning({ household, world }) {
-  const people = await household(FAMILY);
+async function quietMorning({ household, world }, family = FAMILY) {
+  const people = await household(family);
   const { nermin } = people;
   await world.until('08:50');
   await nermin.setSafety(nermin, { inactivity: { enabled: true } });
@@ -79,6 +79,46 @@ export default feature(6, 'Inactivity', ({ proves, onPhone, explains }) => {
     assert.doesNotMatch(wordsOf(told), /ulaşılam/);
     await mehmet.hearsNothing('checkin');
   });
+
+  const isQuestion = ({ notify }) => notify?.channel === 'checkin';
+  const isWoken = ({ phone, name }) => phone.alarms.next(isQuestion, { what: `the loud question about Nermin for ${name}` });
+
+  proves('If none of them is *reached* within **20 s**, it is critical for the admins and caregivers;', async (stage) => {
+    const { world } = stage;
+    const { ayse, mehmet, elif, kemal, zeynep, nermin } = await quietMorning(stage, { ayse: 'owner', mehmet: 'admin', elif: 'caregiver', kemal: 'adult', zeynep: 'child', nermin: 'elder' });
+    await world.until('13:11');
+    await ayse.hears('checkin', 'Nermin');
+    ayse.phone.ringer = 'total_silence'; // from now on it has every alarm and can play none
+    await world.pass('10 min');
+    for (const person of [mehmet, elif, kemal, zeynep]) await person.hears('checkin', 'Nermin');
+    await world.pass('21 s');
+    for (const person of [mehmet, elif]) await isWoken(person);
+    await world.pass('6 min');
+    for (const person of [kemal, zeynep]) await person.phone.alarms.none(isQuestion);
+    await nermin.phone.ok();
+    for (const person of [mehmet, kemal]) await person.hears('checkin.ok', 'Nermin');
+  }, { within: '3 min' });
+
+  proves('if there is none of these,', async (stage) => {
+    const { world } = stage;
+    const { ayse, kemal, zeynep } = await quietMorning(stage, { ayse: 'owner', kemal: 'adult', zeynep: 'child', nermin: 'elder' });
+    ayse.network.lose();
+    await world.until('13:21');
+    await world.pass('21 s');
+    for (const person of [kemal, zeynep]) await isWoken(person);
+  }, { within: '3 min' });
+
+  proves('or none of them is reached within **5 min**, for the whole family, and only then for a *child*.', async (stage) => {
+    const { world } = stage;
+    const { ayse, mehmet, kemal, zeynep } = await quietMorning(stage, { ayse: 'owner', mehmet: 'admin', kemal: 'adult', zeynep: 'child', nermin: 'elder' });
+    for (const { network } of [ayse, mehmet]) network.lose();
+    await world.until('13:21');
+    await world.pass('21 s');
+    await world.pass('4 min', { step: '1 min' });
+    for (const person of [kemal, zeynep]) await person.phone.alarms.none(isQuestion);
+    await world.pass('1.5 min', { step: '30 s' });
+    for (const person of [kemal, zeynep]) await isWoken(person);
+  }, { within: '3 min' });
 
   proves('**20 min** after it: the whole family, and the close contacts once more, now critically.', async (stage) => {
     const { world } = stage;
