@@ -48,6 +48,8 @@ class TestApp {
         'app.language': look.language.code,
         if (me != null) ...{
           'user.setup': 'done',
+          // The real button stands on the SOS tab, not the one for practice.
+          'user.sosTried': 'yes',
           'user.memberships': jsonEncode(listToJson([membershipJson(me: me)])),
         },
       }) {

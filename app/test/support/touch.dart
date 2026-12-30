@@ -63,11 +63,13 @@ bool _saysTouch(RenderBox box) => switch (box) {
   _ => false,
 };
 
-/// The middle first, then four points around it that also lie inside a circle.
+/// The middle first, then points around it that also lie inside a circle.
 const _points = [
   Offset.zero,
   Offset(0, -0.35),
   Offset(0, 0.35),
+  Offset(0, -0.2),
+  Offset(0, 0.2),
   Offset(-0.35, 0),
   Offset(0.35, 0),
 ];
