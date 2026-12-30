@@ -203,6 +203,7 @@ button, a { all: unset; box-sizing: border-box; }
 .avatar > .face { width: 100%; height: 100%; border-radius: 50%; background: var(--tint); display: grid; place-items: center; color: var(--on-tint); font: 600 calc(var(--a)*.42)/1 Figtree, Plex; }
 [lang=ar] .avatar > .face { padding-bottom: calc(var(--a)*.06); }
 .avatar > .plus-more { background: var(--plus); color: var(--ink); font-size: calc(var(--a)*.36); letter-spacing: -.02em; }
+.avatar.nobody > .face { color: var(--ink); }
 .avatar.dim > .face { opacity: .5; }
 .avatar.on-canopy.dim > .face { opacity: .45; }
 .avatar.has-badge > .face { -webkit-mask: radial-gradient(circle at var(--bx) var(--by), transparent calc(var(--b)/2 + 2px), #000 calc(var(--b)/2 + 2.5px)); }
