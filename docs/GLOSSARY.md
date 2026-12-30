@@ -68,6 +68,9 @@ For the girl of 13 as well as for the grandmother of 75. The app says "vous"; "t
 | somebody has arrived | est à la maison; est à destination; vient d’arriver; the noun Arrivée | est arrivé |
 | lock screen | écran verrouillé | |
 | done (closes a wheel or a sheet) | Valider | Terminé |
+| not now | Plus tard | Pas maintenant: breaks into two lines beside another button |
+| the big red button for help | À l’aide: what one shouts, and it stays whole in the largest text | Demander de l’aide |
+| a sentence with a mood | un mot (Ajouter un mot) | une phrase |
 
 - Nobody knows whether Can is he or she, or who holds the phone. Verbs with "avoir" (a quitté l’école), "vient de", nouns and words with one form (injoignable, en retard) fit everybody; "arrivé", "connecté", "seul" about a person do not. No brackets, slashes or middle dots.
 - A name never stands after "de", "que" or an article, because nobody can know whether it needs "d’": "{name} : téléphone éteint", not "le téléphone de {name}". After such a word the name of a family stands in « ».
