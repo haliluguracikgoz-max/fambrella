@@ -93,7 +93,7 @@ Wer 13 bis 17 Jahre alt ist, kauft statt des Abos ein einzelnes Jahr zum selben
 
 ### Was passiert, wenn mein Abo endet? {#subscription-end}
 
-Fambrella ist dann für dich aus: kein Standort, keine Fragen wie „Alles gut?“, keine Nachrichten und keine Erinnerungen. Deine Familie sieht, dass Fambrella auf deinem Handy aus ist. {{#alarms}}Ein SOS kannst du trotzdem starten, und auch SOS und Sirenen deiner Familie erreichen dich weiterhin. Auf anderen Handys kannst du aber keine Sirene mehr auslösen.{{/alarms}}{{^alarms}}Auch SOS und Sirene funktionieren dann nicht. Wenn du in Gefahr bist, ruf die 112 oder deine örtliche Notrufnummer an.{{/alarms}}
+Fambrella ist dann für dich aus: kein Standort, keine Fragen wie „Alles gut?“, keine Nachrichten und keine Erinnerungen. Deine Familie sieht, dass Fambrella auf deinem Handy aus ist. {{#alarms}}Ein SOS kannst du trotzdem starten, und auch SOS und Sirenen deiner Familie erreichen dich weiterhin. Auf den Handys anderer kannst du aber keine Sirene mehr auslösen.{{/alarms}}{{^alarms}}Auch SOS und Sirene funktionieren dann nicht. Wenn du in Gefahr bist, ruf die 112 oder deine örtliche Notrufnummer an.{{/alarms}}
 
 Dein Konto und deine Familie bleiben bestehen. Nach einer neuen Zahlung geht Fambrella wieder an. Bleibt es trotz Abo aus, prüfe, ob du mit derselben E-Mail-Adresse angemeldet bist, und tippe dann auf **Wiederherstellen**.
 

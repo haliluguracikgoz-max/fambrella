@@ -93,7 +93,7 @@ Les jeunes de 13 à 17 ans achètent un an d’utilisation au même prix, à la
 
 ### Que se passe-t-il à la fin de mon abonnement ? {#subscription-end}
 
-Fambrella se désactive pour vous : le partage de votre position, les questions « Ça va ? », les messages et les rappels s’arrêtent. Votre famille voit que Fambrella est désactivé sur votre téléphone. {{#alarms}}Vous pouvez toujours lancer un SOS, et vous recevez toujours les SOS et les sirènes de votre famille. En revanche, vous ne pouvez plus déclencher de sirène sur un autre téléphone.{{/alarms}}{{^alarms}}Le SOS et la sirène ne fonctionnent pas non plus. Si vous êtes en danger, appelez le 112 ou le numéro d’urgence local.{{/alarms}}
+Fambrella se désactive pour vous : le partage de votre position, les questions « Ça va ? », les messages et les rappels s’arrêtent. Votre famille voit que Fambrella est désactivé sur votre téléphone. {{#alarms}}Vous pouvez toujours lancer un SOS, et vous recevez toujours les SOS et les sirènes de votre famille. En revanche, vous ne pouvez plus déclencher de sirène sur le téléphone de quelqu’un d’autre.{{/alarms}}{{^alarms}}Le SOS et la sirène ne fonctionnent pas non plus. Si vous êtes en danger, appelez le 112 ou le numéro d’urgence local.{{/alarms}}
 
 Votre compte et votre famille ne sont pas supprimés. Après un nouveau paiement, Fambrella se réactive. S’il reste désactivé alors que vous avez un abonnement, vérifiez que vous utilisez bien l’adresse e-mail de cet abonnement, puis touchez **Restaurer**.
 
