@@ -8,7 +8,7 @@
   "sharingSeeingOnly": "{n, plural, zero{وأنت لا ترى أحدًا} one{وأنت ترى شخصًا واحدًا} two{وأنت ترى شخصين} few{وأنت ترى {n} أشخاص} many{وأنت ترى {n} شخصًا} other{وأنت ترى {n} شخص}}",
   "sharingPrecise": "الموقع الدقيق",
   "sharingApproximate": "الموقع التقريبي",
-  "sharingOff": "متوقف",
+  "sharingOff": "بلا مشاركة",
   "sharingUntilEvening": "{what} حتى المساء",
   "sharingUntilMorning": "{what} حتى الصباح",
   "sharingUntil": "{what} حتى {time}",

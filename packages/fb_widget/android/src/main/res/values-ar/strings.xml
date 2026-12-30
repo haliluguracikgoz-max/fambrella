@@ -24,8 +24,8 @@
     <string name="fb_widget_paused">الحماية متوقفة</string>
     <string name="fb_widget_paused_short">بلا حماية</string>
     <string name="fb_widget_how_are_you">كيف حالك؟</string>
-    <string name="fb_widget_battery">البطارية\u00A0%1$s%%</string>
-    <string name="fb_widget_battery_short">%1$s%%</string>
+    <string name="fb_widget_battery">البطارية\u00A0%1$s\u200E%%\u200E</string>
+    <string name="fb_widget_battery_short">%1$s\u200E%%\u200E</string>
     <string name="fb_widget_together">كلكم معًا</string>
 
     <!-- Since when, as it is read out -->
