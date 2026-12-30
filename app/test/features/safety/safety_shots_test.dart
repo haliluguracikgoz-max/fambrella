@@ -54,7 +54,10 @@ void main() {
         ? null
         : (tester, app) async {
             for (final words in tap) {
-              await tester.tap(find.text(words(app.l10n)));
+              final row = find.text(words(app.l10n));
+              // With large letters it stands below the edge.
+              await tester.ensureVisible(row);
+              await tester.tap(row);
               await tester.settle();
             }
           },

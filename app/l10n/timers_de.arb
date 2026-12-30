@@ -13,7 +13,7 @@
   "timersStart": "Starten",
   "timersNotStarted": "Keine Verbindung, der Timer läuft nicht",
   "timersUnsure": "Wir wissen nicht, ob der Timer läuft. Versuch es ruhig noch einmal, es startet kein zweiter.",
-  "timersRunning": "{unit, select, hours{{n, plural, one{Stunden Zeit für „Mir geht’s gut“, sonst bekommt {names} Bescheid} other{Stunden Zeit für „Mir geht’s gut“, sonst bekommen {names} Bescheid}}} minute{{n, plural, one{Minute Zeit für „Mir geht’s gut“, sonst bekommt {names} Bescheid} other{Minute Zeit für „Mir geht’s gut“, sonst bekommen {names} Bescheid}}} other{{n, plural, one{Minuten Zeit für „Mir geht’s gut“, sonst bekommt {names} Bescheid} other{Minuten Zeit für „Mir geht’s gut“, sonst bekommen {names} Bescheid}}}}",
+  "timersRunning": "{unit, select, hours{{n, plural, one{Stunden Zeit für „Mir geht’s gut“, sonst bekommt {names} Bescheid} other{Stunden Zeit für „Mir geht’s gut“, sonst bekommen {names} Bescheid}}} other{{left, plural, one{{n, plural, one{Minute Zeit für „Mir geht’s gut“, sonst bekommt {names} Bescheid} other{Minute Zeit für „Mir geht’s gut“, sonst bekommen {names} Bescheid}}} other{{n, plural, one{Minuten Zeit für „Mir geht’s gut“, sonst bekommt {names} Bescheid} other{Minuten Zeit für „Mir geht’s gut“, sonst bekommen {names} Bescheid}}}}}}",
   "timersOk": "Mir geht’s gut",
   "timersMore": "15 Minuten länger",
   "timersTimeIsUp": "Der Timer ist abgelaufen",
