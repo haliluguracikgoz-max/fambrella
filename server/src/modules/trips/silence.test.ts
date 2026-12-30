@@ -31,7 +31,8 @@ type Family = Awaited<ReturnType<typeof family>>;
 
 /** They all move in the same way. */
 async function go(who: TestMember[], legs: Leg[], start: Point): Promise<void> {
-  const from = clock.now();
+  // A phone does not say two things at the same moment.
+  const from = plus(clock.now(), '1s');
   for (const fix of record(legs, { start, at: from })) {
     await clock.to(fix.at);
     for (const { phone } of who) await phone.post('/locations', { points: [fix], battery: null });
@@ -121,8 +122,8 @@ async function twice() {
     await end();
     await lost.zeynep.phone.online();
     await first?.();
-    for (const { phone } of both) await phone.beat();
     for (const { phone } of both) await phone.at(at);
+    for (const { phone } of both) await phone.beat();
   };
   return { sos, lost, both, compare, comeBack };
 }

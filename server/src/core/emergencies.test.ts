@@ -507,6 +507,7 @@ describe('a silent SOS', () => {
     // Nobody is left out: nothing has been kept from anybody.
     await end((await start(can, 'silent')).sosId);
     expect(over).toEqual([]);
+    expect(await ctx.live.current(can.userId)).toBeNull();
 
     await meant(can, [ayse]);
     await can.phone.beat();
@@ -525,6 +526,8 @@ describe('a silent SOS', () => {
     expect(over[0]).toMatchObject({ at, from: expect.any(Date) });
     expect(new Set((over[0] as { memberIds: string[] }).memberIds)).toContain(mehmet.id);
     expect((over[0] as { memberIds: string[] }).memberIds).not.toContain(ayse.id);
+    // Until it speaks the map shows them the place from before, and what is told now would not fit to it.
+    expect(await ctx.live.current(can.userId)).toEqual({ until: plus(at, '60s'), intervalSec: 10 });
 
     // Made loud it is news for them at that moment, and its end is not another one.
     await clock.advance('1m');

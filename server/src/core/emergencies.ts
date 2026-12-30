@@ -179,6 +179,8 @@ const OLDEST_START = '24h';
 /** Longer than any position is kept. */
 const REMEMBERED = '31d';
 const CLOSE_BY_M = 200;
+/** So long the phone says where it is when a silence is over. */
+const FIRST_WORD = { for: '60s', intervalSec: 10 } as const;
 
 const reasonOf = (sosId: string) => `sos:${sosId}`;
 const silentJob = (sosId: string) => `sos:${sosId}:silent`;
@@ -385,12 +387,16 @@ export function createEmergencies(ctx: Ctx): Emergencies {
   const hearAgain = async (rows: EmergencyRow[], cutOff: Set<string>): Promise<void> => {
     const [first] = rows;
     if (!first || cutOff.size === 0) return;
+    const now = ctx.clock.now();
     await ctx.bus.emit('silence.over', {
       userId: first.userId,
       memberIds: [...cutOff],
       from: rows.map(silentFrom).reduce(earlier),
-      at: ctx.clock.now(),
+      at: now,
     });
+    // What was recorded meanwhile is not for them, and at rest a phone says nothing new for a long time.
+    const { for: soLong, intervalSec } = FIRST_WORD;
+    await ctx.live.request(first.userId, { reason: 'again', until: plus(now, soLong), intervalSec });
   };
 
   const emergencies: Emergencies = {
