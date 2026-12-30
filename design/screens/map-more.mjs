@@ -187,13 +187,13 @@ const modes = ({ t }) => [
 ];
 const choices = (k, on) => modes(k).map(([title, sub], i) => k.choice(title, { on: i === on, sub })).join('');
 const durations = (k, on) => `<div class="durations">${[k.t('Süresiz', 'Until changed'), k.t('1 saat', '1 hour'), k.t('Akşama kadar', 'Until tonight'), k.t('Saat seç', 'Pick a time')].map((w, i) => k.chip(w, { on: i === on })).join('')}</div>`;
-const over = (k, map, inside, { time = '14:05' } = {}) => `${map}${k.statusbar(time)}${k.mapBar()}<div style="flex:1"></div>${sheet(inside)}${k.gesture()}`;
+const over = (k, map, inside, { time = '14:05', still = false } = {}) => `${map}${k.statusbar(time)}${k.mapBar()}<div style="flex:1"></div>${still ? sheet(inside).replace('<div class="handle"></div>', '<div style="height:20px"></div>') : sheet(inside)}${k.gesture()}`;
 
 const sharingPerson = (k) => {
   const { t } = k;
   return over(k, mapWith(k.map('mine'), around(k, 'ayse', spots('mine').ayse ?? [180, 200], Z.mine, 40)), `<h1 class="title" style="padding:4px 20px 12px">${t('Nermin seni nasıl görsün?', 'How should Nermin see you?')}</h1>
     ${choices(k, 1)}<div style="padding-top:12px">${durations(k, 2)}</div>
-    <div style="padding:20px 20px 32px">${k.button(t('Akşama kadar yaklaşık paylaş', 'Share approximately until tonight'))}</div>`);
+    <div style="padding:20px 20px 32px">${k.button(t('Akşama kadar yaklaşık paylaş', 'Share approximately until tonight'))}</div>`, { still: true });
 };
 
 const sharingChild = (k) => {
@@ -201,7 +201,7 @@ const sharingChild = (k) => {
   return over(k, `${k.map('mine')}<div style="position:absolute;inset:0;background:var(--ground);opacity:.6"></div>`, `<h1 class="title" style="padding:4px 20px 12px">${t('Ayşe seni nasıl görsün?', 'How should Ayşe see you?')}</h1>
     ${choices(k, 2)}<div style="padding-top:12px">${durations(k, 1)}</div>
     <div style="display:flex;align-items:center;gap:12px;padding:20px 20px 0">${k.stack(['ayse', 'mehmet'], { size: 32, behind: 'var(--card)' })}<p class="body" style="flex:1">${t('Yöneticilere haber verilir', 'The admins will be told')}</p></div>
-    <div style="padding:20px 20px 32px">${k.button(t('1 saat kapat', 'Switch off for 1 hour'))}</div>`);
+    <div style="padding:20px 20px 32px">${k.button(t('1 saat kapat', 'Switch off for 1 hour'))}</div>`, { still: true });
 };
 
 /* ---------------------------------------------------------------- a day */
