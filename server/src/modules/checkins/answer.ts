@@ -1,4 +1,4 @@
-import { and, eq, gt, inArray, or } from 'drizzle-orm';
+import { and, eq, gt, inArray, isNull, or } from 'drizzle-orm';
 import type { Member } from '../../core/access.ts';
 import type { Ctx } from '../../core/ctx.ts';
 import { AppError } from '../../core/errors.ts';
@@ -266,10 +266,23 @@ export async function arrived(ctx: Ctx, tripId: string, at: Date): Promise<void>
   });
 }
 
-/** Whoever was asked has left the family. */
-export async function forget(ctx: Ctx, memberId: string): Promise<void> {
-  await ctx.db.transaction(async () => {
-    const question = await lockOpen(ctx, memberId);
-    if (question) await finish(ctx, question, { state: 'cancelled', endedBy: 'withdrawn' });
+/** Somebody leaves the family: nobody looks for them here any more, and they wait for no answer. */
+export async function forget(ctx: Ctx, { id: memberId }: Member): Promise<void> {
+  const withdrawn = { state: 'cancelled', endedBy: 'withdrawn' } as const;
+  await ctx.db.transaction(async (tx) => {
+    const toThem = await lockOpen(ctx, memberId);
+    if (toThem) await finish(ctx, toThem, withdrawn);
+
+    const theirs = and(eq(checkinAsks.askerId, memberId), isNull(checkinAsks.takenBackAt));
+    const asked = tx.select({ id: checkinAsks.checkinId }).from(checkinAsks).where(theirs);
+    const open = await lock(ctx, and(eq(checkins.state, 'open'), inArray(checkins.id, asked)));
+    await tx.update(checkinAsks).set({ takenBackAt: ctx.clock.now() }).where(theirs);
+    for (const question of open) {
+      const { askers, cause, told } = question;
+      // Once others have been told, it is about the person and no longer about whoever asked.
+      const goesOn = askers.length > 1 || cause !== null || told.length > 0;
+      if (goesOn) changed(ctx, question);
+      else await finish(ctx, question, withdrawn);
+    }
   });
 }

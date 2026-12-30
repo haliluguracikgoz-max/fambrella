@@ -38,12 +38,10 @@ export function register(ctx: Ctx): void {
       if (person) await takeOver(ctx, person, { knownBy });
     }
   });
-  ctx.bus.on('member.left', ({ memberId }) =>
-    ctx.db.transaction(async () => {
-      const timer = await lockOpen(ctx, memberId);
-      if (timer) await giveUp(ctx, timer);
-    }),
-  );
+  ctx.accounts.onLeave(async ({ id }, { gone }) => {
+    const timer = await lockOpen(ctx, id);
+    if (timer) await giveUp(ctx, timer, { quietly: gone });
+  });
 
   ctx.deviceConfig.contribute('reminders', (owner) => reminders(ctx, owner));
   ctx.today.contribute('timers', z.array(Timer), (me) => activeOf(ctx, me));

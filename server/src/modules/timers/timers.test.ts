@@ -415,6 +415,27 @@ describe('it is over', () => {
     await kit.clock.advance('1h');
     expect([...kit.pushes(mehmet), ...kit.pushes(ayse)]).toEqual([]);
   });
+
+  test('when they leave after the alert, whoever was told hears that it is over', async () => {
+    const { mehmet, can } = await home();
+    await start(can, [mehmet]);
+    await kit.clock.advance('32m');
+    kit.clear();
+    await leave(can);
+    expect(reads(mehmet)).toEqual([
+      'Can yanıt vermiyor | Uyarı kendiliğinden kapandı. Haber almadıysan hemen ara.',
+    ]);
+  });
+
+  test('when they delete their account, nothing more is written about them', async () => {
+    const { mehmet, can } = await home();
+    await start(can, [mehmet]);
+    await kit.clock.advance('32m');
+    kit.clear();
+    await kit.ctx.accounts.delete(can.userId);
+    await kit.clock.advance('13h');
+    expect(kit.pushes(mehmet)).toEqual([]);
+  });
 });
 
 describe('an SOS', () => {
