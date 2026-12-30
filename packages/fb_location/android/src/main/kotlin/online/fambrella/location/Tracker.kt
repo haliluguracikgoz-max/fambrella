@@ -102,13 +102,16 @@ internal class Tracker(private val hub: Hub) {
         }
     }
 
-    /** The sensor fires once. On the way it is not needed, and while we look anyway half a minute of rest saves power. */
+    /**
+     * The sensor fires once. On the way it is not needed, and while we look anyway half a minute of rest saves power.
+     * The timer for that may be late, but the next ping is not.
+     */
     private fun armSensor() {
         val now = SystemClock.elapsedRealtime()
         if (movement.isMoving || pace.sos) {
             disarm?.invoke()
             disarm = null
-        } else if (disarm == null && (now >= armAt || movement.ask.effort == Effort.Free)) {
+        } else if (disarm == null && now >= movement.heedsMotionFrom && (now >= armAt || movement.ask.effort == Effort.Free)) {
             disarm = hub.sensor.arm {
                 inbox.put { now ->
                     disarm = null

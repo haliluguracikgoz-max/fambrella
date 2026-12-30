@@ -5,8 +5,10 @@ package online.fambrella.location
  *
  * It begins with Wi-Fi and masts, which cost little, and becomes [strict][isStrict] when they leave a doubt: then the
  * satellites decide. Nobody has left because of a single position, unless the satellites have measured it.
+ *
+ * It [goesOn] as long as the phone moves, unless that is nothing new: somebody walks about at home.
  */
-internal class Look(val since: Long, isStrict: Boolean, private val isShort: Boolean) {
+internal class Look(val since: Long, isStrict: Boolean, isShort: Boolean, private val goesOn: Boolean = !isShort) {
     /** What it has found out. */
     enum class Answer {
         /** Nothing yet. */
@@ -121,9 +123,9 @@ internal class Look(val since: Long, isStrict: Boolean, private val isShort: Boo
     fun goOn(now: Long, maySearch: Boolean) {
         if (isStrict) return
         val blindFrom = blindFrom
-        if (blindFrom != null) {
-            if (now >= blindFrom && maySearch) askSatellites(now)
-        } else if (!isShort) {
+        if (blindFrom != null && now >= blindFrom) {
+            if (maySearch) askSatellites(now)
+        } else if (goesOn) {
             until = maxOf(until, minOf(now + MORE_MS, since + MOST_MS))
         }
     }

@@ -91,6 +91,16 @@ internal class Movement {
         }
     }
 
+    /**
+     * From when on the sensor for significant motion may say something new. Whoever walks about at home within the same
+     * Wi-Fi would only wake the phone with every step, and losing that Wi-Fi tells more.
+     */
+    val heedsMotionFrom: Long get() =
+        if (look == null && !pace.isWatched && isInItsWifi) lookedAt + WIFI_TRUST_MS else NEVER
+
+    private val isInItsWifi: Boolean get() = rest.let { it?.wifi != null && it.wifi == wifi }
+    private val hasLostWifi: Boolean get() = rest.let { it?.wifi != null && it.wifi != wifi }
+
     /** When [onTime] should be called, or null when nothing is waited for. */
     val wake: Long? get() = listOfNotNull(
         look?.let { searchDueAt(it) ?: it.until },
@@ -168,8 +178,7 @@ internal class Movement {
         // Somebody who works below the ground walks about there all day.
         val maySearch = silences == 0 || now - searchedAt >= SEARCH_AGAIN_MS
         look?.let { return@act it.goOn(now, maySearch) }
-        val isAtHome = rest.let { it?.wifi != null && it.wifi == wifi }
-        if (now < calmUntil || isAtHome && now - lookedAt < WIFI_TRUST_MS) return@act
+        if (now < calmUntil || now < heedsMotionFrom) return@act
         beginLook(now, isStrict = rest == null && maySearch)
     }
 
@@ -242,8 +251,9 @@ internal class Movement {
         }
         val isBusy = vain > 0 && now - calmUntil < BUSY_MS
         if (!isBusy) vain = 0
-        val isAtHome = rest.let { it?.wifi != null && it.wifi == wifi }
-        look = Look(now, isStrict, isShort = isBusy || isAtHome || pace.isBlind)
+        val isShort = isBusy || isInItsWifi || pace.isBlind
+        // Whoever has walked about at home until now and loses its Wi-Fi may be on the way out.
+        look = Look(now, isStrict, isShort, goesOn = !isShort || hasLostWifi && wifiSince >= lookedAt)
     }
 
     /**
@@ -251,7 +261,6 @@ internal class Movement {
      * when they do, or when the satellites were asked not long ago.
      */
     private fun searchDueAt(look: Look): Long? = look.blindFrom?.takeIf {
-        val hasLostWifi = rest.let { place -> place?.wifi != null && place.wifi != wifi }
         val pauseMs = if (hasLostWifi && silences == 0) WIFI_AGAIN_MS else SEARCH_AGAIN_MS shl silences.coerceAtMost(3)
         it - searchedAt >= pauseMs
     }
