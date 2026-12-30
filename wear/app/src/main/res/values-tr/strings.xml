@@ -105,7 +105,7 @@
     <string name="reach_coming">Geliyor</string>
     <string name="reach_seen">Gördü</string>
     <string name="reach_reached">Ulaştı</string>
-    <string name="reach_sms">SMS gitti</string>
+    <string name="reach_sms">SMS gönderildi</string>
     <string name="reach_unreached">Ulaşılamadı</string>
     <string name="im_safe">Güvendeyim</string>
     <string name="by_mistake">Yanlışlıkla bastım</string>
@@ -119,8 +119,8 @@
     <string name="done_ok">Ailen iyi olduğunu biliyor</string>
     <string name="done_asked">Soru gönderildi</string>
     <string name="done_help">Yakınlarına haber verildi</string>
-    <string name="done_answered">İletildi</string>
-    <string name="done_coming">Ailen yolda olduğunu biliyor</string>
+    <string name="done_answered">Haber verildi</string>
+    <string name="done_coming">Ailen geldiğini biliyor</string>
     <string name="done_opened">Telefonda açıldı</string>
     <string name="done_call">Telefonunda arama tuşuna bas</string>
     <string name="done_sos_over">SOS bitti</string>

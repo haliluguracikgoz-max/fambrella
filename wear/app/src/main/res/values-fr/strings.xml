@@ -111,11 +111,11 @@
     <string name="sos_waiting_body">Votre téléphone n’est pas connecté. Dès qu’il le sera, le SOS partira tout seul.</string>
     <string name="sos_no_answer_body">Votre téléphone ne répond pas. La montre continue d’essayer.</string>
     <string name="sos_refused_body">Votre téléphone n’a pas pu l’envoyer. La montre continue d’essayer.</string>
-    <string name="reach_coming">En route</string>
+    <string name="reach_coming">Arrive</string>
     <string name="reach_seen">Vu</string>
     <string name="reach_reached">Reçu</string>
     <string name="reach_sms">SMS envoyé</string>
-    <string name="reach_unreached">Pas reçu</string>
+    <string name="reach_unreached">Injoignable</string>
     <string name="im_safe">Je suis en sécurité</string>
     <string name="by_mistake">J’ai appuyé par erreur</string>
     <string name="sos_cancel">Annuler le SOS</string>
@@ -128,7 +128,7 @@
     <string name="done_ok">Votre famille sait que tout va bien</string>
     <string name="done_asked">Question envoyée</string>
     <string name="done_help">Vos proches sont prévenus</string>
-    <string name="done_answered">Envoyé</string>
+    <string name="done_answered">C’est transmis</string>
     <string name="done_coming">Votre famille sait que vous arrivez</string>
     <string name="done_opened">Ouvert sur votre téléphone</string>
     <string name="done_call">Lancez l’appel sur votre téléphone</string>

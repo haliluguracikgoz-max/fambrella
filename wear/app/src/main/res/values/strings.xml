@@ -130,7 +130,7 @@
     <string name="reach_coming">Coming</string>
     <string name="reach_seen">Seen</string>
     <string name="reach_reached">Delivered</string>
-    <string name="reach_sms">Text sent</string>
+    <string name="reach_sms">Text message sent</string>
     <string name="reach_unreached">Not\u00A0reached</string>
     <!-- Ending it -->
     <string name="im_safe">I’m safe</string>
@@ -158,7 +158,7 @@
     <string name="fail">That didn’t\u00A0work. Try\u00A0again.</string>
 
     <!-- Alerts over the whole screen -->
-    <string name="alert_siren"><xliff:g id="name" example="Mehmet">%1$s</xliff:g> is trying to reach you</string>
+    <string name="alert_siren"><xliff:g id="name" example="Mehmet">%1$s</xliff:g> is calling for you</string>
     <string name="im_here">I’m here</string>
     <string name="alert_sos"><xliff:g id="name" example="Ayşe">%1$s</xliff:g> needs help</string>
     <!-- Somebody has sent a silent SOS. The title says what not to do, because a ringing phone could betray them. The line below says who it is. -->

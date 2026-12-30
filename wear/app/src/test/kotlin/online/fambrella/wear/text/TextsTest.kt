@@ -3,18 +3,19 @@ package online.fambrella.wear.text
 import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
 import org.junit.Assert.assertEquals
+import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.w3c.dom.Element
 
 /** The seven text files: nothing missing, nothing extra, every number and name in place, no "not" torn from its word. */
 class TextsTest {
     /** Text by name. A plural has one entry per quantity: `since_hours#one`. */
-    private class Texts(lang: String) {
+    private class Texts(lang: String, res: File = File("src/main/res")) {
         val all: Map<String, String>
         val quantities: Map<String, Set<String>>
 
         init {
-            val file = File("src/main/res/values${if (lang == "en") "" else "-$lang"}/strings.xml")
+            val file = File(res, "values${if (lang == "en") "" else "-$lang"}/strings.xml")
             val root = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(file).documentElement
             val texts = linkedMapOf<String, String>()
             val plurals = linkedMapOf<String, Set<String>>()
@@ -36,7 +37,7 @@ class TextsTest {
     }
 
     private val english = Texts("en")
-    private val translations = listOf("tr", "fr", "de", "es", "pt", "ar").associateWith(::Texts)
+    private val translations = listOf("tr", "fr", "de", "es", "pt", "ar").associateWith { Texts(it) }
 
     private fun String.base() = substringBefore('#')
 
@@ -70,6 +71,33 @@ class TextsTest {
             val exempt = key.substringAfter('#', "") in setOf("zero", "one", "two")
             if (exempt) assertEquals("$lang $key", emptySet<String>(), text.slots() - wanted)
             else assertEquals("$lang $key", wanted, text.slots())
+        }
+    }
+
+    /** Both often tell of the same event in the same second. The phone's texts are in `fb_alert`. */
+    @Test
+    fun `the watch says it in the words of the phone`() {
+        val same = mapOf(
+            "alert_siren" to "siren_title", "alert_sos" to "sos_title", "alert_silent_title" to "silent_title",
+            "alert_sos_silent" to "silent_line", "alert_timer" to "due_title", "im_here" to "here", "im_coming" to "coming",
+            "done_coming" to "coming_told", "done_answered" to "told", "ok" to "ok", "help" to "help", "im_safe" to "safe",
+            "by_mistake" to "mistake", "sos_silent" to "tile_silent", "reach_coming" to "state_coming", "reach_seen" to "state_seen",
+            "reach_reached" to "state_reached", "reach_sms" to "state_texted", "reach_unreached" to "state_unreached",
+        )
+        // The watch has these already. They reach the phone with the branches l-de, l-es and l-pt, and then they can go from here.
+        // One stays: "Ayşe: Angekommen" next to "Mehmet: Kommt" would read as if Ayşe were there already.
+        val apart = mapOf(
+            "de" to setOf("sos_silent", "reach_reached"), "es" to setOf("by_mistake"),
+            "pt" to setOf("alert_silent_title", "by_mistake", "reach_reached", "reach_unreached"),
+        )
+        fun String.plain() = replace("\\'", "’").replace(Regex("\\\\u20[0-9a-f]{2}|[\u00AD\u200F]"), "").replace('\u00A0', ' ').trim()
+        val phone = File("../../packages/fb_alert/android/src/main/res")
+        assumeTrue(phone.exists())
+        for ((lang, texts) in translations + ("en" to english)) {
+            val theirs = Texts(lang, phone).all
+            for ((ours, name) in same - apart[lang].orEmpty()) {
+                assertEquals("$lang $ours", theirs.getValue("fb_alert_$name").plain(), texts.all.getValue(ours).plain())
+            }
         }
     }
 

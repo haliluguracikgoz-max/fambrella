@@ -115,9 +115,9 @@
     <string name="reach_seen">Visto</string>
     <string name="reach_reached">Recibido</string>
     <string name="reach_sms">SMS enviado</string>
-    <string name="reach_unreached">No&#160;recibido</string>
+    <string name="reach_unreached">Sin&#160;avisar</string>
     <string name="im_safe">Estoy a salvo</string>
-    <string name="by_mistake">Lo pulsé por error</string>
+    <string name="by_mistake">Falsa alarma</string>
     <string name="sos_cancel">Cancelar el SOS</string>
     <string name="sos_end_on_phone">Terminar en el teléfono</string>
     <string name="sos_end_title">¿Terminar el SOS?</string>
@@ -129,7 +129,7 @@
     <string name="done_asked">Pregunta enviada</string>
     <string name="done_help">Tus personas de confianza ya están avisadas</string>
     <string name="done_answered">Enviado</string>
-    <string name="done_coming">Tu familia ya sabe que vas para allá</string>
+    <string name="done_coming">Tu familia sabe que vas para allá</string>
     <string name="done_opened">Abierto en tu teléfono</string>
     <string name="done_call">Toca “Llamar” en tu teléfono</string>
     <string name="done_sos_over">SOS terminado</string>

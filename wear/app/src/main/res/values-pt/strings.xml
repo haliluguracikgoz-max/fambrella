@@ -113,11 +113,11 @@
     <string name="sos_refused_body">Seu celular não conseguiu enviar. O relógio continua tentando.</string>
     <string name="reach_coming">A caminho</string>
     <string name="reach_seen">Visto</string>
-    <string name="reach_reached">Recebido</string>
+    <string name="reach_reached">Entregue</string>
     <string name="reach_sms">SMS enviado</string>
-    <string name="reach_unreached">Não recebeu</string>
+    <string name="reach_unreached">Sem\u00A0contato</string>
     <string name="im_safe">Estou em segurança</string>
-    <string name="by_mistake">Apertei sem querer</string>
+    <string name="by_mistake">Toquei sem\u00A0querer</string>
     <string name="sos_cancel">Cancelar SOS</string>
     <string name="sos_end_on_phone">Encerrar no celular</string>
     <string name="sos_end_title">Encerrar o SOS?</string>
@@ -129,7 +129,7 @@
     <string name="done_asked">Pergunta enviada</string>
     <string name="done_help">Suas pessoas de confiança foram avisadas</string>
     <string name="done_answered">Enviado</string>
-    <string name="done_coming">Sua família já sabe que você está indo</string>
+    <string name="done_coming">Sua família sabe que você está indo</string>
     <string name="done_opened">Aberto no celular</string>
     <string name="done_call">No celular, toque em Ligar</string>
     <string name="done_sos_over">SOS encerrado</string>

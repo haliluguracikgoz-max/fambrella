@@ -229,7 +229,7 @@ private fun MaterialScope.lineOf(state: WatchState, now: Long, words: Resources)
     return when {
         state.sayingOk -> Line(words.getString(R.string.tile_sending), Ink.soft.tile)
         notice?.kind == NoticeKind.OK_SENT -> {
-            // "Ailen iyi olduğunu biliyor" where there is room for it, otherwise just "İletildi".
+            // "Ailen iyi olduğunu biliyor" where there is room for it, otherwise just "Haber verildi".
             val whole = words.getString(R.string.done_ok)
             val fits = widthOf(whole, 12f) * deviceConfiguration.fontScale <= mainWidth
             Line(if (fits) whole else words.getString(R.string.done_answered), Ink.safe.tile)

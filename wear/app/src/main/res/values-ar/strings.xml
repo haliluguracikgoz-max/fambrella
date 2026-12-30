@@ -138,13 +138,13 @@
     <string name="sos_waiting_body">هاتفك غير\u00A0متصل. سيُرسل النداء فور عودة الاتصال.</string>
     <string name="sos_no_answer_body">هاتفك لا\u00A0يستجيب. الساعة\u00A0تعيد المحاولة.</string>
     <string name="sos_refused_body">لم\u00A0يستطع هاتفك إرسال النداء. الساعة\u00A0تعيد المحاولة.</string>
-    <string name="reach_coming">في\u00A0الطريق</string>
+    <string name="reach_coming">في\u00A0الطريق إليك</string>
     <string name="reach_seen">تمت المشاهدة</string>
     <string name="reach_reached">وصل النداء</string>
-    <string name="reach_sms">تم إرسال رسالة</string>
-    <string name="reach_unreached">النداء لم\u00A0يصل</string>
+    <string name="reach_sms">أُرسلت رسالة نصية</string>
+    <string name="reach_unreached">لم\u00A0يصل النداء</string>
     <string name="im_safe">أنا بأمان</string>
-    <string name="by_mistake">ضغطت عليه بالخطأ</string>
+    <string name="by_mistake">ضغطت بالخطأ</string>
     <string name="sos_cancel">إلغاء النداء</string>
     <string name="sos_end_on_phone">إنهاء النداء من\u00A0هاتفك</string>
     <string name="sos_end_title">إنهاء النداء؟</string>

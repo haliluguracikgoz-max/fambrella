@@ -39,6 +39,7 @@ There is no Firebase in here. The three class names with `com.google.firebase` i
 - **Only a watch with a screen lock ends an SOS.** On any other the button leads to the phone.
 - **Alerts are notifications of the highest importance.** Google Play allows no full-screen ones on watches, and from Android 14 on no app may light the screen of a sleeping watch. So the wrist shakes until somebody looks, and the raised arm shows the notification. While the app is open it shows the alert itself, but never under a finger that is already on the glass.
 - **An alert with `quiet: true` neither shakes nor lights the watch**, because the danger may stand next to the wearer. It has a channel of low importance and only lies in the list.
+- **The same event has the same words on phone and watch.** `TextsTest` compares them with the texts of `packages/fb_alert`.
 - **Vibration is played round by round** (`Buzzer`). One long pattern would end with the system's own shake for the notification.
 - The service that holds an SOS until the phone has it is a `shortService`: the system ends it after about three minutes. From then on alarms carry on.
 - `res/raw/keep.xml` keeps the capabilities in release builds. Without it phone and watch never meet.
