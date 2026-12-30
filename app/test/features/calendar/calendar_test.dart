@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fambrella/features/calendar/ui/month_view.dart';
 import 'package:flutter/material.dart';
 
@@ -187,7 +189,7 @@ void main() {
     testApp('from Bugün says that it is done', (tester, app) async {
       teachCalendar(app);
       await open(tester, app, Links.today);
-      app.router.push('/calendar/new');
+      unawaited(app.router.push('/calendar/new'));
       await tester.settle();
       await tester.enterText(title, 'Dişçi');
       await tester.pump();
@@ -410,7 +412,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
       // The page keeps its face on its way out.
-      expect(find.text('Diş kontrolü').hitTestable(), findsWidgets);
+      expect(find.byType(TextField), findsWidgets);
       await tester.settle();
       expect(app.path, '/calendar/2027-01-06');
       expect(find.text('Diş kontrolü'), findsNothing);

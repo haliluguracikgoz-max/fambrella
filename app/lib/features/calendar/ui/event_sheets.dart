@@ -62,7 +62,7 @@ Future<void> askLength(BuildContext context, EventDraft draft) =>
                 children: [
                   for (final minutes in const [15, 30, 45, 60, 90, 120, 180])
                     FbChip(
-                      label: format.duration(Duration(minutes: minutes)),
+                      label: format.spokenDuration(Duration(minutes: minutes)),
                       selected:
                           !draft.isAllDay && draft.length?.inMinutes == minutes,
                       onTap: () => choose(

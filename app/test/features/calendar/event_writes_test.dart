@@ -170,7 +170,7 @@ void main() {
         '24.01. 09:00 Antrenman',
         '31.01. 09:00 Antrenman',
       ]);
-      expect([for (final event in events) event.id].toSet(), {'ball', 'later'});
+      expect({for (final event in events) event.id}, {'ball', 'later'});
     });
 
     test('all of them moves the earlier ones, too', () {
