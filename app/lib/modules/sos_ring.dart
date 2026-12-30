@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:fambrella/core/native/native.dart';
 import 'package:fambrella/core/ui/ui.dart';
+import 'package:fambrella/modules/emergency.dart';
 import 'package:fambrella/modules/links.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,9 +11,7 @@ import 'package:go_router/go_router.dart';
 /// Help on a page without tabs, where other pages have nothing. It leads to the large
 /// button; where that does nothing any more it calls the emergency number.
 class SosRing extends ConsumerWidget {
-  const SosRing({this.callsOnly = false, super.key});
-
-  final bool callsOnly;
+  const SosRing({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -20,6 +19,7 @@ class SosRing extends ConsumerWidget {
     final l10n = context.l10n;
     final style = context.type.label.tinted(c.sosText);
     final number = ref.watch(emergencyNumberProvider).valueOrNull ?? '112';
+    final callsOnly = !ref.watch(canCallForHelpProvider);
     void press() => callsOnly
         ? unawaited(ref.read(fbAlertProvider).dialEmergency())
         : context.go(Links.emergency);
