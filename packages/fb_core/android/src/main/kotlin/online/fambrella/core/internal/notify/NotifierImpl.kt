@@ -201,6 +201,8 @@ internal class NotifierImpl(
                     putString(EXTRA_ENVELOPE, envelope.id)
                     putString(EXTRA_SUBJECT, InboxRules.subject(envelope))
                     if (isNews(envelope)) putString(EXTRA_PAGE, pageOf(notify.link))
+                    putString(EXTRA_FAMILY, familyOf(envelope))
+                    putBoolean(EXTRA_IN_DANGER, envelope.type == "sos.start")
                 },
             )
             setGroup(if (notify.ongoing) null else Bundles.of(notify.channel, how, asks = notify.actions.any(::isAnswer)))
@@ -320,6 +322,16 @@ internal class NotifierImpl(
     /** The person is looking at this page of the app: what lies there about it is not news any more. */
     suspend fun removePage(page: String) = removeWhere { it.notification.extras.getString(EXTRA_PAGE) == page }
 
+    /**
+     * Takes away what these families have left behind, also on the lock screen: the person does not belong to them any
+     * more, and nobody else shall read their names. Only somebody who still needs help stays. The server goes on telling
+     * about such an SOS, and also when it is over.
+     */
+    suspend fun removeFamilies(left: Set<String>) = removeWhere {
+        val about = it.notification.extras
+        about.getString(EXTRA_FAMILY) in left && !about.getBoolean(EXTRA_IN_DANGER)
+    }
+
     /** Takes everything away that is not about an SOS of this phone, for a sign-out in the middle of one. */
     suspend fun removeOthers() = removeWhere { !it.place.urgent || envelopeOf(it.notification) != null }
 
@@ -398,6 +410,10 @@ internal class NotifierImpl(
     /** True for what must not lie there unnoticed because a chat message came in the same second. */
     private fun needsHearing(e: Envelope) = e.notify?.channel == FbChannel.Checkin || ReminderPlan.idOf(e) != null
 
+    /** The family it is about. A reminder of this phone names it only in its link. */
+    private fun familyOf(e: Envelope): String? =
+        e.familyId ?: e.notify?.link?.let { Uri.parse(it) }?.takeIf(Uri::isHierarchical)?.getQueryParameter("family")
+
     /** True for a button that answers somebody, and does not only open something. */
     private fun isAnswer(action: Action) = action is Action.Server || action is Action.Snooze
 
@@ -448,6 +464,8 @@ internal class NotifierImpl(
         private const val EXTRA_ENVELOPE = "online.fambrella.envelope"
         private const val EXTRA_SUBJECT = "online.fambrella.subject"
         private const val EXTRA_PAGE = "online.fambrella.page"
+        private const val EXTRA_FAMILY = "online.fambrella.family"
+        private const val EXTRA_IN_DANGER = "online.fambrella.inDanger"
         private const val FACE_PX = 160
         private const val ONE_LINE = 40
         private const val RING_SECONDS = 60
