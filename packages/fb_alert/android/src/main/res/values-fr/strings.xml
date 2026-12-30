@@ -75,7 +75,7 @@
     <string name="fb_alert_sos_unreached_person">%1$s\u00A0: injoignable</string>
     <string name="fb_alert_sos_text_person">Envoyer un SMS à %1$s</string>
     <string name="fb_alert_safe">Je suis en sécurité</string>
-    <string name="fb_alert_hold">Appuyez plus longtemps</string>
+    <string name="fb_alert_hold">Appuyez longuement</string>
     <string name="fb_alert_mistake">J’ai appuyé par erreur</string>
     <string name="fb_alert_sos_over_safe">Votre famille sait que vous êtes en sécurité</string>
     <string name="fb_alert_sos_over_mistake">Votre famille sait que c’était une erreur</string>

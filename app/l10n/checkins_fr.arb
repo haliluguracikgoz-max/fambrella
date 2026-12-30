@@ -62,7 +62,7 @@
   "checkinsWasTold": "{n, plural, other{Nous avons prévenu {names}}}",
   "checkinsNotTold": "{when, select, now{{n, plural, one{{names} n’est pas encore au courant} other{{names} ne sont pas encore au courant}}} other{{n, plural, one{{names} n’a pas reçu l’alerte} other{{names} n’ont pas reçu l’alerte}}}}",
   "checkinsYouWereTold": "Vous avez reçu l’alerte",
-  "checkinsYouAndWereTold": "Au courant : {names}",
+  "checkinsYouAndWereTold": "Alerte envoyée à {names}",
   "checkinsAllWereTold": "Nous avons prévenu toute la famille",
   "checkinsNotYetFor": "{n, plural, other{{names} : pas encore reçu}}",
   "checkinsUsedPhone": "A utilisé son téléphone",

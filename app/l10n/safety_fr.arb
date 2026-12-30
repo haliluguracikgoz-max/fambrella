@@ -61,7 +61,7 @@
   "safetyMyLevel": "À quel niveau de batterie envoyer une alerte ?",
   "safetyLevelOnce": "Une seule alerte chaque fois que la batterie se vide",
   "safetyCrashHonest": "La détection peut manquer un accident, et elle peut se tromper.",
-  "safetyCrashAsks": "Votre téléphone pose la question",
+  "safetyCrashAsks": "Votre téléphone demande si ça va",
   "safetyCrashHard": "Seulement après un choc violent",
   "safetyCrashMedium": "Aussi après un choc moyen",
   "safetyCrashLight": "Aussi après un choc léger",

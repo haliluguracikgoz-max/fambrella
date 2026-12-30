@@ -71,7 +71,7 @@ For the girl of 13 as well as for the grandmother of 75. The app says "vous"; "t
 | roles, the same for women and men | Responsable, Admin, Adulte, Senior, 13–17 ans, Aide à domicile, Aide | Titulaire, Administrateur, Personne âgée, Aidant |
 | "Are you OK?", when there is reason to worry | Tout va bien ? | Ça va ?, which is also a hello |
 | somebody is told | nous prévenons vos proches de confiance | sont prévenus: it has a gender, and nobody does it |
-| hold | Appuyez 2 secondes; Appuyez plus longtemps | Maintenez |
+| hold | Appuyez 2 secondes; on the button itself: Appuyez longuement; after a press that was too short: Appuyez plus longtemps | Maintenez |
 | sound a siren | déclencher une sirène; la sirène sonne | lancer, activer |
 | end (an SOS, a trip, a timer) | arrêter | mettre fin à, terminer |
 | the timer runs out | arrive à zéro | expire |
@@ -93,7 +93,7 @@ For the girl of 13 as well as for the grandmother of 75. The app says "vous"; "t
 | hold a message or a line with the finger | gardez le doigt dessus | maintenez, appui long |
 | called off | c’est annulé: fits every event | annulé, annulée |
 | Fambrella is off | Fambrella est désactivé; with a name: Fambrella est désactivé chez {name} | désactivée; le téléphone de {name} |
-| several people, or the reader, are told | nous prévenons {names}; Au courant : vous, Mehmet et Nermin | {names} ont été prévenus: it has a gender |
+| several people, or the reader, are told | nous prévenons {names}; Alerte envoyée à vous, Mehmet et Nermin (not "Au courant": it may not have arrived yet) | {names} ont été prévenus: it has a gender |
 | the emergency services | les secours | les services d’urgence |
 | practise, try | essayer, un essai: "ceci est un essai" is what everybody knows from sirens | s’entraîner, un exercice |
 | no movement, inactivity | sans activité, une inactivité | sans mouvement |
