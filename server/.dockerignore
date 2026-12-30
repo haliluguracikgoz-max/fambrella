@@ -1,0 +1,9 @@
+*
+!package.json
+!package-lock.json
+!drizzle
+!scripts/migrate.ts
+!scripts/reports.ts
+!src
+src/testing
+**/*.test.ts

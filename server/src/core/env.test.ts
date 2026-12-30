@@ -1,0 +1,48 @@
+import { expect, test } from 'vitest';
+import { readEnv } from './env.ts';
+
+const production = {
+  APP_ENV: 'production',
+  DATABASE_URL: 'postgres://db.example.com/fambrella',
+  SECRET: 'x'.repeat(32),
+  API_URL: 'https://api.example.com',
+  RESEND_API_KEY: 'key',
+  S3_ENDPOINT: 'https://files.example.com',
+  S3_BUCKET: 'files',
+  S3_ACCESS_KEY_ID: 'id',
+  S3_SECRET_ACCESS_KEY: 'key',
+};
+
+test('production does not start while something is missing, and development needs nothing', () => {
+  expect(readEnv({}).APP_ENV).toBe('development');
+  expect(readEnv(production)).toMatchObject({ APP_ENV: 'production', PORT: 8787, REVIEW_ACCOUNTS: [] });
+  expect(() => readEnv({ ...production, SECRET: undefined, S3_BUCKET: ' ' })).toThrow(
+    'Missing in production: SECRET, S3_BUCKET',
+  );
+  expect(() => readEnv({ ...production, SECRET: 'short' })).toThrow('SECRET');
+});
+
+test('the accounts for the testers of the shops are read strictly, and an error does not repeat them', () => {
+  const read = (text: string) => readEnv({ REVIEW_ACCOUNTS: text }).REVIEW_ACCOUNTS;
+  expect(
+    read(' Play@review.fambrella.online:482913:plus, play-free@review.fambrella.online:570246,'),
+  ).toEqual([
+    { email: 'play@review.fambrella.online', code: '482913', plus: true },
+    { email: 'play-free@review.fambrella.online', code: '570246', plus: false },
+  ]);
+  for (const wrong of [
+    'play@review.fambrella.online',
+    'play@review.fambrella.online:48291',
+    'play@review.fambrella.online:482913:free',
+    'play@review.fambrella.online:482913:plus:more',
+    'play@fambrella.online:482913',
+    'ayse@example.com:482913',
+    'play@review.fambrella.online@example.com:482913',
+    '@review.fambrella.online:482913',
+    'play@review.fambrella.online:482913, play@review.fambrella.online:570246',
+    'play@review.fambrella.online:482913 play-free@review.fambrella.online:570246',
+  ]) {
+    expect(() => read(wrong), wrong).toThrow(/REVIEW_ACCOUNTS/);
+    expect(() => read(wrong), wrong).not.toThrow(/4829|5702/);
+  }
+});

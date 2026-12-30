@@ -17,7 +17,7 @@
     "db:push": "node scripts/db.ts push",
     "db:reset": "node scripts/db.ts reset",
     "db:migration": "node scripts/db.ts migration",
-    "db:migrate": "node scripts/db.ts migrate"
+    "db:migrate": "node scripts/migrate.ts"
   },
   "dependencies": {
     "@fastify/multipart": "^10.1.10",
@@ -42,5 +42,10 @@
     "typescript": "^7.1.2",
     "vite": "^8.4.5",
     "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "@esbuild-kit/core-utils": {
+      "esbuild": ">=0.25.0"
+    }
   }
 }
