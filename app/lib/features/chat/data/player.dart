@@ -57,17 +57,20 @@ class Player extends AutoDisposeFamilyNotifier<Playback, String> {
   /// Counts what was asked for, because a file can arrive after something else was
   /// tapped.
   int _turn = 0;
-  bool _disposed = false;
+  bool _isGone = false;
 
   @override
   Playback build(String arg) {
+    _isGone = false;
     ref.onDispose(() {
-      _disposed = true;
+      _isGone = true;
       _turn++;
       for (final one in _listening) {
         unawaited(one.cancel());
       }
+      _listening.clear();
       unawaited(_speaker?.dispose());
+      _speaker = null;
     });
     unawaited(_recallSpeed());
     return const Playback();
@@ -133,6 +136,7 @@ class Player extends AutoDisposeFamilyNotifier<Playback, String> {
     final id = state.id;
     if (id == null || state.isLoading) return;
     await stop();
+    if (_isGone) return;
     final messages =
         ref.read(timelineProvider(arg)).valueOrNull?.value.messages ?? const [];
     final next = messages
@@ -160,13 +164,14 @@ class Player extends AutoDisposeFamilyNotifier<Playback, String> {
   Future<void> changeSpeed() async {
     final next = speeds[(speeds.indexOf(state.speed) + 1) % speeds.length];
     state = state.copyWith(speed: next);
+    final store = ref.read(cacheStoreProvider);
     await _speaker?.setSpeed(next);
-    await ref.read(cacheStoreProvider).write(_speedKey, next, clock.now());
+    await store.write(_speedKey, next, clock.now());
   }
 
   Future<void> _recallSpeed() async {
     final saved = (await ref.read(cacheStoreProvider).read(_speedKey))?.json;
-    if (!_disposed && speeds.contains(saved)) {
+    if (!_isGone && speeds.contains(saved)) {
       state = state.copyWith(speed: (saved! as num).toDouble());
     }
   }
