@@ -68,5 +68,7 @@
   "licenceOtherOnce": "Connectez-vous avec cette adresse et Fambrella fonctionnera ici aussi. Pour {mail}, l’année coûte {price}, sans renouvellement automatique.",
   "licenceOtherPay": "Payer une fois pour 1 an",
   "licenceOncePendingTrial": "Votre année s’ajoutera automatiquement dès que Google Play aura confirmé le paiement.",
-  "licenceOncePaidTrial": "Votre année apparaîtra ici dans un instant."
+  "licenceOncePaidTrial": "Votre année apparaîtra ici dans un instant.",
+  "licenceWithout": "Sans paiement, seuls le SOS et les alarmes de votre famille fonctionnent encore.",
+  "licenceWithoutAll": "Sans paiement, Fambrella ne fonctionne plus, SOS compris."
 }
