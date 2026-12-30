@@ -528,7 +528,7 @@ The texts for the form are in `store/console/reviewer.md`. **Rejected if** a cod
 
 - **SOS never costs money.** No rule asks for it, but an app for emergencies that is silent for want of a payment is what reviewers, users and newspapers would remember.
 - **The free days are ours and not Google's.** A trial at Google asks for a card and turns into a paid year by itself; a second one on top would make fourteen days.
-- **A second product for teenagers.** A family's way of paying cannot be used for subscriptions, and a parent can approve purchases inside apps and prepaid subscriptions, but none that renews ([H families 7039872]). One Google account can own a subscription only once. A year bought once solves both, and Google asks nothing special for it: no field says how long it lasts, our server counts the 365 days. Never ask a teenager to talk their parents into it: German and European consumer law forbids that (*for a lawyer*).
+- **A second product for teenagers.** A family's way of paying cannot be used for subscriptions, and a parent can approve purchases inside apps and prepaid subscriptions, but none that renews ([H families 7039872]). One Google account can own a subscription only once. A year bought once solves both, and Google asks nothing special for it ([H 1153481]): no field says how long it lasts, our server counts the 365 days. Never ask a teenager to talk their parents into it: German and European consumer law forbids that (*for a lawyer*).
 
 **Code.**
 
