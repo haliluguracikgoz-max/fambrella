@@ -89,8 +89,9 @@ class _AnsweredPageState extends ConsumerState<AnsweredPage> {
               const SizedBox(height: FbSpace.group),
               FbTextField(
                 controller: _words,
-                label: l10n.checkinsAddWords,
-                hint: l10n.checkinsWordsHint,
+                // No example: grey words below "haber aldı" read as if they had been sent.
+                hint: l10n.checkinsAddWords,
+                spokenLabel: l10n.checkinsAddWords,
                 maxLength: 300,
                 maxLines: 4,
                 minLines: 1,
@@ -185,15 +186,19 @@ class CalledPage extends StatelessWidget {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (final (:member, :reachedAt) in helpers)
-            FbRow(
-              leading: MemberAvatar(member, showState: false),
-              title: member.name,
-              subtitle: reachedAt == null
-                  ? l10n.checkinsNotYet
-                  : l10n.checkinsRangAt(time: format.clock(reachedAt)),
-              trailing: canCall(member) ? CallButton(member) : null,
-            ),
+          FbGroup.people(
+            children: [
+              for (final (:member, :reachedAt) in helpers)
+                FbRow(
+                  leading: MemberAvatar(member, showState: false),
+                  title: member.name,
+                  subtitle: reachedAt == null
+                      ? l10n.checkinsNotYet
+                      : l10n.checkinsRangAt(time: format.clock(reachedAt)),
+                  trailing: canCall(member) ? CallButton(member) : null,
+                ),
+            ],
+          ),
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
             child: Text(

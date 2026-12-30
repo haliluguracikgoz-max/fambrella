@@ -4,6 +4,7 @@ import 'package:fambrella/features/checkins/data/paths.dart';
 import 'package:flutter/material.dart' show SnackBar, Text;
 
 import '../../support/app.dart';
+import '../sos/sos_samples.dart';
 
 const _ask = 'POST $familyPath/checkins';
 const _of = '$familyPath/checkins/question';
@@ -226,12 +227,7 @@ void main() {
       ..checkins([
         checkinJson(state: 'help', endedBy: 'sos', ended: Duration.zero),
       ])
-      ..answer(
-        'GET /me/sos',
-        listToJson([
-          {'id': 'sos-9', 'memberId': 'kemal'},
-        ]),
-      );
+      ..answer('GET /me/sos', listToJson([sosJson(id: 'sos-9', who: 'kemal')]));
     await app.open(tester, path: Links.checkin('question'));
     await tester.settle();
     expect(find.text('Kemal yardım istiyor'), findsWidgets);
@@ -478,7 +474,7 @@ void main() {
       await tester.settle();
       await tester.tap(find.text('İyiyim'));
       await tester.settle();
-      expect(app.path, Links.home);
+      expect(app.path, Links.member('ayse'));
       expect(find.text('Ailene haber verildi'), findsOneWidget);
     });
   });

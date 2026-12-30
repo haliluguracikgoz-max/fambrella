@@ -19,7 +19,7 @@ enum FbAlertTone {
 /// One panel of the umbrella as wide as the phone, the answers below its arch.
 /// Everything else on the screen is empty. The alert over the lock screen looks the
 /// same; it is drawn by the native side.
-class FbAlertPage extends StatefulWidget {
+class FbAlertPage extends StatelessWidget {
   const FbAlertPage({
     required this.tone,
     required this.title,
@@ -48,10 +48,77 @@ class FbAlertPage extends StatefulWidget {
   final List<Widget> actions;
 
   @override
-  State<FbAlertPage> createState() => _FbAlertPageState();
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final t = context.type;
+    final (fill, ink) = switch (tone) {
+      FbAlertTone.danger => (c.sos, c.onSos),
+      FbAlertTone.question => (c.sun, c.onSun),
+    };
+    return FbPanelPage(
+      fill: fill,
+      ink: ink,
+      breathes: true,
+      actions: actions,
+      child: Column(
+        children: [
+          if (top != null) ...[top!, const SizedBox(height: 28)],
+          FbTitle(title, style: t.display.tinted(ink), centered: true),
+          if (line case final line?) ...[
+            const SizedBox(height: 8),
+            FbWholeWords(
+              balanced: true,
+              child: Text(
+                line,
+                textAlign: TextAlign.center,
+                style: t.heading
+                    .copyWith(fontWeight: FontWeight.w500)
+                    .tabular
+                    .tinted(ink),
+              ),
+            ),
+          ],
+          if (below != null) ...[const SizedBox(height: 20), below!],
+        ],
+      ),
+    );
+  }
 }
 
-class _FbAlertPageState extends State<FbAlertPage>
+/// The surface of an [FbAlertPage], for a page that says something else on it.
+class FbPanelPage extends StatefulWidget {
+  const FbPanelPage({
+    required this.fill,
+    required this.ink,
+    required this.child,
+    required this.actions,
+    this.bar,
+    this.breathes = false,
+    super.key,
+  });
+
+  /// The colour of the panel, and of the words on it.
+  final Color fill;
+  final Color ink;
+
+  /// What stands on the panel. Nobody scrolls here: what does not fit gets a little
+  /// smaller.
+  final Widget child;
+
+  /// `FbButton`s with `tall: true`, the likely answer first.
+  final List<Widget> actions;
+
+  /// At the top of the panel, for a page one may leave.
+  final Widget? bar;
+
+  /// The arch moves a little: something waits for an answer.
+  final bool breathes;
+
+  @override
+  State<FbPanelPage> createState() => _FbPanelPageState();
+}
+
+class _FbPanelPageState extends State<FbPanelPage>
     with SingleTickerProviderStateMixin {
   /// Slower than once a second.
   late final _breath = AnimationController(
@@ -62,7 +129,17 @@ class _FbAlertPageState extends State<FbAlertPage>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (context.reduceMotion) {
+    _breathe();
+  }
+
+  @override
+  void didUpdateWidget(FbPanelPage old) {
+    super.didUpdateWidget(old);
+    _breathe();
+  }
+
+  void _breathe() {
+    if (context.reduceMotion || !widget.breathes) {
       _breath
         ..stop()
         ..value = 0;
@@ -79,20 +156,14 @@ class _FbAlertPageState extends State<FbAlertPage>
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
-    final t = context.type;
-    final (fill, ink) = switch (widget.tone) {
-      FbAlertTone.danger => (c.sos, c.onSos),
-      FbAlertTone.question => (c.sun, c.onSun),
-    };
+    final FbPanelPage(:fill, :ink, :bar) = widget;
     final safe = MediaQuery.paddingOf(context);
-    final line = widget.line;
-
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: fbSystemBars(context, darkBehind: ink.computeLuminance() > 0.5),
-      child: Material(
-        color: c.ground,
-        child: LayoutBuilder(
+      // Not only for its colour: a line at the bottom looks for the page in front.
+      child: Scaffold(
+        backgroundColor: context.colors.ground,
+        body: LayoutBuilder(
           builder: (context, space) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -108,59 +179,35 @@ class _FbAlertPageState extends State<FbAlertPage>
                     width: double.infinity,
                     child: CustomPaint(
                       painter: _Arch(_breath, fill),
-                      child: Padding(
-                        padding: EdgeInsets.fromLTRB(
-                          28,
-                          safe.top + 12,
-                          28,
-                          _Arch.depthFor(space.maxWidth) + 12,
-                        ),
-                        // Nobody scrolls in an emergency: what does not fit gets a
-                        // little smaller.
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: SizedBox(
-                            width: space.maxWidth - 56,
-                            child: DefaultTextStyle(
-                              style: t.body.tinted(ink),
-                              textAlign: TextAlign.center,
-                              child: IconTheme.merge(
-                                data: IconThemeData(color: ink),
-                                child: Column(
-                                  children: [
-                                    if (widget.top != null) ...[
-                                      widget.top!,
-                                      const SizedBox(height: 28),
-                                    ],
-                                    FbTitle(
-                                      widget.title,
-                                      style: t.display.tinted(ink),
-                                      centered: true,
-                                    ),
-                                    if (line != null) ...[
-                                      const SizedBox(height: 8),
-                                      FbWholeWords(
-                                        balanced: true,
-                                        child: Text(
-                                          line,
-                                          textAlign: TextAlign.center,
-                                          style: t.heading
-                                              .copyWith(
-                                                fontWeight: FontWeight.w500,
-                                              )
-                                              .tabular
-                                              .tinted(ink),
-                                        ),
+                      child: DefaultTextStyle(
+                        style: context.type.body.tinted(ink),
+                        textAlign: TextAlign.center,
+                        child: IconTheme.merge(
+                          data: IconThemeData(color: ink),
+                          child: Column(
+                            children: [
+                              SizedBox(height: safe.top),
+                              ?bar,
+                              Expanded(
+                                child: Padding(
+                                  padding: EdgeInsets.fromLTRB(
+                                    28,
+                                    12,
+                                    28,
+                                    _Arch.depthFor(space.maxWidth) + 12,
+                                  ),
+                                  child: Center(
+                                    child: FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: SizedBox(
+                                        width: space.maxWidth - 56,
+                                        child: widget.child,
                                       ),
-                                    ],
-                                    if (widget.below != null) ...[
-                                      const SizedBox(height: 20),
-                                      widget.below!,
-                                    ],
-                                  ],
+                                    ),
+                                  ),
                                 ),
                               ),
-                            ),
+                            ],
                           ),
                         ),
                       ),

@@ -61,7 +61,7 @@ class _HoursSheetState extends ConsumerState<_HoursSheet> with FbSending {
       children: [
         Padding(
           padding: const EdgeInsetsDirectional.fromSTEB(20, 20, 20, 12),
-          child: FbSegments(
+          child: FbSegments<int>(
             options: {for (final n in hours) n: format.number(n)},
             value: still.hours,
             onChanged: isSending
@@ -111,9 +111,9 @@ class _HoursSheetState extends ConsumerState<_HoursSheet> with FbSending {
             child: Text(
               still.fits
                   ? l10n.safetyFirstQuestion(
-                      _clock(context, still.firstQuestion),
+                      time: _clock(context, still.firstQuestion),
                     )
-                  : l10n.safetyTooShort(still.hours),
+                  : l10n.safetyTooShort(n: still.hours),
               style: context.type.caption.tinted(
                 still.fits ? context.colors.inkSoft : context.colors.warn,
               ),
@@ -212,7 +212,7 @@ class _OffSheetState extends ConsumerState<_OffSheet> with FbSending {
         choice(
           _Off.week,
           l10n.safetyOneWeek,
-          l10n.safetyAgainOn(format.longDay(until(_Off.week)!)),
+          l10n.safetyAgainOn(day: format.longDay(until(_Off.week)!)),
         ),
         choice(_Off.always, l10n.safetyUntilIDo, l10n.safetyNotByItself),
         Padding(
@@ -220,7 +220,7 @@ class _OffSheetState extends ConsumerState<_OffSheet> with FbSending {
           child: Text(
             isMine
                 ? l10n.safetyNobodyLearnsMine
-                : l10n.safetyNobodyLearns(format.isolate(member.name)),
+                : l10n.safetyNobodyLearns(name: format.isolate(member.name)),
             style: context.type.caption.tinted(context.colors.inkSoft),
           ),
         ),

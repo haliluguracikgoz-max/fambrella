@@ -79,19 +79,19 @@ void main() {
       },
     ),
   );
-  shot('inactivity', _person, tap: [(l) => l.safetyStill(4)]);
+  shot('inactivity', _person, tap: [(l) => l.safetyStill(n: 4)]);
   shot(
     'inactivity-short',
     _person,
     settings: safetyJson(hours: 8, to: '15:00'),
-    tap: [(l) => l.safetyStill(8)],
+    tap: [(l) => l.safetyStill(n: 8)],
   );
   shot(
     'inactivity-off',
     _person,
-    tap: [(l) => l.safetyStill(4), (l) => l.safetySwitchOffForNow],
+    tap: [(l) => l.safetyStill(n: 4), (l) => l.safetySwitchOffForNow],
   );
-  shot('battery', _person, tap: [(l) => l.safetyBattery(_percent(l))]);
+  shot('battery', _person, tap: [(l) => l.safetyBattery(level: _percent(l))]);
 
   shot('mine', '/safety', looks: Look.all);
   shot('mine-alone', '/safety', family: familyJson(who: ['ayse']));

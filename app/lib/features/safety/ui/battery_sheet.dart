@@ -44,7 +44,7 @@ class _BatterySheetState extends ConsumerState<_BatterySheet> with FbSending {
       children: [
         Padding(
           padding: const EdgeInsetsDirectional.fromSTEB(20, 20, 20, 12),
-          child: FbSegments(
+          child: FbSegments<int>(
             options: {for (final n in levels) n: context.format.percent(n)},
             value: percent,
             onChanged: isSending ? null : (n) => setState(() => _chosen = n),

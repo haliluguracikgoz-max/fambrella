@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:collection/collection.dart';
 import 'package:fambrella/features/checkins/data/question_words.dart';
-import 'package:fambrella/features/checkins/ui/parts.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 
@@ -37,7 +36,14 @@ class CheckinsScreen extends ConsumerWidget {
     return FbPage(
       title: _title(context, family, newest, open),
       onRefresh: refresh,
-      bottom: _bottom(context, ref, open, family, mayAsk: mayAsk),
+      bottom: _bottom(
+        context,
+        ref,
+        open,
+        family,
+        mayAsk: mayAsk,
+        hasQuestions: newest.isNotEmpty,
+      ),
       body: newest.isNotEmpty
           ? _Rows(newest, family!)
           : FbData(
@@ -106,14 +112,24 @@ class CheckinsScreen extends ConsumerWidget {
     List<Checkin> open,
     FamilyState? family, {
     required bool mayAsk,
+    required bool hasQuestions,
   }) {
     final l10n = context.l10n;
     if (mayAsk) {
-      return FbButton(
-        l10n.checkinsAskAll,
-        icon: FbIcons.handWaving,
-        onPressed: () => context.pushReplacement(Links.askEverybody),
-      );
+      void ask() => context.pushReplacement(Links.askEverybody);
+      // Filled, below "Herkes iyi", it would be taken for "Tamam", and it rings on every
+      // phone.
+      return hasQuestions
+          ? FbButton.outline(
+              l10n.checkinsAskAll,
+              icon: FbIcons.handWaving,
+              onPressed: ask,
+            )
+          : FbButton(
+              l10n.checkinsAskAll,
+              icon: FbIcons.handWaving,
+              onPressed: ask,
+            );
     }
     // Pressed by mistake: gone before anybody else hears of it.
     final mine = [

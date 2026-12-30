@@ -29,6 +29,7 @@ void main() {
         if (step.people.isNotEmpty)
           '(${step.people.map((one) => one.name).join(', ')})',
         if (step.state == FbTimeState.lit) '<- now',
+        if (step.state == FbTimeState.alarm) '<- help',
         if (step.state == FbTimeState.past) '- over',
       ].join(' '),
   ];
@@ -438,7 +439,7 @@ void main() {
       'Kemal yardım istiyor',
       [
         ...before,
-        '09:39 Yardım lazım (Kemal) <- now',
+        '09:39 Yardım lazım (Kemal) <- help',
         '09:39 Mehmet henüz haber almadı | Telefonuna henüz ulaşmadı (Mehmet)',
       ],
     );
@@ -446,7 +447,7 @@ void main() {
       'an SOS has taken over',
       () => ended('help', 'sos'),
       'Kemal yardım istiyor',
-      [...before, '09:39 SOS başladı (Kemal) <- now'],
+      [...before, '09:39 SOS başladı (Kemal) <- help'],
     );
     says(
       'I took it back',

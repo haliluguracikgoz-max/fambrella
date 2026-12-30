@@ -29,7 +29,7 @@ class MySafetyPage extends ConsumerWidget {
     return FbPage(
       title: isAlone
           ? l10n.safetyAlone
-          : l10n.safetyMyFirst(first.who, first.names(context)),
+          : l10n.safetyMyFirst(who: first.who, names: first.names(context)),
       subtitle: isAlone ? l10n.safetyAloneMeans : null,
       onRefresh: refresh,
       bottom: isAlone && family.canManage
@@ -80,8 +80,8 @@ class _Rows extends ConsumerWidget {
             IfRow(
               title: l10n.safetySos,
               then: isAlone
-                  ? l10n.safetySosThenAlone(contacts)
-                  : l10n.safetySosThen(contacts),
+                  ? l10n.safetySosThenAlone(n: contacts)
+                  : l10n.safetySosThen(n: contacts),
               onTap: () => go(Links.health),
             ),
             IfRow(
@@ -94,24 +94,26 @@ class _Rows extends ConsumerWidget {
             if (!isAlone) ...[
               IfRow(
                 title: isOn
-                    ? l10n.safetyMyStill(still.hours)
+                    ? l10n.safetyMyStill(n: still.hours)
                     : l10n.safetyMyStillOff,
                 then: isOn
                     ? l10n.safetyMyStillThen(
-                        first.who,
-                        settings.closeAfter,
-                        first.names(context),
-                        settings.familyAfter,
+                        who: first.who,
+                        close: settings.closeAfter,
+                        names: first.names(context),
+                        family: settings.familyAfter,
                       )
                     : isPaused
-                    ? l10n.safetyOffUntil(format.longDay(still.pausedUntil!))
+                    ? l10n.safetyOffUntil(
+                        day: format.longDay(still.pausedUntil!),
+                      )
                     : l10n.coreOff,
                 warns: isPaused,
                 onTap: () => unawaited(chooseInactivity(context, me)),
               ),
               IfRow(
                 title: l10n.safetyMyBattery(
-                  format.percent(settings.batteryPercent),
+                  level: format.percent(settings.batteryPercent),
                 ),
                 then: l10n.safetyMyBatteryThen,
                 onTap: () => unawaited(chooseBattery(context, me)),
@@ -125,7 +127,9 @@ class _Rows extends ConsumerWidget {
             if (!isAlone) ...[
               IfRow(
                 title: l10n.safetySiren,
-                then: l10n.safetySirenThen(sirenAllowedIn(settings.json).wire),
+                then: l10n.safetySirenThen(
+                  allowed: sirenAllowedIn(settings.json).wire,
+                ),
                 onTap: () => unawaited(chooseSiren(context, me)),
               ),
               IfRow(

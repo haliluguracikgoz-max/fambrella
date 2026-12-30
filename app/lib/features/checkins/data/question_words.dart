@@ -276,7 +276,7 @@ class QuestionWords {
           ?family.member(by),
       ],
       state: question.state == CheckinState.help
-          ? FbTimeState.lit
+          ? FbTimeState.alarm
           : FbTimeState.open,
     );
     yield* _told(question.helpers, state: FbTimeState.open);

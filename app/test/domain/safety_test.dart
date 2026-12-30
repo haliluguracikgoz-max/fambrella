@@ -1,4 +1,3 @@
-import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart' show TimeOfDay;
 
 import '../support/app.dart';
@@ -37,8 +36,8 @@ void main() {
   test('what this app does not know goes back unchanged', () {
     final settings = SafetySettings({
       ...safetyJson(),
-      'falls': {'enabled': true},
-      'crash': {'enabled': true, 'sensitivity': 'normal', 'speed': 30},
+      'falls': const {'enabled': true},
+      'crash': const {'enabled': true, 'sensitivity': 'normal', 'speed': 30},
     });
     final next = settings
         .withCrash(asks: false, sensitivity: CrashSensitivity.high)

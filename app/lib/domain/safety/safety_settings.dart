@@ -5,7 +5,8 @@ import 'package:fambrella/domain/family/family.dart';
 import 'package:fambrella/domain/meds/med.dart'
     show daysBetween, timeFromJson, timeOfDayToJson;
 import 'package:flutter/material.dart' show TimeOfDay;
-import 'package:flutter/widgets.dart' show WidgetRef, immutable;
+import 'package:flutter/widgets.dart' show immutable;
+import 'package:flutter_riverpod/flutter_riverpod.dart' show WidgetRef;
 
 /// How hard an impact has to be before the phone asks.
 enum CrashSensitivity { low, normal, high }

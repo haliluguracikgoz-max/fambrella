@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:fambrella/features/checkins/ui/checkin_screen.dart';
 import 'package:fambrella/features/checkins/ui/checkins_screen.dart';
-import 'package:fambrella/features/checkins/ui/parts.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
@@ -93,7 +92,7 @@ class _AskScreenState extends ConsumerState<AskScreen> {
             FbButton(
               l10n.checkinsCall,
               icon: FbIcons.phone,
-              onPressed: () => callPerson(person),
+              onPressed: () => callPhone(context, person.phone!),
             ),
           if (canTry)
             FbButton.outline(

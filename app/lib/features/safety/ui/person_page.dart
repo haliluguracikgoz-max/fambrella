@@ -32,9 +32,9 @@ class PersonSafetyPage extends ConsumerWidget {
         ref.read(safetyProvider(memberId).notifier).refresh();
     return FbPage(
       title: l10n.safetyFirst(
-        first.who,
-        context.format.isolate(member.name),
-        first.names(context),
+        who: first.who,
+        name: context.format.isolate(member.name),
+        names: first.names(context),
       ),
       onRefresh: refresh,
       body: Column(
@@ -70,18 +70,18 @@ class _Rows extends ConsumerWidget {
     final isPaused = still.isPausedOn(today);
     final isOn = still.worksOn(today);
     return FbGroup.plain(
-      footer: l10n.safetySeesIt(format.isolate(member.name)),
+      footer: l10n.safetySeesIt(name: format.isolate(member.name)),
       children: [
         IfRow(
-          title: l10n.safetyStill(still.hours),
+          title: l10n.safetyStill(n: still.hours),
           then: isOn
               ? l10n.safetyStillThen(
-                  who,
-                  settings.closeAfter,
-                  settings.familyAfter,
+                  who: who,
+                  close: settings.closeAfter,
+                  family: settings.familyAfter,
                 )
               : isPaused
-              ? l10n.safetyOffUntil(format.longDay(still.pausedUntil!))
+              ? l10n.safetyOffUntil(day: format.longDay(still.pausedUntil!))
               : l10n.coreOff,
           warns: isPaused,
           onTap: () => unawaited(chooseInactivity(context, member)),
@@ -90,8 +90,8 @@ class _Rows extends ConsumerWidget {
         FbSwitchRow(
           title: isOn ? l10n.safetyNight : l10n.safetyNoSignal,
           subtitle: isOn
-              ? l10n.safetyNightThen(who)
-              : l10n.safetyNoSignalThen(who),
+              ? l10n.safetyNightThen(who: who)
+              : l10n.safetyNoSignalThen(who: who),
           value: settings.tellsUnreachable,
           onChanged: (tells) => unawaited(
             sendOrSay(
@@ -105,8 +105,10 @@ class _Rows extends ConsumerWidget {
           ),
         ),
         IfRow(
-          title: l10n.safetyBattery(format.percent(settings.batteryPercent)),
-          then: l10n.safetyBatteryThen(who),
+          title: l10n.safetyBattery(
+            level: format.percent(settings.batteryPercent),
+          ),
+          then: l10n.safetyBatteryThen(who: who),
           onTap: () => unawaited(chooseBattery(context, member)),
         ),
       ],

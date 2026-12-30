@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:fambrella/features/checkins/data/paths.dart';
 import 'package:fambrella/features/checkins/data/question_words.dart';
 import 'package:fambrella/features/checkins/data/running_sos.dart';
-import 'package:fambrella/features/checkins/ui/parts.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 
@@ -73,7 +72,7 @@ class AskedPage extends ConsumerWidget {
         ? FbButton(
             l10n.checkinsCall,
             icon: FbIcons.phone,
-            onPressed: () => callPerson(person),
+            onPressed: () => callPhone(context, person.phone!),
           )
         : null;
 

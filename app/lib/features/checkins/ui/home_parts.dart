@@ -160,7 +160,7 @@ class _MyBanner extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final askers = [for (final id in question.fromIds) ?family.member(id)];
-    return _Banner(
+    return PeopleBanner(
       people: askers,
       title: askers.isEmpty || question.hasTaken(CheckinStep.louder)
           ? l10n.checkinsAreYouOk
@@ -211,7 +211,7 @@ class _OthersBanner extends StatelessWidget {
   final bool isUrgent;
 
   @override
-  Widget build(BuildContext context) => _Banner(
+  Widget build(BuildContext context) => PeopleBanner(
     people: [for (final one in questions) ?family.member(one.toId)],
     title: questions.length == 1
         ? QuestionWords(questions.single, family, context.format).title
@@ -225,71 +225,4 @@ class _OthersBanner extends StatelessWidget {
       ),
     ),
   );
-}
-
-/// One line on the map in the form of `places/trip-banner`.
-class _Banner extends StatelessWidget {
-  const _Banner({
-    required this.people,
-    required this.title,
-    required this.onTap,
-    this.action,
-    this.isUrgent = false,
-  });
-
-  final List<Member> people;
-  final String title;
-  final VoidCallback onTap;
-
-  /// Instead of the arrow.
-  final Widget? action;
-  final bool isUrgent;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    final (fill, ink) = isUrgent ? (c.sos, c.onSos) : (c.card, c.ink);
-    return Semantics(
-      container: true,
-      liveRegion: true,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: FbRadius.cardAll,
-          boxShadow: [fbShadow(context)],
-        ),
-        child: FbTap(
-          onTap: onTap,
-          color: fill,
-          borderRadius: FbRadius.cardAll,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 56),
-            child: Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(10, 8, 12, 8),
-              child: Row(
-                spacing: FbSpace.item,
-                children: [
-                  facesOf(people, size: 36, max: 3) ??
-                      const SizedBox.square(
-                        dimension: 36,
-                        child: FbPicture('mark-small', height: 32),
-                      ),
-                  Expanded(
-                    child: FbWholeWords(
-                      child: Text(title, style: context.type.label.tinted(ink)),
-                    ),
-                  ),
-                  action ??
-                      Icon(
-                        FbIcons.caretRight,
-                        size: 16,
-                        color: isUrgent ? ink : c.inkSoft,
-                      ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }

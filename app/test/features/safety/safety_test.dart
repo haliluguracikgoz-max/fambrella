@@ -297,7 +297,20 @@ void main() {
   });
 
   testApp('the menu leads there', (tester, app) async {
-    app.replace.add(featureModulesProvider.overrideWithValue([safetyModule]));
+    app.replace.add(
+      featureModulesProvider.overrideWithValue([
+        for (final module in featureModules)
+          if (const {
+            'home',
+            'today',
+            'sos',
+            'chat',
+            'family',
+          }.contains(module.name))
+            module,
+        safetyModule,
+      ]),
+    );
     keep(app, _mine, safetyJson());
     await app.open(tester, path: Links.menu);
     await tester.settle();
