@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Done. -->
+  <use href="_shelter.svg#shelter"/>
+  <circle cx="100" cy="146" r="39" fill="var(--body,#FFFFFF)"/>
+  <path fill="none" stroke="var(--detail,#141E33)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" d="M83 147L95.5 159.5L118 136"/>
+</svg>

@@ -1,0 +1,7 @@
+{
+  "@@locale": "ar",
+  "menuPeople": "{n, plural, zero{لا أحد} one{فرد واحد} two{فردان} few{{n} أفراد} many{{n} فردًا} other{{n} فرد}}",
+  "menuOnlyYou": "أنت فقط حتى الآن",
+  "menuWhichFamily": "أي عائلة؟",
+  "menuOtherFamily": "الانتقال إلى عائلة أخرى"
+}

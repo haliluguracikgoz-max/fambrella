@@ -1,0 +1,12 @@
+**
+!assets
+!scripts
+!src
+!test
+!package.json
+!package-lock.json
+!tsconfig.json
+!NOTICE
+assets/fonts
+assets/sprites
+assets/preview/maplibre-gl*
