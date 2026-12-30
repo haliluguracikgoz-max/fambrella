@@ -100,7 +100,7 @@ const pick = (k) => {
   const { t } = k, at = spot('p-pick', SCHOOL), r = metres('p-pick', 150);
   const [x, y] = spot('p-pick', HOME);
   return `${k.map('p-pick')}${over(area(at, r))}${k.marker('ayse', { x, y })}${pin(k, 'graduationCap', at)}${k.statusbar('19:24')}${k.mapBar()}
-    <a class="btn outline float" data-tap style="z-index:5;top:auto;inset-inline-end:20px;bottom:284px;min-height:48px;padding-inline:14px 18px;box-shadow:0 6px 24px var(--shadow)">${k.icon('crosshairSimple', { size: 20 })}<span>${t('Buradayım', 'I’m here')}</span></a>
+    <a class="btn outline float" data-tap style="z-index:5;top:auto;inset-inline-end:20px;bottom:284px;min-height:48px;padding-inline:14px 18px;background:var(--float);box-shadow:0 6px 24px var(--shadow)">${k.icon('crosshairSimple', { size: 20 })}<span>${t('Buradayım', 'I’m here')}</span></a>
     <section class="sheet on-map fixed" style="min-height:268px;padding-bottom:36px"><div style="padding:0 20px"><h1 class="title">${t('Okul nerede?', 'Where is the school?')}</h1>
       <p class="body soft num" style="margin-top:4px">${t('150 m çevresi okul sayılır', 'Within 150 m counts as school')}</p>
       <div class="slider" style="--at:17.6%;margin-top:12px"><i></i><b></b><u></u></div>
