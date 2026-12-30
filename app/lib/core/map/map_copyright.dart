@@ -42,6 +42,8 @@ class MapCopyright extends ConsumerWidget {
       fontSize: 12,
       fontWeight: FontWeight.w400,
       color: c.inkSoft,
+      // Without a page around the map Flutter would underline it.
+      decoration: TextDecoration.none,
     );
     // It has to be there, not to be large.
     final scaler = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3);
