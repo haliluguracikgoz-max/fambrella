@@ -90,7 +90,6 @@ export type HelpCall = z.output<typeof HelpCall>;
 export const OwnEnd = z.object({ reason: z.enum(['safe', 'mistake']) });
 export const End = z.object({ reason: z.enum(['safe', 'mistake', 'helped']) });
 export const Answer = z.object({ state: z.enum(['seen', 'coming']) });
-export const Which = z.object({ status: z.enum(['active', 'all']).default('active') });
 
 /** Who gets a silent SOS of mine. */
 export const Choice = z.object({

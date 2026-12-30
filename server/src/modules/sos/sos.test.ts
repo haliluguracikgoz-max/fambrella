@@ -109,8 +109,8 @@ describe('Zeynep holds the button', () => {
     };
     expect(items).toMatchObject([sos]);
     for (const member of [ayse, mehmet, nermin, zeynep]) {
-      expect((await member.get('/sos')).items).toMatchObject([sos]);
-      expect(await member.get(`/sos/${id}`)).toMatchObject(sos);
+      expect((await member.user.get('/me/sos')).items).toMatchObject([sos]);
+      expect(await member.user.get(`/me/sos/${id}`)).toMatchObject(sos);
       expect(kit.events(member, 'sos.changed')).toMatchObject([{ data: { id, memberId: zeynep.id } }]);
       expect((await member.get('/feed')).items).toMatchObject([
         { type: 'sos.started', actorId: zeynep.id, subjectId: zeynep.id, data: { sosId: id, kind: 'sos' } },
@@ -123,12 +123,13 @@ describe('Zeynep holds the button', () => {
     const { kemal } = await kit.family({ name: 'Demir', members: { kemal: 'owner' } });
     const { id } = await help(zeynep);
 
-    await kemal.get(`/sos/${id}`).fails('not_found');
-    await kemal.user.get(`/families/${zeynep.familyId}/sos/${id}`).fails('not_found');
+    await kemal.user.get(`/me/sos/${id}`).fails('not_found');
     await kemal.post(`/sos/${id}/respond`, { state: 'coming' }).fails('not_found');
+    const there = `/families/${zeynep.familyId}/sos/${id}`;
+    await kemal.user.post(`${there}/respond`, { state: 'coming' }).fails('not_found');
     await kemal.post(`/sos/${id}/end`, { reason: 'helped' }).fails('not_found');
     await kemal.phone.post(`/sos/${id}/end`, { reason: 'safe' }).fails('not_found');
-    expect((await kemal.get('/sos', { status: 'all' })).items).toEqual([]);
+    expect((await kemal.user.get('/me/sos')).items).toEqual([]);
     expect(kit.pushes(kemal)).toEqual([]);
   });
 
@@ -153,7 +154,7 @@ describe('Zeynep holds the button', () => {
     const { ayse, zeynep } = await kit.family({ members: FAMILY });
     const id = '708c72d2-29aa-8f73-bd5a-0bb46451b1d9';
     await help(zeynep, { id });
-    expect(await ayse.get(`/sos/${id}`)).toMatchObject({ id, endedAt: null });
+    expect(await ayse.user.get(`/me/sos/${id}`)).toMatchObject({ id, endedAt: null });
   });
 
   test('somebody without a family is told so at once, because then only an SMS helps', async () => {
@@ -175,7 +176,7 @@ describe('Zeynep holds the button', () => {
       expect(alarms(member).map((push) => push.data['sosId'])).toEqual(
         expect.arrayContaining([first.id, second.id]),
       );
-      expect((await member.get('/sos')).items).toHaveLength(2);
+      expect((await member.user.get('/me/sos')).items).toHaveLength(2);
     }
     // They hear of each other as well.
     expect(alarms(mehmet)).toMatchObject([{ title: 'Zeynep kaza yapmış olabilir' }]);
@@ -201,7 +202,7 @@ describe('who has heard it', () => {
       coming: [],
       unreached: [person(mehmet, '+90 555 000 00 02'), person(nermin, '+90 555 000 00 04')],
     });
-    const { responses } = await ayse.get(`/sos/${id}`);
+    const { responses } = await ayse.user.get(`/me/sos/${id}`);
     expect(responses.map((one: Json) => one.reached)).toEqual([true, false, false]);
 
     // From now on every change is told at once.
@@ -247,7 +248,7 @@ describe('who has heard it', () => {
 
     const mine = { memberId: ayse.id, reached: true, seenAt: at('20s'), comingAt: at('30s') };
     expect(sos.responses[0]).toMatchObject(mine);
-    expect((await zeynep.get(`/sos/${id}`)).responses[0]).toMatchObject(mine);
+    expect((await zeynep.user.get(`/me/sos/${id}`)).responses[0]).toMatchObject(mine);
     expect(reach(zeynep)).toMatchObject({ coming: [ayse.id], seen: [] });
     expect(kit.events(mehmet, 'sos.changed').length).toBeGreaterThan(1);
   });
@@ -278,7 +279,7 @@ describe('who has heard it', () => {
 
     // The phone tells more of them later, with the same id. Nobody is alarmed for that.
     await help(zeynep, { id, smsSentTo: ['0555 000 00 04'], note: 'Karanlık' });
-    const sos = await ayse.get(`/sos/${id}`);
+    const sos = await ayse.user.get(`/me/sos/${id}`);
     expect(sos.responses.map((one: Json) => one.sms)).toEqual([false, true, true]);
     expect(sos.note).toBe('Karanlık');
     expect(alarms(ayse)).toHaveLength(1);
@@ -304,7 +305,7 @@ describe('the call comes in a way nobody planned', () => {
     expect(overLink).toMatchObject({ status: 200, body: { items: [{ id: body.id }] } });
     expect(overHttp).toMatchObject({ items: [{ id: body.id }] });
     expect(alarms(ayse)).toHaveLength(1);
-    expect((await ayse.get('/sos')).items).toHaveLength(1);
+    expect((await ayse.user.get('/me/sos')).items).toHaveLength(1);
     expect((await ayse.get('/feed')).items).toHaveLength(1);
   });
 
@@ -365,9 +366,9 @@ describe('the call comes in a way nobody planned', () => {
     expect(reach(zeynep)).toBeUndefined();
     expect(reach(tablet)).toMatchObject({ sosId: first.id });
     await zeynep.phone.at(north(5000));
-    expect(await ayse.get(`/sos/${first.id}`)).toMatchObject({ point: SCHOOL });
+    expect(await ayse.user.get(`/me/sos/${first.id}`)).toMatchObject({ point: SCHOOL });
     await tablet.phone.at(north(900));
-    expect(await ayse.get(`/sos/${first.id}`)).toMatchObject({ point: north(900) });
+    expect(await ayse.user.get(`/me/sos/${first.id}`)).toMatchObject({ point: north(900) });
   });
 
   test('from another phone, which ends it with the id it knows', async () => {
@@ -381,9 +382,9 @@ describe('the call comes in a way nobody planned', () => {
     expect(alarms(ayse)).toHaveLength(2);
 
     await tablet.phone.post(`/sos/${randomUUID()}/end`, { reason: 'safe' });
-    expect(await ayse.get(`/sos/${id}`)).toMatchObject({ endedAt: null });
+    expect(await ayse.user.get(`/me/sos/${id}`)).toMatchObject({ endedAt: null });
     await tablet.phone.post(`/sos/${own}/end`, { reason: 'safe' });
-    expect(await ayse.get(`/sos/${id}`)).toMatchObject({ reason: 'safe', endedBy: zeynep.id });
+    expect(await ayse.user.get(`/me/sos/${id}`)).toMatchObject({ reason: 'safe', endedBy: zeynep.id });
   });
 
   test('after its own end: nobody is alarmed for something that is over', async () => {
@@ -394,7 +395,8 @@ describe('the call comes in a way nobody planned', () => {
     await kit.clock.advance('1m');
     expect((await help(zeynep, { id, at: at() })).items).toEqual([]);
     expect(kit.pushes(ayse)).toEqual([]);
-    expect((await ayse.get('/sos', { status: 'all' })).items).toEqual([]);
+    expect((await ayse.user.get('/me/sos')).items).toEqual([]);
+    await ayse.user.get(`/me/sos/${id}`).fails('not_found');
 
     // A call that was heard and ended says so, whenever it is repeated.
     const heard = await help(zeynep);
@@ -409,7 +411,7 @@ describe('the call comes in a way nobody planned', () => {
     const { id } = await help(zeynep);
     await mehmet.phone.post('/sos', { id, kind: 'sos' }).fails('conflict');
     await mehmet.phone.post(`/sos/${id}/end`, { reason: 'safe' }).fails('not_found');
-    expect(await zeynep.get(`/sos/${id}`)).toMatchObject({ endedAt: null });
+    expect(await zeynep.user.get(`/me/sos/${id}`)).toMatchObject({ endedAt: null });
   });
 
   test('while the server is started anew: nothing of it is lost', async () => {
@@ -418,7 +420,7 @@ describe('the call comes in a way nobody planned', () => {
     const { id } = await help(zeynep);
     await kit.restart();
 
-    expect(await ayse.get(`/sos/${id}`)).toMatchObject({ endedAt: null });
+    expect(await ayse.user.get(`/me/sos/${id}`)).toMatchObject({ endedAt: null });
     await mehmet.phone.online();
     expect(alarms(mehmet)).toHaveLength(1);
     await kit.clock.advance('10s');
@@ -442,7 +444,7 @@ describe('where she is', () => {
 
     const update = { type: 'sos.update', notify: null, data: { sosId: id, place: 'Evden 900 m' } };
     expect(received(mehmet)).toMatchObject([update]);
-    expect(await ayse.get(`/sos/${id}`)).toMatchObject({
+    expect(await ayse.user.get(`/me/sos/${id}`)).toMatchObject({
       point: north(900),
       place: null,
       track: [
@@ -451,7 +453,7 @@ describe('where she is', () => {
       ],
     });
     // Lists stay small.
-    expect((await ayse.get('/sos')).items).toMatchObject([{ track: [] }]);
+    expect((await ayse.user.get('/me/sos')).items).toMatchObject([{ track: [] }]);
   });
 
   test('a phone that lies still tells nothing new', async () => {
@@ -463,7 +465,7 @@ describe('where she is', () => {
       await zeynep.phone.at(north(1200 + metres));
     }
     expect(received(mehmet)).toEqual([]);
-    expect((await mehmet.get(`/sos/${id}`)).track).toHaveLength(1);
+    expect((await mehmet.user.get(`/me/sos/${id}`)).track).toHaveLength(1);
   });
 
   test('a phone that was away gets only the newest position, after the alarm itself', async () => {
@@ -487,14 +489,13 @@ describe('where she is', () => {
     const at = from();
     const { id } = await help(zeynep, { point: fix(SCHOOL) });
     await end(zeynep, id);
-    const before = await ayse.get(`/sos/${id}`);
+    const before = await ayse.user.get(`/me/sos/${id}`);
     await kit.clock.advance('1m');
     await zeynep.phone.at(north(500));
 
-    expect(await ayse.get(`/sos/${id}`)).toEqual(before);
+    expect(await ayse.user.get(`/me/sos/${id}`)).toEqual(before);
     expect(before).toMatchObject({ point: SCHOOL, track: [[at.sec(), SCHOOL.lat, SCHOOL.lng, 8]] });
-    expect((await ayse.get('/sos')).items).toEqual([]);
-    expect((await ayse.get('/sos', { status: 'all' })).items).toMatchObject([{ id, reason: 'safe' }]);
+    expect((await ayse.user.get('/me/sos')).items).toEqual([]);
   });
 });
 
@@ -517,7 +518,7 @@ describe('it is over', () => {
         data: { sosId: id, reason: 'safe', endedBy: zeynep.id },
       },
     ]);
-    expect(await ayse.get(`/sos/${id}`)).toMatchObject({
+    expect(await ayse.user.get(`/me/sos/${id}`)).toMatchObject({
       endedAt: at('4m'),
       endedBy: zeynep.id,
       reason: 'safe',
@@ -559,7 +560,7 @@ describe('it is over', () => {
       { type: 'sos.end', title: 'Yanlış alarm', data: { sosId: id, reason: 'mistake', endedBy: zeynep.id } },
     ]);
     // It ended when she was safe, only the reason is another one.
-    expect(await ayse.get(`/sos/${id}`)).toMatchObject({ endedAt: at('4m'), reason: 'mistake' });
+    expect(await ayse.user.get(`/me/sos/${id}`)).toMatchObject({ endedAt: at('4m'), reason: 'mistake' });
     expect((await ayse.get('/feed')).items).toMatchObject([
       { type: 'sos.ended', at: at('4m'), data: { reason: 'mistake' } },
       { type: 'sos.started' },
@@ -568,7 +569,7 @@ describe('it is over', () => {
     kit.clear();
     for (const reason of ['safe', 'mistake']) await end(zeynep, id, reason);
     expect(kit.pushes(mehmet)).toEqual([]);
-    expect(await ayse.get(`/sos/${id}`)).toMatchObject({ reason: 'mistake' });
+    expect(await ayse.user.get(`/me/sos/${id}`)).toMatchObject({ reason: 'mistake' });
   });
 
   test('later than ten minutes nobody changes any more why it ended', async () => {
@@ -579,7 +580,7 @@ describe('it is over', () => {
     kit.clear();
     await end(zeynep, id, 'mistake');
     expect(kit.pushes(ayse)).toEqual([]);
-    expect(await ayse.get(`/sos/${id}`)).toMatchObject({ reason: 'safe' });
+    expect(await ayse.user.get(`/me/sos/${id}`)).toMatchObject({ reason: 'safe' });
   });
 
   test('a phone that was away all the time does not ring for it any more', async () => {
@@ -628,7 +629,7 @@ describe('it is over', () => {
     await ayse.post(`/sos/${id}/end`, { reason: 'helped' }).fails('forbidden');
     await zeynep.post(`/sos/${id}/end`, { reason: 'mistake' }).fails('forbidden');
     await mehmet.post(`/sos/${id}/end`, { reason: 'helped' }).fails('forbidden');
-    expect(await ayse.get(`/sos/${id}`)).toMatchObject({ endedAt: null });
+    expect(await ayse.user.get(`/me/sos/${id}`)).toMatchObject({ endedAt: null });
   });
 
   test('nobody has ended it for twelve hours', async () => {
@@ -638,12 +639,12 @@ describe('it is over', () => {
     // Called again it is a new alarm, and the twelve hours begin anew.
     await help(zeynep);
     await kit.clock.jump('11h');
-    expect(await ayse.get(`/sos/${id}`)).toMatchObject({ endedAt: null });
+    expect(await ayse.user.get(`/me/sos/${id}`)).toMatchObject({ endedAt: null });
     for (const { phone } of [ayse, zeynep]) await phone.online();
     kit.clear();
     await kit.clock.advance('1h');
 
-    expect(await ayse.get(`/sos/${id}`)).toMatchObject({ endedBy: null, reason: 'expired' });
+    expect(await ayse.user.get(`/me/sos/${id}`)).toMatchObject({ endedBy: null, reason: 'expired' });
     expect(kit.pushes(ayse)).toMatchObject([
       {
         title: 'Zeynep güvende olduğunu bildirmedi',
@@ -663,7 +664,7 @@ describe('it is over', () => {
 
     expect(await mehmet.phone.press(alarm, 'coming')).toBe('Bu SOS bitti');
     expect(await ayse.post(`/sos/${id}/respond`, { state: 'coming' })).toMatchObject({ reason: 'safe' });
-    const { responses } = await ayse.get(`/sos/${id}`);
+    const { responses } = await ayse.user.get(`/me/sos/${id}`);
     expect(responses.map((one: Json) => one.comingAt)).toEqual([null, null, null]);
   });
 
@@ -704,7 +705,7 @@ describe('Zeynep belongs to two families', () => {
 
     // He answers once for both.
     await mehmet.post(`/sos/${id}/respond`, { state: 'coming' });
-    expect((await kemal.get(`/sos/${id}`)).responses).toMatchObject([
+    expect((await kemal.user.get(`/me/sos/${id}`)).responses).toMatchObject([
       { memberId: kemal.id, comingAt: null },
       { memberId: mehmetThere.id, comingAt: at() },
     ]);
@@ -719,8 +720,8 @@ describe('Zeynep belongs to two families', () => {
     kit.clear();
     await ayse.post(`/sos/${id}/end`, { reason: 'helped' });
 
-    expect(await ayse.get(`/sos/${id}`)).toMatchObject({ reason: 'helped' });
-    expect(await kemal.get(`/sos/${id}`)).toMatchObject({ endedAt: null });
+    expect(await ayse.user.get(`/me/sos/${id}`)).toMatchObject({ reason: 'helped' });
+    expect(await kemal.user.get(`/me/sos/${id}`)).toMatchObject({ endedAt: null });
     expect(kit.pushes(kemal)).toEqual([]);
     // For Mehmet, who is in both, it goes on as well.
     expect(kit.pushes(mehmet)).toEqual([]);
@@ -749,21 +750,21 @@ describe('the family changes while it runs', () => {
     kit.clear();
 
     // Mehmet still finds it, answers and hears where she is.
-    expect(await mehmet.get(`/sos/${id}`)).toMatchObject({ endedAt: null, person: { name: 'Zeynep' } });
+    expect(await mehmet.user.get(`/me/sos/${id}`)).toMatchObject({ endedAt: null, person: { name: 'Zeynep' } });
     await mehmet.post(`/sos/${id}/respond`, { state: 'coming' });
     await kit.clock.advance('10s');
     expect(reach(zeynep)).toMatchObject({ coming: [mehmet.id] });
     await zeynep.phone.at(north(800));
     expect(received(mehmet).at(-1)).toMatchObject({ type: 'sos.update', data: { sosId: id } });
-    expect(await ayse.get(`/sos/${id}`)).toMatchObject({ point: north(800), person: { name: 'Zeynep' } });
+    expect(await ayse.user.get(`/me/sos/${id}`)).toMatchObject({ point: north(800), person: { name: 'Zeynep' } });
     // And is told when it is over. From then on the family is closed to both.
     kit.clear();
     await end(zeynep, id);
     for (const member of [ayse, mehmet, nermin]) {
       expect(kit.pushes(member)).toMatchObject([{ type: 'sos.end', title: 'Zeynep güvende' }]);
     }
-    await mehmet.get(`/sos/${id}`).fails('not_found');
-    await mehmet.get('/sos').fails('not_found');
+    await mehmet.user.get(`/me/sos/${id}`).fails('not_found');
+    expect((await mehmet.user.get('/me/sos')).items).toEqual([]);
   });
 
   test('somebody who joins meanwhile finds it, from then on', async () => {
@@ -772,7 +773,7 @@ describe('the family changes while it runs', () => {
     const { id } = await help(zeynep, { point: fix(SCHOOL) });
     await kit.clock.advance('5m');
     const { user: elif } = await joins('Elif', ayse);
-    const seen = await elif.get(`/families/${ayse.familyId}/sos/${id}`);
+    const seen = await elif.get(`/me/sos/${id}`);
     expect(seen).toMatchObject({ startedAt: at('5m'), track: [] });
   });
 });

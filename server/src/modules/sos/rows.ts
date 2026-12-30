@@ -1,4 +1,4 @@
-import { and, arrayContains, eq, inArray, or, sql } from 'drizzle-orm';
+import { and, arrayContains, eq, inArray, isNull, or, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import type { Ctx } from '../../core/ctx.ts';
 import { LocPoint } from '../../core/shapes.ts';
@@ -52,18 +52,15 @@ export async function find(ctx: Ctx, userId: string, id: string): Promise<Emerge
   return withFamilies(ctx, sos);
 }
 
-/** Emergencies in one family, by their ids or all of them. */
-export async function inFamily(
-  ctx: Ctx,
-  familyId: string,
-  ids?: string[],
-): Promise<{ sos: SosRow; here: SosFamilyRow }[]> {
-  if (ids?.length === 0) return [];
-  return ctx.db
-    .select({ sos: sosAlerts, here: sosFamilies })
+/** The emergencies that are running in these families. */
+export async function openIn(ctx: Ctx, familyIds: string[]): Promise<Emergency[]> {
+  const rows = await ctx.db
+    .selectDistinct({ id: sosFamilies.sosId })
     .from(sosFamilies)
-    .innerJoin(sosAlerts, eq(sosAlerts.id, sosFamilies.sosId))
-    .where(and(eq(sosFamilies.familyId, familyId), ids && inArray(sosAlerts.id, ids)));
+    .where(and(inArray(sosFamilies.familyId, familyIds), isNull(sosFamilies.endedAt)));
+  const found: Emergency[] = [];
+  for (const { id } of rows) found.push(...[await load(ctx, id)].filter((one) => one !== null));
+  return found;
 }
 
 export const keepPoint = (point: LocPoint) => z.encode(LocPoint, point);

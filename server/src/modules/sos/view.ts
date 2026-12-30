@@ -4,7 +4,7 @@ import type { Ctx } from '../../core/ctx.ts';
 import { samePhone } from '../../core/silentChoices.ts';
 import { later } from '../../core/time.ts';
 import { sosResponses, sosTrack, type SosFamilyRow, type SosRow } from '../../db/schema/index.ts';
-import { beganAt, inFamily, pointOf, type Emergency } from './rows.ts';
+import { beganAt, openIn, pointOf, type Emergency } from './rows.ts';
 import type { Sos } from './shapes.ts';
 
 /** What a member may see of it. Null: for them there is none. */
@@ -26,14 +26,36 @@ export async function seenBy(
 export const ownView = (ctx: Ctx, { sos, families }: Emergency): Promise<Sos[]> =>
   Promise.all(families.map((here) => describe(ctx, sos, here, beganAt(sos))));
 
-/** Newest first. One's own silent SOS is not among them: somebody else may be looking at this screen. */
-export async function list(ctx: Ctx, me: Member, status: 'active' | 'all'): Promise<Sos[]> {
+/**
+ * The same for a person, in whichever of their families. One's own silent SOS never: somebody else may be looking at
+ * this screen.
+ */
+export async function seenByPerson(
+  ctx: Ctx,
+  userId: string,
+  emergency: Emergency,
+  options?: { withTrack: boolean },
+): Promise<Sos | null> {
+  if (emergency.sos.userId === userId && emergency.sos.kind === 'silent') return null;
   const views: Sos[] = [];
-  for (const { sos, here } of await inFamily(ctx, me.familyId)) {
-    const isSecret = here.memberId === me.id && sos.kind === 'silent';
-    if (isSecret || (status === 'active' && here.endedAt)) continue;
-    const view = await seenBy(ctx, me, { sos, families: [here] });
+  for (const me of await ctx.access.memberships(userId)) {
+    const view = await seenBy(ctx, me, emergency, options);
     if (view) views.push(view);
+  }
+  // An admin may have ended it in one family, while it goes on in the other.
+  return views.find(({ endedAt }) => endedAt === null) ?? views[0] ?? null;
+}
+
+/** What is running now, as far as this person knows of it, the newest first. */
+export async function running(ctx: Ctx, userId: string): Promise<Sos[]> {
+  const memberships = await ctx.access.memberships(userId);
+  const views: Sos[] = [];
+  for (const emergency of await openIn(
+    ctx,
+    memberships.map(({ familyId }) => familyId),
+  )) {
+    const view = await seenByPerson(ctx, userId, emergency);
+    if (view?.endedAt === null) views.push(view);
   }
   return views.sort((a, b) => b.startedAt.getTime() - a.startedAt.getTime());
 }

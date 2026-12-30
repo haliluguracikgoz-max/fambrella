@@ -47,7 +47,6 @@ async function everything(kit: Kit, people: People, ids: string[]): Promise<Reco
     day: localDay(now, 'Europe/Istanbul'),
     from: plus(now, '-24h').toISOString(),
     to: plus(now, '24h').toISOString(),
-    status: 'all',
     state: 'recent',
   };
   const seen: Record<string, Json> = {
@@ -205,7 +204,7 @@ test('for Kemal her phone has lost its connection, and nothing else', async () =
   expect(Object.keys(silent[0]?.seen)).toEqual(
     expect.arrayContaining([
       '/v1/families/:fid/locations',
-      '/v1/families/:fid/sos/:id with id 0',
+      '/v1/me/sos/:id with id 0',
       '/v1/families/:fid/conversations/:id/messages with id 1',
       '/v1/device/config',
     ]),

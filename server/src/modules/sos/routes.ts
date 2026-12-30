@@ -1,12 +1,12 @@
 import type { Member } from '../../core/access.ts';
 import type { Ctx } from '../../core/ctx.ts';
 import { AppError } from '../../core/errors.ts';
-import { deviceRoutes, familyRoutes, IdParam, MemberParam, type App } from '../../core/http.ts';
+import { deviceRoutes, familyRoutes, IdParam, MemberParam, userRoutes, type App } from '../../core/http.ts';
 import { Nothing } from '../../core/shapes.ts';
 import { load } from './rows.ts';
-import { Answer, Choice, CurrentChoice, End, HelpCall, OwnEnd, Sos, SosList, Which } from './shapes.ts';
+import { Answer, Choice, CurrentChoice, End, HelpCall, OwnEnd, Sos, SosList } from './shapes.ts';
 import { end, endFromPhone, help, respond } from './sos.ts';
-import { list, seenBy } from './view.ts';
+import { running, seenByPerson } from './view.ts';
 
 export async function routes(app: App, ctx: Ctx): Promise<void> {
   await deviceRoutes(app, ctx, (routes) => {
@@ -23,24 +23,26 @@ export async function routes(app: App, ctx: Ctx): Promise<void> {
     );
   });
 
-  await familyRoutes(app, ctx, (routes) => {
-    routes.get(
-      '/sos',
-      { schema: { querystring: Which, response: { 200: SosList } } },
-      async ({ me, query }) => ({ items: await list(ctx, me, query.status) }),
-    );
+  // By person and not by family: a link holds only the id, somebody may be in two families, and whoever is removed from
+  // one keeps an SOS they got until it is over.
+  await userRoutes(app, ctx, (routes) => {
+    routes.get('/me/sos', { schema: { response: { 200: SosList } } }, async ({ user }) => ({
+      items: await running(ctx, user.id),
+    }));
 
     routes.get(
-      '/sos/:id',
+      '/me/sos/:id',
       { schema: { params: IdParam, response: { 200: Sos } } },
-      async ({ me, params }) => {
+      async ({ user, params }) => {
         const emergency = await load(ctx, params.id);
-        const view = emergency && (await seenBy(ctx, me, emergency, { withTrack: true }));
+        const view = emergency && (await seenByPerson(ctx, user.id, emergency, { withTrack: true }));
         if (!view) throw new AppError('not_found');
         return view;
       },
     );
+  });
 
+  await familyRoutes(app, ctx, (routes) => {
     routes.post(
       '/sos/:id/respond',
       { schema: { params: IdParam, body: Answer, response: { 200: Sos } } },
