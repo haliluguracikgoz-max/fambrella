@@ -34,6 +34,9 @@ const itemsOn = (ctx: Ctx, list: ListRow): Promise<ListItemRow[]> =>
 async function wordsOf(ctx: Ctx, me: Member, request: ItemEdit): Promise<Partial<Fields>> {
   const { text, amount, assigneeId, dueAt, done, position } = request;
   const words = { text, amount, assigneeId, dueAt, done, position };
+  // Ticking and tidying up is neither to write nor to ask somebody.
+  const isAsking = assigneeId !== me.id && Boolean(assigneeId);
+  if (text !== undefined || Boolean(amount) || isAsking) ctx.access.requireNotSuspended(me);
   if (!assigneeId) return words;
   const [assignee] = await ctx.db
     .select({ status: members.status })
@@ -154,9 +157,13 @@ export async function addItem(
     const isNew = await newLine(ctx, me, list, id, request.text);
     const row = await find(ctx, list, id);
     if (!row) throw new AppError('not_found');
-    const stored = await apply(ctx, me, list, row, { at, set });
+    // The same request again. Without a time it would have the last word about what was changed since then.
+    const isKnown = !isNew && at === undefined;
+    const stored = isKnown ? row : await apply(ctx, me, list, row, { at, set });
     if (stored !== row) await announce(ctx, me.familyId, listId);
-    return show(isNew && !stored.doneAt ? await joinTwin(ctx, me, list, stored, at) : stored);
+    if (isNew && !stored.doneAt) return show(await joinTwin(ctx, me, list, stored, at));
+    const twin = stored.sameAs ? await find(ctx, list, stored.sameAs) : undefined;
+    return show(twin ?? stored);
   });
 }
 

@@ -47,6 +47,20 @@ void main() {
   );
   shotScreen(
     'lists',
+    'a task app off',
+    Links.list('todo'),
+    prepare: (app) {
+      app.server.answer('GET $familyPath', familyWithAppOff(['kemal']));
+      teachLists(app);
+    },
+    act: (tester, app) async {
+      await tester.longPress(findLine('item-11'));
+      await tester.settle();
+      await tester.tap(find.bySemanticsLabel('Kemal').last);
+    },
+  );
+  shotScreen(
+    'lists',
     'finished tasks',
     Links.list('todo'),
     looks: twoLooks,
@@ -90,6 +104,26 @@ void main() {
     looks: const [Look.tr, Look.trDark, Look.ar],
     prepare: teachLists,
     act: (tester, app) => write(tester, app, 'Pasta siparişini al'),
+  );
+  shotScreen(
+    'lists',
+    'written app off',
+    Links.list('todo'),
+    prepare: (app) {
+      final family = familyWithAppOff(['ayse'], me: 'mehmet');
+      app.server.answer('GET $familyPath', family);
+      teachLists(app);
+    },
+    me: 'mehmet',
+    act: (tester, app) async {
+      await write(tester, app, 'Pasta siparişini al');
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.ensureVisible(find.text('Ayşe'));
+      await tester.tap(find.text('Ayşe'));
+      await tester.pump();
+      await tester.tap(find.byIcon(FbIcons.plus));
+      await tester.pump(const Duration(seconds: 1));
+    },
   );
   shotScreen(
     'lists',

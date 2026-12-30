@@ -131,6 +131,7 @@ const minutes = (list: number[]) => [...new Set(list)].sort((a, b) => b - a);
 export async function addEvent(ctx: Ctx, me: Member, request: NewEvent): Promise<EventView> {
   const { title, kind = 'other', place = null, notes = null, tellClose = false, repeat } = request;
   const { timezone = me.timezone, id = randomUUID() } = request;
+  ctx.access.requireNotSuspended(me);
   const when = timeOf(request, timezone);
   const usual = kind === 'appointment' ? USUAL_REMINDERS[when.allDay ? 'allDay' : 'timed'] : [];
   const every = repeat?.every ?? 'none';
@@ -227,6 +228,11 @@ async function editOf(
   };
 }
 
+/** Whether it says something to others in words of one's own, or asks somebody to come. */
+const isWriting = (me: Member, { content }: Edit, before: Content) =>
+  (['title', 'place', 'notes'] as const).some((key) => content[key]) ||
+  (content.memberIds ?? []).some((id) => id !== me.id && !before.memberIds.includes(id));
+
 /** Whether it has to be decided anew when phones ring. */
 const isPlanning = ({ content, when, repeat, timezone }: Edit) =>
   [when, repeat, timezone].some((change) => change !== undefined) ||
@@ -254,7 +260,9 @@ export async function editEvent(
     const when =
       day === null ? regular(event.series, target ?? '') : occurrenceOn(event.series, event.own, day)?.when;
     if (target === null || !when) throw new AppError('not_found');
-    const change = await editOf(ctx, me, event, { when, content: contentOn(event, day) }, request);
+    const seen = { when, content: contentOn(event, day) };
+    const change = await editOf(ctx, me, event, seen, request);
+    if (isWriting(me, change, seen.content)) ctx.access.requireNotSuspended(me);
     if (scope === 'one' && (change.repeat ?? change.timezone)) throw confusing('scope');
     if (Object.keys(change).length === 1 && Object.keys(change.content).length === 0) return view(event, day);
 

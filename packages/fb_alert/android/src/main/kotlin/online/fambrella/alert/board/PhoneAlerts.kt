@@ -1,5 +1,6 @@
 package online.fambrella.alert.board
 
+import android.app.KeyguardManager
 import android.app.NotificationManager
 import android.content.Context
 import android.os.Build
@@ -43,6 +44,7 @@ internal class PhoneAlerts(
 ) : AlertWorld {
     private val notes = app.getSystemService(NotificationManager::class.java)
     private val power = app.getSystemService(PowerManager::class.java)
+    private val keyguard = app.getSystemService(KeyguardManager::class.java)
     private val removed = mutableMapOf<String, Int>()
     private var sounding: String? = null
 
@@ -85,10 +87,12 @@ internal class PhoneAlerts(
         }
         val shown = post(alert, fills = call, current)
         // Without the permission to fill the screen a dark one would stay dark.
-        if (call && current() && Build.VERSION.SDK_INT >= 34 && !notes.canUseFullScreenIntent()) lightUp()
+        val mayFill = Build.VERSION.SDK_INT < 34 || notes.canUseFullScreenIntent()
+        if (call && current() && !mayFill) lightUp()
         if (call) {
             core.scope.launch {
-                untilLit({ power.isInteractive || isCardOpen() }, { current() && ringer.isHeard() }) { post(alert, fills = true, current) }
+                val isSeen = { canBeSeen(isCardOpen(), power.isInteractive, keyguard.isKeyguardLocked, mayFill) }
+                untilSeen(isSeen, { current() && ringer.isHeard() }) { post(alert, fills = true, current) }
             }
         }
         return shown
