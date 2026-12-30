@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- The SOS button of the app. The only picture that may use red. -->
+  <use href="_shelter.svg#shelter"/>
+  <circle cx="100" cy="145" r="40" fill="var(--body,#FFFFFF)"/>
+  <circle cx="100" cy="145" r="33" fill="var(--sos,#D4213A)"/>
+  <g fill="none" stroke="var(--onSos,#FFFFFF)" stroke-width="4.4" stroke-linecap="round">
+  <path d="M85.27 137.11A4.53 4.53 0 0 0 82.24 135.95H81.23A4.53 4.53 0 0 0 81.23 145H82.24A4.53 4.53 0 0 1 82.24 154.05H81.23A4.53 4.53 0 0 1 78.2 152.89"/>
+  <rect x="94.97" y="135.95" width="10.07" height="18.1" rx="5.03"/>
+  <path d="M121.8 137.11A4.53 4.53 0 0 0 118.77 135.95H117.76A4.53 4.53 0 0 0 117.76 145H118.77A4.53 4.53 0 0 1 118.77 154.05H117.76A4.53 4.53 0 0 1 114.73 152.89"/>
+  </g>
+</svg>

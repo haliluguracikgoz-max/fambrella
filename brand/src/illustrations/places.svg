@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- A map pin. -->
+  <use href="_shelter.svg#shelter"/>
+  <path fill="var(--body,#FFFFFF)" d="M124.73 159.85L102.7 184.78A3.6 3.6 0 0 1 97.3 184.78L75.27 159.85A33 33 0 1 1 124.73 159.85Z"/>
+  <circle cx="100" cy="138" r="12.5" fill="var(--detail,#141E33)"/>
+</svg>

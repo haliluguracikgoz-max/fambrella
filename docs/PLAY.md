@@ -11,7 +11,7 @@ Long answers ready to paste, the store texts and the owner's checklist belong in
 **In short**
 
 - The design fits Google Play as long as three things stay true: whoever is located knows it and can stop it, nothing in the app is hidden from its user or from Google's reviewer, and what we declare is what the build does.
-- Health features do not fit a personal developer account. The build switch `FB_HEALTH=false` is the way around it (section 2).
+- Whether health features fit depends on the type of the developer account. `FB_HEALTH=false` builds the app without them (section 2).
 - Four forms decide: background location, foreground services, SMS, sign-in for reviewers. Where Google may say no, another build is enough: `FB_SPECIAL_USE`, `FB_SEND_SMS`, `FB_HEALTH`. Background location has no way out, because it is the core of the app.
 - The permanent connection instead of push is allowed, but Google's own guides advise against it. Expect questions, keep it cheap (6.3, 6.6).
 - Two dates touch the code soon after the start: 2027-02-15 (memory and code size) and April 2027 (signed in on a new phone without typing, 6.24).
@@ -22,15 +22,15 @@ Long answers ready to paste, the store texts and the owner's checklist belong in
 
 **1. Shall medicines, health card and mood be in the first version?**
 
-- Our recommendation: **no.** Google wants health apps to come from an organisation, not from a private person, and reminders for medicines count as health. A personal account can publish the other 20 of the 23 features. The three follow as soon as there is an organisation account.
-- If yes: the organisation account comes first. It needs a registered business or association and takes 5 to 7 weeks (2.3).
+- Our recommendation: **no.** Google wants health apps to come from an organisation, not from a private person, and reminders for medicines count as health. The other 20 of the 23 features fit every type of account. The three need an organisation account.
+- If yes: an organisation account comes first. It needs a registered business or association and takes 5 to 7 weeks (2.3).
 - Also possible: the family installs a complete version directly on its phones, outside Google Play. That is extra work for us, because it is a second app with its own updates.
 - We need the answer before the closed test.
 
 **2. Shall Fambrella Plus be sold from the first day?**
 
 - Our recommendation: **yes**, as it is built: SOS, siren, location and everything else stay free, and only the 30 days of history cost money. One person pays, the whole family uses it. What people once got for free has to stay free, so the 30 days cannot be given away first and sold later.
-- What it brings along: whoever sells is normally a trader under European law, and then Google shows the full address and a phone number to everybody on Google Play (6.22). An account that is declared as a trader anyway loses nothing by it. Selling also needs a payments profile with a bank account and tax details.
+- What it brings along: whoever sells is normally a trader under European law, and then Google shows the full address and a phone number to everybody on Google Play (6.22). Selling also needs a payments profile with a bank account and tax details.
 - If no: the build without the plan (`FB_PLUS=false`) is ready. Everybody then has 48 hours, and the plan can come with a later version.
 - We need the answer and the two prices before the first upload.
 
@@ -80,7 +80,7 @@ The list for the owner is `store/YAYIN-LISTESI.md` (Turkish): only what nobody e
 
 So the sentence leaves room and the form does not. No page says that an app with another main purpose is exempt, and none says that one ticked box is enough for the demand. *Community:* a developer who was refused was told that the category or a declared feature was the reason. *Ours:* with medicines ticked, count on the demand.
 
-The rule was announced on 2024-07-17 for new accounts first, with news for existing ones to follow ([H 14993590]). I found no page with a date for older accounts. The text speaks of creating an account; the summary on the same page has no such limit. Do not count on being exempt.
+The rule was announced on 2024-07-17 for new accounts first, with news for existing ones to follow ([H 14993590]). I found no page with a date for older accounts. The text speaks of creating an account; the summary on the same page has no such limit. Nobody should count on being exempt.
 
 ### 2.2 What has to go, what may stay
 
@@ -109,20 +109,20 @@ The form then says *My app doesn't provide any health features*, and that must b
 
 **What a refusal costs** ([H 9899234]). A refused app or update is not published, the version before stays online, and the page says that the standing of the account does not suffer. Refusals and removals that repeat themselves can lead to a suspension; that counts as a strike, and several strikes can end the account and accounts related to it, with every app in them. The page also warns not to send a refused app again before the fault is repaired. A **wrong** health declaration is a different thing: it is false information to Google ([H 10788890], point 3.1) and misleads the review ([H 9888077]).
 
-*Ours:* one honest try costs days. Trying again and again, or declaring "no health features" while there are some, puts every other app of the account at risk.
+*Ours:* one honest try costs days. Trying again and again, or declaring "no health features" while there are some, puts an account and everything in it at risk.
 
-**Way 3 has two forms.** Turning the existing account into an organisation account takes all its apps along and changes their public name, address and phone number for good ([H 16260648]). Or a second account only for Fambrella: US$25, the other apps stay as they are, and an app can be moved between accounts later ([H 6230247]). One D-U-N-S number may serve several accounts ([H 13634888]). I found no page that forbids one person to own a personal and an organisation account.
+**Way 3 has two forms.** A personal account can be turned into an organisation account; that takes all its apps along and changes their public name, address and phone number for good ([H 16260648]). Or an account of its own is opened for the app: US$25, and an app can be moved between accounts later ([H 6230247]). One D-U-N-S number may serve several accounts ([H 13634888]). I found no page that forbids one person to own a personal and an organisation account.
 
 ### 2.4 Closed test with 12 testers
 
 - It applies to personal accounts **created after 2023-11-13** ([H 14151465]). At least 12 testers must have been opted in without a break for the 14 days before production access is requested. The internal test does not count.
-- What decides is the day the account was created. The page describes the duty for each app and names no exception for accounts that already have apps in production. *Ours:* a new app has to pass it again.
+- What decides is the day the account was created. The page describes the duty for each app and names no exception for accounts that already have apps in production. *Ours:* read it as a duty of every new app.
 - How to see it: the receipt for the registration fee shows the date (Google advises to search the owner's mailbox for "developer registration fee", [H 6230247]). And once the app entry exists: if *Test and release > Production* is switched off and the Dashboard offers *Apply for production*, the duty applies; if a production release can be created, it does not.
 - Organisation accounts are not named on that page. *Community:* after converting an account a developer was still asked for the test. So do not convert in order to avoid it.
 
 ### 2.5 Recommendation
 
-With a personal account, publish the first version with `FB_HEALTH=false`: it keeps 20 of the 23 features and costs nothing but the switch. Bring medicines, health card and mood later through an organisation account, and never try them out on an account that also holds other live apps.
+On a personal account the first version is built with `FB_HEALTH=false`: it keeps 20 of the 23 features and costs nothing but the switch. Medicines, health card and mood come through an organisation account.
 
 ### 2.6 What `FB_HEALTH=false` has to reach
 

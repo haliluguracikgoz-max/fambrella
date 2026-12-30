@@ -12,6 +12,7 @@ import type { MemberEdit } from './shapes.ts';
 
 export async function rename(ctx: Ctx, me: Member, name: string): Promise<void> {
   ctx.access.require(me, 'family.manage');
+  ctx.access.requireNotSuspended(me);
   await ctx.db.transaction(async (tx) => {
     await tx.update(families).set({ name }).where(eq(families.id, me.familyId));
     await refreshScreens(ctx, me.familyId);
@@ -51,6 +52,7 @@ export async function changeMember(
     }
     const change = differences(person, wanted);
     if (change.role) requireMayTurnInto(ctx, me, person, change.role);
+    if ('displayName' in change || 'relation' in change) ctx.access.requireNotSuspended(me);
     if (Object.keys(change).length === 0) return;
 
     await tx.update(members).set(change).where(eq(members.id, person.id));

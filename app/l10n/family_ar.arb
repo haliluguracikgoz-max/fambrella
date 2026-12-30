@@ -1,0 +1,15 @@
+{
+  "@@locale": "ar",
+  "familyTitle": "أفراد العائلة",
+  "familyInviteTitle": "دعوة إلى العائلة",
+  "familyInviteRow": "دعوة شخص",
+  "familyCall": "اتصال",
+  "familySettingsTitle": "إعدادات {name}",
+  "familySettings": "الإعدادات",
+  "familyInvitationTitle": "لديك دعوة إلى العائلة",
+  "familyInvitationBody": "دعوة من {name} للانضمام إلى {family}.",
+  "familyAccept": "الانضمام إلى العائلة",
+  "familySignInFirst": "تسجيل الدخول للانضمام",
+  "familyInvitationGone": "لم تعد هذه الدعوة صالحة",
+  "familyInvitationGoneBody": "الدعوة صالحة لمدة 48 ساعة، ولمرة واحدة. اطلب دعوة جديدة."
+}
