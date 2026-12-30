@@ -61,6 +61,7 @@ test('only a picture is a photo, whatever the phone calls it, and not one that i
 
 test('whoever we have restricted after a report cannot write to others with a photo or a name either', async () => {
   const { ayse } = await home();
+  await ayse.user.patch('/me', { displayName: 'Ayşe' });
   await sendPhoto(kit, ayse.user, picture());
   await ctx.accounts.suspend(ayse.userId);
   const { status, body } = await sendPhoto(kit, ayse.user, picture(2));
@@ -69,7 +70,7 @@ test('whoever we have restricted after a report cannot write to others with a ph
   await ayse.patch(`/members/${ayse.id}`, { displayName: 'Bak buraya' }).fails('forbidden');
   await ayse.patch(`/members/${ayse.id}`, { relation: 'Bak buraya' }).fails('forbidden');
   await ayse.patch('/', { name: 'Bak buraya' }).fails('forbidden');
-  // Taking something away and everything an SOS needs goes on.
+  // Taking the photo away goes on, and so does everything an SOS needs. The app may send the old name along.
   await ayse.user.delete('/me/photo');
   await ayse.user.patch('/me', { displayName: 'Ayşe', phone: '+905550000009' });
 });
