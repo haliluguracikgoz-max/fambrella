@@ -164,12 +164,19 @@ private class CanopyPlanner(
     /** Whether the first one has an alarm or a question. */
     private val calls = people.first()?.calls == true
 
+    /** Who is seen when there is no place for everybody. News takes the last place from somebody who is well. */
+    private fun chosen(places: Int): List<Person?> {
+        val first = people.take(places)
+        val news = people.drop(places).firstOrNull { it?.panel == Person.Panel.Lit }
+        return if (news == null || places == 1 || first.last()?.sign != null) first else first.dropLast(1) + news
+    }
+
     private inner class Draft(val columns: Int, val rows: Int, val under: Under, val grow: Float) {
         /** A person alone stands in the middle of a whole umbrella while there is room for one. */
         val panels = if (columns == 1 && people.size == 1 && width >= type.dp(200f)) 3 else columns
         val panel = width / panels.toFloat()
         val depth = Umbrella.depth(panel, height.toFloat(), type.density)
-        val shown = if (people.size <= columns * rows) people else people.take((columns * rows - 1).coerceAtLeast(1))
+        val shown = if (people.size <= columns * rows) people else chosen((columns * rows - 1).coerceAtLeast(1))
         val groups: List<Group> = shown.chunked(columns).flatMapIndexed { row, line ->
             buildList {
                 var from = 0

@@ -76,7 +76,8 @@ internal class CanopyTest {
             val shown = canopy.places.mapNotNull { it.person }
             if (shown.isEmpty()) return
             must(shown.size + canopy.more == scene.people.size) { "${shown.size} faces and +${canopy.more} of ${scene.people.size}" }
-            must(shown.map { it.id } == scene.people.take(shown.size).map { it.id }) { "somebody is left out who comes before others" }
+            val first = scene.people.take(shown.size)
+            must(shown == first || shown.dropLast(1) == first.dropLast(1) && shown.last().panel == Person.Panel.Lit && first.last().sign == null) { "somebody is left out who comes before others" }
             must(canopy.more == 0 || canopy.places.size == 1 || canopy.places.any { it.person == null }) { "nobody says that ${canopy.more} are missing" }
             for ((a, b) in canopy.places.groupBy { it.row }.values.flatMap { it.sortedBy { p -> p.middle }.zipWithNext() }) {
                 must(b.middle - a.middle >= canopy.face + dp(4f)) { "${a.person?.name} touches ${b.person?.name}" }
@@ -154,6 +155,14 @@ internal class CanopyTest {
     fun `whoever does not fit is left out from the end, never the one in trouble`() {
         val (_, plan) = Glass("tr").plan(s.facts(s.summary(*ten) { sos(s.elif, 1) }), 203f, 102f)
         assertEquals("Elif", assertNotNull(plan.canopy).places.first().person?.name)
+    }
+
+    @Test
+    fun `whoever has just arrived is seen and not counted, unless that would hide somebody in trouble`() {
+        fun seen(vararg others: Samples.Member) = assertNotNull(Glass("tr").plan(s.facts(s.summary(*others)), 179f, 209f).second.canopy).places.map { it.person?.name }
+        val can = s.can.with(since = 1)
+        assertEquals(listOf("Nermin", "Can", null), seen(s.nermin, s.kemal, s.mehmet, s.zeynep, can))
+        assertEquals(listOf("Kemal", "Nermin", null), seen(s.nermin, s.kemal.with(state = "unreachable", seen = 90), s.mehmet, s.zeynep, can))
     }
 
     @Test

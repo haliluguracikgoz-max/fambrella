@@ -121,9 +121,9 @@ internal class Type(private val context: Context, val rtl: Boolean) {
         }
     }
 
-    /** Draws a short text around a point. */
+    /** Draws a short text around a point. A number that stands for itself has narrow figures, unlike a time. */
     fun centred(canvas: Canvas, text: String, weight: Int, px: Float, x: Float, y: Float, color: Int) {
-        val paint = paint(weight, px, color, text)
+        val paint = paint(weight, px, color, text).apply { fontFeatureSettings = null }
         canvas.drawText(text, x - paint.measureText(text) / 2, y - (paint.fontMetrics.ascent + paint.fontMetrics.descent) / 2, paint)
     }
 
