@@ -181,31 +181,28 @@ class ActivePage extends ConsumerWidget {
           ? null
           : [next, if (price != null) format.isolate(price)].join(' · '),
       bottom: bottom,
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          FbGroup(
-            children: [
-              FbRow(
-                icon: FbIcons.envelopeSimple,
-                title: format.address(ref.watch(userProvider)?.email ?? ''),
-                subtitle: l10n.licenceAllDevices,
-              ),
-              if (licence.store case final store?
-                  when licence.kind != LicenceKind.year)
+      // The offer says itself for whom it is.
+      body: desk != null
+          ? more ?? const SizedBox.shrink()
+          : FbGroup(
+              children: [
                 FbRow(
-                  icon: FbIcons.creditCard,
-                  title: l10n.licenceManage,
-                  subtitle: store == LicenceStore.play
-                      ? l10n.licenceAtStore
-                      : null,
-                  onTap: () => unawaited(manageSubscription(context, ref)),
+                  icon: FbIcons.envelopeSimple,
+                  title: format.address(ref.watch(userProvider)?.email ?? ''),
+                  subtitle: l10n.licenceAllDevices,
                 ),
-            ],
-          ),
-          ?more,
-        ],
-      ),
+                if (licence.store case final store?
+                    when licence.kind != LicenceKind.year)
+                  FbRow(
+                    icon: FbIcons.creditCard,
+                    title: l10n.licenceManage,
+                    subtitle: store == LicenceStore.play
+                        ? l10n.licenceAtStore
+                        : null,
+                    onTap: () => unawaited(manageSubscription(context, ref)),
+                  ),
+              ],
+            ),
     );
   }
 }
