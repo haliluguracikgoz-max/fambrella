@@ -1,15 +1,15 @@
 {
   "invalid_request": "Falta algo o hay un dato incorrecto. Revísalo e inténtalo de nuevo.",
-  "unauthorized": "Se ha cerrado tu sesión. Vuelve a entrar, por favor.",
+  "unauthorized": "Tu sesión está cerrada. Inicia sesión de nuevo.",
   "plan_required": "Para esto necesitas Fambrella Plus.",
-  "forbidden": "No tienes permiso para hacer esto. Pídeselo a un administrador de la familia.",
+  "forbidden": "No puedes hacer esto por tu cuenta. Pídeselo a quien administra la familia.",
   "not_found": "No lo encontramos. Puede que se haya eliminado.",
   "conflict": "Algo acaba de cambiar aquí. Actualiza e inténtalo de nuevo.",
   "gone": "Esto ya no es válido.",
-  "code_invalid": "El código no es correcto. Revisa el que te enviamos por correo.",
-  "code_expired": "Este código ha caducado. Pide uno nuevo.",
+  "code_invalid": "Ese no es el código. Revisa el que está en tu correo.",
+  "code_expired": "Este código ya no es válido. Pide uno nuevo.",
   "invite_invalid": "Esta invitación ya no es válida. Pide una nueva.",
   "rate_limited": "Demasiados intentos. Espera un momento e inténtalo de nuevo.",
-  "internal": "Algo ha fallado por nuestra parte. Inténtalo de nuevo en un momento.",
+  "internal": "Hay un problema por nuestra parte. Inténtalo de nuevo en un momento.",
   "mail_unavailable": "Ahora mismo no podemos enviar correos. Inténtalo de nuevo más tarde."
 }

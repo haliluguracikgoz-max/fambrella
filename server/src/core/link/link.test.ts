@@ -82,7 +82,7 @@ describe('delivery', () => {
     expect(names(ayse)).toEqual([]);
   });
 
-  test('taking a notification back removes it on phones that have it and drops it for the others', async () => {
+  test('taking a notification back removes it on phones that have it, and the others never get it', async () => {
     const { ayse, mehmet } = await kit.family({ members: { ayse: 'owner', mehmet: 'adult' } });
     await mehmet.phone.offline();
     for (const to of [ayse, mehmet]) await send(to, 'siren', { replaceKey: 'siren:1', memberId: to.id });
@@ -91,7 +91,33 @@ describe('delivery', () => {
     await mehmet.phone.online();
     expect(ayse.phone.received.map((push) => push.type)).toEqual(['test.note', 'cancel']);
     expect(ayse.phone.received[1]?.data).toEqual({ tag: 'siren:1' });
-    expect(mehmet.phone.received).toEqual([]);
+    // The server cannot know that the phone has never seen it.
+    expect(mehmet.phone.received).toMatchObject([{ type: 'cancel', data: { tag: 'siren:1' } }]);
+  });
+
+  test('is taken back also when the phone has it and its confirmation has not come yet', async () => {
+    const { ayse } = await kit.family({ members: { ayse: 'owner' } });
+    await ayse.phone.offline();
+    await send(ayse, 'siren', { replaceKey: 'siren:1', memberId: ayse.id });
+    const { items } = await ayse.phone.get('/envelopes');
+    expect(items).toHaveLength(1);
+
+    await ctx.link.withdraw([ayse.id], 'siren:1');
+    await ayse.phone.online();
+    expect(ayse.phone.received.map((push) => push.type)).toEqual(['cancel']);
+  });
+
+  test('an emergency is not removed by what took back an older notification with the same tag', async () => {
+    const { ayse } = await kit.family({ members: { ayse: 'owner' } });
+    await send(ayse, 'old', { replaceKey: 'sos:1', memberId: ayse.id });
+    await kit.settle();
+    await ayse.phone.offline();
+    await ctx.link.withdraw([ayse.id], 'sos:1');
+    await send(ayse, 'help', { replaceKey: 'sos:1', memberId: ayse.id, priority: 'critical' });
+
+    kit.clear();
+    await ayse.phone.online();
+    expect(names(ayse)).toEqual(['help']);
   });
 });
 

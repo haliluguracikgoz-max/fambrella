@@ -5,21 +5,21 @@
     <string name="fb_core_group_daily">Día a día</string>
     <string name="fb_core_group_app">Aplicación</string>
     <string name="fb_core_channel_card">Alertas de emergencia</string>
-    <string name="fb_core_channel_card_text">SOS, sirena y cualquier otra alerta a pantalla completa. La app reproduce el sonido, incluso en silencio.</string>
+    <string name="fb_core_channel_card_text">SOS, sirena y las demás alertas a pantalla completa. El sonido lo pone la aplicación, incluso con el teléfono en silencio.</string>
     <string name="fb_core_channel_alarm">Alertas de emergencia (respaldo)</string>
     <string name="fb_core_channel_alarm_text">Suena por sí sola si la alerta a pantalla completa no puede abrirse.</string>
     <string name="fb_core_channel_checkin">¿Cómo estás?</string>
     <string name="fb_core_channel_checkin_text">Cuando alguien te pregunta si estás bien.</string>
     <string name="fb_core_channel_safety">Seguridad</string>
-    <string name="fb_core_channel_safety_text">Temporizador de seguridad, inactividad, batería baja, teléfonos sin conexión y novedades de un SOS.</string>
+    <string name="fb_core_channel_safety_text">Temporizador de seguridad, inactividad, batería baja, teléfonos sin señal y novedades de un SOS.</string>
     <string name="fb_core_channel_arrivals">Llegadas y salidas</string>
     <string name="fb_core_channel_arrivals_text">Cuando las personas que elegiste llegan a un lugar o se van.</string>
     <string name="fb_core_channel_chat">Mensajes</string>
-    <string name="fb_core_channel_chat_text">Chat familiar y mensajes privados.</string>
+    <string name="fb_core_channel_chat_text">Conversación de la familia y mensajes privados.</string>
     <string name="fb_core_channel_calendar">Calendario</string>
     <string name="fb_core_channel_calendar_text">Recordatorios de citas y eventos.</string>
     <string name="fb_core_channel_lists">Listas</string>
-    <string name="fb_core_channel_lists_text">Tareas asignadas a ti y cambios en las listas.</string>
+    <string name="fb_core_channel_lists_text">Tareas para ti y cambios en las listas.</string>
     <string name="fb_core_channel_family">Familia</string>
     <string name="fb_core_channel_family_text">Quién se une o se va, y otras novedades.</string>
     <string name="fb_core_channel_service">Conexión</string>
@@ -27,23 +27,23 @@
 
     <!-- The one permanent notification -->
     <string name="fb_core_service_connected">Conectado con tu familia</string>
-    <string name="fb_core_service_connected_text">La sirena y los SOS llegan a este teléfono.</string>
+    <string name="fb_core_service_connected_text">El SOS y la sirena llegan a este teléfono.</string>
     <string name="fb_core_service_connecting">Conectando</string>
     <string name="fb_core_service_offline">Sin conexión</string>
-    <string name="fb_core_service_offline_text">Ahora mismo la sirena y los SOS no llegan a este teléfono.</string>
+    <string name="fb_core_service_offline_text">Ahora mismo, el SOS y la sirena no llegan a este teléfono.</string>
     <string name="fb_core_stopped">Este teléfono no está conectado con tu familia</string>
     <string name="fb_core_stopped_text">Android detuvo la conexión. Toca para volver a conectar.</string>
     <string name="fb_core_ended">La protección está desactivada. ¿Volver a activarla?</string>
     <string name="fb_core_ended_start">Activar</string>
     <string name="fb_core_revoked">Fambrella ya no protege este teléfono</string>
-    <string name="fb_core_revoked_text">La sesión se cerró desde otro lugar. Toca para volver a entrar.</string>
+    <string name="fb_core_revoked_text">Sesión cerrada desde otro dispositivo. Toca para iniciar sesión de nuevo.</string>
 
     <!-- After a button in a notification was pressed -->
     <string name="fb_core_action_sending">Enviando</string>
     <string name="fb_core_action_sent">Enviado</string>
-    <string name="fb_core_action_waiting">Aún no se ha enviado</string>
+    <string name="fb_core_action_waiting">Aún sin enviar</string>
     <string name="fb_core_action_waiting_text">No hay internet. Se enviará en cuanto vuelva la conexión.</string>
-    <string name="fb_core_action_failed">No se pudo enviar</string>
+    <string name="fb_core_action_failed">No enviado</string>
     <string name="fb_core_action_failed_text">Abre la aplicación e inténtalo de nuevo.</string>
     <string name="fb_core_reply_hint">Escribe una respuesta</string>
     <string name="fb_core_me">Tú</string>

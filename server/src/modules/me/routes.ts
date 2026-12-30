@@ -7,7 +7,9 @@ import { uploadedFile } from '../../core/media/upload.ts';
 import { line, Nothing } from '../../core/shapes.ts';
 import { CONSENTS } from '../../db/schema/index.ts';
 import { changeMe, ProfileEdit } from './change.ts';
+import { deleteAccount } from './deletion.ts';
 import { devicesOf, DeviceView, endDevice, makeMain } from './devices.ts';
+import { exportOf } from './export.ts';
 import { changePhoto } from './photo.ts';
 import { Membership, membershipsOf, Profile, profileOf } from './profile.ts';
 
@@ -15,6 +17,8 @@ const Me = z.object({ user: Profile, memberships: z.array(Membership) });
 const Devices = z.object({ items: z.array(DeviceView) });
 const KindParam = z.object({ kind: z.enum(CONSENTS) });
 const Answer = z.object({ version: line(40), given: z.boolean() });
+const Sure = z.object({ confirm: z.literal(true) });
+const File = z.instanceof(Buffer);
 
 /** Everything here is about the person who calls, whatever family they are in. */
 export async function routes(app: App, ctx: Ctx): Promise<void> {
@@ -65,6 +69,18 @@ export async function routes(app: App, ctx: Ctx): Promise<void> {
       '/me/devices/:id',
       { schema: { params: IdParam, response: { 204: Nothing } } },
       ({ user, params }) => endDevice(ctx, user, params.id),
+    );
+
+    routes.get('/me/export', { schema: { response: { 200: File } } }, async ({ user }, reply) => {
+      ctx.limits.take('me.export', user.id, { max: 10, per: '1h' });
+      const day = ctx.clock.now().toISOString().slice(0, 10);
+      reply
+        .header('content-type', 'application/json; charset=utf-8')
+        .header('content-disposition', `attachment; filename="fambrella-${day}.json"`);
+      return exportOf(ctx, user.id);
+    });
+    routes.delete('/me', { schema: { body: Sure, response: { 204: Nothing } } }, ({ user }) =>
+      deleteAccount(ctx, user.id),
     );
   });
 }
