@@ -9,6 +9,7 @@ import {
   text,
   uniqueIndex,
   uuid,
+  type AnyPgColumn,
 } from 'drizzle-orm/pg-core';
 import { at, choice, id, oneOf } from '../columns.ts';
 import { users } from './users.ts';
@@ -64,6 +65,9 @@ export const members = pgTable(
     simpleMode: boolean('simple_mode').notNull().default(false),
     /** How this member last chose to share with everyone; it also applies to people who join later. */
     shareDefault: choice('share_default', SHARE_MODES),
+    /** Of a child: who said to be its parent or guardian when they invited it, and when. */
+    guardianId: uuid('guardian_id').references((): AnyPgColumn => members.id, { onDelete: 'set null' }),
+    guardianAt: at('guardian_at'),
     createdAt: at('created_at').notNull(),
     joinedAt: at('joined_at'),
     leftAt: at('left_at'),

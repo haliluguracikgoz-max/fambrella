@@ -68,6 +68,29 @@ export function changeSetting(old: Setting | undefined, change: ShareChange, now
   };
 }
 
+/**
+ * How somebody starts towards a newcomer: as carefully as towards the others, now and later. So a pause also covers
+ * whoever joins meanwhile, and it ends for them as well. What is open only for a while opens nothing to somebody new.
+ */
+export function towardsNewcomer(others: Setting[], forEverybody: ShareMode | null, now: Date): Setting {
+  const modes = others.map((setting) => setting.mode);
+  const mode = mostCareful(forEverybody ? [...modes, forEverybody] : modes);
+  const pauses = others.flatMap(({ tempMode, tempUntil }) =>
+    tempMode &&
+    tempUntil &&
+    tempUntil > now &&
+    tempMode !== mode &&
+    mostCareful([tempMode, mode]) === tempMode
+      ? [{ mode: tempMode, until: tempUntil }]
+      : [],
+  );
+  const pause = pauses.length > 0 && {
+    mode: mostCareful(pauses.map((one) => one.mode)),
+    until: pauses.map((one) => one.until).reduce(later),
+  };
+  return { ...changeSetting(undefined, { mode, temp: pause || null }, now), modeChosen: false };
+}
+
 export interface Pair {
   /** How the subject lets the viewer see them. */
   toViewer: Setting | undefined;

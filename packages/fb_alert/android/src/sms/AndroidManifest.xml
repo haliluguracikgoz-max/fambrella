@@ -1,0 +1,4 @@
+<!-- Part of the app unless it is built with FB_SEND_SMS=false. For an SOS and a crash, and for nothing else. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.SEND_SMS" />
+</manifest>

@@ -1,6 +1,4 @@
-import 'package:fambrella/features/meds/data/dose.dart';
-import 'package:fambrella/features/meds/data/med.dart';
-import 'package:fambrella/features/meds/data/person_meds.dart';
+import 'package:fambrella/domain/meds/meds.dart';
 
 import '../../support/app.dart';
 import 'meds_samples.dart';

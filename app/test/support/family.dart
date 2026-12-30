@@ -23,6 +23,18 @@ const familyName = 'Yılmaz ailesi';
 
 const everybody = ['ayse', 'mehmet', 'zeynep', 'can', 'nermin', 'kemal'];
 
+/// Six more, for the pictures of a large family: long names, and people who live
+/// together. `familyJson(who: largeFamily)`, `locationsJson(who: largeFamily)`.
+const largeFamily = [
+  ...everybody,
+  'selin',
+  'burak',
+  'elif',
+  'hasan',
+  'max',
+  'uroma',
+];
+
 /// 09:41 minus [back].
 String ago(Duration back) => timeToJson(shotTime.subtract(back));
 
@@ -147,12 +159,13 @@ Json placesJson() => listToJson([
 /// The answer to `GET /families/yilmaz/locations`. [hidden] people are not in it:
 /// `{'zeynep': 'them'}`. [approximate] ones have a radius in metres.
 Json locationsJson({
+  Iterable<String> who = everybody,
   Map<String, String> hidden = const {},
   Map<String, double> approximate = const {},
 }) => {
   'items': [
-    for (final MapEntry(key: id, value: at) in positions.entries)
-      if (!hidden.containsKey(id))
+    for (final id in who)
+      if (positions[id] case final at? when !hidden.containsKey(id))
         {
           'memberId': id,
           'point': {
@@ -174,17 +187,47 @@ Json locationsJson({
   ],
 };
 
-/// The answer to `GET /families/yilmaz/shares`: everybody sees everybody.
-Json sharesJson() => listToJson([
-  for (final id in everybody)
-    if (id != 'ayse')
-      {
-        'memberId': id,
-        'mine': {'mode': 'precise', 'temp': null},
-        'theirs': {'mode': 'precise'},
-        'visible': true,
-      },
-]);
+/// The answer to `GET /families/yilmaz/shares`, seen from [me]: everybody sees everybody.
+/// [mine] is how I share with somebody instead, [theirs] is the other direction:
+/// `sharesJson(mine: {'nermin': shareJson('off')}, theirs: {'kemal': 'off'})`.
+/// With [answers] only those are chosen and everything else is off, as it is after
+/// joining.
+Json sharesJson({
+  String me = 'ayse',
+  Iterable<String> who = everybody,
+  Map<String, Json> mine = const {},
+  Map<String, String> theirs = const {},
+  Map<String, String>? answers,
+}) => {
+  'items': [
+    for (final id in who)
+      if (id != me)
+        {
+          'memberId': id,
+          'mine':
+              mine[id] ??
+              shareJson(
+                answers == null ? 'precise' : answers[id] ?? 'off',
+                chosen: answers?.containsKey(id) ?? true,
+              ),
+          'theirs': {'mode': theirs[id] ?? 'precise'},
+        },
+  ],
+  'myCircle': {'lat': 41.0725, 'lng': 29.0195, 'radiusM': 1500},
+};
+
+/// How somebody shares: [mode] for good, and [temp] instead of it until [until].
+/// Whoever has only joined so far has not [chosen] anything.
+Json shareJson(
+  String mode, {
+  String? temp,
+  String? until,
+  bool chosen = true,
+}) => {
+  'mode': mode,
+  'chosen': chosen,
+  'temp': temp == null ? null : {'mode': temp, 'until': until},
+};
 
 /// Where they are, all in Istanbul.
 const positions = {
@@ -194,6 +237,12 @@ const positions = {
   'can': GeoPoint(40.9712, 29.0561),
   'nermin': GeoPoint(41.0245, 29.0153),
   'kemal': GeoPoint(41.0428, 28.9874),
+  'selin': GeoPoint(40.9902, 29.0977),
+  'burak': GeoPoint(40.9902, 29.0977),
+  'elif': GeoPoint(41.0246, 29.0154),
+  'hasan': GeoPoint(41.0112, 28.9512),
+  'max': GeoPoint(40.9716, 29.0566),
+  'uroma': GeoPoint(41.0245, 29.0152),
 };
 
 const _people = {
@@ -204,6 +253,11 @@ const _people = {
   'nermin': ('Nermin', 'Anneanne', Role.elder),
   'kemal': ('Kemal', 'Dede', Role.elder),
   'elif': ('Elif', 'Bakıcı', Role.caregiver),
+  'selin': ('Selin', 'Teyze', Role.adult),
+  'burak': ('Burak', 'Enişte', Role.adult),
+  'hasan': ('Hasan', 'Büyük amca', Role.elder),
+  'max': ('Maximilian-Alexander', 'Kuzen', Role.child),
+  'uroma': ('Büyükanneannem Nermin', null, Role.elder),
 };
 
 const _places = {
@@ -214,8 +268,10 @@ const _places = {
   'grandparents': ('Üsküdar', 'other', GeoPoint(41.0245, 29.0153), 150.0),
 };
 
-String _phone(String id) =>
-    '+90 555 000 00 0${_people.keys.toList().indexOf(id) + 1}';
+String _phone(String id) {
+  final last = _people.keys.toList().indexOf(id) + 1;
+  return '+90 555 000 00 ${'$last'.padLeft(2, '0')}';
+}
 
 Json _presence(String id) => switch (id) {
   'ayse' => presenceJson(

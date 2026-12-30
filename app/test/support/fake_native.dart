@@ -241,20 +241,39 @@ class FakeAlert with _Unknown implements FbAlert {
   final calls = <String>[];
   int _count = 0;
 
+  /// What becomes of the question for the phone's own lock.
+  OwnerCheck owner = OwnerCheck.ok;
+
   void setSos(SosProgress? progress) => _sos.set(progress);
 
   @override
   Future<String> startSos({required SosKind kind, String? note}) async {
     calls.add('startSos ${kind.name}');
     final id = 'sos-${++_count}';
-    _sos.set(SosProgress(id: id, kind: kind, stage: SosStage.sending));
+    _sos.set(
+      SosProgress(
+        id: id,
+        kind: kind,
+        stage: SosStage.sending,
+        startedAt: clock.now(),
+      ),
+    );
     return id;
   }
 
   @override
   Future<void> endSos(String id, {required bool mistake}) async {
     calls.add('endSos $id ${mistake ? 'mistake' : 'safe'}');
-    _sos.set(null);
+    // The phone shows for a moment that it is over, and then nothing.
+    if (_sos.value case final now? when now.id == id) {
+      _sos.set(SosProgress(id: id, kind: now.kind, stage: SosStage.ended));
+    }
+  }
+
+  @override
+  Future<OwnerCheck> confirmOwner() async {
+    calls.add('confirmOwner');
+    return owner;
   }
 
   @override

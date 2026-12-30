@@ -67,7 +67,7 @@ const person = (k) => {
   const { t } = k;
   const r = (glyph, title, value, faces) => k.row({ glyph, title, value, faces });
   return k.page({
-    title: k.name('nermin'), sub: t('Aile büyüğü, annen', 'Elder, your mother', 'من كبار العائلة، والدتك'), end: `<span data-tap>${k.avatar('nermin', { size: 60 })}</span>`, actions: k.iconButton('dotsThree'),
+    title: k.name('nermin'), sub: t('Aile büyüğü · Büyükanne', 'Elder · Grandma', 'من كبار العائلة · الجدّة'), end: `<span data-tap>${k.avatar('nermin', { size: 60 })}</span>`, actions: k.iconButton('dotsThree'),
     body: `${rows(k, [r('phone', '<span class="ltr num">+90 555 000 00 05</span>'), r('usersThree', t('Yakınları', 'Close contacts', 'الأشخاص المقرّبون'), '', k.stack(['ayse', 'mehmet'], { size: 32 })), r('addressBook', t('Acil durum kişileri', 'Emergency contacts', 'جهات اتصال الطوارئ'), '2')])}${gap}
       ${rows(k, [r('shieldCheck', t('Koruma durumu', 'Protection status', 'حالة الحماية'), t('Tamam', 'All set', 'كل شيء جاهز')), r('lifebuoy', t('Güvenlik', 'Safety', 'السلامة')), r('pill', t('İlaçlar', 'Medicines', 'الأدوية')), r('identificationCard', t('Sağlık kartı', 'Health card', 'البطاقة الصحية'))])}${gap}
       ${k.row({ glyph: 'squaresFour', title: t('Büyük butonlu mod', 'Big-button mode', 'وضع الأزرار الكبيرة'), sub: t('Uygulama birkaç büyük butona iner', 'The app becomes a few large buttons', 'يصبح التطبيق بضعة أزرار كبيرة'), trail: k.toggle(true) })}

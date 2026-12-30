@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { index, jsonb, pgTable, primaryKey, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
+import { boolean, index, jsonb, pgTable, primaryKey, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import { at, choice, oneOf } from '../columns.ts';
 import { devices } from './devices.ts';
 import { families, members } from './families.ts';
@@ -36,6 +36,8 @@ export const emergencies = pgTable(
     endedAt: at('ended_at'),
     /** Of a silent one: how the person looked at that moment. Whoever is left out sees them like this until it ends. */
     snapshot: jsonb('snapshot'),
+    /** And from when on the phone looks unreachable to them, as if it had really said nothing for so long. */
+    unreachableAt: at('unreachable_at'),
   },
   (t) => [
     primaryKey({ columns: [t.familyId, t.sosId] }),
@@ -67,6 +69,19 @@ export const emergencyViewers = pgTable(
   ],
 );
 
+/** Somebody who is meant to get a silent SOS, with the number of the moment in which the person chose. */
+export interface ChosenPerson {
+  userId: string;
+  name: string;
+  /** Null as well when it was also the number of somebody who is left out. */
+  phone: string | null;
+}
+export interface ChosenContact {
+  id: string;
+  name: string;
+  phone: string;
+}
+
 /**
  * Who gets the silent SOS of a member. A missing row: the whole family and all emergency contacts. Only the person
  * may ever learn that there is a choice.
@@ -75,8 +90,36 @@ export const silentSosChoices = pgTable('silent_sos_choices', {
   memberId: uuid('member_id')
     .primaryKey()
     .references(() => members.id, { onDelete: 'cascade' }),
-  /** Null: the whole family, also those who join later. A list never grows by itself, not even when it is empty. */
-  memberIds: uuid('member_ids').array(),
-  /** Null: all emergency contacts. */
-  contactIds: uuid('contact_ids').array(),
+  /** The person said "the whole family". Otherwise they chose among them. */
+  toFamily: boolean('to_family').notNull(),
+  /**
+   * Null: nobody is left out in any family of the person, so it goes to everybody, also to those who join later.
+   * Otherwise a list for every family, which never grows by itself.
+   */
+  people: jsonb('people').$type<ChosenPerson[]>(),
+  /** The person has not chosen among the emergency contacts. */
+  allContacts: boolean('all_contacts').notNull(),
+  /** Next to `people` exactly these with these numbers. Without, their ids say whom the person chose. */
+  contacts: jsonb('contacts').$type<ChosenContact[]>().notNull(),
 });
+export type SilentSosChoice = typeof silentSosChoices.$inferSelect;
+
+/**
+ * Whom a person has left out of their silent SOS, in whatever family. It still counts when one of the two leaves that
+ * family or it is deleted, because they may meet in another one.
+ */
+export const silentSosLeftOut = pgTable(
+  'silent_sos_left_out',
+  {
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    otherId: uuid('other_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+  },
+  (t) => [
+    primaryKey({ columns: [t.userId, t.otherId] }),
+    index('silent_sos_left_out_other_idx').on(t.otherId),
+  ],
+);

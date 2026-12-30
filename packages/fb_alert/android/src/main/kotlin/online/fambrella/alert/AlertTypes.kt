@@ -11,10 +11,14 @@ internal object AlertTypes {
     const val CHECKIN_ASK = "checkin.ask"
     const val TIMER_DUE = "timer.due"
 
+    /** Somebody's safety timer ran out and they did not answer. */
+    const val TIMER_ALERT = "timer.alert"
+
     /** The safety timer when it rings from the phone's own alarm, without internet. */
     const val REMINDER_TIMER = "reminder.timer"
 
+    /** Everything else that is critical comes through `FbCoreApi.handleCritical`. */
     val all = setOf(
-        SIREN_START, SIREN_STOP, SOS_START, SOS_UPDATE, SOS_END, SOS_REACH, CHECKIN_ASK, TIMER_DUE, REMINDER_TIMER,
+        SIREN_START, SIREN_STOP, SOS_START, SOS_UPDATE, SOS_END, SOS_REACH, CHECKIN_ASK, TIMER_DUE, TIMER_ALERT, REMINDER_TIMER,
     )
 }

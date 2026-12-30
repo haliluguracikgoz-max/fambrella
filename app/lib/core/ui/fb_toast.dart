@@ -2,13 +2,15 @@ import 'package:fambrella/core/theme/fb_theme.dart';
 import 'package:flutter/material.dart';
 
 /// A short message at the bottom that goes away by itself: "Kopyalandı". Not for
-/// errors that need a decision.
+/// errors that need a decision. [above] is the height of what stands at the lower edge of
+/// the page and is needed right now, for example a field one writes in.
 void showFbToast(
   BuildContext context,
   String text, {
   IconData? icon,
   String? actionLabel,
   VoidCallback? onAction,
+  double above = 0,
 }) {
   final c = context.colors;
   final t = context.type;
@@ -19,7 +21,7 @@ void showFbToast(
         behavior: SnackBarBehavior.floating,
         backgroundColor: c.action,
         elevation: 0,
-        margin: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+        margin: EdgeInsets.fromLTRB(20, 0, 20, 12 + above),
         padding: EdgeInsetsDirectional.only(
           start: 16,
           end: actionLabel == null ? 16 : 8,
@@ -28,6 +30,10 @@ void showFbToast(
         ),
         shape: const RoundedRectangleBorder(borderRadius: FbRadius.buttonAll),
         duration: Duration(seconds: actionLabel == null ? 3 : 6),
+        // Flutter would keep every message with a button until somebody touches it. Only
+        // with a screen reader one may need that long to get there.
+        persist:
+            actionLabel != null && MediaQuery.accessibleNavigationOf(context),
         action: actionLabel == null
             ? null
             : SnackBarAction(
