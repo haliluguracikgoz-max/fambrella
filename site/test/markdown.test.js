@@ -27,7 +27,9 @@ test('e-mail and 6/1-c do not break at their hyphen, addresses and ranges stay a
   assert.equal(render('Article 6(1)(a).'), '<p>Article <span class="keep">6(1)(a)</span>.</p>\n');
   assert.equal(render('Aux États-Unis.'), '<p>Aux <span class="keep">États-Unis</span>.</p>\n');
   assert.equal(render('Ages 13-17.'), '<p>Ages <span class="keep">13-17</span>.</p>\n');
-  assert.doesNotMatch(render('x@a-b.example, 2026-12-30, long-term, Datenschutz-Aufsicht, 6/1-long, one (or two)'), /keep/);
+  assert.equal(render('Ages 13–17.'), '<p>Ages <span class="keep">13–17</span>.</p>\n');
+  assert.equal(render('Your sign-in code.'), '<p>Your <span class="keep">sign-in</span> code.</p>\n');
+  assert.doesNotMatch(render('x@a-b.example, 2026-12-30, long-term, Datenschutz-Aufsicht, Google-Play-Konto, 6/1-long, one (or two)'), /keep/);
 });
 
 test('mistakes stop the start', () => {
