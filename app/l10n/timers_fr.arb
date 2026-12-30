@@ -6,7 +6,7 @@
   "timersForWhom": "Si vous ne dites pas « Je vais bien » d’ici {time}, qui prévenir ?",
   "timersOther": "Autre",
   "timersHowLong": "Combien de temps ?",
-  "timersWhat": "Que faites-vous ?",
+  "timersWhat": "Que faites⁠-⁠vous ?",
   "timersAppOff": "{n, plural, one{{names} n’apparaît pas ici : Fambrella est désactivé sur son téléphone.} other{{names} n’apparaissent pas ici : Fambrella est désactivé sur leurs téléphones.}}",
   "timersCannotHear": "Impossible de prévenir {name}",
   "timersTheySee": "{rest, select, some{En cas d’alerte, ces personnes voient ce texte, votre position et le chemin parcouru. Si nous n’arrivons pas à les joindre, nous prévenons votre famille, sans lui montrer où vous êtes.} other{En cas d’alerte, ces personnes voient ce texte, votre position et le chemin parcouru.}}",

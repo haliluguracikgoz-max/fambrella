@@ -51,7 +51,7 @@
   "onboardingLocationWhoAnswer": "Seulement les membres de la famille avec qui vous la partagez. Pour chaque personne, vous choisissez : exacte, approximative ou masquée.",
   "onboardingLocationSos": "En cas d’urgence ?",
   "onboardingLocationSosAnswer": "Pendant un SOS, toute votre famille voit où vous êtes ; pendant un SOS silencieux, seulement les personnes que vous avez choisies pour cela. Vos contacts d’urgence peuvent recevoir votre position par SMS. Pendant un trajet, les personnes que vous choisissez la voient. Quand votre minuteur de sécurité arrive à zéro, les personnes que nous alertons la voient aussi.",
-  "onboardingLocationKept": "Combien de temps la gardons-nous ?",
+  "onboardingLocationKept": "Combien de temps la gardons⁠-⁠nous ?",
   "onboardingLocationKeptAnswer": "Elle part chiffrée vers notre serveur et y est effacée au bout de 30 jours. Vos positions pendant un SOS et vos heures d’arrivée et de départ dans des lieux comme la maison ou l’école restent 90 jours. Nous ne vendons pas ces données et ne les utilisons pas pour la publicité.",
   "onboardingLocationStop": "Vous pouvez arrêter à tout moment dans « État de la protection ».",
   "onboardingLocationLast": "Dernière étape : sur la page suivante, choisissez {choice}. Ainsi, tout fonctionne aussi avec le téléphone dans votre poche.",
