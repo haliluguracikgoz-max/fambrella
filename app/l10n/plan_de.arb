@@ -1,4 +1,23 @@
 {
   "@@locale": "de",
-  "planTitle": "Abo"
+  "planTitle": "Fambrella Plus",
+  "planLookBack": "Einen Monat zurückblicken",
+  "planLookBackBody": "Heute und gestern sind kostenlos. Mit Fambrella Plus sieht die ganze Familie die letzten 30 Tage.",
+  "planYearly": "Jährlich",
+  "planMonthly": "Monatlich",
+  "planPerMonth": "{price} im Monat",
+  "planGet": "Plus holen",
+  "planTerms": "Das Abo verlängert sich automatisch, kündigen kannst du es bei Google Play. SOS, Sirene, Standort und „Alles gut?“ sind immer kostenlos.",
+  "planSoon": "Bald verfügbar",
+  "planFree": "SOS, Sirene, Standort und „Alles gut?“ sind immer kostenlos.",
+  "planShopSilent": "Google Play hat nicht geantwortet. Versuch es gleich noch einmal.",
+  "planWaits": "Deine Zahlung steht noch aus",
+  "planWaitsBody": "Fambrella Plus startet von selbst, sobald Google Play die Zahlung bestätigt.",
+  "planPaid": "Deine Zahlung ist da",
+  "planPaidBody": "Fambrella Plus startet gleich von selbst, oder sobald du online bist.",
+  "planOn": "Fambrella Plus ist aktiv",
+  "planOnBody": "Die ganze Familie sieht die letzten 30 Tage.",
+  "planOnUntil": "Die ganze Familie sieht die letzten 30 Tage.\nBezahlt bis {date}.",
+  "planManage": "Abo verwalten",
+  "planManagedBy": "Wer das Abo gekauft hat, verwaltet es bei Google Play."
 }
