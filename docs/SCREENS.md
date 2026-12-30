@@ -83,6 +83,67 @@ The sentences in the other languages: en "is at home, at school, at work, on the
 - In the tab bar the red circle becomes an outline on this screen: it moved up, there are not two.
 - Nothing is yellow here.
 
+### The emergency language: two shapes for everything
+
+**Something round with the family above it** (`FbShelter`): a disc of 216 to press or to read, faces of 40 on an arc of radius 150. What happened to a person is told by the face:
+
+| State | Face | tr | en |
+|---|---|---|---|
+| not reached yet | pale (50 %) | Gönderiliyor | Sending |
+| reached | full colour | Ulaştı | Delivered |
+| seen | tick, `safe` | Gördü | Seen |
+| coming | 56 instead of 40, moved in to radius 134 so that it leans on the disc, runner in `safe` | Geliyor | Coming |
+| by text message | pale, message sign | SMS gönderildi | Text message sent |
+| not reachable | pale, no-signal sign | Ulaşılamadı | Not reached |
+
+A face changes with 200 ms, coming moves in with the soft spring. Tapping a face opens its state in words with a call button. Below the disc stands one sentence, only for what the faces do not make obvious.
+
+**One panel of the umbrella as wide as the phone** (full-screen alerts over the lock screen, built by `n-alert`): the panel hangs down to 55 % of the height, its arch 44 deep, tips at the edges of the screen; with a single button it hangs down to 65 %. In it, centred: the face of 112 with a ring of 4 in the text colour, the answer as `display` in at most two balanced lines, one line in `heading` 500. Under the arch the answers: 72 high, radius 20, `heading`, 12 apart, 36 from the lower edge, the likely one first. **Red panel: somebody is in danger. Yellow panel: somebody asks for you.** There is no third kind. The panel breathes slower than once a second, with reduced motion it stands still. Everything else on the screen is empty.
+
+### `sos/practice`: the first visit
+
+The same picture with an empty disc. The ring closes, the faces answer one after the other as they would in earnest, then "Böyle çalışır." and the real page. Can be repeated from Menü.
+
+### `sos/running`, `sos/running-sms`: does somebody know?
+
+- The composition of `sos/rest` stays where it is; the disc is no longer a button, so it loses its fill: `sosSoft`, a ring of 4, the time since the start in 64 px tabular figures, "SOS açık" below. The ring breathes.
+- The title is always the best news so far: "Gönderiliyor", "Ailene ulaştı", "Nermin gördü" or "3 kişi gördü", "Ayşe geliyor" or "2 kişi geliyor". Its line: "4 dakika uzakta". Without internet: "SMS gönderiliyor", then "SMS gitti". If nobody was reached after 30 s: "Henüz kimseye ulaşılamadı", and the line sends you to the red button.
+- "Acil çağrı 112" is the one filled button. "Güvendeyim" has to be **held** for 2 s, the button fills from the start side; a short tap turns its label into "Basılı tut" for 3 s. Afterwards a toast says "Ailen güvende olduğunu biliyor" with "Yanlışlıkla bastım" as its action.
+- No tab bar. Android's back leaves the page, the SOS goes on: a red strip "SOS açık · 1:24" under the clock of every screen leads back.
+- Never an error message here. What does not work is said as what happens instead.
+
+### `sos/alarm`, `sos/received`: Zeynep yardım istiyor
+
+- The alert first, over everything, then the page. "Geliyorum" answers and opens the page, "Ara" calls, "Acil çağrı 112" stays quiet.
+- The page is **home itself**: Zeynep's panel is red and hangs down, the map shows where she is and how she got there (line of 4 in `sos` with a white edge of 2), the canopy shows with the same small signs who has seen it and who is coming. Several emergencies are several red panels.
+- Sheet: title, the usual line, "Geliyorum" and "Ara" next to each other (56), then who is coming with minutes, then the emergency number with the coordinates to read out in tabular figures. After "Geliyorum" that button becomes "Yol tarifi". Pulled up: the track with times, and for admins "SOS bitti".
+
+### `sos/silent-start`, `sos/silent`, `sos/silent-people`, `sos/silent-alarm`
+
+- **Start**: nothing red, nothing that can be read from a distance: a disc of 168 in ink. It explains the ticks before they are needed; they can be tried here without telling anybody.
+- **Running** (`sos/silent`) looks exactly like the page of a shopping list, with the real components, in the person's language. The first three circles speak: one tick sent, two seen, three someone is coming. Nothing else on the page reacts, except that holding the title for 2 s ends the SOS after the phone's screen lock. Back leads to home, which shows nothing. Started from the tile, the widget or the watch, no page opens at all.
+- **Who gets it** (`sos/silent-people`): the row "Kime gider" is the same for everybody and shows **no value**, so that nobody can see from outside whether a choice was made. The phone asks for its screen lock before it opens; the page is black in the list of recent apps and closes when the app is left. At least one person stays chosen. No other screen, no notification, no export for others, no "Koruma durumu" mentions it.
+- **The others** (`sos/silent-alarm`) read the instruction before the name: "Arama, mesaj atma". Only "Konumu göster" leads on. The page behind it is `sos/received` without "Ara", with the same instruction as its line, and with the faces of those who were told.
+
+### `sos/siren`, `sos/siren-running`, `sos/siren-alarm`
+
+- The faces on the arc choose who hears it: chosen ones in full colour with a tick, the others pale. The title follows: "Zeynep duysun", "Zeynep ve Can duysun", "Herkes duysun"; with nobody chosen "Kim duysun?" and the disc is pale. Who does not allow it cannot be chosen; tapping says why.
+- The disc is `ink`, not red: a siren is a call, not an emergency. Hold 2 s.
+- Reasons as chips (one chosen or none), or own words. Both are optional.
+- Running: the disc is "Durdur" (one tap), the time and the message stand in the line. Below only those who need a word: who answered, who could not be reached with a text message and a call instead. After three rounds: "Yanıt yok" and the same two ways on.
+- The alert has one answer, "Buradayım". Afterwards it offers to call back.
+
+### `sos/crash`
+
+Red panel, a ring of 200 (10 wide) that empties in 30 s, the number in 88 px. "İyiyim" first, because that is what most people will need, "Yardım çağır" in red below. The sound rises, the screen does not flash faster than the ring.
+
+## f-safety
+
+### `safety/question`, `safety/timer-due`: yellow panels
+
+- **İyi misin?** Who asks and since when. Two answers of the same size. For inactivity there is no face: the umbrella mark of 112 stands in its place and the line says "Bugün hiç hareket görmedik".
+- **Süre doldu**: the two minutes that are left as the largest thing on any screen (96 px), then who will be told, in words and faces. "15 dakika daha" sets the timer again.
+
 ## f-chat
 
 ### `chat/family`: one talk that everybody is in
