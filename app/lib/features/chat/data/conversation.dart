@@ -49,6 +49,7 @@ class Conversation {
     this.muted = false,
     this.blocked = false,
     this.writable = true,
+    this.notice,
   });
 
   factory Conversation.fromJson(Json json) => Conversation(
@@ -61,6 +62,7 @@ class Conversation {
     muted: json.flag('muted'),
     blocked: json.flag('blocked'),
     writable: json.flag('writable', or: true),
+    notice: json.strOrNull('notice'),
   );
 
   final String id;
@@ -76,8 +78,12 @@ class Conversation {
   /// By the person who uses this phone. Nobody else is told.
   final bool blocked;
 
-  /// False after one of the two has left or blocked the other.
+  /// False after one of the two has left or blocked the other, and for an account that
+  /// we have limited.
   final bool writable;
+
+  /// Why this person cannot write anywhere, in the words of the server.
+  final String? notice;
 
   Conversation copyWith({
     ChatMessage? last,
@@ -95,6 +101,7 @@ class Conversation {
     muted: muted ?? this.muted,
     blocked: blocked ?? this.blocked,
     writable: writable ?? this.writable,
+    notice: notice,
   );
 
   Json toJson() => {
@@ -107,5 +114,6 @@ class Conversation {
     'muted': muted,
     'blocked': blocked,
     'writable': writable,
+    'notice': notice,
   };
 }

@@ -23,6 +23,7 @@ describe('writing', () => {
           muted: false,
           blocked: false,
           writable: true,
+          notice: null,
         },
       ],
     });
@@ -335,6 +336,12 @@ test('whoever we have suspended reads everything, but cannot write', async () =>
 
   expect(kit.events(ayse, 'chat.typing')).toEqual([]);
   expect(await read(kemal, family)).toEqual(['Selam', 'Merhaba']);
+  // Their app says why before they write something for nothing. The others learn nothing of it.
+  expect(await conversation(kemal, family)).toMatchObject({
+    writable: false,
+    notice: expect.stringContaining('SOS ve korumanın geri kalanı çalışmaya devam ediyor.'),
+  });
+  expect(await conversation(ayse, family)).toMatchObject({ writable: true, notice: null });
   // The answer to an earlier message got lost, so the phone sends it again.
   expect(await kemal.post(path, written)).toMatchObject({ body: 'Selam' });
 });
@@ -389,6 +396,32 @@ describe('coming and going', () => {
     expect(await read(ayse, id)).toEqual(['Kendine iyi bak']);
     const problem = await ayse.post(`/conversations/${id}/messages`, text('Alo')).fails('forbidden');
     expect(problem.message).toBe('Bu konuşmaya artık yazılamıyor.');
+  });
+
+  test('whoever deletes their account takes all their words along', async () => {
+    const { ayse, mehmet, kemal } = await kit.family({
+      members: { ayse: 'owner', mehmet: 'adult', kemal: 'adult' },
+    });
+    const family = ayse.familyId;
+    await say(ayse, family, 'Akşam ne yiyoruz?');
+    await say(mehmet, family, 'Ben geç kalırım');
+    const both = await openWith(mehmet, ayse);
+    await say(mehmet, both, 'Hediyeyi aldım');
+    kit.clear();
+
+    await kit.ctx.accounts.delete(mehmet.userId);
+    await kit.settle();
+
+    expect(await read(kemal, family)).toEqual(['Akşam ne yiyoruz?']);
+    expect(await conversation(kemal, family)).toMatchObject({
+      memberIds: [ayse.id, kemal.id],
+      former: [],
+      last: { body: 'Akşam ne yiyoruz?' },
+    });
+    expect(await conversation(ayse, both)).toBeUndefined();
+    await ayse.get(`/conversations/${both}/messages`).fails('not_found');
+    // Open screens ask again when they hear this.
+    expect(kit.events(kemal, 'family.changed')).not.toEqual([]);
   });
 
   test('who comes back starts again', async () => {

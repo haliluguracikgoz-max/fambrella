@@ -68,6 +68,7 @@ Json conversationJson(
   bool muted = false,
   bool blocked = false,
   bool writable = true,
+  String? notice,
   List<Json> former = const [],
 }) => {
   'id': id,
@@ -78,7 +79,8 @@ Json conversationJson(
   'unread': unread,
   'muted': muted,
   'blocked': blocked,
-  'writable': writable,
+  'writable': writable && notice == null,
+  'notice': notice,
 };
 
 /// As the server answers: the newest first.
@@ -215,6 +217,19 @@ class ChatSamples {
 
   String get hungry => _('Aç mısın', 'Are you hungry', 'هل أنت جائعة');
 
+  /// The sentence of the server for an account that we have limited.
+  String get limited => _(
+    'Bir bildirim yüzünden hesabını kısıtladık: mesaj, soru, siren ve davet '
+        'kapalı. SOS ve korumanın geri kalanı çalışmaya devam ediyor. Bir '
+        'yanlışlık varsa support@fambrella.online adresine yaz.',
+    'We’ve limited your account after a report: no messages, questions, sirens '
+        'or invites. SOS and all your protection still work. If this is a '
+        'mistake, write to support@fambrella.online.',
+    'قيّدنا حسابك بعد بلاغ وصلنا: لا رسائل ولا أسئلة ولا صفّارات إنذار ولا دعوات. '
+        'نداء الاستغاثة وبقية الحماية يعملان كالمعتاد. إن كان في الأمر خطأ، '
+        'يُرجى الكتابة إلى support@fambrella.online.',
+  );
+
   List<Json> get conversations => [
     conversationJson(familyId, last: family.last, unread: 1),
     conversationJson(
@@ -348,7 +363,11 @@ Directory usePhoneFolder() {
         ..setMockMethodCallHandler(channel, (_) async => folder.path);
   addTearDown(() {
     messenger.setMockMethodCallHandler(channel, null);
-    if (folder.existsSync()) folder.deleteSync(recursive: true);
+    try {
+      folder.deleteSync(recursive: true);
+    } on FileSystemException {
+      // Windows keeps a file that is still being sent.
+    }
   });
   return folder;
 }

@@ -31,12 +31,14 @@ RecorderStage _stage(TestApp app) => app.read(recorderProvider(_zeynep)).stage;
 
 Json _voiceIn(Json message) => message.object('voice', (voice) => voice);
 
-/// The file goes over the real file system of this computer.
+/// The file comes from the real file system of this computer, step by step.
 Future<void> _upload(WidgetTester tester) async {
-  await tester.runAsync(
-    () => Future<void>.delayed(const Duration(milliseconds: 200)),
-  );
-  await tester.settle();
+  for (var i = 0; i < 12; i++) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 20)),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+  }
 }
 
 void main() {

@@ -6,7 +6,6 @@ import {
   conversationMembers as seats,
   conversations,
   messages,
-  type MessageRow,
 } from '../../db/schema/index.ts';
 import { advance, fetched } from './marks.ts';
 import { tagOf } from './phones.ts';
@@ -27,8 +26,9 @@ async function formerPeople(ctx: Ctx, view: View): Promise<Conversation['former'
   return gone.map(({ id, displayName, colorIndex }) => ({ id, displayName, colorIndex }));
 }
 
-async function toConversation(ctx: Ctx, view: View, last: MessageRow | undefined): Promise<Conversation> {
+async function toConversation(ctx: Ctx, me: Member, view: View): Promise<Conversation> {
   const { row, mine, people } = view;
+  const last = await newest(ctx, view);
   const isBlocked = mine.blockedAt !== null;
   const count = (await unread(ctx, row.id, [mine.id])).get(mine.id) ?? 0;
   return {
@@ -40,7 +40,8 @@ async function toConversation(ctx: Ctx, view: View, last: MessageRow | undefined
     unread: isBlocked ? 0 : count,
     muted: mine.muted,
     blocked: isBlocked,
-    writable: isWritable(view),
+    writable: isWritable(view) && !me.suspended,
+    notice: me.suspended ? ctx.t(me, 'common.suspended') : null,
   };
 }
 
@@ -67,7 +68,7 @@ export async function conversationsOf(ctx: Ctx, me: Member): Promise<Conversatio
   return Promise.all(
     views.map(async (view) => {
       await fetched(ctx, view);
-      return toConversation(ctx, view, await newest(ctx, view));
+      return toConversation(ctx, me, view);
     }),
   );
 }
@@ -77,7 +78,7 @@ export async function openDirect(ctx: Ctx, me: Member, memberId: string): Promis
   if (memberId === me.id) throw new AppError('invalid_request');
   const other = await ctx.access.member(me, memberId);
   const view = await enter(ctx, me, directId(me.id, other.id));
-  return toConversation(ctx, view, await newest(ctx, view));
+  return toConversation(ctx, me, view);
 }
 
 export async function change(
@@ -98,7 +99,7 @@ export async function change(
       .values({ conversationId: id, memberId: me.id, ...set })
       .onConflictDoUpdate({ target: [seats.conversationId, seats.memberId], set });
     if (blocked) await ctx.link.withdraw([me.id], tagOf(id));
-    return toConversation(ctx, view, await newest(ctx, view));
+    return toConversation(ctx, me, view);
   });
 }
 

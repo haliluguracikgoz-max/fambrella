@@ -39,8 +39,8 @@ class Line {
   final bool isFirst;
   final bool isLast;
 
-  /// Whether it was read, or why it is still here. Only below the last message of
-  /// one's own, and below everything that was not taken.
+  /// Whether it was read, or why it is still here. Only below the last message of one's
+  /// own that has gone, the last one of all, and everything that was not taken.
   final bool showsState;
 
   bool get isDeleted => sent?.isDeleted ?? false;
@@ -72,6 +72,10 @@ List<Line> linesOf({
 
   final newFrom = all.indexWhere((one) => one.id == firstNew);
   final lastMine = all.lastIndexWhere((one) => one.by == myId);
+  final lastSent = all.lastIndexWhere((one) {
+    final message = one.message;
+    return one.by == myId && message is ChatMessage && !message.isDeleted;
+  });
 
   bool isRefused(int i) {
     final message = all[i].message;
@@ -103,7 +107,7 @@ List<Line> linesOf({
         newCount: i == newFrom ? newCount : 0,
         isFirst: begins(i),
         isLast: i == all.length - 1 || isRefused(i) || begins(i + 1),
-        showsState: i == lastMine || isRefused(i),
+        showsState: i == lastMine || i == lastSent || isRefused(i),
       ),
   ];
 }

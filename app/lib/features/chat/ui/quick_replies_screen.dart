@@ -34,7 +34,7 @@ class QuickRepliesScreen extends ConsumerWidget {
       context,
       builder: (_) => _ReplySheet(
         isNew: place == null,
-        text: replies.elementAtOrNull(place ?? -1),
+        text: place == null ? null : replies[place],
       ),
     );
     if (text == null || !context.mounted) return;

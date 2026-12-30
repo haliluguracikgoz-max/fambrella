@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:clock/clock.dart';
 import 'package:fambrella/features/chat/data/chat_actions.dart';
@@ -12,6 +13,7 @@ import 'package:fambrella/features/chat/ui/line_view.dart';
 import 'package:fambrella/features/chat/ui/lines.dart';
 import 'package:fambrella/features/chat/ui/message_list.dart';
 import 'package:fambrella/features/chat/ui/message_sheet.dart';
+import 'package:fambrella/features/chat/ui/message_words.dart';
 import 'package:fambrella/features/chat/ui/talk_bar.dart';
 import 'package:fambrella/features/chat/ui/talk_sheet.dart';
 import 'package:fambrella/modules/modules.dart';
@@ -287,10 +289,15 @@ class _Beginning extends ConsumerWidget {
     final t = context.type;
     final isChild = ref.watch(meProvider)?.role == Role.child;
     final safety = isChild
-        ? Text(
-            l10n.chatSafety,
-            textAlign: TextAlign.center,
-            style: t.body.tinted(context.colors.inkSoft),
+        ? ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: MediaQuery.textScalerOf(context).scale(280),
+            ),
+            child: Text(
+              l10n.chatSafety,
+              textAlign: TextAlign.center,
+              style: t.body.tinted(context.colors.inkSoft),
+            ),
           )
         : null;
     return Padding(
@@ -317,7 +324,7 @@ class _Beginning extends ConsumerWidget {
   }
 }
 
-/// In the place of the field when nobody can write here.
+/// In the place of the field when nobody can write here, or this person nowhere.
 class _Closed extends ConsumerWidget {
   const _Closed(this.talk);
 
@@ -326,38 +333,47 @@ class _Closed extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final c = context.colors;
-    final isBlocked = talk.conversation.blocked;
+    final media = MediaQuery.of(context);
+    final style = context.type.body.tinted(context.colors.inkSoft);
+    final notice = talk.notice;
     return Padding(
-      padding: EdgeInsets.fromLTRB(
-        20,
-        8,
-        20,
-        8 + MediaQuery.paddingOf(context).bottom,
-      ),
+      padding: EdgeInsets.fromLTRB(20, 8, 20, 8 + media.padding.bottom),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 52),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                isBlocked
-                    ? l10n.chatBlocked(name: context.format.isolate(talk.title))
-                    : l10n.chatClosed,
-                textAlign: isBlocked ? null : TextAlign.center,
-                style: context.type.body.tinted(c.inkSoft),
-              ),
-            ),
-            if (isBlocked) ...[
-              const SizedBox(width: FbSpace.item),
-              FbButton.outline(
-                l10n.chatUnblock,
-                dense: true,
-                onPressed: () => setBlocked(context, ref, talk, blocked: false),
-              ),
-            ],
-          ],
+        constraints: BoxConstraints(
+          minHeight: 52,
+          maxHeight: math.max(52, media.size.height * 0.4),
         ),
+        child: talk.conversation.blocked
+            ? Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      l10n.chatBlocked(
+                        name: context.format.isolate(talk.title),
+                      ),
+                      style: style,
+                    ),
+                  ),
+                  const SizedBox(width: FbSpace.item),
+                  FbButton.outline(
+                    l10n.chatUnblock,
+                    dense: true,
+                    onPressed: () =>
+                        setBlocked(context, ref, talk, blocked: false),
+                  ),
+                ],
+              )
+            : notice == null
+            ? Center(
+                heightFactor: 1,
+                child: Text(
+                  l10n.chatClosed,
+                  textAlign: TextAlign.center,
+                  style: style,
+                ),
+              )
+            // The address in it can be tapped.
+            : SingleChildScrollView(child: MessageWords(notice, style: style)),
       ),
     );
   }

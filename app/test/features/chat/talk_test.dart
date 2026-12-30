@@ -49,7 +49,7 @@ void main() {
     await tester.enterText(find.byType(TextField), 'Seni kapıdan alırım');
     await tester.pump();
     await tester.tap(find.bySemanticsLabel(app.l10n.chatSend));
-    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('Seni kapıdan alırım', findRichText: true), findsOne);
     expect(
       tester.widget<TextField>(find.byType(TextField)).controller!.text,
@@ -88,10 +88,15 @@ void main() {
     teachChat(app);
     await _open(tester, app, _zeynep);
     app.setOnline(false);
-    await tester.pump();
+    await tester.settle();
     expect(find.text(app.l10n.chatOffline), findsOne);
     await _write(tester, app, 'Geç kalma');
     expect(find.text(app.l10n.chatWaiting), findsOne);
+    expect(
+      _foot(app.l10n.chatRead),
+      findsOne,
+      reason: 'the one before says how far it has come',
+    );
     expect(app.server.called('POST $_toZeynep'), isEmpty);
 
     app.setOnline(true);
@@ -153,6 +158,54 @@ void main() {
     await tester.settle();
     expect(_foot(app.l10n.chatFailed), findsNothing);
     expect(_foot(app.l10n.chatSent), findsOne);
+  });
+
+  testApp('an account we have limited reads why, and what the others write', (
+    tester,
+    app,
+  ) async {
+    const reason =
+        'Bir bildirim yüzünden hesabını kısıtladık. Bir yanlışlık varsa '
+        'support@example.com adresine yaz.';
+    teachChat(app);
+    await _open(tester, app, _zeynep);
+    app.server
+      ..on(
+        'POST $_toZeynep',
+        (_) => throw const FakeError(403, 'forbidden', message: reason),
+      )
+      ..answer(
+        'GET $familyPath/conversations',
+        listToJson([conversationJson(familyId, notice: reason)]),
+      );
+    await _write(tester, app, 'Merhaba');
+    await tester.settle();
+    expect(find.byType(TextField), findsNothing);
+    expect(find.text(reason, findRichText: true), findsOne);
+    expect(_foot(app.l10n.chatFailed), findsOne);
+    expect(_foot(app.l10n.coreRetry), findsNothing);
+
+    arrive(
+      app,
+      messageJson(
+        'new',
+        to: _zeynep,
+        from: 'zeynep',
+        at: at(9, 41),
+        body: 'Antrenman bitti',
+      ),
+    );
+    await tester.settle();
+    expect(find.text('Antrenman bitti', findRichText: true), findsOne);
+
+    // Also where nobody has written yet, and the field is back when we lift it.
+    app.router.push(Links.chat(withAyse('kemal'))).ignore();
+    await tester.settle();
+    expect(find.text(reason, findRichText: true), findsOne);
+    teachChat(app);
+    app.server.emit('family.changed', const {});
+    await tester.settle();
+    expect(find.byType(TextField), findsOne);
   });
 
   testApp('after a day of waiting nobody pretends that it will go', (
@@ -418,7 +471,7 @@ void main() {
 
     await tester.enterText(find.byType(TextField), 'A');
     await tester.settle();
-    expect(find.text('Geldim').hitTestable(), findsNothing);
+    expect(find.byType(FbChip), findsNothing);
   });
 
   testApp('a text that is too long is cut where the server would refuse it', (
@@ -581,8 +634,11 @@ void main() {
     app,
   ) async {
     teachChat(app);
+    await app.open(tester, path: Links.messages);
+    await tester.settle();
     app.setOnline(false);
-    await _open(tester, app, withAyse('mehmet'));
+    app.router.push(Links.chat(withAyse('mehmet'))).ignore();
+    await tester.settle();
     expect(find.text(app.l10n.coreRetry), findsOne);
     await _write(tester, app, 'Eve gelince ara');
     expect(find.text('Eve gelince ara', findRichText: true), findsOne);

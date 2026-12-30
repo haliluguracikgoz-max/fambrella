@@ -63,7 +63,15 @@ class ConversationsNotifier
           _answer.refreshSoon();
       }
     });
-    ref.onDispose(events.cancel);
+    // Perhaps nobody can write there any more, or this person cannot write at all.
+    final refused = ref.watch(outboxProvider.notifier).results.listen((result) {
+      if (!result.sent && result.item.queue.startsWith('chat/')) {
+        _answer.refreshSoon();
+      }
+    });
+    ref
+      ..onDispose(events.cancel)
+      ..onDispose(refused.cancel);
     _onMessage(ref, _arrived);
     return _answer.load();
   }

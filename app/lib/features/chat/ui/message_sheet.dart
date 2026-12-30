@@ -84,7 +84,7 @@ class _MessageSheet extends StatelessWidget {
                 onTap: () => choose(_Choice.copy),
               ),
             if (unsent != null) ...[
-              if (unsent.isStuck(clock.now()))
+              if (unsent.isStuck(clock.now()) && talk.isWritable)
                 FbRow(
                   icon: FbIcons.arrowClockwise,
                   title: l10n.coreRetry,

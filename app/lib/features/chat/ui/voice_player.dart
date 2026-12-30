@@ -87,6 +87,7 @@ class VoicePlayer extends ConsumerWidget {
       ),
     );
     final button = Semantics(
+      container: true,
       button: true,
       label: isPlaying ? l10n.chatPause : l10n.chatPlay,
       child: GestureDetector(

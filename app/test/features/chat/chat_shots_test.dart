@@ -14,6 +14,23 @@ void _prepare(TestApp app) {
   _knows(app);
 }
 
+/// The talk of the family, all read. A voice can still be new after that.
+void _prepareFamily(TestApp app) {
+  _prepare(app);
+  teachChat(
+    app,
+    messages: {
+      familyId: [
+        for (final message in ChatSamples(app.look.language).family)
+          {
+            ...message,
+            'readBy': {...message['readBy'] as List, 'ayse'}.toList(),
+          },
+      ],
+    },
+  );
+}
+
 /// The phone has been in use for a while.
 void _knows(TestApp app) => app.read(cacheStoreProvider).write('chat/heard', {
   'since': at(0, 0, day: 30),
@@ -45,9 +62,13 @@ Future<void> _whileTimePasses(
   );
 }
 
-/// Holds the words of a message until its sheet is there.
-Future<void> _hold(WidgetTester tester, TestApp app, String words) async {
-  await tester.longPress(find.text(words, findRichText: true).last);
+/// Holds a message of the family until its sheet is there.
+Future<void> _hold(WidgetTester tester, TestApp app, int message) async {
+  final body = ChatSamples(app.look.language).family[message]['body'] as String;
+  final words = find.text(body, findRichText: true);
+  await tester.ensureVisible(words);
+  await tester.pump();
+  await tester.longPress(words);
   await tester.pump(const Duration(milliseconds: 400));
 }
 
@@ -89,24 +110,7 @@ void main() {
   );
 
   // The talk of the family.
-  shotScreen(
-    'chat',
-    'family',
-    Links.chat(familyId),
-    prepare: (app) {
-      _prepare(app);
-      final samples = ChatSamples(app.look.language);
-      // Read up to here, except for the voice, which can still be new after that.
-      final family = [
-        for (final message in samples.family)
-          {
-            ...message,
-            'readBy': {...message['readBy'] as List, 'ayse'}.toList(),
-          },
-      ];
-      teachChat(app, messages: {familyId: family});
-    },
-  );
+  shotScreen('chat', 'family', Links.chat(familyId), prepare: _prepareFamily);
   shotScreen(
     'chat',
     'first',
@@ -200,14 +204,15 @@ void main() {
       _prepare(app);
       usePhoneFolder();
     },
-    act: (tester, app) async {
+    act: (tester, app) => _whileTimePasses(tester, () async {
       final microphone = FakeMicrophone();
       final recorder = app.read(recorderProvider(withAyse('zeynep')).notifier);
       await recorder.begin();
       microphone.hear(wave);
       await tester.pump(const Duration(seconds: 23));
       microphone.interrupt();
-    },
+      await tester.settle();
+    }),
   );
 
   // A message in the hand.
@@ -215,36 +220,24 @@ void main() {
     'chat',
     'message',
     Links.chat(familyId),
-    prepare: _prepare,
-    act: (tester, app) => _hold(
-      tester,
-      app,
-      ChatSamples(app.look.language).family[3]['body'] as String,
-    ),
+    prepare: _prepareFamily,
+    act: (tester, app) => _hold(tester, app, 3),
   );
   shotScreen(
     'chat',
     'message mine',
     Links.chat(familyId),
     looks: _few,
-    prepare: _prepare,
-    act: (tester, app) => _hold(
-      tester,
-      app,
-      ChatSamples(app.look.language).family[5]['body'] as String,
-    ),
+    prepare: _prepareFamily,
+    act: (tester, app) => _hold(tester, app, 5),
   );
   shotScreen(
     'chat',
     'report',
     Links.chat(familyId),
-    prepare: _prepare,
+    prepare: _prepareFamily,
     act: (tester, app) async {
-      await _hold(
-        tester,
-        app,
-        ChatSamples(app.look.language).family[3]['body'] as String,
-      );
+      await _hold(tester, app, 3);
       await tester.tap(find.text(app.l10n.chatReport));
       await tester.pump(const Duration(milliseconds: 400));
     },
@@ -253,13 +246,9 @@ void main() {
     'chat',
     'report danger',
     Links.chat(familyId),
-    prepare: _prepare,
+    prepare: _prepareFamily,
     act: (tester, app) async {
-      await _hold(
-        tester,
-        app,
-        ChatSamples(app.look.language).family[3]['body'] as String,
-      );
+      await _hold(tester, app, 3);
       await tester.tap(find.text(app.l10n.chatReport));
       await tester.pump(const Duration(milliseconds: 400));
       await tester.tap(find.text(app.l10n.chatReasonDanger));
@@ -346,11 +335,7 @@ void main() {
       _prepare(app);
       app.server.on(
         'POST ${conversation(withAyse('zeynep'))}/messages',
-        (_) => throw const FakeError(
-          403,
-          'forbidden',
-          message: 'Bir bildirim yüzünden hesabın durduruldu. SOS çalışıyor.',
-        ),
+        (_) => throw const FakeError(400, 'invalid_request'),
       );
     },
     act: (tester, app) async {
@@ -360,6 +345,25 @@ void main() {
       );
       await tester.pump();
       await tester.tap(find.bySemanticsLabel(app.l10n.chatSend));
+    },
+  );
+  shotScreen(
+    'chat',
+    'limited',
+    Links.chat(familyId),
+    prepare: (app) {
+      _prepareFamily(app);
+      final samples = ChatSamples(app.look.language);
+      app.server.answer(
+        'GET $familyPath/conversations',
+        listToJson([
+          conversationJson(
+            familyId,
+            last: samples.family.last,
+            notice: samples.limited,
+          ),
+        ]),
+      );
     },
   );
   shotScreen(
@@ -445,7 +449,8 @@ final _hardWords = [
     'w1',
     from: 'mehmet',
     at: at(8, 2),
-    body: 'Biletler burada: https://www.example.com/bilet/istanbul-ankara, '
+    body:
+        'Biletler burada: https://www.example.com/bilet/istanbul-ankara, '
         'görevli 0555 000 00 07',
     read: everybody,
   ),
@@ -453,7 +458,8 @@ final _hardWords = [
     'w2',
     from: 'zeynep',
     at: at(8, 14),
-    body: 'Muvaffakiyetsizleştiricileştiriveremeyebileceklerimizdenmişsinizcesine',
+    body:
+        'Muvaffakiyetsizleştiricileştiriveremeyebileceklerimizdenmişsinizcesine',
     read: everybody,
   ),
   messageJson(

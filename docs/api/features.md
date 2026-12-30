@@ -87,16 +87,17 @@ Nothing here is stored before the person agreed (`core.md` "Me").
 
 ## Chat
 - `GET /conversations`, `POST /conversations` `{ memberId }`, `PATCH /conversations/:id` `{ muted?, blocked? }`, `GET /conversations/:id/messages`, `POST /conversations/:id/messages` `{ id, kind: 'text'|'quick'|'voice', body?, voice?: { mediaId, ms, wave: number[] } }`, `POST /conversations/:id/read` `{ messageId }`, `DELETE /messages/:id`
-- `Conversation = { id, kind: 'family'|'direct', memberIds, former, last: Message | null, unread: number, muted: boolean, blocked: boolean, writable: boolean }`, `Message = { id, conversationId, fromId, kind, body, voice, at, deletedAt, deliveredTo: memberId[], readBy: memberId[] }`
+- `Conversation = { id, kind: 'family'|'direct', memberIds, former, last: Message | null, unread: number, muted: boolean, blocked: boolean, writable: boolean, notice: string | null }`, `Message = { id, conversationId, fromId, kind, body, voice, at, deletedAt, deliveredTo: memberId[], readBy: memberId[] }`
   - **The id of a conversation can be computed**, so that a phone without a network can open one and write in it: the family conversation has the id of the family, a private one is the UUIDv5 of `"<smaller>:<larger>"` (both member ids) in the namespace `5b0f6c0e-7d3a-4c1e-9a52-c8f1d6e4b793`. It exists from the moment one of the two uses it; `POST /conversations` only tells the id.
   - `GET /conversations` lists a private conversation from its first message on (or once the caller has muted or blocked it), the family conversation always. `former = [{ id, displayName, colorIndex }]` are people who have left and still appear in it by name.
   - `voice = { mediaId, ms, wave }`; `mediaId` is null once the recording is gone (90 days). Length and waveform stay, so that the note in its place is honest.
   - `deliveredTo` is set by the receipt `delivered` of the envelope or by fetching the messages; every change goes out as `chat.status`. Marks are per person, not per phone, and only move forward: a mark up to one message covers everything before it. A deleted message carries none.
   - `blocked` exists only in private conversations and is seen only by the one who blocked. While it is set nobody can write there: `writable` is false for both, and the other one reads the same neutral sentence as in a conversation with somebody who left. Their words do not get around it either: the `note` of a question and the `message` of a siren from somebody who is blocked are not shown.
     Whoever has blocked gives no sign any more either: no marks, no typing, no notification, and `unread` is 0 for them.
+  - `notice` is what the app shows in the place of the field when it is the caller's own account that cannot write: the sentence of a suspended account, in their language, and `writable` is false. The others see nothing of it.
   - While a silent SOS runs, whoever was left out of it sees the marks of the person in danger as they were when it began, and never sees them type; afterwards the marks come as they are then. What the person writes arrives as always.
   - A deleted message comes again as `chat.message` with `deletedAt` and without content.
-  - Somebody who joins later gets only what was written afterwards. A conversation the caller is not in answers 404.
+  - Somebody who joins later gets only what was written afterwards. A conversation the caller is not in answers 404. Whoever leaves the family leaves their words behind, whoever deletes their account takes them along.
 - `GET/PUT /quick-replies` `[string]` · `POST /media` (multipart) → `{ mediaId, url }`, files are read through `GET /v1/media/:id`
 
 ## Calendar, lists, mood

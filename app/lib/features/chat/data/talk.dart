@@ -17,6 +17,7 @@ class Talk {
     required this.authors,
     required this.isWritable,
     this.other,
+    this.notice,
   });
 
   final Conversation conversation;
@@ -34,6 +35,9 @@ class Talk {
   final Author? other;
   final bool isWritable;
 
+  /// Why this person cannot write to anybody at the moment.
+  final String? notice;
+
   String get id => conversation.id;
   bool get isFamily => conversation.isFamily;
 
@@ -41,7 +45,7 @@ class Talk {
   Member? get partner => isFamily ? null : others.firstOrNull;
 }
 
-Talk _talk(FamilyState family, Conversation conversation) {
+Talk _talk(FamilyState family, Conversation conversation, String? notice) {
   final others = [
     for (final member in family.others)
       if (conversation.isFamily || conversation.memberIds.contains(member.id))
@@ -72,8 +76,11 @@ Talk _talk(FamilyState family, Conversation conversation) {
     others: others,
     authors: authors,
     other: other,
+    notice: notice,
     isWritable:
-        conversation.writable && (conversation.isFamily || others.isNotEmpty),
+        notice == null &&
+        conversation.writable &&
+        (conversation.isFamily || others.isNotEmpty),
   );
 }
 
@@ -85,6 +92,8 @@ final talksProvider = Provider.autoDispose<List<Talk>?>((ref) {
   if (family == null) return null;
   final known = ref.watch(conversationsProvider).valueOrNull?.value ?? const [];
   final begun = {for (final one in known) one.id};
+  // It is about the account, so it also counts where nothing was written yet.
+  final notice = known.map((one) => one.notice).nonNulls.firstOrNull;
   return [
     for (final one in [
       if (!begun.contains(family.id))
@@ -99,7 +108,7 @@ final talksProvider = Provider.autoDispose<List<Talk>?>((ref) {
             memberIds: [family.myId, member.id],
           ),
     ])
-      _talk(family, one),
+      _talk(family, one, notice),
   ];
 });
 

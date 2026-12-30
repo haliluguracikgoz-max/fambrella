@@ -177,7 +177,11 @@ class HoldToTalkState extends ConsumerState<HoldToTalk> {
         widget.builder(this),
         if (isOpen)
           Positioned.fill(
-            child: _Listening(talking: this, slide: _slide),
+            // It lies above the page, not in it.
+            child: Material(
+              type: MaterialType.transparency,
+              child: _Listening(talking: this, slide: _slide),
+            ),
           ),
       ],
     );
@@ -193,6 +197,9 @@ class _Listening extends ConsumerWidget {
   final ValueNotifier<Offset> slide;
 
   static const _circle = 84.0;
+
+  /// Where the words end, a little away from the circle and what the finger covers.
+  static const _end = 8 + _circle + 28;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -257,7 +264,7 @@ class _Listening extends ConsumerWidget {
         ),
         PositionedDirectional(
           start: FbSpace.margin,
-          end: 8 + _circle + 12,
+          end: _end,
           bottom: safe + height - 12 - first,
           height: first,
           child: Row(
@@ -275,7 +282,7 @@ class _Listening extends ConsumerWidget {
         ),
         PositionedDirectional(
           start: isHandsFree ? 6 : FbSpace.margin,
-          end: 8 + _circle + 12,
+          end: _end,
           bottom: safe + height - middle - reach / 2,
           height: reach,
           child: isHandsFree

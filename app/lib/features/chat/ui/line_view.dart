@@ -326,7 +326,13 @@ class _Foot extends ConsumerWidget {
     return FbLiveBuilder(
       builder: (context) {
         if (unsent.isStuck(clock.now())) {
-          return _Failed(reason: unsent.problem, onRetry: onRetry);
+          // Where nobody can write, the reason stands in the place of the field.
+          return talk.isWritable
+              ? _Failed(reason: unsent.problem, onRetry: onRetry)
+              : Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Text(l10n.chatFailed, style: caption),
+                );
         }
         if (!isOffline) {
           return Padding(

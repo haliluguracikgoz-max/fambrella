@@ -205,7 +205,8 @@ class _TalkRow extends ConsumerWidget {
   }
 }
 
-/// The face of a person, or the umbrella over all of them.
+/// The face of a person, or the umbrella over all of them. Plain: how a phone is doing
+/// stands on the map, this page says who wrote.
 class _Face extends StatelessWidget {
   const _Face(this.talk);
 
@@ -225,9 +226,11 @@ class _Face extends StatelessWidget {
         ),
       );
     }
-    final partner = talk.partner;
-    if (partner != null) return MemberAvatar(partner);
-    // Somebody who has left.
-    return FbAvatar(name: talk.title, colorIndex: talk.other?.colorIndex ?? 0);
+    final other = talk.other;
+    return FbAvatar(
+      name: talk.title,
+      colorIndex: other?.colorIndex ?? 0,
+      photoUrl: other?.photoUrl,
+    );
   }
 }

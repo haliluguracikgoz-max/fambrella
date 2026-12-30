@@ -90,7 +90,15 @@ void main() {
   });
 
   testApp('the number of the tab goes with what was read', (tester, app) async {
-    teachChat(app);
+    teachChat(
+      app,
+      messages: {
+        withAyse('zeynep'): [
+          for (final message in ChatSamples(app.look.language).zeynep)
+            {...message, 'readBy': const <String>[]},
+        ],
+      },
+    );
     await app.open(tester, path: Links.messages);
     await tester.settle();
     app.container.listen(unreadProvider, (_, _) {});
