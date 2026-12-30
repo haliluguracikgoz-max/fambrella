@@ -95,6 +95,7 @@ test('a low mood is mentioned to the close contacts', async () => {
 - `kit.user('Can', { email: can.email, kind: 'tablet' })` is one more device of the same person. The phone signed in on last is the one that counts for positions, state and alarms.
 - `ayse.phone.canRing = false` is a phone that cannot sound an alarm; it says so, and the next one is asked.
 - `await kit.restart()` kills the server in the middle of whatever it was doing and starts a new one on the same data. Write `kit.ctx` after that, not a `ctx` you took before.
+- `const { old, leaves } = await kit.update()` starts a new version while the old one still runs: `kit.ctx` and all requests are with the new one, the phones that are connected stay with `old` until `await leaves()`. What one tells the other goes through the real database, so wait for it with `vi.waitFor`.
 - `kit.ctx` calls a service directly. An error in the log fails the test unless you fetch it with `kit.errors()`.
 - `createKit({ modules: [mine] })` adds something that only this test needs; all modules are there anyway. With `env: { APP_ENV: 'development' }` there is a `kit.ctx.dev`.
 
@@ -122,18 +123,18 @@ Railway builds the `Dockerfile` in this folder and runs one service from it. `sc
 
 Of the variables in `.env.example` those marked with `*` are needed, and these are different from development:
 
-| Variable                              | Value        | Otherwise                                                                               |
-| ------------------------------------- | ------------ | --------------------------------------------------------------------------------------- |
-| `APP_ENV`                             | `production` | the calls for tests are open, and mails stay here                                       |
-| `HOST`                                | `::`         | the website does not reach the server where the private network has only IPv6           |
-| `CLIENT_IP_HEADER`                    | `x-real-ip`  | everybody shares one limit, because all calls seem to come from the proxy               |
-| `RAILWAY_DEPLOYMENT_DRAINING_SECONDS` | `15`         | the old version is killed at once. It takes up to 9 seconds to finish what it has begun |
+| Variable                              | Value        | Otherwise                                                                                |
+| ------------------------------------- | ------------ | ---------------------------------------------------------------------------------------- |
+| `APP_ENV`                             | `production` | the calls for tests are open, and mails stay here                                        |
+| `HOST`                                | `::`         | the website does not reach the server where the private network has only IPv6            |
+| `CLIENT_IP_HEADER`                    | `x-real-ip`  | everybody shares one limit, because all calls seem to come from the proxy                |
+| `RAILWAY_DEPLOYMENT_DRAINING_SECONDS` | `15`         | the old version is killed at once. It takes up to 13 seconds to finish what it has begun |
 
 Two are only for a test with people from outside, and the server says at every start when one of them is on: `LICENCE_OPEN_UNTIL` and `LICENCE_TEST_PURCHASES`, see "A longer test" in `docs/api/core.md`. Take both away on the day the app is published.
 
 One is enough for a long time. `bash tool/check.sh load` measures it on GitHub: 5,000 phones that only hold their connection need 17.5 KB each and 1.5 % of a processor, and all of them are back 20 seconds after a restart.
 
-For a moment the old version runs next to the new one, so a migration must leave tables that both can use. The phones hear that the server goes and connect to the new one within seconds; what was sent meanwhile waits for them.
+For a moment the old version runs next to the new one, so a migration must leave tables that both can use. The old one hands its phones over, and each is without connection for about a second; "When a new version starts" in `docs/ARCHITECTURE.md` says how. Whatever a service keeps in memory about somebody the other server must hear of too: `ctx.neighbour`.
 
 Reports are read in the running container: `railway ssh`, then `node scripts/reports.ts`. The same script removes a message, a recording or a photo, suspends an account or closes it. Without `--yes` it only says what would happen, and who could be in danger because of it.
 

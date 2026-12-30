@@ -22,6 +22,7 @@ import online.fambrella.alert.PhoneClock
 import online.fambrella.alert.card.Around
 import online.fambrella.alert.nothing
 import online.fambrella.alert.own.OwnNotice
+import online.fambrella.alert.own.OwnWay
 import online.fambrella.alert.own.SosPage
 import online.fambrella.alert.ring.Keeper
 import online.fambrella.alert.ring.NotesOnDisk
@@ -71,7 +72,7 @@ class WatchTest {
         val keeper = Keeper(listOf(Volume(app.getSystemService(AudioManager::class.java))), NotesOnDisk(app))
         PhoneAlerts(
             app, core, PhoneClock(app) { Instant.ofEpochMilli(now.wallMs) }, Ringer(app, keeper, scope, {}, { false }, {}),
-            { Around(now, "112") }, quiet = { false }, onCrash = {}, isCardOpen = { false },
+            { Around(now, "112") }, quiet = { false }, onCrash = {}, way = { OwnWay.State.Free }, isCardOpen = { false },
         )
     }
 

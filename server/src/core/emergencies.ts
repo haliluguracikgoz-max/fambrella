@@ -684,7 +684,7 @@ export function createEmergencies(ctx: Ctx): Emergencies {
     const { deviceId } = readSnapshot(sos.snapshot);
     const main = (await ctx.phones.main([userId])).get(userId);
     if (!main?.state || main.state.unreachableSince || main.state.paused) return;
-    if ((await ctx.link.reachable(userId)).now) await ctx.phones.heard({ id: main.device.id, userId });
+    if (await ctx.link.answers(userId)) await ctx.phones.heard({ id: main.device.id, userId });
     if (!unreachableAt || !deviceId) return;
     await ctx.bus.emit('device.back', { userId, deviceId, at: ctx.clock.now(), seenBy: memberIds });
   };

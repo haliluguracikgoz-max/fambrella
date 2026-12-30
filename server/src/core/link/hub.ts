@@ -136,9 +136,13 @@ export function createHub(now: () => number) {
       send(connection, frame);
     },
 
-    /** Nothing goes out until `fill` brings what is stored. Returns the number of this reading. */
+    /**
+     * Nothing goes out until `fill` brings what is stored. What waited here until now is stored as well, unless
+     * somebody has taken it back. Returns the number of this reading.
+     */
     hold(connection: Connection): number {
       connection.gate = 'closed';
+      connection.queue = [];
       connection.reading += 1;
       return connection.reading;
     },
@@ -196,6 +200,10 @@ export function createHub(now: () => number) {
       if (connection.pongBy !== null && connection.pongBy <= at) return false;
       return ![...connection.sent.values()].some((sent) => sent.giveUpAt <= at);
     },
+
+    /** The phone waits for the answer to a call, or we wait until it confirms an emergency. */
+    isBusy: ({ calls, sent }: Connection) =>
+      calls > 0 || [...sent.values()].some(({ envelope }) => envelope.critical),
 
     of: (deviceId: string) => connections.get(deviceId),
     all: () => [...connections.values()],

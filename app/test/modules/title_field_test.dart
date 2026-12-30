@@ -7,6 +7,36 @@ import 'package:flutter_test/flutter_test.dart';
 import '../support/shots.dart';
 
 void main() {
+  testWidgets('a question of two lines leaves none empty once it is answered', (
+    tester,
+  ) async {
+    final title = TextEditingController();
+    addTearDown(title.dispose);
+    await pumpFb(
+      tester,
+      (_) => Material(
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: TitleField(
+            controller: title,
+            hint: 'Was steht denn eigentlich an?',
+            maxLength: 120,
+            onChanged: (_) {},
+          ),
+        ),
+      ),
+      look: Look.trHuge,
+    );
+    double height() => tester.getSize(find.byType(TitleField)).height;
+    final asked = height();
+    title.text = 'Zahnarzt';
+    await tester.pumpAndSettle();
+    expect(height(), lessThan(asked));
+    title.clear();
+    await tester.pumpAndSettle();
+    expect(height(), asked);
+  });
+
   testWidgets('a long word makes the title smaller instead of breaking', (
     tester,
   ) async {

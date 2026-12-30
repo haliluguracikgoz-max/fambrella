@@ -103,14 +103,18 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
               ),
             ),
           ),
-          FbData(
-            value: events,
-            onRetry: () => ref.invalidate(eventsProvider(_month)),
-            skeleton: const Padding(
-              padding: EdgeInsets.only(top: 20),
-              child: FbSkeletonRows(count: 2, avatar: false),
+          // The month is the title of this page, whatever is said below it.
+          FbTitleAbove(
+            isThere: true,
+            child: FbData(
+              value: events,
+              onRetry: () => ref.invalidate(eventsProvider(_month)),
+              skeleton: const Padding(
+                padding: EdgeInsets.only(top: 20),
+                child: FbSkeletonRows(count: 2, avatar: false),
+              ),
+              builder: (context, events) => Agenda(days: _daysOf(events)),
             ),
-            builder: (context, events) => Agenda(days: _daysOf(events)),
           ),
         ],
       ),

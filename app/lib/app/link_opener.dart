@@ -53,7 +53,11 @@ class LinkOpener {
       _keep(invite, stage);
       return;
     }
-    if (!isIn && gate(stage, path) != null) return;
+    if (!isIn && gate(stage, path) != null) {
+      // About a family that is over for them. It must not open later, in the next one.
+      if (stage == AppStage.noFamily && waiting.family != null) _waiting = null;
+      return;
+    }
     final isOut = stage == AppStage.signedOut || stage == AppStage.signInAgain;
     if (isOut && !_worksSignedOut(path)) return;
     // The page of the sign-in, or whatever else is over now, must not stay below: Android

@@ -3,7 +3,7 @@ import { and, gte, isNull, lte, ne, or } from 'drizzle-orm';
 import type { Member } from '../../core/access.ts';
 import type { Ctx } from '../../core/ctx.ts';
 import type { DeviceOwner, Reminder } from '../../core/deviceConfig.ts';
-import type { Reader } from '../../core/i18n.ts';
+import { comma, type Reader } from '../../core/i18n.ts';
 import { addDays, earlier, localDay, momentOf, plus, startOfDay } from '../../core/time.ts';
 import { events } from '../../db/schema/index.ts';
 import { contentOn } from './edit.ts';
@@ -84,7 +84,7 @@ async function remindersOf(
     const elders = (await audienceOf(ctx, family, event, content)).get(me.id);
     if (!elders) continue;
     const { title, place, remindMin } = content;
-    const names = elders.map((elder) => elder.displayName).join(', ');
+    const names = elders.map((elder) => elder.displayName).join(comma(reader.lang));
 
     for (const minutes of remindMin) {
       const at = ringsAt(when, minutes, timezone);

@@ -57,6 +57,7 @@
         <item quantity="other">%1$d\u00A0people have seen it</item>
     </plurals>
     <string name="fb_alert_sos_coming_one">%1$s is coming</string>
+    <string name="fb_alert_sos_set_off">Set off %1$s</string>
     <plurals name="fb_alert_sos_coming_many">
         <item quantity="one">%1$d\u00A0person is coming</item>
         <item quantity="other">%1$d\u00A0people are coming</item>

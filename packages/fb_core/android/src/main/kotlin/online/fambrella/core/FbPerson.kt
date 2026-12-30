@@ -8,6 +8,8 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityManager
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 
 /**
  * Knows when a person does something on a screen of ours: touches it, presses a key, or clicks through a screen reader.
@@ -22,7 +24,13 @@ class FbPerson internal constructor(private val screen: Activity, private val is
     constructor(screen: Activity) : this(screen, { FbCore.impl(screen).onTouched(screen) })
 
     fun onTouch(event: MotionEvent) {
-        if (event.actionMasked == MotionEvent.ACTION_DOWN) isThere()
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                _isTouching.value = true
+                isThere()
+            }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> _isTouching.value = false
+        }
     }
 
     fun onKey(event: KeyEvent) {
@@ -46,10 +54,18 @@ class FbPerson internal constructor(private val screen: Activity, private val is
         }
     }
 
-    private companion object {
-        val MEDIA = (KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE..KeyEvent.KEYCODE_MEDIA_FAST_FORWARD) +
+    companion object {
+        private val _isTouching = MutableStateFlow(false)
+
+        /**
+         * A finger lies on a screen of ours, perhaps on a button that has to be held. The end can get lost with the
+         * screen, so nobody may wait for it for ever.
+         */
+        val isTouching: StateFlow<Boolean> = _isTouching
+
+        private val MEDIA = (KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE..KeyEvent.KEYCODE_MEDIA_FAST_FORWARD) +
             (KeyEvent.KEYCODE_MEDIA_PLAY..KeyEvent.KEYCODE_MEDIA_RECORD)
-        val CLICKS = setOf(AccessibilityEvent.TYPE_VIEW_CLICKED, AccessibilityEvent.TYPE_VIEW_LONG_CLICKED)
+        private val CLICKS = setOf(AccessibilityEvent.TYPE_VIEW_CLICKED, AccessibilityEvent.TYPE_VIEW_LONG_CLICKED)
     }
 }
 

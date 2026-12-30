@@ -49,6 +49,65 @@ void main() {
     });
   });
 
+  test('the first of a month is written the way each language does', () {
+    withClock(Clock.fixed(DateTime(2027, 2, 20)), () {
+      List<String> days(FbLanguage language, int month, int day) {
+        final format = FbFormat(language);
+        final at = DateTime(2027, month, day);
+        return [
+          format.longDay(at),
+          format.shortDate(at),
+          format.fullDate(at),
+        ].map(plain).toList();
+      }
+
+      expect(days(FbLanguage.fr, 3, 1), [
+        'lundi 1er mars',
+        '1er mars',
+        '1er mars 2027',
+      ]);
+      expect(days(FbLanguage.pt, 3, 1), [
+        'segunda-feira, 1º de março',
+        '1º de mar.',
+        '1º de março de 2027',
+      ]);
+      expect(days(FbLanguage.tr, 3, 1), [
+        '1 Mart Pazartesi',
+        '1 Mar',
+        '1 Mart 2027',
+      ]);
+      expect(days(FbLanguage.en, 3, 1), [
+        'Monday, March 1',
+        'Mar 1',
+        'March 1, 2027',
+      ]);
+      expect(days(FbLanguage.de, 3, 1), [
+        'Montag, 1. März',
+        '1. März',
+        '1. März 2027',
+      ]);
+      expect(days(FbLanguage.es, 3, 1), [
+        'lunes, 1 de marzo',
+        '1 mar',
+        '1 de marzo de 2027',
+      ]);
+      expect(days(FbLanguage.ar, 3, 1), [
+        'الاثنين، 1 مارس',
+        '1 مارس',
+        '1 مارس 2027',
+      ]);
+      // The day stays with its month, whatever stands between them.
+      final at = DateTime(2027, 3);
+      expect(FbFormat(FbLanguage.fr).date(at), '1er\u00A0mars');
+      expect(FbFormat(FbLanguage.pt).date(at), '1º\u00A0de\u00A0março');
+      // Only the first: "le onze mars", "onze de março".
+      expect(days(FbLanguage.fr, 3, 11).last, '11 mars 2027');
+      expect(days(FbLanguage.fr, 3, 21).last, '21 mars 2027');
+      expect(days(FbLanguage.pt, 3, 11).last, '11 de março de 2027');
+      expect(days(FbLanguage.pt, 3, 2).last, '2 de março de 2027');
+    });
+  });
+
   test(
     'Spanish says "e" before a name with the sound i, and "y" before all others',
     () {
@@ -66,34 +125,6 @@ void main() {
       );
     },
   );
-
-  test('French counts the first of a month', () {
-    withClock(Clock.fixed(DateTime(2026, 12, 30, 9, 41)), () {
-      final format = FbFormat(FbLanguage.fr);
-      List<String> of(DateTime day) => [
-        plain(format.longDay(day)),
-        plain(format.date(day)),
-        plain(format.shortDate(day)),
-        plain(format.fullDate(day)),
-      ];
-      expect(of(DateTime(2027, 5)), [
-        'samedi 1er mai',
-        '1er mai',
-        '1er mai',
-        '1er mai 2027',
-      ]);
-      // Neither another day nor the month takes the ending.
-      expect(of(DateTime(2027, 1, 11)).first, 'lundi 11 janvier');
-      expect(
-        plain(format.fullDate(DateTime(2027, 11, 21))),
-        '21 novembre 2027',
-      );
-      expect(
-        plain(FbFormat(FbLanguage.es).fullDate(DateTime(2027, 5))),
-        '1 de mayo de 2027',
-      );
-    });
-  });
 
   test('Spanish counts to 12 where the phone does', () {
     String at(int hour, {bool use24h = false}) => plain(

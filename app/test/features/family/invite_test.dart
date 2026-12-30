@@ -7,7 +7,7 @@ import 'family_samples.dart';
 /// Asking somebody into the family, and what becomes of the invitation.
 void main() {
   const call = 'POST $invitesPath';
-  const page = '${Links.inviteSomebody}/$selin';
+  final page = Links.invitation(selin);
 
   Future<void> press(WidgetTester tester, String words) async {
     await tester.tap(find.text(words).last);
@@ -126,7 +126,7 @@ void main() {
     await press(tester, 'Daveti hazırla');
     final body = app.server.called(call).single.body! as Json;
     expect({...body}..remove('id'), {'role': 'adult'});
-    expect(app.path, '${Links.inviteSomebody}/invite-1');
+    expect(app.path, Links.invitation('invite-1'));
     expect(find.text('Davet hazır'), findsWidgets);
   });
 
@@ -298,7 +298,7 @@ void main() {
         app.server.answer('GET $invitesPath', listToJson(const []));
         return null;
       });
-    await app.open(tester, path: '${Links.inviteSomebody}/invite-1');
+    await app.open(tester, path: Links.invitation('invite-1'));
     await tester.settle();
     await tester.tap(find.byTooltip(app.l10n.coreMore));
     await tester.settle();
@@ -393,7 +393,7 @@ void main() {
     app.server
       ..answer('GET $familyPath', familyJson(who: ['ayse', 'mehmet']))
       ..answer('GET $invitesPath', listToJson([inviteJson()]));
-    await app.open(tester, path: '${Links.inviteSomebody}/invite-1');
+    await app.open(tester, path: Links.invitation('invite-1'));
     await tester.settle();
     app.server
       ..answer('GET $familyPath', familyJson(who: ['ayse', 'mehmet', 'kemal']))
@@ -405,8 +405,8 @@ void main() {
 
   testApp('an address that leads nowhere says so', (tester, app) async {
     app.server.answer('GET $invitesPath', listToJson(const []));
-    await app.open(tester, path: '${Links.inviteSomebody}/nobody');
+    await app.open(tester, path: Links.invitation('nobody'));
     await tester.settle();
-    expect(find.text('Bu davet artık yok'), findsOneWidget);
+    expect(find.text('Bu davet artık geçerli değil'), findsOneWidget);
   });
 }

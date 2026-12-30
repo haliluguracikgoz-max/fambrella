@@ -81,6 +81,11 @@ export interface Kit {
    * changed in between.
    */
   restart(env?: Partial<Env>): Promise<void>;
+  /**
+   * A new version starts while the old one still runs, as at every deployment. Requests go to the new one from now on;
+   * phones and open apps that are connected stay with the old one, until it `leaves` or they come back by themselves.
+   */
+  update(): Promise<{ old: Server; leaves: () => Promise<void> }>;
   /** The database as it is now. */
   backup(): Promise<Backup>;
   /** The database is lost. A new server runs on this old one, with the files as they are now, and no phone comes back. */
@@ -174,12 +179,16 @@ export async function createKit(options: KitOptions = {}): Promise<Kit> {
   };
   let { server, app } = await start();
   const killed: { server: Server; app: App }[] = [];
+  /** The one before, while `update` lets both run. */
+  let beside: Server | null = null;
 
   const settle = async () => {
     server.link.tick();
     server.screens.tick();
-    do await server.ctx.background.idle();
-    while ((await server.jobs.runDue()) > 0);
+    do {
+      await beside?.ctx.background.idle();
+      await server.ctx.background.idle();
+    } while ((await server.jobs.runDue()) > 0);
   };
 
   const hangUp = () => {
@@ -283,6 +292,25 @@ export async function createKit(options: KitOptions = {}): Promise<Kit> {
       for (const { screen } of open) await screen.open();
       await settle();
     },
+    async update() {
+      const old = { server, app };
+      ({ server, app } = await start());
+      await Promise.all([old.server.neighbour.start(), server.neighbour.start()]);
+      server.neighbour.onGone(() => server.jobs.takeOver());
+      killed.push(old);
+      beside = old.server;
+      return {
+        old: old.server,
+        async leaves() {
+          await old.server.jobs.stop();
+          old.server.screens.shutdown();
+          await old.server.link.leave();
+          await old.server.ctx.background.idle();
+          await old.server.neighbour.stop();
+          beside = null;
+        },
+      };
+    },
     backup: () => takeBackup(database.name),
     async putBack(backup) {
       hangUp();
@@ -347,6 +375,7 @@ export async function createKit(options: KitOptions = {}): Promise<Kit> {
       await one.app.close();
       await one.server.jobs.stop();
       await one.server.ctx.background.idle();
+      await one.server.neighbour.stop();
       await one.server.database.close();
     }
     for (const one of databases) await one.drop();

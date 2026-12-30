@@ -8,6 +8,7 @@ import android.os.PowerManager
 import androidx.core.app.NotificationCompat
 import java.time.Duration
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonObject
@@ -21,11 +22,13 @@ import online.fambrella.alert.card.Around
 import online.fambrella.alert.card.Card
 import online.fambrella.alert.card.Cards
 import online.fambrella.alert.card.Press
+import online.fambrella.alert.own.OwnWay
 import online.fambrella.alert.ring.Ringer
 import online.fambrella.alert.ring.Tune
 import online.fambrella.core.Delivery
 import online.fambrella.core.FbChannel
 import online.fambrella.core.FbCoreApi
+import online.fambrella.core.FbPerson
 import online.fambrella.core.ReceiptState
 import online.fambrella.core.Ring
 import online.fambrella.core.parseJsonObject
@@ -39,9 +42,23 @@ internal class PhoneAlerts(
     private val around: () -> Around,
     private val quiet: () -> Boolean,
     private val onCrash: () -> Unit,
+    /** Whether the person is on the way to their own SOS, or in the middle of it. */
+    private val way: () -> OwnWay.State,
     /** The person has the card in front of them. */
     private val isCardOpen: () -> Boolean,
 ) : AlertWorld {
+    /** How a notification appears. */
+    private enum class Manner {
+        /** It lies there, without a sound and without a word. */
+        Lies,
+
+        /** It comes down from above. */
+        Falls,
+
+        /** Android opens the card with it, or lets it come down where somebody uses the phone. */
+        Fills,
+    }
+
     private val notes = app.getSystemService(NotificationManager::class.java)
     private val power = app.getSystemService(PowerManager::class.java)
     private val keyguard = app.getSystemService(KeyguardManager::class.java)
@@ -67,7 +84,7 @@ internal class PhoneAlerts(
         // Without the service in the foreground Android lets us play, but nobody hears it.
         core.service.wake("alert")
         val now = clock.now()
-        ringer.ring(Tune.of(alert.kind), id, now.elapsedMs - (now - alert.since), alert.ringLeftMs(now))
+        ringer.ring(Tune.of(alert.kind), id, now.elapsedMs - (now - alert.since), alert.ringLeftMs(now), alert.kind.isAboutOthers)
     }
 
     override suspend fun isHeard(): Boolean = ringer.isHeard()
@@ -76,38 +93,63 @@ internal class PhoneAlerts(
 
     /**
      * Somebody who is looking at the app gets the card at once. Everybody else gets it from Android, which decides
-     * whether it fills the screen or comes down from above.
+     * whether it fills the screen or comes down from above. Nobody gets it above their own SOS.
      */
     override suspend fun show(alert: Alert, call: Boolean, current: () -> Boolean): Boolean {
-        if (call && core.appVisible.value) {
-            val shown = post(alert, fills = false, current)
+        if (call && core.appVisible.value && isFree()) {
+            val shown = post(alert, call = false, current)
+            awaitHand()
             if (!current()) return shown
-            if (AlertActivity.start(app) && opens()) return true
+            if (isFree() && AlertActivity.start(app) && opens()) return true
             // The screen that was visible has just closed, and Android has taken no notice of us. Then it is its turn.
         }
-        val shown = post(alert, fills = call, current)
+        val shown = post(alert, call, current)
+        if (!isFree()) return shown
         // Without the permission to fill the screen a dark one would stay dark.
         val mayFill = Build.VERSION.SDK_INT < 34 || notes.canUseFullScreenIntent()
         if (call && current() && !mayFill) lightUp()
         if (call) {
             core.scope.launch {
-                val isSeen = { canBeSeen(isCardOpen(), power.isInteractive, keyguard.isKeyguardLocked, mayFill) }
-                untilSeen(isSeen, { current() && ringer.isHeard() }) { post(alert, fills = true, current) }
+                val isSeen = { !isFree() || canBeSeen(isCardOpen(), power.isInteractive, keyguard.isKeyguardLocked, mayFill) }
+                untilSeen(isSeen, { current() && ringer.isHeard() }) { post(alert, call = true, current) }
             }
         }
         return shown
     }
 
-    private suspend fun post(alert: Alert, fills: Boolean, current: () -> Boolean): Boolean {
+    private suspend fun post(alert: Alert, call: Boolean, current: () -> Boolean): Boolean {
         val builder = notification(alert)
-        if (fills) builder.setFullScreenIntent(AlertActivity.pending(app), true) else builder.setOnlyAlertOnce(true).setSilent(true)
         return synchronized(removed) {
             if (!current()) return true
+            val manner = manner(alert, call)
+            when (manner) {
+                Manner.Lies -> builder.setOnlyAlertOnce(true).setSilent(true)
+                Manner.Falls -> Unit
+                Manner.Fills -> builder.setFullScreenIntent(AlertActivity.pending(app), true)
+            }
             // Android fills the screen only for a notification that is new: not for the next round of a siren, nor after
             // this process was killed and has left its notification behind.
-            if (fills && notes.activeNotifications.any { it.tag == alert.tag }) hide(alert)
+            if (manner == Manner.Fills && notes.activeNotifications.any { it.tag == alert.tag }) hide(alert)
             core.notifier.post(alert.tag, builder.build())
         }
+    }
+
+    private fun manner(alert: Alert, call: Boolean): Manner {
+        val way = way()
+        return when {
+            !call -> Manner.Lies
+            way == OwnWay.State.Free -> Manner.Fills
+            // What asks for the person themselves needs an answer, also on that page.
+            way == OwnWay.State.InFront && alert.kind.isAboutOthers -> Manner.Lies
+            else -> Manner.Falls
+        }
+    }
+
+    private fun isFree() = way() == OwnWay.State.Free
+
+    /** A button that is being held must not be pulled away from under the finger: it may be the one for the own SOS. */
+    private suspend fun awaitHand() {
+        withTimeoutOrNull((core.config.value?.sos?.holdMs?.toLong() ?: 0L).coerceIn(2000, 5000) + HAND_MS) { FbPerson.isTouching.first { !it } }
     }
 
     private suspend fun opens(): Boolean = withTimeoutOrNull(OPENS_MS) { while (!isCardOpen()) delay(50) } != null
@@ -185,6 +227,9 @@ internal class PhoneAlerts(
         const val FILE = "fb_alert_board"
         const val LIGHT_MS = 3000L
         const val OPENS_MS = 2000L
+
+        /** So much longer than the button has to be held. */
+        const val HAND_MS = 1000L
 
         /** So long the card can say that an answer has arrived after all. */
         val ANSWER: Duration = Duration.ofMinutes(10)

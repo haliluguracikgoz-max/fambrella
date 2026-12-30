@@ -35,7 +35,9 @@ import {
 const env = readEnv(process.env);
 const log = createLogger('error');
 const database = openDatabase(env.DATABASE_URL, log, { maxConnections: 2 });
-const desk = { db: database.db, clock, jobs: createJobs({ database, clock, log }) };
+// It only plans jobs. The server that runs beside this script does them.
+const neighbour = { isThere: () => true };
+const desk = { db: database.db, clock, jobs: createJobs({ database, clock, log, neighbour }) };
 
 const say = (...lines: string[]): void => {
   process.stdout.write(`${lines.join('\n')}\n`);
