@@ -1159,7 +1159,11 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
         }
     }
 
-    fun onAlarm(slot: Alarms.Slot, pending: PendingResult?) = during(pending, "alarm") {
+    /** An alarm of the core rings, [late] milliseconds after its time. */
+    fun onAlarm(slot: Alarms.Slot, late: Long, pending: PendingResult?) = during(pending, "alarm") {
+        // The battery savers of some makers hold alarms back. Then the diary says why this phone noticed so late.
+        if (late > LATE_MS) diary.note("alarm", "$slot, $late ms late")
+        else if (BuildConfig.DEBUG) Log.i("fb_core", "alarm: $slot, $late ms late")
         ready.await()
         // A medicine has nothing to do with whether the protection runs.
         if (!active) return@during if (slot == Alarms.Slot.Reminder) reminders.look() else Unit
@@ -1243,6 +1247,7 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
         val RESCUE_PAUSES_MS = longArrayOf(3_000, 10_000, 30_000, 120_000)
         val CHECK_PAUSES_MS = longArrayOf(0, 5_000, 20_000)
         const val RECEIVER_MS = 9_500L
+        const val LATE_MS = 2 * 60_000L
         const val JOB_MS = 30_000L
         const val CLEAR_MS = 5_000L
         const val STAY_AWAKE_MS = 8_000L

@@ -11,6 +11,7 @@ import kotlin.test.assertTrue
 import online.fambrella.core.internal.notify.FacesImpl
 import online.fambrella.core.internal.notify.ServiceNotice.Look
 import online.fambrella.core.internal.notify.ServiceNotice.Mood
+import online.fambrella.core.internal.service.aimEarly
 import online.fambrella.core.internal.store.Sealer
 
 class ServerClockTest {
@@ -164,6 +165,37 @@ class InitialsTest {
         assertEquals("?", FacesImpl.initialsOf("  ", tr))
         assertEquals("\uD83D\uDC75", FacesImpl.initialsOf("\uD83D\uDC75 ", tr))
         assertEquals("م", FacesImpl.initialsOf("محمد", Locale.forLanguageTag("ar")))
+    }
+}
+
+class AimEarlyTest {
+    /** What Android does with an alarm that is not exact: it rings at the end of its window when nothing else wakes the phone. */
+    private fun latest(now: Long, from: Long) = from + (from - now) * 3 / 4
+
+    @Test
+    fun `has rung in time, however long it was ahead`() {
+        for (ahead in listOf(1_000L, 45_000L, 15 * 60_000L, 8 * 3600_000L)) {
+            val from = aimEarly(5_000, 5_000 + ahead)
+            assertTrue(latest(5_000, from) <= 5_000 + ahead, "$ahead")
+        }
+    }
+
+    @Test
+    fun `comes closer quickly when it always rings as early as it may`() {
+        var now = 0L
+        val at = 8 * 3600_000L
+        var times = 0
+        while (at - now > 10_000) {
+            now = aimEarly(now, at)
+            times++
+        }
+        assertTrue(times <= 10, "$times")
+    }
+
+    @Test
+    fun `what is due already stays as it is`() {
+        assertEquals(100, aimEarly(100, 100))
+        assertEquals(50, aimEarly(100, 50))
     }
 }
 

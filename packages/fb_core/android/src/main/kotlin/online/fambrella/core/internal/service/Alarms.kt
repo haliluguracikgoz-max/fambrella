@@ -49,7 +49,7 @@ internal class Alarms(private val context: Context, private val show: () -> Pend
 
     /** Rings at [at], in milliseconds since the phone was switched on. */
     fun set(slot: Slot, at: Long) {
-        val intent = intent(slot)
+        val intent = intent(slot, at)
         try {
             if (slot == Slot.Reminder && !power.isIgnoringBatteryOptimizations(context.packageName)) {
                 manager.setAlarmClock(AlarmManager.AlarmClockInfo(onTheWall(at), show()), intent)
@@ -57,8 +57,9 @@ internal class Alarms(private val context: Context, private val show: () -> Pend
                 manager.setExactAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, at, intent)
             }
         } catch (_: SecurityException) {
-            // The person has not allowed exact alarms.
-            runCatching { manager.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, at, intent) }
+            // The person has not allowed exact alarms, and those include alarm clocks.
+            val from = if (slot == Slot.Reminder) aimEarly(SystemClock.elapsedRealtime(), at) else at
+            runCatching { manager.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, from, intent) }
         }
     }
 
@@ -73,19 +74,35 @@ internal class Alarms(private val context: Context, private val show: () -> Pend
         manager.cancel(intent(slot))
     }
 
-    private fun intent(slot: Slot): PendingIntent = PendingIntent.getBroadcast(
+    private fun intent(slot: Slot, at: Long? = null): PendingIntent = PendingIntent.getBroadcast(
         context,
         0,
-        Intent(context, FbAlarmReceiver::class.java).setAction(slot.action),
+        Intent(context, FbAlarmReceiver::class.java).setAction(slot.action).apply { if (at != null) putExtra(AT, at) },
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
+
+    companion object {
+        private const val AT = "at"
+
+        /** How many milliseconds after its time this alarm rings. */
+        fun lateBy(intent: Intent): Long {
+            val now = SystemClock.elapsedRealtime()
+            return now - intent.getLongExtra(AT, now)
+        }
+    }
 }
+
+/**
+ * When an alarm that must not be exact has to begin so that it has rung by [at]. Android may hold it back for another
+ * three quarters of the time it was ahead. When it rings too early, it is simply set again for the rest.
+ */
+internal fun aimEarly(now: Long, at: Long): Long = if (at <= now) at else now + (at - now) * 4 / 7
 
 /** Receives the alarms of the core. */
 class FbAlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val slot = Alarms.Slot.of(intent.action) ?: return
-        FbCore.impl(context).onAlarm(slot, goAsync())
+        FbCore.impl(context).onAlarm(slot, Alarms.lateBy(intent), goAsync())
     }
 }
 
