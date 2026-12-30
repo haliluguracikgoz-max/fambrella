@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:fambrella/core/config.dart';
-import 'package:fambrella/core/l10n/language_controller.dart';
 import 'package:fambrella/core/map/far_away_faces.dart';
 import 'package:fambrella/core/map/fb_map.dart';
 import 'package:fambrella/core/map/glides.dart';
@@ -19,7 +18,6 @@ import 'package:fambrella/core/ui/ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:maplibre_gl/maplibre_gl.dart' as ml;
 
@@ -247,7 +245,9 @@ class _RealMapState extends ConsumerState<RealMap>
     return base
         .replace(
           path: '${base.path}/styles/$look.json',
-          queryParameters: {'lang': ref.watch(languageProvider).code},
+          queryParameters: {
+            'lang': Localizations.localeOf(context).languageCode,
+          },
         )
         .toString();
   }

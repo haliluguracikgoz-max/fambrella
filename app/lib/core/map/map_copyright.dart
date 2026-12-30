@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:fambrella/core/l10n/language_controller.dart';
 import 'package:fambrella/core/map/map_scene.dart';
 import 'package:fambrella/core/map/map_view.dart';
 import 'package:fambrella/core/open_outside.dart';
@@ -56,7 +55,9 @@ class MapCopyright extends ConsumerWidget {
 
     final side = isSmall ? FbSpace.x2 : FbSpace.margin - FbSpace.x2;
     final below = padding.bottom > 0 || isSmall ? FbSpace.x2 : FbSpace.margin;
-    final isAtTheRight = ref.watch(languageProvider).isRtl;
+    // The map itself is always laid out from left to right.
+    final isAtTheRight =
+        WidgetsLocalizations.of(context).textDirection == TextDirection.rtl;
     final pill = Rect.fromLTWH(
       isAtTheRight ? view.size.width - side - size.width : side,
       view.size.height - padding.bottom - below - size.height,
