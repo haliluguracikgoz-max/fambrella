@@ -86,20 +86,12 @@ internal class PhoneAlerts(
         val shown = post(alert, fills = call, current)
         // Without the permission to fill the screen a dark one would stay dark.
         if (call && current() && Build.VERSION.SDK_INT >= 34 && !notes.canUseFullScreenIntent()) lightUp()
-        if (call) core.scope.launch { insist(alert, current) }
-        return shown
-    }
-
-    /**
-     * It rings and the screen stays dark: the part of Android that shows notifications is just starting anew, and has
-     * forgotten ours. Then it gets it once more.
-     */
-    private suspend fun insist(alert: Alert, current: () -> Boolean) {
-        repeat(DARK_TIMES) {
-            val lit = withTimeoutOrNull(DARK_MS) { while (!power.isInteractive && !isCardOpen()) delay(200) } != null
-            if (lit || !current() || !ringer.isHeard()) return
-            post(alert, fills = true, current)
+        if (call) {
+            core.scope.launch {
+                untilLit({ power.isInteractive || isCardOpen() }, { current() && ringer.isHeard() }) { post(alert, fills = true, current) }
+            }
         }
+        return shown
     }
 
     private suspend fun post(alert: Alert, fills: Boolean, current: () -> Boolean): Boolean {
@@ -189,8 +181,6 @@ internal class PhoneAlerts(
         const val FILE = "fb_alert_board"
         const val LIGHT_MS = 3000L
         const val OPENS_MS = 2000L
-        const val DARK_MS = 5000L
-        const val DARK_TIMES = 5
 
         /** So long the card can say that an answer has arrived after all. */
         val ANSWER: Duration = Duration.ofMinutes(10)
