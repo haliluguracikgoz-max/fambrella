@@ -11,6 +11,7 @@ What all screens share. If a screen of yours breaks one of these, it is probably
 3. **The title says it.** Where it can, the title is the answer ("Zeynep okulda", "2 saniye basılı tut") and not the name of the screen.
 4. **Lists breathe instead of being ruled.** Entries with a time have no lines between them, only space (10 above and below). Rows that lead somewhere or switch something have a hairline that starts where the words start.
 5. **Buttons**: 56 high at the lower edge of a screen or sheet, `dense` (40, touch 48) inside a list. One filled button per screen.
+   **One of several** is always a radio of 24 at the start with the words at 60, never a tick at the end. Several of several are ticks or faces.
 6. **Edges**: icons at the end of a bar stop with their ink at the margin, so their 48 px box lies 4 px from the edge of the screen.
 7. **People are faces, not words.** Who is concerned stands as small faces at the end of a row (28, overlapping by a quarter), without a list of names. The ring of 1.5 between them is drawn around the face and not cut out of it, so a single face and one in a group are equally large and the last one ends on the margin.
 8. **Large text** (above 1.15): five round actions become rows of three; what stood at the end of a big tile goes below its word; times stay on one line.
@@ -565,6 +566,13 @@ The title is the first line that is true:
 - Rows with icons (words at 60) have no arrow: they open a sheet and come back with a value. Dose and days have one from the start. The box does not: "Kutuda kaç tane var?" in `inkSoft`; once filled in, how long it lasts stands below. Behind the dose: number, kind, "Aç karnına" or "Tok karnına". Behind the days: every day, certain days, every so many days, the last day.
 - The button is pale until there is a name and a time.
 - Opened again for a change: "Kaydet"; the sheet of the box has "Kutu yenilendi"; "İlacı bitir" stands quiet below the rows.
+
+### `health/amount`, `health/days`, `health/box`: the sheets behind a medicine
+
+- **How much**: a small number is tapped (bar of 56 on `ground`, minus and plus at its ends, the number as `title`), a large one is typed. The kinds stand in one row that runs off the edge, the chosen one in the middle; below them "Aç karnına" and "Tok karnına", neither is needed.
+- **Days**: one of three with a radio. Under "Belirli günler" the seven days as circles of 40 from margin to margin, beginning with the first day of the week, chosen ones `action`; under "Birkaç günde bir" the bar with the number. Below, "İlk gün" and "Son gün" with their values.
+- **Box**: the digits are open at once, the unit stands at the end of the field.
+- Several medicines at one time, opened: every line has "Aldım" as an outline, because none of them is more important than the others.
 
 ### `health/week`: what went differently
 

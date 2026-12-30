@@ -124,9 +124,9 @@ const opened = (k, behind, { words, days }) => {
   const { t } = k;
   return k.over(behind, {
     body: `<div class="titlefield"><h1 class="title">${words}</h1></div>
-      ${days ? `<div class="suggest" style="margin:0;padding:0 20px 24px">${days.map(([w, on]) => k.chip(w, { on })).join('')}</div>` : ''}
+      ${days ? `<div class="onerow" style="padding-bottom:24px">${days.map(([w, on]) => k.chip(w, { on })).join('')}</div>` : ''}
       ${k.people([...OTHERS, 'ayse'].map((who) => ({ who, state: who === 'mehmet' ? 'seen' : 'waiting' })))}`,
-    actions: `${k.button(t('Kaydet', 'Save'))}${k.button(t('Listeden çıkar', 'Remove from the list'), { kind: 'quiet', style: 'color:var(--sos-text)' })}`,
+    actions: `${k.button(t('Kaydet', 'Save'))}${k.button(t('Listeden çıkar', 'Remove from the list'), { kind: 'destructive' })}`,
   });
 };
 const task = (k) => opened(k, todo(k), {

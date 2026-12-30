@@ -1,4 +1,5 @@
 // Slice f-health: medicines, the week of doses, the health card, the consent before all of it.
+import { keyboard } from '../lib/umbrella.mjs';
 import { css as daily } from './daily.mjs';
 
 export const css = `${daily}
@@ -25,6 +26,15 @@ export const css = `${daily}
 .week .days > * { display: grid; place-items: center; text-align: center; }
 /* Seven names next to each other: they grow with the text only up to 15. */
 .week .days > .caption { font-size: min(15px, calc(13px*var(--s))); }
+
+/* A small number: one tap more or less. */
+.stepper { display: flex; align-items: center; margin: 0 20px; min-height: 56px; padding: 0 4px; border-radius: 16px; background: var(--ground); }
+.stepper > .title { flex: 1; text-align: center; }
+/* The seven days of a week, from margin to margin. */
+.weekdays { display: flex; justify-content: space-between; padding: 0 20px; }
+.weekdays > a { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-weight: 600; font-size: min(15px, calc(13px*var(--s))); box-shadow: inset 0 0 0 1px var(--line); }
+.weekdays > .on { background: var(--action); color: var(--on-action); box-shadow: none; }
+.onerow { display: flex; gap: 8px; padding: 0 20px; overflow: hidden; }
 
 /* The health card: what a stranger may read, large. */
 .fact { padding: 10px 20px; }
@@ -124,6 +134,41 @@ const add = (k) => {
   });
 };
 
+/** The sheets behind the rows of a medicine. A small number is tapped, a large one is typed. */
+const stepper = (k, number) => `<div class="stepper">${k.iconButton('minus', { size: 20 })}<span class="title num">${number}</span>${k.iconButton('plus', { size: 20 })}</div>`;
+const oneRow = (k, words, on) => `<div class="onerow">${words.map((w, i) => k.chip(w, { on: i === on })).join('')}</div>`;
+
+const amount = (k) => {
+  const { t } = k;
+  return k.over(add(k), {
+    title: t('Her seferinde ne kadar?', 'How much each time?'),
+    body: `<div style="padding-top:20px">${stepper(k, 1)}</div><div style="padding-top:16px">${oneRow(k, t('tablet kapsül damla ml ölçek puf', 'tablet capsule drops ml spoon puffs').split(' '), 0)}</div>
+      <div style="padding-top:24px">${oneRow(k, [t('Aç karnına', 'Before food'), t('Tok karnına', 'After food')], 1)}</div>`,
+    actions: k.button(t('Tamam', 'Done')),
+  });
+};
+
+const days = (k) => {
+  const { t } = k;
+  return k.over(add(k), {
+    title: t('Hangi günler?', 'Which days?'),
+    body: `<div style="padding-top:12px">${k.choice(t('Her gün', 'Every day'))}${k.choice(t('Belirli günler', 'Certain days'), { on: true })}
+      <div class="weekdays" style="padding-block:8px 12px">${t('Pzt Sal Çar Per Cum Cmt Paz', 'Mon Tue Wed Thu Fri Sat Sun').split(' ').map((d, i) => `<a data-tap class="${[0, 2, 4].includes(i) ? 'on' : ''}">${d}</a>`).join('')}</div>
+      ${k.choice(t('Birkaç günde bir', 'Every few days'))}</div>
+      <div style="padding-top:12px">${k.row({ title: t('İlk gün', 'First day'), value: t('Bugün', 'Today') })}${k.hair(20)}${k.row({ title: t('Son gün', 'Last day'), value: t('Süresiz', 'No end') })}</div>`,
+    actions: k.button(t('Tamam', 'Done')),
+  });
+};
+
+const box = (k) => {
+  const { t } = k;
+  return k.over(add(k), {
+    title: t('Kutuda kaç tane var?', 'How many are in the box?'), sub: t('Bitmeden 5 gün önce hatırlatırız.', 'We remind you 5 days before it runs out.'),
+    body: `<div style="padding:20px 20px 0"><div class="field focus"><span class="body grow num">30<span class="caret"></span></span><span class="body soft">${t('tablet', 'tablets')}</span></div></div>`,
+    actions: `${k.button(t('Tamam', 'Done'))}<div style="margin:4px -20px -34px">${keyboard(k, { numbers: true })}</div>`,
+  });
+};
+
 /** Seven days up to today. Every sign that stands out is explained below, in words, by what really happened. */
 const week = (k) => {
   const { t } = k;
@@ -179,6 +224,9 @@ export default {
   'meds-empty': { render: medsEmpty },
   'meds-missed': { render: medsMissed },
   add: { render: add },
+  amount: { looks: ['tr', 'dark', 'big', 'de'], render: amount },
+  days: { looks: ['tr', 'dark', 'big', 'de'], render: days },
+  box: { looks: ['tr', 'big'], render: box },
   week: { render: week },
   card: { render: card },
 };
