@@ -19,7 +19,7 @@
   "@sharingPrecise": {
     "description": "One of the three ways to share, in the word that Android uses for it."
   },
-  "sharingApproximate": "Approximate",
+  "sharingApproximate": "Approximate location",
   "@sharingApproximate": {
     "description": "One of the three ways to share: only a circle of about 1.5 km."
   },
@@ -73,7 +73,7 @@
   "sharingHours": "{n, plural, =1{1 hour} other{{n} hours}}",
   "sharingEvening": "Until tonight",
   "sharingMorning": "Until morning",
-  "sharingPickTime": "Pick a time",
+  "sharingPickTime": "Choose a time",
   "sharingEndsAt": "Until {time}",
   "sharingUntilWhen": "Until when?",
   "sharingDo": "{mode, select, precise{Share precise location} approximate{Share approximate location} offForAll{Hide from everybody} other{Switch off}}",

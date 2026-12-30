@@ -7,7 +7,7 @@
   "sharingSeeing": "{n, plural, =0{Sen de kimseyi görmüyorsun} =1{Sen de onu görüyorsun} other{Sen de onları görüyorsun}}",
   "sharingSeeingOnly": "{n, plural, =1{Sen onu görüyorsun} other{Sen onları görüyorsun}}",
   "sharingPrecise": "Tam konum",
-  "sharingApproximate": "Yaklaşık",
+  "sharingApproximate": "Yaklaşık konum",
   "sharingOff": "Kapalı",
   "sharingUntilEvening": "{what}, akşama kadar",
   "sharingUntilMorning": "{what}, sabaha kadar",

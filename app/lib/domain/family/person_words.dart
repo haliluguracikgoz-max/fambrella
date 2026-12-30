@@ -167,10 +167,7 @@ class PersonWords {
 
   /// For the line below [title], without what the title already says.
   String? below(FbFormat format) => isSentence
-      ? switch (when) {
-          final when? => format.sentence(when),
-          null => fromHome,
-        }
+      ? (when == null ? fromHome : format.sentence(when!))
       : status(format.l10n);
 
   /// Everything for a screen reader, without the name.
@@ -186,8 +183,13 @@ class PersonWords {
 
 /// The line below the title: "5 saattir · Pil %64". Wraps at the dot.
 class PersonLine extends StatelessWidget {
-  const PersonLine(this.words, {this.where, this.end, this.textAlign, super.key})
-    : isSmall = false;
+  const PersonLine(
+    this.words, {
+    this.where,
+    this.end,
+    this.textAlign,
+    super.key,
+  }) : isSmall = false;
 
   /// In a list: smaller, and with the battery only when it is low.
   const PersonLine.small(this.words, {super.key})

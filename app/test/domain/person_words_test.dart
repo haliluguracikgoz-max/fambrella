@@ -135,7 +135,7 @@ void main() {
             record(recorded);
             return recorded.decoded;
           });
-      final zeynep = memberAt('zeynep');
+      final zeynep = positions['zeynep']!;
       final moving = day(
         (d) => d
           ..stay('00:00', '09:20', at: homeAt, place: homePlace)
