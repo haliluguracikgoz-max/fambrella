@@ -40,8 +40,8 @@ const JOBS: Record<Exclude<JobKind, `test.${string}`>, 'ends' | 'goes' | 'stays'
   'timer.over': 'ends',
 
   'alarm.circle': 'goes',
+  'alarm.spared': 'goes',
   'checkin.arrived': 'goes',
-  'checkin.spared': 'goes',
   'checkin.step': 'goes',
   'device.silent': 'goes',
   'emergency.silent': 'goes',
