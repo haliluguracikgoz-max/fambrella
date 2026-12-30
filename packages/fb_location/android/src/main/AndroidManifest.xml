@@ -21,5 +21,11 @@
                 android:name="online.fambrella.location.FbLocationInitializer"
                 android:value="androidx.startup" />
         </provider>
+
+        <!-- Google Play services call it when a circle on the map is crossed, also while the app is not running. -->
+        <receiver
+            android:name="online.fambrella.location.FbFenceReceiver"
+            android:directBootAware="true"
+            android:exported="false" />
     </application>
 </manifest>

@@ -49,13 +49,13 @@ We use no outside push service. Every signed-in phone keeps **one permanent conn
 
 ```
 server/src/
-  app.ts            builds the Fastify app from a context
-  main.ts           starts it, plus the job runner
-  env.ts            zod-checked environment
-  core/             db, clock, bus, jobs, notify, link, mail, ws, media, access, actions, deviceConfig, i18n, errors, rate limits
-  db/schema/        one file per feature
-  modules/<name>/   routes.ts, service.ts, jobs.ts, *.test.ts, index.ts (exports the module)
-  i18n/<lang>/<name>.json
+  main.ts           starts everything and stops it in the right order
+  app.ts            puts the modules, both WebSockets, `/health` and the errors together
+  core/             what every module uses, through `ctx`
+  db/schema/        the tables, one file per feature
+  modules/<name>/   index.ts (the module), routes.ts, shapes.ts (zod), the rules, *.test.ts
+  i18n/<lang>/      the texts, one file per module
+  testing/          families with phones and a clock, for the tests
 ```
 
 A module registers everything it needs and never reaches into another module's tables. It uses the bus or an exported service function instead.
@@ -63,34 +63,26 @@ A module registers everything it needs and never reaches into another module's t
 ```ts
 export interface FbModule {
   name: string;
-  register(app: FastifyInstance, ctx: Ctx): void | Promise<void>;
-}
-
-export interface Ctx {
-  env: Env; log: Logger; clock: { now(): Date };
-  db: Db;                                   // drizzle over postgres
-  bus: Bus;                                 // typed in-process events, see core/bus.ts
-  jobs: {
-    handle<K extends JobKind>(kind: K, fn: (payload: JobPayload[K]) => Promise<void>): void;
-    schedule(job: { key: string; kind: JobKind; runAt: Date; payload: unknown }): Promise<void>; // same key replaces
-    cancel(keyOrPrefix: string): Promise<void>;
-  };
-  notify(n: Notification): Promise<void>;
-  link: { reachable(userId: string): Promise<{ now: boolean; lastSeenAt: Date | null }>; send(userIds: string[], e: EnvelopeDraft): Promise<void> }; // permanent connection to the phones
-  actions: { handle(action: string, fn: (a: ActionCall) => Promise<ActionResult>): void; token(memberId: string, action: string, payload: unknown, ttlSec: number): Promise<string> };
-  deviceConfig: { contribute(key: string, fn: (d: DeviceOwner) => Promise<unknown>): void; touch(userIds: string[]): Promise<void> }; // touch = tell phones to fetch again
-  access: Access;                           // membership, roles, visibility
-  grants: Grants;                           // temporary precise visibility (sos, trip, timer)
-  live: { request(userId: string, r: { reason: string; until: Date; intervalSec: number }): Promise<void>; end(userId: string, reason: string): Promise<void> };
-  ws: { toMembers(memberIds: string[], event: WsEvent): void };
-  feed: { add(entry: FeedEntry): Promise<void> };
-  media: Media; mailer: Mailer; t: Translate;
-  privacy: { onExport(name: string, fn: (userId: string) => Promise<unknown>): void; onDelete(name: string, fn: (userId: string) => Promise<void>): void };
+  register(app: App, ctx: Ctx): void | Promise<void>;
 }
 ```
 
+| In `ctx` | What it decides or does |
+|---|---|
+| `db`, `afterCommit`, `background`, `bus`, `jobs`, `cleanup`, `limits`, `clock`, `log`, `env`, `t` | The ground. Inside `db.transaction` everything belongs to the transaction, also events, jobs and messages: nothing is told that was not stored. `t` writes in the reader's language and time zone |
+| `access` | Who is a member, what a role may do, who hears first |
+| `shares`, `grants`, `positions`, `live` | Who sees whom, exactly or as a circle; for a while because of an SOS or a trip; where somebody is and was; how often a phone reports |
+| `emergencies`, `alarms` | Who is in an SOS and who may know of it; who was reached, and who is told next |
+| `accounts`, `consents`, `privacy`, `plan` | Signing out, leaving, deleting; what may be stored about health; export; what a family has paid for |
+| `phones`, `presence`, `deviceConfig` | What a phone last said, how a person is, what a phone has to know |
+| `notify`, `tellPerson`, `actions`, `link`, `mailer` | A message to members or to one person, its buttons, the connection to the phones, e-mail |
+| `ws`, `feed`, `today`, `media` | Open screens, Akış, Bugün, pictures and voice |
+
+The signatures are in `server/src/core/ctx.ts` and in the file of each service, examples in `server/README.md`.
+
 - **Jobs** live in one table, picked up every 2 seconds with `FOR UPDATE SKIP LOCKED`, run at least once, so handlers must be safe to repeat. After a start nobody is judged silent for 20 minutes, so that an outage of ours does not report every phone as unreachable; deadlines set by people run at once.
-- **Visibility** is decided in one place: `access.locationView(viewerMember, subjectMember, now)` returns `precise`, `approximate` or `none` from the pair's shares and active grants. Locations, feed, places, history, trips and the summary all ask it. Arrivals, departures and the names of places need `precise`.
+- **Visibility** is decided in one place: `access.locationView(viewer, subject, at)` returns `precise`, `approximate` or `none` for now or for an earlier moment, from the switches of both and what is open for a while. Locations, feed, places, history, trips and the summary all ask it. Arrivals, departures and the names of places need `precise`. `core/visibility.test.ts` compares what the server shows with the rules, on days made of everything that can happen.
+- **A position is stored only when somebody may see it** or a request for live positions runs, for example for an SOS. Otherwise it is nobody's business, not even the database's.
 - **Who may know of an SOS** is decided there too, because a silent one can leave out a member of the family (`docs/api/features.md` "Silent SOS"). Everything that could betray it asks first: envelopes, e-mail, live messages, feed, presence, summary, positions, history and the answers to sirens and questions.
 - **Approximate** points are computed on the server from a fixed grid of about 1.5 km with a secret offset per person located. Everybody who sees this person approximately gets the same circle: with one offset per viewer, two of them could lay their circles over each other. The precise point never leaves the server for these viewers.
 - One server process. Connections are held in memory; a restart only makes clients reconnect.
@@ -113,7 +105,7 @@ app/lib/
 - Codes and tokens are stored hashed. Sign-in codes: 10 minutes, 5 tries, per-address and per-IP limits, same answer whether or not the address is known.
 - Positions carry the list of members allowed to see them at the time they were recorded, so neither history nor the current position ever shows a time when sharing was off. Feed entries carry such a list too.
 - Signing out, removing a device and deleting the account end the access token and all connections at once. Leaving a family does the same for everything of that family.
-- Retention: positions 48 h (free) or 30 days (paid, and 3 days of grace afterwards), the last known position until there is a newer one and 30 days at most, voice messages 90 days, feed 90 days, an SOS with its way 90 days after it began, sirens 30 days, expired codes and jobs daily.
+- Retention: positions 48 h (free) or 30 days (paid, and 3 days of grace afterwards), the last known position until there is a newer one and 30 days at most, voice messages 90 days, feed 90 days, an SOS with its way 90 days after it began, sirens 30 days, notifications 90 days. What only the server needs: messages to phones two days after they expired, what a phone may repeat (calls, pressed buttons) 30 days, signed-out devices 90 days, expired codes within the hour (`core/retention.ts`; a module cleans up what it stores itself).
 - The log never contains positions, messages, health data, tokens or e-mail addresses.
 
 ## Environments

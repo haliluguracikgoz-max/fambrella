@@ -1,15 +1,9 @@
 import assert from 'node:assert/strict';
 import { feature } from '../lib/accept.mjs';
-import { AT, PLACES, near, soon, wordsOf } from './stage.mjs';
+import { AT, PLACES, near, running, soon, sosOf, wordsOf } from './stage.mjs';
 
 const FAMILY = { ayse: 'owner', mehmet: 'adult', zeynep: 'child', nermin: 'elder' };
 
-/** What this person finds under the SOS, or undefined. */
-const sosOf = async (person, id) => {
-  const { status, body } = await person.app.ask('GET', `/families/${person.fid}/sos/${id}`);
-  return status === 200 ? body : undefined;
-};
-const active = (person) => person.list('/sos?status=active');
 const ends = (person, id) => person.phone.envelopes.next(({ type, data }) => type === 'sos.end' && data.sosId === id, { what: `${person.name}: the end of the SOS` });
 
 export default feature(5, 'Emergency button', ({ proves, onPhone }) => {
@@ -40,7 +34,7 @@ export default feature(5, 'Emergency button', ({ proves, onPhone }) => {
     await soon(() => assert.ok(zeynep.phone.live?.intervalSec <= 10));
     zeynep.phone.put(AT.library, { motion: 'walking' });
     for (const person of [ayse, mehmet]) {
-      await soon(async () => near((await active(person))[0].point, AT.library), { within: '11 s' });
+      await soon(async () => near((await running(person))[0]?.point, AT.library), { within: '11 s' });
       near((await person.locates(zeynep)).point, AT.library);
     }
     await ayse.phone.press(await ayse.phone.alarms.next('sos.start'), 'Gördüm');
@@ -71,7 +65,7 @@ export default feature(5, 'Emergency button', ({ proves, onPhone }) => {
         const { data } = await ends(other, id);
         assert.deepEqual([data.reason, data.endedBy], [reason, mehmet.id]);
       }
-      assert.deepEqual(await active(ayse), []);
+      assert.deepEqual(await running(ayse), []);
     }
   });
 
@@ -109,7 +103,7 @@ export default feature(5, 'Emergency button', ({ proves, onPhone }) => {
     const { ayse, mehmet, zeynep } = await household(FAMILY);
     const { id } = await zeynep.phone.sos();
     await world.pass('11.9 h', { step: '30 min' });
-    assert.equal((await active(ayse)).length, 1);
+    assert.equal((await running(ayse)).length, 1);
     await world.pass('10 min');
     for (const person of [ayse, mehmet]) {
       const { data, notify } = await ends(person, id);
@@ -143,7 +137,7 @@ export default feature(5, 'Emergency button', ({ proves, onPhone }) => {
     const { id } = await mehmet.phone.sos();
     await mehmet.app.signOut();
     mehmet.phone.put(AT.karakoy);
-    await soon(async () => near((await sosOf(ayse, id)).point, AT.karakoy), { within: '11 s' });
+    await soon(async () => near((await sosOf(ayse, id))?.point, AT.karakoy), { within: '11 s' });
     await mehmet.phone.safe();
     await ends(ayse, id);
     await soon(() => assert.equal(mehmet.phone.signedOut, true));

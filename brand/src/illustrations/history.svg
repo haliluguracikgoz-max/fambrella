@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- A folded map with the way of the day. -->
+  <use href="_shelter.svg#shelter"/>
+  <path fill="var(--body,#FFFFFF)" d="M60.22 117.69L83.06 110.6A1.5 1.5 0 0 1 85 112.04L85 172.89A1.5 1.5 0 0 1 83.94 174.33L63.78 180.59A6 6 0 0 1 56 174.86L56 123.42A6 6 0 0 1 60.22 117.69Z"/>
+  <path fill="var(--tone,#A3ADC4)" d="M86.93 110.58L113.93 118.68A1.5 1.5 0 0 1 115 120.12L115 180.98A1.5 1.5 0 0 1 113.07 182.42L86.07 174.32A1.5 1.5 0 0 1 85 172.88L85 112.02A1.5 1.5 0 0 1 86.93 110.58Z"/>
+  <path fill="var(--body,#FFFFFF)" d="M116.06 118.67L136.22 112.41A6 6 0 0 1 144 118.14L144 169.58A6 6 0 0 1 139.78 175.31L116.94 182.4A1.5 1.5 0 0 1 115 180.96L115 120.11A1.5 1.5 0 0 1 116.06 118.67Z"/>
+  <path fill="none" stroke="var(--detail,#141E33)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" d="M69 164C78 148 86 142 98 150C112 159 122 150 130 132"/>
+  <circle cx="69" cy="164" r="6" fill="var(--detail,#141E33)"/>
+  <circle cx="130.5" cy="130" r="6" fill="var(--detail,#141E33)"/>
+</svg>

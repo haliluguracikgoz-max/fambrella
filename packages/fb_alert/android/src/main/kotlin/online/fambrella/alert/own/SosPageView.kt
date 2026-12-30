@@ -6,8 +6,6 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
-import android.graphics.drawable.GradientDrawable
-import android.graphics.drawable.InsetDrawable
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -31,6 +29,7 @@ import online.fambrella.alert.ui.Look
 import online.fambrella.alert.ui.Role
 import online.fambrella.alert.ui.WideButton
 import online.fambrella.alert.ui.baseline
+import online.fambrella.alert.ui.pill
 import online.fambrella.core.Face
 
 /**
@@ -53,8 +52,11 @@ internal class SosPageView(
         fun photo(face: Face, sizePx: Int, use: (Bitmap) -> Unit)
     }
 
-    /** How much room everything takes. */
-    private class Fit(val disc: Float, val letters: Float, val button: Float)
+    /**
+     * How much room everything takes. [still]: a line under the title and two under the disc have their place also while
+     * there is nothing to say, so that the disc and the faces stand still when there is.
+     */
+    private class Fit(val disc: Float, val letters: Float, val button: Float, val still: Boolean = false)
 
     private val title = look.text(Role.Title, look.colors.ink)
     private val line = look.text(Role.Body, look.colors.inkSoft)
@@ -70,6 +72,7 @@ internal class SosPageView(
     /** The person whose state is told in words. */
     private var chosen: String? = null
     private var scale = 1f
+    private var still = true
 
     /** Status bar and navigation bar. */
     var insetTop = 0
@@ -203,6 +206,7 @@ internal class SosPageView(
         chip.measure(MeasureSpec.makeMeasureSpec(room, MeasureSpec.AT_MOST), any)
         // Narrower than the arc is wide: a very small phone.
         scale = min(fit.disc, (width - look.px(8f)) / look.dp(2 * (RADIUS + FACE / 2)))
+        still = fit.still
         disc.scale = scale
         disc.measure(any, any)
         faces.forEach { (key, view) ->
@@ -230,16 +234,22 @@ internal class SosPageView(
     private fun top(): Int = insetTop + look.px(28f)
 
     /** Title and line. */
-    private fun words(): Int = title.measuredHeight + if (line.visibility == GONE) 0 else line.measuredHeight + look.px(4f)
+    private fun words(): Int {
+        val under = max(if (line.visibility == GONE) 0 else line.measuredHeight, if (still) line.lineHeight else 0)
+        return title.measuredHeight + if (under == 0) 0 else under + look.px(4f)
+    }
 
     /** From the centre of the disc to the upper edge of the highest face. */
     private fun above(): Float = if (faces.isEmpty()) disc.measuredHeight / 2f else look.dp((RADIUS + FACE / 2) * scale)
 
     /** What stands under the disc. */
-    private fun below(): Int = when {
-        chip.visibility != GONE -> chip.measuredHeight + look.px(20f)
-        note.visibility != GONE -> note.measuredHeight + look.px(28f * scale)
-        else -> 0
+    private fun below(): Int {
+        val said = when {
+            chip.visibility != GONE -> chip.measuredHeight + look.px(20f)
+            note.visibility != GONE -> note.measuredHeight + look.px(28f * scale)
+            else -> 0
+        }
+        return max(said, if (still) 2 * note.lineHeight + look.px(28f * scale) else 0)
     }
 
     private fun foot(): Int = buttons.sumOf { it.measuredHeight + look.px(12f) } - look.px(12f) + max(look.px(36f), insetBottom + look.px(12f))
@@ -301,7 +311,7 @@ internal class SosPageView(
         /** So many faces fit above the disc. */
         const val MOST = 9
         val PALE = setOf(State.Sending, State.Texted, State.Unreached)
-        val FITS = listOf(Fit(1f, 1f, 56f), Fit(0.85f, 1f, 56f), Fit(0.7f, 0.9f, 56f), Fit(0.6f, 0.75f, 52f), Fit(0.5f, 0.6f, 48f), Fit(0.38f, 0.5f, 48f))
+        val FITS = listOf(Fit(1f, 1f, 56f, still = true), Fit(1f, 1f, 56f), Fit(0.85f, 1f, 56f), Fit(0.7f, 0.9f, 56f), Fit(0.6f, 0.75f, 52f), Fit(0.5f, 0.6f, 48f), Fit(0.38f, 0.5f, 48f))
     }
 }
 
@@ -336,10 +346,7 @@ private class PersonChip(context: Context, private val look: Look) : LinearLayou
         val c = look.colors
         gravity = Gravity.CENTER_VERTICAL
         minimumHeight = look.px(56f)
-        background = InsetDrawable(
-            GradientDrawable().apply { cornerRadius = look.dp(24f); setColor(c.card); setStroke(look.px(1f), c.line) },
-            0, look.px(4f), 0, look.px(4f),
-        )
+        background = look.pill(24f)
         phone.setImageDrawable(context.getDrawable(R.drawable.fb_alert_phone)?.mutate()?.apply { setTint(c.ink) })
         phone.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
         words.maxLines = 2

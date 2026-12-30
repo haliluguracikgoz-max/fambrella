@@ -8,10 +8,11 @@ const FAMILY = { ayse: 'owner', mehmet: 'adult', nermin: 'elder' };
 /** Ayşe is Nermin's close contact, Mehmet is not. Nobody has touched Nermin's phone since ten to nine. */
 async function quietMorning({ household, world }) {
   const people = await household(FAMILY);
-  await people.nermin.setSafety(people.nermin, { inactivity: { enabled: true } });
-  await people.nermin.phone.configured(({ inactivity }) => inactivity.enabled, { what: 'the watch over inactivity' });
+  const { nermin } = people;
   await world.until('08:50');
-  await people.nermin.phone.use();
+  await nermin.setSafety(nermin, { inactivity: { enabled: true } });
+  await nermin.phone.configured(({ inactivity }) => inactivity.enabled, { what: 'the watch over inactivity' });
+  await nermin.phone.use();
   return people;
 }
 
@@ -39,12 +40,14 @@ export default feature(6, 'Inactivity', ({ proves }) => {
     assert.notEqual((await isAsked(nermin, 1)).priority, 'critical');
     await nermin.phone.use('motion');
 
-    await world.until('20:00');
-    await nermin.phone.use('app'); // two hours are left until ten
-    nermin.phone.envelopes.clear();
-    await world.until('10:59', { step: '30 min' });
+    for (const time of ['16:30', '20:00']) {
+      await world.until(time);
+      await nermin.phone.use('app');
+    }
+    // Until ten it is quiet for two hours. The morning starts anew: nobody is asked right after getting up.
+    await world.until('12:59', { step: '30 min' });
     await nermin.phone.envelopes.none('checkin.ask');
-    await world.pass('1.5 min');
+    await world.pass('7 min'); // right after a sign of life the server waits a few minutes for what the phone may still have to say
     await isAsked(nermin, 1);
     await ayse.hearsNothing('checkin', 'Nermin');
   }, { within: '3 min' });
