@@ -103,6 +103,9 @@ class EventDraft {
     return length == null ? null : start.add(length!);
   }
 
+  bool isOver(DateTime now) =>
+      (end ?? start).isBefore(isAllDay ? dayOf(now) : now);
+
   /// Everything, as in `docs/api/features.md`.
   Json get fields {
     String? words(String text) => text.trim().isEmpty ? null : text.trim();

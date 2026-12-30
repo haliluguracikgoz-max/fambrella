@@ -65,7 +65,8 @@ Licence = {
   kind: 'subscription'|'year'|null, // what it is that runs, or ran last. null: nothing was bought, or a licence without an end
   store: 'play'|'app'|null,
   licenceId: uuid,          // the App User ID at RevenueCat. Made from the address and says nothing about it
-  alarms: boolean           // this person can call for help and hears alarms, now. Only false where that is closed, see below
+  alarms: boolean,          // this person can call for help and hears alarms, now. Only false where that is closed, see below
+  alarmsWhenOff: boolean    // whether somebody whose app is off still can. The same for everybody, so it says nothing about anyone
 }
 ```
 
@@ -91,7 +92,7 @@ The list is in `server/src/core/gate.ts`, and a test calls every route there is.
 - the others see `state: 'paused', off: true` with the last sign of life before the end, and nothing else about the phone. Nobody asks for them: no question about stillness, no missed dose, no low battery. `POST …/checkins` answers 409 when nobody else was asked, `POST …/trips` 409 when one of the followers is off;
 - they see nobody and hear nothing of the family, whatever the switches say. The switches stay as they are and count again with a licence.
 
-**Emergencies cost nothing** (`LICENCE_ALARMS=open`). Whoever is off holds SOS and is seen until it is over, hears an SOS and where the person is, a siren rings on their phone, and an alarm reaches them in its last step, with the whole family; the first steps go to those whose app is on. With `LICENCE_ALARMS=closed` none of this is there for whoever is off, and only an SOS that was running already goes on to its end. `alarms` says which of the two it is.
+**Emergencies cost nothing** (`LICENCE_ALARMS=open`). Whoever is off holds SOS and is seen until it is over, hears an SOS and where the person is, a siren rings on their phone, and an alarm reaches them in its last step, with the whole family; the first steps go to those whose app is on. With `LICENCE_ALARMS=closed` none of this is there for whoever is off, and only an SOS that was running already goes on to its end. `alarmsWhenOff` says which of the two it is, also to the others, whose screens name what still gets through to somebody who is off; `alarms` is what holds for oneself.
 
 What stays when the account is deleted: this id, the dates and the purchases counted, for a year after the end.
 

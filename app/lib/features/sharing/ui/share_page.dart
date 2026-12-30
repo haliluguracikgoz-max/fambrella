@@ -196,12 +196,22 @@ class _SharePageState extends ConsumerState<SharePage> {
             selected: choice == mode,
             onTap: () => _choose(choice),
           ),
-        const SizedBox(height: FbSpace.item),
-        _Spans(
-          chosen: span,
-          now: now,
-          onChosen: canEnd ? _last : null,
-          onPick: canEnd ? () => unawaited(_pickTime(span)) : null,
+        AnimatedSize(
+          duration: context.reduceMotion ? Duration.zero : FbMotion.fast,
+          curve: FbMotion.ease,
+          alignment: Alignment.topCenter,
+          // Without anything to return to there is nothing to choose.
+          child: canEnd
+              ? Padding(
+                  padding: const EdgeInsets.only(top: FbSpace.item),
+                  child: _Spans(
+                    chosen: span,
+                    now: now,
+                    onChosen: _last,
+                    onPick: () => unawaited(_pickTime(span)),
+                  ),
+                )
+              : const SizedBox(width: double.infinity),
         ),
       ],
     );
@@ -228,8 +238,7 @@ class _SharePageState extends ConsumerState<SharePage> {
   return (mode: first.now, span: ShareSpan.until(first.ends, now));
 }
 
-/// For how long. Without [onChosen] there is nothing to return to afterwards, and the
-/// row only says so.
+/// For how long. Afterwards the earlier setting returns.
 class _Spans extends StatelessWidget {
   const _Spans({
     required this.chosen,
@@ -240,8 +249,8 @@ class _Spans extends StatelessWidget {
 
   final ShareSpan chosen;
   final DateTime now;
-  final ValueChanged<ShareSpan>? onChosen;
-  final VoidCallback? onPick;
+  final ValueChanged<ShareSpan> onChosen;
+  final VoidCallback onPick;
 
   @override
   Widget build(BuildContext context) {
@@ -253,16 +262,10 @@ class _Spans extends StatelessWidget {
       const ForHours(4),
     ];
     final index = offered.indexOf(chosen);
-    Widget chip(String label, {required bool isOn, VoidCallback? onTap}) =>
-        AnimatedOpacity(
-          opacity: isOn || onTap != null ? 1 : 0.5,
-          duration: FbMotion.fast,
-          child: FbChip(label: label, selected: isOn, onTap: onTap),
-        );
-    Widget offer(ShareSpan span) => chip(
-      format.shareSpan(span),
-      isOn: span == chosen,
-      onTap: onChosen == null ? null : () => onChosen!(span),
+    Widget offer(ShareSpan span) => FbChip(
+      label: format.shareSpan(span),
+      selected: span == chosen,
+      onTap: () => onChosen(span),
     );
     return FbChipRow(
       // "Saat seç" stands fourth, and says the time once there is one.
@@ -273,9 +276,11 @@ class _Spans extends StatelessWidget {
       },
       children: [
         for (final span in offered.take(3)) offer(span),
-        chip(
-          index < 0 ? format.shareSpan(chosen) : context.l10n.sharingPickTime,
-          isOn: index < 0,
+        FbChip(
+          label: index < 0
+              ? format.shareSpan(chosen)
+              : context.l10n.sharingPickTime,
+          selected: index < 0,
           onTap: onPick,
         ),
         offer(offered.last),
