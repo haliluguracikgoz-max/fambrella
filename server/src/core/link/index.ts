@@ -63,8 +63,8 @@ export interface LinkServer {
   unconfirmed(): number;
   /**
    * This server stops. If the next one is there already, the phones go over to it one after the other, each in a moment
-   * in which nothing is under way, and are away for about a second. Otherwise they hear that they should come back a
-   * little later, spread over 20 seconds.
+   * in which nothing is under way, and are away for about a second. Otherwise, or when they are too many for that, they
+   * hear that they should come back a little later, spread over 20 seconds.
    */
   leave(): Promise<void>;
 }
@@ -74,9 +74,10 @@ export const LINK_HEADER = 'x-fambrella-link';
 
 const READ_AT_ONCE = 200;
 const CALLS_AT_ONCE = 8;
-/** All have gone over after so long, and each this long after the one before if they are few. */
+/** So long phones go over one by one. Who is left then, from 1500 phones on, comes back spread over 20 seconds. */
 const LEAVE_WITHIN_MS = 6000;
-const LEAVE_EVERY_MS = 10;
+/** Greeting more than 250 phones a second would keep the new server from everything else. */
+const LEAVE_EVERY_MS = 4;
 /** For so long after a start a phone that was there a moment ago may still be on its way back. */
 const COMING_BACK: Duration = '30s';
 /** So often at least a connected phone is heard: the longest keep-alive and the time for an answer. */
@@ -347,24 +348,23 @@ export function createLink(ctx: Ctx, steady: Clock): Link & LinkServer {
     connected: () => hub.count(),
     unconfirmed: () => hub.unconfirmed(),
     async leave() {
-      if (!ctx.neighbour.isThere()) {
-        for (const connection of hub.all()) {
-          hub.send(connection, { type: 'bye', reason: 'restart' });
-          hub.close(connection, CLOSE.restart, 'restart');
-        }
-        return;
-      }
-      const every = Math.min(LEAVE_EVERY_MS, LEAVE_WITHIN_MS / hub.count());
+      const isFree = (connection: Connection) => !hub.isBusy(connection);
       const began = performance.now();
-      for (let gone = 0; hub.count() > 0; await sleep(20)) {
-        const time = performance.now() - began;
-        const isLate = time > LEAVE_WITHIN_MS;
-        const free = isLate ? hub.all() : hub.all().filter((connection) => !hub.isBusy(connection));
-        for (const connection of free.slice(0, isLate ? undefined : Math.ceil(time / every) - gone)) {
+      const time = () => performance.now() - began;
+      let gone = 0;
+      while (ctx.neighbour.isThere() && hub.count() > 0 && time() < LEAVE_WITHIN_MS) {
+        const due = Math.ceil(time() / LEAVE_EVERY_MS) - gone;
+        for (const connection of hub.all().filter(isFree).slice(0, due)) {
           // Without a word before: a phone that only loses its connection is back after a second.
           hub.close(connection, CLOSE.restart, 'restart');
           gone += 1;
         }
+        await sleep(20);
+      }
+      for (const connection of hub.all()) {
+        if (!ctx.neighbour.isThere() || isFree(connection))
+          hub.send(connection, { type: 'bye', reason: 'restart' });
+        hub.close(connection, CLOSE.restart, 'restart');
       }
     },
   };

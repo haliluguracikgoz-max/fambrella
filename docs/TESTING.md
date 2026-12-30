@@ -77,7 +77,7 @@ The third looked twelve times slower than the last, and the code that takes posi
 
 ## A new version starts
 
-`tool/sim/handover.mjs` starts a second server beside the first, with something in front of them that behaves like Railway: new requests go to the new one as soon as it answers, 5 seconds later the old one is told to stop, and what is connected stays connected. From before the change until 25 seconds after it, a family calls for help every half second: an SOS that Mehmet answers with "Geliyorum", an SOS that reaches nobody, a siren that Zeynep answers. It fails when something never arrives or an alarm rings twice.
+`tool/sim/handover.mjs` starts a second server beside the first, with something in front of them that behaves like Railway: new requests go to the new one as soon as it answers, 5 seconds later the old one is told to stop, and what is connected stays connected. From before the change until 25 seconds after it, a family calls for help every half second: an SOS that Mehmet answers with "Geliyorum", an SOS that reaches nobody, a siren that Zeynep answers. With `--edge both` new connections go to either of the two while both run, because Railway does not say what it does in those seconds; the numbers were the same. It fails when something never arrives or an alarm rings twice.
 
 | from the tap to the other phone, slowest of three runs | before | now |
 |---|---|---|
