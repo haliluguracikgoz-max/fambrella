@@ -176,6 +176,10 @@ extension Emergencies on TestApp {
     );
   }
 
+  /// Nobody else is in the family yet.
+  void isAlone() =>
+      server.answer('GET $familyPath', familyJson(who: const ['ayse']));
+
   /// What the server knows of the choice who gets the silent one.
   void choosesSilent({
     Object to = 'family',
