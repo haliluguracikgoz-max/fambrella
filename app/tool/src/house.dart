@@ -67,6 +67,7 @@ final _patterns = [
     RegExp(r'(?<!\w)DateTime\.now\(\)'),
     'clock.now(), so that tests can set it',
   ),
+  (RegExp(r'(?<!\w)redirect:\s*(?!redirectWith\b)\S'), 'redirectWith(…)'),
 ];
 
 final _calls = RegExp(

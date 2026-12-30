@@ -37,6 +37,7 @@ void main() {
       'final now = DateTime.now();',
       "import 'package:fambrella/features/chat/chat_module.dart';",
       'protection.fix(Guard.location);',
+      'GoRoute(path: a, redirect: (_, state) => null)',
     ];
     for (final fault in faults) {
       test(fault, () => expect(brokenRules(_page, fault), hasLength(1)));
@@ -55,6 +56,7 @@ void main() {
       r"Text('$count')",
       r"Text('${format.time(a)} · ${format.time(b)}')",
       'Icon(FbIcons.plus)',
+      'GoRoute(path: a, redirect: redirectWith((read, state) => null))',
       "import 'package:fambrella/features/mood/mood_module.dart';",
       '/// `Text("Kaydet")` and Icons.add',
       '// check:ignore a clock\nAlign(alignment: Alignment.centerLeft)',
