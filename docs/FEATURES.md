@@ -38,7 +38,7 @@ Numbers follow the owner's list. This is the acceptance checklist for Android an
   - After a report we can take away the message, the recording or the photo, suspend the account or close it (`server/scripts/reports.ts`). In the place of the message stands "Bu mesaj kaldırıldı", for its author too. Nobody in the family is told that there was a report, by whom, or that it was us who closed an account. Only whoever we suspend reads that it is because of a report, but not whose.
 
 ## 5. Emergency button
-- Press and hold for **2 s**. The ring fills, the phone vibrates, releasing early cancels. Then the SOS is live at once: every family member gets a critical alert with name, place, map, **Geliyorum**, **Ara** and the local emergency number.
+- Press and hold for **2 s**. The ring fills, the phone vibrates, releasing early cancels. Then the SOS is live at once: every family member gets a critical alert with name, place, map, **Geliyorum**, **Ara** and the local emergency number. Whoever has not reacted is alerted again after **1 min** and after **3 min**.
 - While an SOS is live, the person's precise position goes to the whole family every 5 to 10 s, whatever the sharing switches say, and the person sees who has seen it and who is coming.
 - The 112 shortcut opens the dialler with the emergency number of the country the phone is in (**112** where unknown).
 - The person ends it with "Güvendeyim" (or "Yanlışlıkla bastım"); a phone with a screen lock asks for that first, so that nobody else ends it for them. For a *child* or an *elder* an admin can end it too, but never a silent one. Everyone is told who ended it and how; when it was not the person, the text says that the person has not confirmed. After **12 h** it ends by itself and everyone is told that nobody confirmed. Leaving the family, being removed, signing out or deleting the family does not end it, and whoever got it keeps it until it is over.
@@ -73,6 +73,7 @@ Numbers follow the owner's list. This is the acceptance checklist for Android an
 ## 10. Low battery and phone off
 - At **15 %** while not charging the close contacts are told, once per discharge. When the phone is switched off they are told with the last battery level and, if they may see it, the place.
 - When nothing has been heard for **45 min** the person shows as unreachable; the close contacts are told if that is switched on for this person (**off**). While inactivity (6) is on for the person they are always told, during its hours: a phone that says nothing cannot notice a fall either. Somebody whose last device was signed out is unreachable from that moment.
+- When a phone is off or cannot be reached and none of the close contacts is *reached* with this within **20 s**, the admins and caregivers are told; if there is none of these, or none of them is reached within **5 min**, the whole family. All of it is as quiet as for the close contacts: nobody is woken for an empty battery.
 
 ## 11. Approximate or timed sharing
 - Per person: exact, approximate or off. Approximate shows a circle with a radius of about 1.5 km that does not move with small changes and is the same for everybody who sees it, so the true point cannot be worked out, not even by comparing.
