@@ -862,7 +862,9 @@ const steps = {
       say(answer.split('\n').find((line) => /denial/i.test(line))?.trim() ?? 'Android lets it');
     });
     await nobody('the screen goes on', 6000, wake);
+    result('… and shows the lock screen', await isLocked());
     await somebody('the code opens the lock', 20, () => sh(`input keyevent WAKEUP; sleep 1; wm dismiss-keyguard; sleep 3; input text ${PIN}; sleep 1; input keyevent ENTER`));
+    result('… and it is open', !(await isLocked()));
     await sh(`locksettings clear --old ${PIN}; locksettings set-disabled false`);
 
     await lock();
@@ -1007,7 +1009,12 @@ const somebody = async (what, most, happens) => {
   result(`${what}: a person after`, sign && (Date.parse(sign.at) - since) / 1000, most, ' s');
 };
 
-const lock = () => sh('input keyevent SLEEP').then(() => sleep(7000));
+/** The button at the side: only after that the lock screen comes at once. After any other dark screen it takes its time. */
+async function lock() {
+  if (/mWakefulness=Awake/.test(await sh('dumpsys power'))) await sh('input keyevent POWER');
+  await sleep(7000);
+}
+const isLocked = async () => /isKeyguardShowing=true/.test(await sh('dumpsys window'));
 const wake = () => sh('input keyevent WAKEUP');
 
 /** Lets the virtual accelerometer feel steps, as well as one can from outside: the heel, and then the body going up. */
