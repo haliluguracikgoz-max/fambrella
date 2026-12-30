@@ -81,6 +81,9 @@ for (const code of codes) {
   step({ email, code: '333333' }, 200);
 }
 
+/** A running site asks the real API, which does not know our invitation. */
+const isInvite = (status) => status === 200 || status === 404;
+
 const folder = mkdtempSync(join(tmpdir(), 'fambrella-site-'));
 const names = new Map();
 let largest = { size: 0 };
@@ -88,7 +91,7 @@ for (const { path, form, status } of pages) {
   const page = await load(path, form);
   const where = form ? `${path} ${Object.values(form).join(' ')}` : path;
   const html = page.body.toString();
-  if (status ? page.status !== status : ![200, 404].includes(page.status)) problem(where, `answers ${page.status}`);
+  if (status ? page.status !== status : !isInvite(page.status)) problem(where, `answers ${page.status}`);
   if (form?.email === 'someone' && !attribute(html, 'value').includes('someone')) problem(where, 'the form does not arrive');
 
   const policy = page.headers.get('content-security-policy') ?? '';
@@ -116,7 +119,8 @@ for (const { path, form, status } of pages) {
     const url = new URL(href, base + path);
     if (url.origin !== new URL(base).origin) continue;
     const target = await load(url.pathname + url.search);
-    if (target !== page && target.status !== 200) problem(where, `links to ${href}, which answers ${target.status}`);
+    const isFine = url.pathname === `/i/${CODE}` ? isInvite(target.status) : target.status === 200;
+    if (target !== page && !isFine) problem(where, `links to ${href}, which answers ${target.status}`);
     else if (url.hash && !target.body.includes(`id="${url.hash.slice(1)}"`)) problem(where, `links to ${href}, but there is no such place`);
   }
 
