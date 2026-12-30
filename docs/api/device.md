@@ -49,7 +49,8 @@ DeviceConfig = {
 HealthCard = { name, birthDate, bloodType, allergies: string[], conditions: string[], notes,
                medicines: [{ name, dose }], contacts: [{ name, phone, relation }] }
 
-Reminder = { id, at, kind: 'dose'|'event'|'mood'|'timer', title, body, channel, link, tag, sound: 'soft'|'urgent', repeatEveryMin: number|null, expiresAt, actions: Action[] }
+Reminder = { id, at, kind: 'dose'|'event'|'mood'|'timer', title, body, channel, link, tag, sound: 'soft'|'urgent', repeatEveryMin: number|null,
+             repeatUntil: time|null, expiresAt, actions: Action[] }   // after repeatUntil it lies there silently with its buttons until expiresAt
 
 Summary = {
   updatedAt, familyId, familyName, meId,
@@ -69,13 +70,13 @@ Summary = {
 
 **Clock.** Times from a phone that lie more than 2 minutes ahead of the server count as now. Otherwise one phone with a wrong clock would pin its person to the map.
 
-**Calls arrive at least once.** The phone queues what must not be lost and sends it again until it has an answer, over the link or over HTTP, so every call can come twice. `ok`, `power-off` and `activity` are the same call when `at` is the same, `geofence` with `at` and `placeId`, a position with its `at`; the others carry an id or a token. Only a 4xx with our error body ends a queued call. Any other answer, such as the host's own 404 page while the server restarts, is tried again. One button is different: the one with the id `help` ("Yardım lazım"). Without an answer after `serverTimeoutMs` the phone starts an SOS.
+**Calls arrive at least once.** The phone queues what must not be lost and sends it again until it has an answer, over the link or over HTTP, so every call can come twice. `ok`, `power-off` and `activity` are the same call when `at` is the same, `geofence` with `at` and `placeId`, a position with its `at`; the others carry an id or a token. Buttons (`/device/actions`) are kept for 7 days, because "Aldım" from Friday still counts on Monday with its own time, everything else for 24 hours. Only a 4xx with our error body ends a queued call. Any other answer, such as the host's own 404 page while the server restarts, is tried again. One button is different: the one with the id `help` ("Yardım lazım"). Without an answer after `serverTimeoutMs` the phone starts an SOS.
 
 **Activity is what the person does.** An `unlock` counts only when the lock screen was really showing before and none of our own alerts had just turned the screen on. With the lock screen set to "none" Android reports an unlock at every wake-up, also for a ringing phone nobody picks up.
 
 **Changing the configuration.** The version goes up only when something in it really changed. Changes that matter now (tracking, live, geofences, SOS, reminders, a question, a person's `state`) are announced with `config.changed`. When only place, battery or age in `summary` changed, the version goes up at most every 10 minutes and is not announced; the phone sees it with its next sign of life. Otherwise every step of one person would make every phone of the family fetch everything.
 
-**Reminders.** A safety timer has two of them, for the warning 2 minutes before the end and for the end itself (`urgent`, with the tag of `timer.due`), so that both ring without internet. One stays in `reminders` until it is answered or expired. One that disappears is cancelled on the phone, with its repetitions.
+**Reminders.** A safety timer has two of them, for the warning 2 minutes before the end and for the end itself (`urgent`, with the tag of `timer.due`), so that both ring without internet. One stays in `reminders` until it is answered or expired. One that disappears is cancelled on the phone, with its repetitions. An answer to one ends every planned one with the same `tag`, also without internet.
 
 **Pictures.** `photoUrl` of our own API must also answer to the device token, because native code loads it without a user session.
 
@@ -152,7 +153,7 @@ Notification channels: `sos`, `siren`, `checkin`, `safety`, `arrivals`, `meds`, 
 
 ## Links
 
-`fambrella://` and `https://www.fambrella.online/…` share one path scheme: `/home`, `/member/:id`, `/member/:id/history`, `/sos/:id`, `/checkins/:id`, `/chat/:conversationId`, `/today`, `/meds/:id`, `/calendar/:id`, `/lists/:id`, `/places/:id`, `/trips/:id`, `/timers/:id`, `/mood`, `/protection`, `/sharing` (the ongoing notification opens it), `/devices`, `/i/:code`.
+`fambrella://` and `https://www.fambrella.online/…` share one path scheme: `/home`, `/member/:id`, `/member/:id/history`, `/sos/:id`, `/checkins/:id`, `/chat/:conversationId`, `/today`, `/meds/:id`, `/calendar/:id`, `/lists/:id`, `/places/:id`, `/trips/:id`, `/timers/:id`, `/mood`, `/protection`, `/sharing` (the ongoing notification opens it), `/devices`, `/consent/health`, `/i/:code`.
 
 ## Watch link
 
