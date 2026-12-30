@@ -88,7 +88,7 @@ Presence = {
 
 `Invite = { id, code, url, role, memberId, email, expiresAt, usedAt, createdBy }`. Codes are six characters from `23456789ABCDEFGHJKMNPQRSTUVWXYZ`. The code alone is the key: it works with any e-mail address. An invite ends when the person who made it leaves, is removed or is no longer an admin.
 
-Towards the new member everybody starts with the most careful mode they have towards any other member, caregivers aside, or set for everyone (`PUT /shares`), so with `precise` if they never limited anything; towards a *caregiver* with `off`. The notification "… aileye katıldı" says in the receiver's text whether the new member can see their position, judged by the receiver's own switch alone, with the link `/sharing`: whoever joins with `off` can switch their side on a moment later, and nobody is told about that.
+Towards the new member everybody starts with the most careful mode they have towards any other member, caregivers aside, or set for everyone (`PUT /shares`), so with `precise` if they never limited anything; towards a *caregiver* with `off`. A pause (`temp`) counts for the new member too and ends for them like for the others; what is open only for a while opens nothing to them. The notification "… aileye katıldı" says in the receiver's text whether the new member can see their position, judged by the receiver's own switch alone, as it is without a pause, with the link `/sharing`: whoever joins with `off` can switch their side on a moment later, and nobody is told about that.
 
 ## Live connection for screens
 

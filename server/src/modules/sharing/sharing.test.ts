@@ -159,6 +159,48 @@ describe('for a while', () => {
     expect(items[0].point).not.toMatchObject(home);
   });
 
+  test('somebody who joins during a pause finds it like the others, and it ends for them as well', async () => {
+    const { ayse, mehmet, can } = await kit.family({
+      members: { ayse: 'owner', mehmet: 'admin', can: 'child' },
+    });
+    await mehmet.put('/shares', { temp: { mode: 'off', until: inSome(60) } });
+    // Can shows less to Ayşe alone, and for longer than Mehmet.
+    const until = inSome(90);
+    await can.put(`/shares/${ayse.id}`, { temp: { mode: 'approximate', until } });
+    await kit.clock.advance('20m');
+
+    const kemal = await joinLater(kit, ayse, 'Kemal', 'elder');
+
+    expect(await sightOf(kemal, mehmet)).toBe('them');
+    expect(await shareWith(mehmet, kemal)).toMatchObject({
+      mine: { mode: 'precise', chosen: false, temp: { mode: 'off' } },
+    });
+    expect(await shareWith(can, kemal)).toMatchObject({
+      mine: { mode: 'precise', chosen: false, temp: { mode: 'approximate', until } },
+    });
+
+    await kit.clock.advance('39m');
+    expect(await sightOf(kemal, mehmet)).toBe('them');
+    kit.clear();
+    await kit.clock.advance('1m');
+    expect(kit.events(kemal, 'share.changed')).toHaveLength(1);
+    await mehmet.phone.at(school);
+    expect(await sightOf(kemal, mehmet)).toMatchObject(school);
+  });
+
+  test('what is open for an hour is not open to somebody who joins in that hour, nor afterwards', async () => {
+    const { ayse, mehmet } = await kit.family({ members: { ayse: 'owner', mehmet: 'admin' } });
+    await mehmet.put('/shares', { mode: 'off' });
+    await mehmet.put('/shares', { temp: { mode: 'precise', until: inSome(60) } });
+    const kemal = await joinLater(kit, ayse, 'Kemal', 'elder');
+    await mehmet.phone.at(school);
+
+    expect(await sightOf(ayse, mehmet)).toMatchObject(school);
+    expect(await sightOf(kemal, mehmet)).toBe('them');
+    await kit.clock.advance('61m');
+    expect(await sightOf(kemal, mehmet)).toBe('them');
+  });
+
   test('it can be ended early, and an end that has passed is refused', async () => {
     const { ayse, mehmet } = await kit.family({ members: { ayse: 'owner', mehmet: 'admin' } });
     await mehmet.put(`/shares/${ayse.id}`, { temp: { mode: 'off', until: inSome(60) } });
