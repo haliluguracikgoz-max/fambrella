@@ -86,7 +86,7 @@
   "price": {
     "only": "billing",
     "title": "Free for the first 7 days.",
-    "text": "With every feature, and no card needed. After that, 4.99 US dollars a year for each account. Your subscription works on every phone where you sign in with the same email address."
+    "text": "With every feature, and no card needed. After that, 4.99 US dollars a year for each account; Google Play shows the exact price in your currency. Your subscription works on every phone where you sign in with the same email address."
   },
   "end": {
     "title": "Bring your family under the umbrella.",

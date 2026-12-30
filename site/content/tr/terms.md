@@ -84,15 +84,15 @@ Yazdıkların, sesli mesajların ve fotoğrafların senindir. Bize, onları sakl
 {{#billing}}İlk 7 gün Fambrella’yı bütün özellikleriyle ücretsiz kullanırsın, kart bilgisi istenmez. Bu süre, bir e-posta adresiyle ilk kez giriş yaptığında başlar ve her adres için bir kez geçerlidir. Sonrası için yıllık abonelik gerekir.{{/billing}}{{^billing}}Fambrella ücretsizdir. Uygulamada hiçbir şey satılmaz.{{/billing}}
 
 {{#billing}}
-- Aboneliği Google Play’den alırsın. Toplam fiyatı ve ödeme dönemini satın almadan önce görürsün.
+- Aboneliği Google Play’den alırsın. Toplam fiyatı ve ödeme dönemini satın almadan önce orada görürsün; geçerli olan bu fiyattır.
 - Abonelik tek bir hesap içindir ve hesabın e-posta adresine bağlıdır. Aynı adresle giriş yaptığın her cihazda geçerlidir. Ailedeki her hesap için ayrı abonelik gerekir.
 - 18 yaşından küçükler aboneliği yalnızca velilerinin ya da vasilerinin onayıyla alabilir.
 - Abonelik belirsiz sürelidir. Sen iptal edene kadar her yıl yenilenir ve ücreti yeniden alınır.
 - İstediğin an, neden göstermeden [Google Play’deki abonelikler](https://play.google.com/store/account/subscriptions) sayfasından iptal edebilirsin. Ödediğin dönem bitene kadar kullanmaya devam edersin.
-- Satın aldıktan sonra 14 gün içinde cayma hakkını kullanırsan paranı geri alırsın; bize yazman yeterlidir. Yasadan doğan diğer iade hakların da saklıdır.
+- Satın aldıktan sonra 14 gün içinde neden göstermeden vazgeçebilir ve paranı geri alabilirsin; bize yazman yeterlidir. İadeyi Google Play’den de isteyebilirsin. Avrupa Birliği’nde bu, yasal cayma hakkındır. Yasadan doğan diğer iade hakların da saklıdır.
 - Uygulamayı kaldırmak ya da hesabını silmek aboneliği iptal etmez.
 
-Ücretsiz süreden sonra abone olmazsan ya da aboneliğin biterse Fambrella hesabın için kapanır: konumun gönderilmez, “Nasılsın?” gibi sorular ve hatırlatmalar gelmez. {{#alarms}}Yine de SOS verebilir, ailenden gelen SOS, siren ve yardım uyarılarını alabilirsin.{{/alarms}}{{^alarms}}SOS ve siren de çalışmaz.{{/alarms}} Fambrella kapanırken süren bir SOS, yolculuk ya da güvenlik sayacı sonuna kadar çalışır. Ailen, senin telefonunda Fambrella’nın kapalı olduğunu görür. Verilerini indirmek, aileden ayrılmak ve hesabını silmek için aboneliğe gerek yoktur.
+Ücretsiz süreden sonra abone olmazsan ya da aboneliğin biterse Fambrella hesabın için kapanır: konumun, “Nasılsın?” gibi sorular, mesajlar ve hatırlatmalar durur. {{#alarms}}Yine de SOS verebilir, ailenden gelen SOS, siren ve yardım uyarılarını alabilirsin.{{/alarms}}{{^alarms}}SOS ve siren de çalışmaz.{{/alarms}} Fambrella kapanırken süren bir SOS, yolculuk ya da güvenlik sayacı sonuna kadar çalışır. Ailen, senin telefonunda Fambrella’nın kapalı olduğunu görür. Verilerini indirmek, aileden ayrılmak ve hesabını silmek için aboneliğe gerek yoktur.
 
 {{/billing}}
 ## Hizmetteki değişiklikler {#service}

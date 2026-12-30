@@ -72,7 +72,7 @@ Kaza algılama bir kazayı kaçırabilir ya da kaza yokken uyarı verebilir. Har
 
 ### Yeni telefona nasıl geçerim? {#new-phone}
 
-Fambrella’yı yeni telefona yükle ve aynı e-posta adresiyle giriş yap. Ailen ve bilgilerin orada seni bekler, konumun da artık yeni telefondan gönderilir. Sonra bir kez **Koruma durumu** ekranına bak, eksik izin varsa ver.
+Fambrella’yı yeni telefona yükle ve aynı e-posta adresiyle giriş yap. {{#billing}}Ailen, bilgilerin ve aboneliğin{{/billing}}{{^billing}}Ailen ve bilgilerin{{/billing}} orada seni bekler, konumun da artık yeni telefondan gönderilir. Sonra bir kez **Koruma durumu** ekranına bak, eksik izin varsa ver.
 
 Eski telefon artık sende değilse **Ayarlar** içindeki **Cihazlar** ekranını aç ve o telefona oradan çıkış yaptır.
 
@@ -85,15 +85,15 @@ Birini çıkarmak için listede adına, sonra üç noktaya dokun ve **Aileden ç
 {{#billing}}
 ### Fambrella ücretli mi? {#price}
 
-İlk 7 gün bütün özellikler ücretsizdir. Kart bilgisi istenmez. Süre bitmeden sana haber veririz, bitince de kendiliğinden ücret alınmaz. Sonrası için yıllık abonelik gerekir: hesap başına yılda 4,99 ABD doları. Abonelik, sen iptal edene kadar her yıl kendiliğinden yenilenir. Kendi para birimindeki kesin fiyatı, ödemeden önce Google Play gösterir.
+İlk 7 gün bütün özellikler ücretsizdir. Kart bilgisi istenmez. Süre bitmeden sana haber veririz, bitince de kendiliğinden ücret alınmaz. Sonrası için yıllık abonelik gerekir: hesap başına yılda 4,99 ABD doları. Abonelik, sen iptal edene kadar her yıl kendiliğinden yenilenir. Geçerli olan, Google Play’in ödemeden önce kendi para biriminde gösterdiği fiyattır.
 
 Abonelik e-posta adresine bağlıdır ve aynı adresle giriş yaptığın her telefonda geçerlidir. Ailedeki her hesap için ayrı abonelik gerekir. İstediğin an [Google Play’den](https://play.google.com/store/account/subscriptions) iptal edebilirsin; ödediğin süre bitene kadar kullanmaya devam edersin.
 
 ### Aboneliğim biterse ne olur? {#subscription-end}
 
-Fambrella senin için kapanır: konumun gönderilmez, “Nasılsın?” soruları ve hatırlatmalar gelmez. Ailen, senin telefonunda Fambrella’nın kapalı olduğunu görür. {{#alarms}}Yine de SOS verebilir, ailenden gelen SOS ve siren uyarılarını alabilirsin.{{/alarms}}{{^alarms}}SOS ve siren de çalışmaz. Tehlikedeysen 112’yi ara.{{/alarms}}
+Fambrella senin için kapanır: konumun, “Nasılsın?” soruları, mesajlar ve hatırlatmalar durur. Ailen, senin telefonunda Fambrella’nın kapalı olduğunu görür. {{#alarms}}Yine de SOS verebilir, ailenden gelen SOS ve siren uyarılarını alabilirsin.{{/alarms}}{{^alarms}}SOS ve siren de çalışmaz. Tehlikedeysen 112’yi ara.{{/alarms}}
 
-Hesabın ve ailen silinmez. Yeniden abone olunca Fambrella da yeniden açılır.
+Hesabın ve ailen silinmez. Yeniden abone olunca Fambrella da yeniden açılır. Abone olduğun halde kapalı kalırsa aynı e-posta adresiyle giriş yaptığından emin ol, sonra **Geri yükle** düğmesine dokun.
 
 {{/billing}}
 ### Hesabımı nasıl silerim? {#delete}

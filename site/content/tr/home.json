@@ -86,7 +86,7 @@
   "price": {
     "only": "billing",
     "title": "İlk 7 gün ücretsiz.",
-    "text": "Bütün özellikler açık, kart bilgisi istenmez. Sonrası hesap başına yılda 4,99 ABD doları. Aboneliğin, aynı e-posta adresiyle giriş yaptığın her telefonda geçerlidir."
+    "text": "Bütün özellikler açık, kart bilgisi istenmez. Sonrası hesap başına yılda 4,99 ABD doları; kesin fiyatı Google Play kendi para biriminde gösterir. Aboneliğin, aynı e-posta adresiyle giriş yaptığın her telefonda geçerlidir."
   },
   "end": {
     "title": "Aileni şemsiyenin altında topla.",

@@ -156,7 +156,7 @@ Wenn du dein Konto löschst, werden deine Daten sofort aus dem laufenden System 
 - **Aktivität der Familie:** Dass du dich aus der Familie abgemeldet hast, steht dort noch höchstens 90 Tage, mit deinem Namen und deiner Rolle.
 - **Was uns gemeldet wurde:** Hat jemand eine deiner Nachrichten, eines deiner Fotos oder dich selbst bei uns gemeldet, löschen wir das 90 Tage nach Ende unserer Prüfung, spätestens aber ein Jahr, nachdem es uns gemeldet wurde.
 {{#billing}}
-- **Angaben zum Abo:** Dein Lizenzcode und der Zeitraum deines Abos bleiben bis 12 Monate nach dem Ende der kostenlosen Tage oder des Abos gespeichert. Legst du mit derselben Adresse wieder ein Konto an, erkennen wir daran dein Abo; die kostenlosen Tage beginnen aber nicht noch einmal.
+- **Angaben zum Abo:** Dein Lizenzcode und der Zeitraum deines Abos bleiben bis 12 Monate nach dem Ende der kostenlosen Tage oder des Abos gespeichert. Legst du in dieser Zeit mit derselben Adresse wieder ein Konto an, erkennen wir daran dein Abo, und die kostenlosen Tage beginnen nicht noch einmal.
 {{/billing}}
 - **Gesetzlich vorgeschriebene Unterlagen:** Wenn das Gesetz verlangt, dass wir etwas aufbewahren, behalten wir nur das und nur so lange wie vorgeschrieben.
 
@@ -173,7 +173,7 @@ Daten von Kindern verarbeiten wir nur für die Zwecke, die in diesem Text stehen
 - Alles, was zwischen deinem Handy und unserem Server übertragen wird, ist verschlüsselt. Auch die Datenbank und die Sicherungskopien werden verschlüsselt gespeichert.
 - Es gibt keine Passwörter. Anmeldecodes und Sitzungsschlüssel liegen auf dem Server nur in unlesbarer Form. Meldet sich jemand mit einem neuen Gerät in deinem Konto an, erfährst du das sofort auf deinen anderen Geräten.
 - Die Datenbank ist aus dem Internet nicht erreichbar.
-- In technische Protokolle schreiben wir keine Standorte, Nachrichten{{#health}}, Gesundheitsdaten{{/health}} oder E-Mail-Adressen.
+- Deinen Standort, deine Nachrichten{{#health}}, deine Gesundheitsdaten{{/health}} und deine E-Mail-Adresse schreiben wir nicht in technische Protokolle.
 
 Kein System ist perfekt. Kommt es zu einer Datenpanne, die deine Daten betrifft, melden wir das der zuständigen Behörde und dir innerhalb der gesetzlichen Frist.
 

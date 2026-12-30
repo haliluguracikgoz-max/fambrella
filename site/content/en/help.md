@@ -72,7 +72,7 @@ First check your spam folder and make sure you typed your email address correctl
 
 ### How do I switch to a new phone? {#new-phone}
 
-Install Fambrella on the new phone and sign in with the same email address. Your family and your data will be there waiting for you, and your location will now come from the new phone. Then open **Protection status** once and give any missing permissions.
+Install Fambrella on the new phone and sign in with the same email address. Your family{{#billing}}, your data and your subscription{{/billing}}{{^billing}} and your data{{/billing}} will be there waiting for you, and your location will now come from the new phone. Then open **Protection status** once and give any missing permissions.
 
 If you no longer have the old phone, open **Devices** in **Settings** and sign it out there.
 
@@ -85,20 +85,20 @@ To remove someone, tap their name in the list, then the three dots and **Remove 
 {{#billing}}
 ### Does Fambrella cost anything? {#price}
 
-Everything is free for the first 7 days. No card is needed, nothing is charged automatically when the 7 days are over, and we’ll remind you beforehand. After that, you need a yearly subscription: 4.99 US dollars a year for each account. It renews every year until you cancel it. Google Play shows you the exact price in your own currency before you pay.
+Everything is free for the first 7 days. No card is needed, nothing is charged automatically when the 7 days are over, and we’ll remind you beforehand. After that, you need a yearly subscription: 4.99 US dollars a year for each account. It renews every year until you cancel it. The price that counts is the one Google Play shows you in your own currency before you pay.
 
 The subscription is linked to your email address and works on every phone where you sign in with that address. Each account in the family needs its own subscription. You can cancel at any time [on Google Play](https://play.google.com/store/account/subscriptions) and keep using Fambrella until the end of the period you’ve paid for.
 
 ### What happens when my subscription ends? {#subscription-end}
 
-Fambrella turns off for you: your location is no longer sent, and you no longer get reminders or “How are you?” questions. Your family can see that Fambrella is off on your phone. {{#alarms}}You can still send an SOS, and you still get SOS alerts and sirens from your family.{{/alarms}}{{^alarms}}SOS and siren don’t work either. If you’re in danger, call 112 or your local emergency number.{{/alarms}}
+Fambrella turns off for you: your location, “How are you?” questions, messages and reminders stop. Your family can see that Fambrella is off on your phone. {{#alarms}}You can still send an SOS, and you still get SOS alerts and sirens from your family.{{/alarms}}{{^alarms}}SOS and siren don’t work either. If you’re in danger, call 112 or your local emergency number.{{/alarms}}
 
-Your account and your family are not deleted. When you subscribe again, Fambrella turns back on.
+Your account and your family are not deleted. When you subscribe again, Fambrella turns back on. If it stays off even though you have a subscription, make sure you’re signed in with the same email address, then tap **Restore**.
 
 {{/billing}}
 ### How do I delete my account? {#delete}
 
-Go to **Menu > Settings > Privacy and my data** and tap **Delete my account**. If you don’t have the app at hand, use the [Delete your account](page:delete) page. If you’d like to keep a copy of your data, download it on the same screen first.{{#billing}} If you have a subscription, cancel it on Google Play as well, because deleting your account doesn’t cancel it.{{/billing}}
+Go to **Menu > Settings > Privacy and my data** and tap **Delete my account**. If you don’t have the app at hand, use the [Delete your account](page:delete) page. If you’d like to keep a copy of your data, download it in the app first.{{#billing}} If you have a subscription, cancel it on Google Play as well, because deleting your account doesn’t cancel it.{{/billing}}
 
 ## Didn’t find your answer? {#contact}
 

@@ -10,7 +10,7 @@ updated: 2026-12-30
 
 ### Pourquoi la position de quelqu’un est-elle absente ou ancienne ? {#old-location}
 
-Son téléphone est peut-être éteint ou sans Internet, ou cette personne a peut-être masqué sa position. Si une position a plus de 5 minutes, vous lisez à côté quand nous l’avons reçue.
+Son téléphone est peut-être éteint ou sans Internet, ou cette personne a peut-être masqué sa position. Si vous lui masquez la vôtre, vous ne voyez pas la sienne non plus. Si une position a plus de 5 minutes, vous lisez à côté quand nous l’avons reçue.
 
 Si son téléphone est allumé, demandez-lui d’ouvrir **État de la protection** dans l’onglet **Menu**. S’il manque un réglage, il y est indiqué et se corrige d’un geste.
 
@@ -24,13 +24,13 @@ Si vous lancez un SOS, toute votre famille voit où vous êtes jusqu’à la fin
 
 Le plus souvent, cela vient des réglages de batterie : pour économiser l’énergie, certains téléphones arrêtent les applications que vous n’êtes pas en train d’utiliser. Dans l’onglet **Menu**, ouvrez **État de la protection**. S’il manque un réglage, il y est indiqué, et le bouton vous mène au bon endroit.
 
-Si votre téléphone est éteint ou sans Internet, les alertes de votre famille n’arrivent qu’au retour de la connexion.
+Si votre téléphone est éteint ou sans Internet, les alertes de votre famille n’arrivent qu’au retour de la connexion. Seul un SOS peut aussi arriver par SMS, si votre numéro est enregistré dans Fambrella.
 
 ### Pourquoi la notification de Fambrella reste-t-elle affichée ? {#notification}
 
 Elle indique que votre téléphone est relié à votre famille, et combien de personnes peuvent voir votre position. Elle reste là pour que votre position ne soit jamais partagée à votre insu. Si vous l’effacez, le partage continue.
 
-Pour tout arrêter, vous pouvez désactiver la protection, tout en bas de l’écran **État de la protection**. Votre famille le verra. Vous pouvez quand même lancer un SOS.
+Pour arrêter complètement le partage de position et les alertes, vous pouvez désactiver la protection, tout en bas de l’écran **État de la protection**. Votre famille le verra. Vous pouvez quand même lancer un SOS.
 
 ## SOS et sirène {#sos}
 
@@ -54,7 +54,7 @@ Chaque membre peut choisir qui prévenir dans la famille en cas d’urgence. Per
 
 ### Pourquoi la sirène sonne-t-elle même en silencieux ? {#siren}
 
-La sirène sert à joindre quelqu’un dont le téléphone est en silencieux ou dans une autre pièce. C’est pour cela qu’elle sonne à plein volume. Elle s’arrête quand vous touchez « Je suis là », ou au bout de 60 secondes.
+La sirène sert à joindre quelqu’un dont le téléphone est en silencieux ou dans une autre pièce. C’est pour cela qu’elle sonne à plein volume. Elle s’arrête quand vous touchez « Je suis là », ou au bout de 60 secondes. Sans réponse, elle sonne encore deux fois en quelques minutes.
 
 C’est vous qui choisissez qui peut déclencher une sirène sur votre téléphone : toute la famille, seulement vos proches de confiance ou personne. Si votre téléphone coupe aussi le son des alarmes, la sirène ne peut pas sonner.
 
@@ -80,7 +80,7 @@ Si vous n’avez plus l’ancien téléphone, ouvrez **Appareils** dans **Param�
 
 C’est réservé à la personne responsable de la famille et aux admins. Dans la liste des membres, touchez **Inviter quelqu’un**, puis envoyez le lien, montrez le QR code ou dictez le code à six caractères. L’invitation est valable 48 heures et ne sert qu’une fois.
 
-Pour retirer quelqu’un, touchez son nom dans la liste, puis les trois points. Nous prévenons cette personne. On peut aussi quitter la famille soi-même.
+Pour retirer quelqu’un, touchez son nom dans la liste, puis les trois points et **Retirer de la famille**. Nous prévenons cette personne. On peut aussi quitter la famille soi-même ; la personne responsable doit d’abord la confier à quelqu’un d’autre.
 
 {{#billing}}
 ### Combien coûte Fambrella ? {#price}

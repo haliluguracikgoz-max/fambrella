@@ -125,7 +125,7 @@ We don’t sell your data. We use these services only to run Fambrella:
 | **Railway** (Railway Corporation, USA) | Hosts our servers, database and files in Amsterdam | All the data listed above |
 | **Resend** (Plus Five Five, Inc., USA) | Sends sign-in and deletion codes, invitations and SOS emails from Ireland, and keeps its records in the USA | Your email address, the content of the email (for an SOS, this includes your location) and whether it was delivered; kept for 30 days |
 {{#billing}}
-| **RevenueCat** (RevenueCat, Inc., USA) | Checks your purchase and tells us whether your subscription is still active; stores the data in the USA | Your licence code; your purchase record, meaning the product, price, dates and the number assigned by Google Play; your phone’s model and language, Android and app version; your IP address and the country it points to. It doesn’t receive your name or email address |
+| **RevenueCat** (RevenueCat, Inc., USA) | Checks your purchase and tells us whether your subscription is still active; stores the data in the USA | Your licence code; your purchase record, meaning the product, price, dates and the number assigned by Google Play; your phone’s model and language, Android and app version; your IP address and the country it points to. It doesn’t receive your name, your email address or your location on the map |
 {{/billing}}
 | **Google Play** (Google) | Distributes the app{{#billing}} and takes the subscription payment{{/billing}} | {{#billing}}Your purchase details and a code that is generated from your licence code and doesn’t identify you; Google itself is responsible for processing them{{/billing}}{{^billing}}Nothing from us; Google itself is responsible for processing your download details{{/billing}} |
 
@@ -244,7 +244,7 @@ This section was prepared in line with Article 10 of the Turkish Personal Data 
 - **Railway Corporation (USA):** all the data above, for hosting our servers, database and files in Amsterdam.
 - **Plus Five Five, Inc. (Resend, USA):** the email address, the content of the email and whether it was delivered, for sending emails; an SOS email also contains the name, phone number and location.
 {{#billing}}
-- **RevenueCat, Inc. (USA):** licence code, purchase record, the phone’s model, language and versions, IP address and country, for checking the purchase and reporting the status of the subscription. Name and email address are not transferred.
+- **RevenueCat, Inc. (USA):** licence code, purchase record, the phone’s model, language and versions, IP address and country, for checking the purchase and reporting the status of the subscription. Name, email address and location on the map are not transferred.
 - **Google (Google Play):** a code that is generated from your licence code and doesn’t identify you, so that it’s clear which account the purchase belongs to.
 {{/billing}}
 - **Members of your family:** for sharing and alerts within the family, according to their roles in the app and your sharing settings.

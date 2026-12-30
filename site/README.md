@@ -69,7 +69,7 @@ Google Play reads this site next to the app and refuses an app when the two do n
 
 In the texts, `{{#health}}…{{/health}}` stands around what goes with the switch, `{{^health}}…{{/health}}` around what stands there instead, and `"only": "health"` drops an entry in JSON. `billing`, `alarms` and `sms` work the same. The tests read every combination in every language and look for words that should be gone (`test/words.js`).
 
-The price stands in two places, `price` in `home.json` and `{#price}` in `help.md`. The terms name no figure: Google Play shows the total before somebody buys.
+The price stands in two places, `price` in `home.json` and `{#price}` in `help.md`; both say that the price in Google Play counts. The terms name no figure. The names of buttons and rows about the subscription are those of the app (`design/lib/licence-words.mjs`).
 
 Two sentences are the same in the app, in the store text and here, word for word (`docs/PLAY.md`, 5.1 and 6.7): the location disclosure (`mutual.note` in `home.json` and the first paragraph of `#location` in `privacy.md`), and "In an emergency a member can choose who in the family is told." (`help.md`, `privacy.md` and `terms.md`).
 
@@ -132,11 +132,11 @@ The Turkish texts are binding; the translations say so at the top.
 2. The KVKK notice stands in a section of its own, `#kvkk`. The Board wants it apart from the privacy policy and from any consent: the app has to show it by itself, with "okudum ve anladım", and ask for the explicit consent for health data separately.
 3. Children: consent of a parent or guardian, the age limits of each country (in France somebody under 15 and a parent agree together, which matters for health data), and whether the Turkish rules for social network providers (Law 5651, under 15) can apply to a closed family app.
 4. GDPR: a data protection impact assessment is probably needed, a data protection officer probably not.
-5. Subscription: open-ended and paid yearly, since a fixed term may not renew by itself in Türkiye. The 14-day refund, the refund of unused time and the EU's withdrawal button for purchases made through Google Play. That a code made from the e-mail address and the dates stay for 12 months after the account is deleted, on the ground of legitimate interest. And that most of a safety app stops when nobody pays.
+5. Subscription: open-ended and paid yearly, since a fixed term may not renew by itself in Türkiye. The 14-day refund, the refund of unused time and the EU's withdrawal button for purchases made through Google Play. That a code made from the e-mail address and the dates stay for 12 months after the account is deleted, on the ground of legitimate interest. In Germany: whether a contract may renew by a whole year (BGB § 309 no. 9), and whether the site needs a button to cancel (§ 312k). And that most of a safety app stops when nobody pays.
 6. "The Turkish text is binding" towards consumers in the EU, and the courts and arbitration committees named in the terms.
 7. The wording on what we answer for. It excludes nothing; it says that the app is no emergency service and that alerts can fail.
 8. What a site or a seller has to show: an "Impressum" that is easy to find in Germany and Austria, the legal notice and a consumer mediator in France, the seller's details for the paid plan. The site names only `CONTROLLER_NAME`, `CONTROLLER_ADDRESS` and the support address.
-9. Rules of the UK, the USA, Brazil, Switzerland and the Arab countries were not looked at. In Brazil a law for the protection of minors online (Lei 15.211/2025, "ECA Digital") has been in force since March 2026: whether it covers a family app like this one is open.
+9. Rules of the UK, the USA, Brazil (the policy names GDPR and KVKK, not the LGPD), Switzerland and the Arab countries were not looked at. In Brazil a law for the protection of minors online (Lei 15.211/2025, "ECA Digital") has been in force since March 2026: whether it covers a family app like this one is open.
 
 ### What the app and the server must keep, because the texts promise it
 

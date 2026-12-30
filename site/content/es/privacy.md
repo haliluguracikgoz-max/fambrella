@@ -156,7 +156,7 @@ Cuando eliminas tu cuenta, tus datos se eliminan de inmediato de nuestro sistema
 - **Actividad de la familia:** el aviso de que saliste de la familia, con tu nombre y tu rol, se conserva 90 días como máximo.
 - **Denuncias recibidas:** las que alguien nos envió sobre ti, tus mensajes o tus fotos se eliminan 90 días después de terminar la revisión y, a más tardar, un año después de recibirlas.
 {{#billing}}
-- **Registro de la suscripción:** tu código de licencia y las fechas de tu suscripción se conservan 12 meses después de que terminen los días gratis o la suscripción. Si vuelves a crear una cuenta con la misma dirección, así reconocemos tu suscripción; los días gratis, en cambio, no empiezan otra vez.
+- **Registro de la suscripción:** tu código de licencia y las fechas de tu suscripción se conservan 12 meses después de que terminen los días gratis o la suscripción. Si en ese tiempo vuelves a crear una cuenta con la misma dirección, así reconocemos tu suscripción y los días gratis no empiezan otra vez.
 {{/billing}}
 - **Registros legales:** si la ley nos obliga a conservar un registro, guardamos solo ese registro y solo durante el plazo que fija la ley.
 
@@ -173,7 +173,7 @@ Tratamos los datos de los menores solo para los fines que se explican en este te
 - Todo el tráfico entre tu teléfono y nuestro servidor está cifrado. La base de datos y las copias de seguridad también se guardan cifradas.
 - No hay contraseñas. Los códigos de acceso y las claves de sesión se guardan en el servidor de forma ilegible. Si alguien entra en tu cuenta desde un dispositivo nuevo, tus otros dispositivos reciben un aviso al momento.
 - No se puede acceder a la base de datos desde internet.
-- En los registros técnicos no anotamos ubicaciones, mensajes{{#health}}, datos de salud{{/health}} ni direcciones de correo.
+- En los registros técnicos no anotamos tu ubicación, tus mensajes{{#health}}, tus datos de salud{{/health}} ni tu dirección de correo.
 
 Ningún sistema es perfecto. Si una violación de la seguridad afecta a tus datos, avisamos a la autoridad competente y a ti dentro del plazo que fija la ley.
 
@@ -244,7 +244,7 @@ Esta sección está redactada conforme al artículo 10 de la Ley turca n.º 66
 - **Railway Corporation (EE. UU.):** todos los datos anteriores, para alojar en Ámsterdam los servidores, la base de datos y los archivos.
 - **Plus Five Five, Inc. (Resend, EE. UU.):** la dirección de correo, el contenido del mensaje y si se entregó, para enviar los correos; los de SOS incluyen también el nombre, el número de teléfono y la ubicación.
 {{#billing}}
-- **RevenueCat, Inc. (EE. UU.):** el código de licencia, el registro de la compra, el modelo, el idioma y las versiones del teléfono, la dirección IP y el país, para comprobar la compra e informar del estado de la suscripción. No se transfieren el nombre ni la dirección de correo.
+- **RevenueCat, Inc. (EE. UU.):** el código de licencia, el registro de la compra, el modelo y el idioma del teléfono, la versión de Android y la de la aplicación, la dirección IP y el país, para comprobar la compra e informar del estado de la suscripción. No se transfieren el nombre ni la dirección de correo.
 - **Google (Google Play):** un código generado a partir de tu código de licencia, que no te identifica, para saber a qué cuenta corresponde la compra.
 {{/billing}}
 - **Los miembros de tu familia:** para compartir datos y recibir alertas dentro de la familia, según su rol en la aplicación y lo que tú elijas compartir.

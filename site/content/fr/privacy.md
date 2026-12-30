@@ -156,7 +156,7 @@ Quand vous supprimez votre compte, vos données sont aussitôt effacées du syst
 - **Activité de la famille :** votre nom, votre rôle et le fait que vous avez quitté la famille restent 90 jours au maximum.
 - **Contenus signalés :** si quelqu’un nous a signalé un de vos messages, votre photo ou vous-même, nous supprimons ce signalement 90 jours après l’avoir traité, et au plus tard un an après l’avoir reçu.
 {{#billing}}
-- **Données d’abonnement :** votre code de licence et les dates de votre abonnement restent 12 mois après la fin des jours gratuits ou de l’abonnement. Si vous recréez un compte avec la même adresse, c’est ainsi que nous reconnaissons votre abonnement ; les jours gratuits, eux, ne recommencent pas.
+- **Données d’abonnement :** votre code de licence et les dates de votre abonnement restent 12 mois après la fin des jours gratuits ou de l’abonnement. Si vous recréez un compte avec la même adresse pendant ce temps, c’est ainsi que nous reconnaissons votre abonnement ; les jours gratuits, eux, ne recommencent pas.
 {{/billing}}
 - **Obligations légales :** si la loi nous oblige à conserver certaines données, nous ne gardons que celles-là, et seulement le temps prévu.
 
@@ -173,7 +173,7 @@ Nous traitons les données des enfants uniquement pour les raisons indiquées da
 - Tout ce qui circule entre votre téléphone et notre serveur est chiffré. La base de données et les sauvegardes le sont aussi.
 - Il n’y a pas de mot de passe. Les codes de connexion et les clés de session sont conservés sur le serveur sous une forme illisible. Si quelqu’un se connecte à votre compte sur un nouvel appareil, vos autres appareils vous préviennent aussitôt.
 - La base de données n’est pas accessible depuis Internet.
-- Nous n’écrivons ni position, ni message, {{#health}}ni donnée de santé, {{/health}}ni adresse e-mail dans les journaux techniques.
+- Nous n’écrivons ni votre position, ni vos messages, {{#health}}ni vos données de santé, {{/health}}ni votre adresse e-mail dans les journaux techniques.
 
 Aucun système n’est parfait. Si une violation de données vous concerne, nous vous prévenons, ainsi que l’autorité compétente, dans les délais fixés par la loi.
 

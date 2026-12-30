@@ -93,7 +93,7 @@ Lo que escribes, lo que grabas y las fotos que añades te pertenecen. Solo nos d
 - Si cambias de opinión, puedes desistir de la compra en los 14 días siguientes y recuperas tu dinero; basta con que nos escribas. Conservas también los demás derechos de reembolso que te da la ley.
 - Desinstalar la aplicación o eliminar tu cuenta no cancela la suscripción.
 
-Cuando terminan los días gratis o la suscripción, Fambrella se desactiva para esa cuenta: no se envía su ubicación y no llegan recordatorios ni preguntas como «¿Cómo estás?». {{#alarms}}Aun así, puedes enviar un SOS y te llegan los SOS, las sirenas y las peticiones de ayuda de tu familia.{{/alarms}}{{^alarms}}Tampoco funcionan el SOS ni la sirena.{{/alarms}} Si en ese momento hay un SOS, un trayecto o un temporizador de seguridad en curso, continúa hasta que termine. Tu familia ve que Fambrella está desactivada en tu teléfono. Para descargar tus datos, salir de una familia o eliminar tu cuenta no necesitas una suscripción.
+Si no te suscribes al terminar los días gratis o si termina tu suscripción, Fambrella se desactiva para tu cuenta: no se envía tu ubicación y no te llegan recordatorios ni preguntas como «¿Cómo estás?». {{#alarms}}Aun así, puedes enviar un SOS y te llegan los SOS, las sirenas y las peticiones de ayuda de tu familia.{{/alarms}}{{^alarms}}Tampoco funcionan el SOS ni la sirena.{{/alarms}} Si en ese momento hay un SOS, un trayecto o un temporizador de seguridad en curso, continúa hasta que termine. Tu familia ve que Fambrella está desactivada en tu teléfono. Para descargar tus datos, salir de una familia o eliminar tu cuenta no necesitas una suscripción.
 
 {{/billing}}
 ## Cambios en el servicio {#service}

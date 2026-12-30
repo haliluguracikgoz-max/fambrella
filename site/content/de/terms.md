@@ -112,7 +112,7 @@ Für eigenes Verschulden haften wir nach dem Gesetz. Diese Bedingungen schränke
 
 ## Wenn ein Konto geschlossen wird {#ending}
 
-Du kannst dein Konto jederzeit löschen; die Schritte stehen auf der Seite [Konto löschen](page:delete). Bei schweren Verstößen gegen diese Bedingungen können auch wir ein Konto schließen. Dann nennen wir den Grund und lassen dir Zeit, deine Daten herunterzuladen. Ist jemand in Gefahr, können wir ein Konto sofort schließen.
+Du kannst dein Konto jederzeit löschen; die Schritte stehen auf der Seite [Konto löschen](page:delete). Bei schweren Verstößen gegen diese Bedingungen können auch wir ein Konto schließen. Dann schreiben wir dir den Grund und lassen dir Zeit, deine Daten herunterzuladen. Ist jemand in Gefahr, können wir ein Konto sofort schließen.
 
 ## Recht und Streitfälle {#law}
 

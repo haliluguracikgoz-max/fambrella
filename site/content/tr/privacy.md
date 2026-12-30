@@ -124,7 +124,7 @@ Bilgilerini satmayız. Şu hizmetleri yalnızca Fambrella’yı çalıştırmak 
 | **Railway** (Railway Corporation, ABD) | Sunucularımızı, veri tabanımızı ve dosyaları Amsterdam’da barındırır | Yukarıdaki bilgilerin tümü |
 | **Resend** (Plus Five Five, Inc., ABD) | Giriş ve silme kodlarını, davetleri ve SOS e-postalarını İrlanda’dan gönderir, kayıtlarını ABD’de tutar | E-posta adresin, e-postanın içeriği (SOS’ta konumun da) ve ulaşıp ulaşmadığı; 30 gün saklar |
 {{#billing}}
-| **RevenueCat** (RevenueCat, Inc., ABD) | Satın almanı doğrular, aboneliğinin sürüp sürmediğini bize bildirir; verileri ABD’de saklar | Lisans kodun; satın alma kaydın, yani ürün, fiyat, tarihler ve Google Play’in verdiği numara; telefonunun modeli, dili, Android ve uygulama sürümü; IP adresin ve ondan anlaşılan ülke. Adını ve e-posta adresini almaz |
+| **RevenueCat** (RevenueCat, Inc., ABD) | Satın almanı doğrular, aboneliğinin sürüp sürmediğini bize bildirir; verileri ABD’de saklar | Lisans kodun; satın alma kaydın, yani ürün, fiyat, tarihler ve Google Play’in verdiği numara; telefonunun modeli, dili, Android ve uygulama sürümü; IP adresin ve ondan anlaşılan ülke. Adını, e-posta adresini ve haritadaki konumunu almaz |
 {{/billing}}
 | **Google Play** (Google) | Uygulamayı dağıtır{{#billing}}, aboneliğin ödemesini alır{{/billing}} | {{#billing}}Satın alma bilgilerin ve lisans kodundan üretilmiş, kim olduğunu göstermeyen bir kod; Google bunları kendi sorumluluğunda işler{{/billing}}{{^billing}}Bizden bilgi almaz; indirme bilgilerini Google kendi sorumluluğunda işler{{/billing}} |
 
@@ -243,7 +243,7 @@ Bu bölüm, 6698 sayılı Kişisel Verilerin Korunması Kanunu’nun (Kanun) 10
 - **Railway Corporation (ABD):** Amsterdam’daki sunucu, veri tabanı ve dosya barındırma hizmeti için yukarıdaki verilerin tümü.
 - **Plus Five Five, Inc. (Resend, ABD):** e-posta gönderimi için e-posta adresi, e-postanın içeriği ve ulaşıp ulaşmadığı; SOS e-postasında ad, telefon numarası ve konum da vardır.
 {{#billing}}
-- **RevenueCat, Inc. (ABD):** satın almayı doğrulamak ve aboneliğin durumunu bildirmek için lisans kodu, satın alma kaydı, telefonun modeli ve dili, Android ve uygulama sürümü, IP adresi ve ülke. Ad ve e-posta adresi aktarılmaz.
+- **RevenueCat, Inc. (ABD):** satın almayı doğrulamak ve aboneliğin durumunu bildirmek için lisans kodu, satın alma kaydı, telefonun modeli ve dili, Android ve uygulama sürümü, IP adresi ve ülke. Ad, e-posta adresi ve haritadaki konum aktarılmaz.
 - **Google (Google Play):** satın almanın hangi hesaba ait olduğu belli olsun diye, lisans kodundan üretilmiş, kim olduğunu göstermeyen bir kod.
 {{/billing}}
 - **Ailendeki üyeler:** aile içi paylaşım ve uyarılar için, onların uygulamadaki rollerine ve senin paylaşım ayarlarına göre.
