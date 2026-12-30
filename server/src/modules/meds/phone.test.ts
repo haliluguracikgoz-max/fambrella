@@ -75,11 +75,7 @@ describe('the phone', () => {
     ]);
     // What is left of that time goes on ringing in its place.
     const rest = await ringing(nermin, '13:00');
-    expect(rest.reminder).toMatchObject({
-      tag: reminder.tag,
-      id: `${reminder.id}:2`,
-      title: 'Kolesterol ilacı ve Tansiyon ilacı',
-    });
+    expect(rest.reminder).toMatchObject({ id: reminder.id, title: 'Kolesterol ilacı ve Tansiyon ilacı' });
   });
 
   test('stops asking when the next dose of the same medicine is due', async () => {

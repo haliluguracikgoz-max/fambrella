@@ -64,13 +64,7 @@ internal class ReminderPlan {
     /** Takes over the reminders of a new configuration. Returns the tags whose notification has to go. */
     fun replace(list: List<Reminder>): List<String> {
         val fresh = list.associateBy(Reminder::id)
-        val left = reminders.values.filter { it.id !in fresh }
-        for (old in left) {
-            // What this phone took as answered altogether is asked for from the beginning: something is left of it.
-            val heir = list.heirOf(old)?.takeIf { it.id !in reminders && !state(old).done } ?: continue
-            put(state(old).copy(id = heir.id))
-        }
-        val obsolete = left.filter { isShowing(it) && list.heirOf(it) == null }.map(Reminder::tag)
+        val obsolete = reminders.values.filter { it.id !in fresh && isShowing(it) }.map(Reminder::tag)
         reminders = fresh
         for (id in states.keys.filter { it !in fresh }) {
             states.remove(id)
@@ -84,13 +78,10 @@ internal class ReminderPlan {
     fun reworded(list: List<Reminder>, now: Instant): List<Ringing> {
         val fresh = list.associateBy(Reminder::id)
         return lying(now).mapNotNull { (old, count) ->
-            val same = fresh[old.id]?.takeIf { it.at == old.at } ?: list.heirOf(old)
-            same?.takeIf { it.title != old.title || it.body != old.body || it.expiresAt != old.expiresAt }?.let { Ringing(it, count) }
+            fresh[old.id]?.takeIf { it.at == old.at && (it.title != old.title || it.body != old.body || it.expiresAt != old.expiresAt) }
+                ?.let { Ringing(it, count) }
         }
     }
-
-    /** The same under a new id: some of the doses of that time were answered, and it goes on for the others. */
-    private fun List<Reminder>.heirOf(old: Reminder): Reminder? = find { it.tag == old.tag && it.at == old.at && it.id != old.id }
 
     /** The reminders that ring now. They count as rung from here on. */
     fun due(now: Instant): List<Ringing> = reminders.values
@@ -105,9 +96,9 @@ internal class ReminderPlan {
     /** When something rings next, or null. */
     fun nextAt(now: Instant): Instant? = reminders.values.filter { now < end(it) }.mapNotNull(::next).minOrNull()
 
-    /** Rings again at [until]. Takes the id or, of a dose, the tag. */
-    fun snooze(idOrTag: String, until: Instant): Reminder? = (reminders[idOrTag] ?: reminders.values.find { it.kind == DOSE && it.tag == idOrTag })
-        ?.also { put(state(it).copy(snoozedUntil = until, done = false)) }
+    /** Rings again at [until]. */
+    fun snooze(id: String, until: Instant): Reminder? =
+        reminders[id]?.also { put(state(it).copy(snoozedUntil = until, done = false)) }
 
     /** Never rings again, nor does any other with the same tag. Takes the id or the tag. Returns those that end now. */
     fun done(idOrTag: String): List<Reminder> {

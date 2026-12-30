@@ -6,7 +6,7 @@ import { AppError } from '../../core/errors.ts';
 import type { Words } from '../../core/notify.ts';
 import { earlier, plus, type Duration } from '../../core/time.ts';
 import { doses } from '../../db/schema/index.ts';
-import { hasFallenAway, heard, isTaken, ON_TIME } from './answers.ts';
+import { hasFallenAway, heard, ON_TIME } from './answers.ts';
 import { answerDoses } from './doses.ts';
 import { byTime, dosesWhere, type MedDose } from './rows.ts';
 import { namesOf } from './tell.ts';
@@ -78,16 +78,9 @@ export async function remindersFor(ctx: Ctx, owner: DeviceOwner): Promise<Remind
         .map((row) => nextOf(row) ?? plus(at, SHOWN_FOR))
         .reduce(earlier, plus(at, SHOWN_FOR));
       if (expiresAt <= now) continue;
-      const tag = tagOf(memberId, at);
-      // Every answer to a part of them makes it another reminder. Otherwise a phone that took "Aldım" for all of them
-      // would never ring for the one it had not heard of.
-      const answered = rows.filter(
-        ({ dose }) =>
-          dose.memberId === memberId &&
-          dose.dueAt.getTime() === at.getTime() &&
-          (isTaken(dose.state) || dose.state === 'skipped'),
-      ).length;
-      const id = answered > 0 ? `${tag}:${answered}` : tag;
+      // The same whatever was answered of it: a phone where "Aldım" was pressed without internet must not ring again
+      // because somebody else has ticked off one of them.
+      const id = tagOf(memberId, at);
       reminders.push({
         memberId,
         id,
@@ -97,7 +90,7 @@ export async function remindersFor(ctx: Ctx, owner: DeviceOwner): Promise<Remind
         body: details(ctx, owner, group),
         channel: 'meds',
         link: '/today',
-        tag,
+        tag: id,
         sound: 'soft',
         repeatEveryMin: AGAIN_EVERY_MIN,
         repeatUntil: plus(at, ON_TIME),

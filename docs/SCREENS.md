@@ -702,7 +702,7 @@ The title is the first line that is true:
 
 - Every sign has its own shape. Only the missed dose has a colour, and it is also the only empty ring, so nobody has to tell red from green.
 - **There is no key.** What stands out is listed 22 below the grid, newest first: the sign on the margin, the word on the second line, then day, time and medicine; for a late dose the time it was really taken. Whoever has read it knows the signs. If all went well there is only the grid.
-- Tapping a sign opens the dose; whoever may edit can correct it there. Swiping goes back week by week.
+- Tapping a sign opens the dose; whoever may edit can correct it there. Below stands who marked it, or, when it fell away after a journey, why: "Saat farkı yüzünden bu dozu hatırlatmadık, iki doz birbirine çok yakın olurdu. Emin değilsen doktora ya da eczacıya sor." (We gave no reminder for this dose because of the time difference: two doses would have been too close together. If in doubt, ask a doctor or pharmacist.) Swiping goes back week by week.
 - Line: "Son 7 günde hepsi alındı", "Son 7 günde 1 doz alınmamış görünüyor" (All taken, 1 dose may have been missed in the last 7 days). Never a percentage.
 - Large text: the names of the days grow to 15 at most, the signs stay, the list below grows as usual.
 

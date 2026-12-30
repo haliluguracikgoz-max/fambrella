@@ -150,6 +150,7 @@ class PersonMeds {
     return doses.any(
       (other) =>
           other.medId == dose.medId &&
+          !other.fellAway &&
           other.dueAt.isAfter(dose.dueAt) &&
           !other.dueAt.isAfter(now),
     );

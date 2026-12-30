@@ -138,7 +138,7 @@ class RemindersTest {
     }
 
     @Test
-    fun `taken here without internet, an older plan does not bring it back`() = runTest {
+    fun `taken here without internet, it does not ring because a relative ticks off one of the two`() = runTest {
         val phone = phone()
         phone.load(listOf(both), layAgain = false)
         phone.answered("nine")

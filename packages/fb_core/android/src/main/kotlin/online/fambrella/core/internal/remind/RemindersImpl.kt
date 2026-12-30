@@ -88,9 +88,9 @@ internal class RemindersImpl(
     /** Rings whatever is due and plans the next alarm. Harmless at any time. */
     suspend fun look(): Unit = change { }
 
-    override fun snooze(idOrTag: String, minutes: Int) {
+    override fun snooze(id: String, minutes: Int) {
         scope.launch {
-            change { snooze(idOrTag, now().plus(Duration.ofMinutes(minutes.toLong())))?.let { host.remove(it.tag) } }
+            change { snooze(id, now().plus(Duration.ofMinutes(minutes.toLong())))?.let { host.remove(it.tag) } }
         }
     }
 
@@ -104,7 +104,7 @@ internal class RemindersImpl(
     /** Shows a notification once more after some minutes, no matter whether a reminder or the server made it. */
     suspend fun later(envelope: Envelope, minutes: Int): Unit = change {
         val until = now().plus(Duration.ofMinutes(minutes.toLong()))
-        val known = ReminderPlan.idOf(envelope)?.let { snooze(it, until) ?: snooze(envelope.tag, until) }
+        val known = ReminderPlan.idOf(envelope)?.let { snooze(it, until) }
         // A reminder may be over and gone by the time somebody asks for it again.
         val again = (if (known == null) ReminderPlan.later(envelope, until) else null) ?: return@change
         own = own.filter { it.id != again.id } + again

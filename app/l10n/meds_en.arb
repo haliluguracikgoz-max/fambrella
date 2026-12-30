@@ -191,6 +191,10 @@
     "description": "\"Tuesday 21:00, Magnesium\""
   },
   "medsMarkedBy": "Marked by {name}",
+  "medsFellAway": "We gave no reminder for this dose because of the time difference: two doses would have been too close together. If in doubt, ask a doctor or pharmacist.",
+  "@medsFellAway": {
+    "description": "Below a skipped dose that nobody skipped, after a flight. The reader may be the person or a relative."
+  },
   "medsWhenTaken": "When was it taken?",
   "medsEarlierWeek": "Previous week",
   "medsLaterWeek": "Next week"

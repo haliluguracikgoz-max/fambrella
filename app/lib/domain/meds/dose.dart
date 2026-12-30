@@ -72,6 +72,10 @@ class Dose {
   bool get isAnswered => isTaken || state == DoseState.skipped;
   bool get isMissed => state == DoseState.missed;
 
+  /// Nobody skipped it. After a journey it would have come too soon after the one before,
+  /// and so the server does not ask for it.
+  bool get fellAway => state == DoseState.skipped && at == null;
+
   /// [day] and [time] in one, for `context.format`.
   DateTime get onTheirClock =>
       DateTime(day.year, day.month, day.day, time.hour, time.minute);
