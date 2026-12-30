@@ -175,7 +175,7 @@ const _reach = _head * 30.4 / 22;
 /// light there.
 Color _inside(FbColors colors) => colors.isDark
     ? colors.ink.withValues(alpha: 0.09)
-    : Colors.white.withValues(alpha: 0.6);
+    : colors.card.withValues(alpha: 0.6);
 
 void _ring(
   Canvas canvas,

@@ -102,8 +102,9 @@ class SizeSlider extends StatelessWidget {
     );
   }
 
-  /// The same grey as the handle of a sheet.
+  // check:ignore the grey of a sheet's handle, for which the theme has no name
   static const _rest = Color(0xFFD2D8E3);
+  // check:ignore the same in the dark
   static const _restDark = Color(0xFF3A4763);
 }
 

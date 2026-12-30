@@ -47,21 +47,29 @@ class WhoIsTold extends ConsumerWidget {
   static String _sentence(FbFormat format, List<(Member, Wish)> people) {
     final l10n = format.l10n;
     final n = people.length;
-    final comes = people.any((one) => one.$2.onArrive);
-    final goes = people.any((one) => one.$2.onLeave);
-    if (n > 2) {
-      return comes && goes
-          ? l10n.placesManyToldBoth(n: n)
-          : comes
-          ? l10n.placesManyToldArrive(n: n)
-          : l10n.placesManyToldLeave(n: n);
-    }
     final names = format.names([for (final (member, _) in people) member.name]);
-    return comes && goes
-        ? l10n.placesToldBoth(n: n, names: names)
-        : comes
-        ? l10n.placesToldArrive(n: n, names: names)
-        : l10n.placesToldLeave(n: n, names: names);
+    final isMany = n > 2;
+    final first = people.first.$2;
+    // "Both" only when it is true of everybody. Who hears what is one tap away.
+    if (people.any((one) => one.$2 != first)) {
+      return isMany
+          ? l10n.placesManyToldEither(n: n)
+          : l10n.placesToldEither(n: n, names: names);
+    }
+    return switch (first) {
+      Wish(onArrive: true, onLeave: true) =>
+        isMany
+            ? l10n.placesManyToldBoth(n: n)
+            : l10n.placesToldBoth(n: n, names: names),
+      Wish(onArrive: true) =>
+        isMany
+            ? l10n.placesManyToldArrive(n: n)
+            : l10n.placesToldArrive(n: n, names: names),
+      Wish() =>
+        isMany
+            ? l10n.placesManyToldLeave(n: n)
+            : l10n.placesToldLeave(n: n, names: names),
+    };
   }
 }
 

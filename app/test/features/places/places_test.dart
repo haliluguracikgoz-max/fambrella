@@ -277,7 +277,7 @@ void main() {
       await app.open(tester, path: Links.place('school'));
       await tester.settle();
       final line = find.text(
-        'Mehmet ve Zeynep gelişini ve ayrılışını haber alıyor',
+        'Mehmet ve Zeynep gelişini veya ayrılışını haber alıyor',
       );
       expect(line, findsOneWidget);
       await tester.tap(line);
@@ -293,6 +293,30 @@ void main() {
       await tester.settle();
       expect(app.path, Links.sharing);
     });
+
+    for (final (wishes, words) in <(Map<String, (bool, bool)>, String)>[
+      (
+        {'mehmet': (true, true), 'zeynep': (true, true)},
+        'Mehmet ve Zeynep gelişini ve ayrılışını haber alıyor',
+      ),
+      ({'mehmet': (true, false)}, 'Mehmet gelişini haber alıyor'),
+      ({'mehmet': (false, true)}, 'Mehmet ayrılışını haber alıyor'),
+      (
+        {'mehmet': (true, true), 'zeynep': (true, true), 'can': (true, true)},
+        '3 kişi gelişini ve ayrılışını haber alıyor',
+      ),
+      (
+        {'mehmet': (true, true), 'zeynep': (true, false), 'can': (true, true)},
+        '3 kişi gelişini veya ayrılışını haber alıyor',
+      ),
+    ]) {
+      testApp('says no more than is true: $words', (tester, app) async {
+        app.server.knowsPlaces(alerts: alertsJson(aboutMe: {'school': wishes}));
+        await app.open(tester, path: Links.place('school'));
+        await tester.settle();
+        expect(find.text(words), findsOneWidget);
+      });
+    }
 
     testApp('is quiet when nobody hears of me', (tester, app) async {
       app.server.knowsPlaces();

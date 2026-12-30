@@ -181,7 +181,8 @@ void main() {
               id: {'presence': presenceJson('ok', place: 'home')},
           },
         ),
-      ),
+      )
+      ..answer('GET $familyPath/locations', _atHome()),
   );
   shotScreen(
     'places',
@@ -249,4 +250,32 @@ void main() {
       });
     });
   }
+}
+
+/// Four people in different rooms of the same house.
+Json _atHome() {
+  final all = locationsJson();
+  final rooms = {
+    'ayse': const GeoPoint(40.98372, 29.02668),
+    'mehmet': const GeoPoint(40.98348, 29.02692),
+    'zeynep': const GeoPoint(40.98364, 29.02704),
+    'can': const GeoPoint(40.98355, 29.02665),
+  };
+  return {
+    ...all,
+    'items': [
+      for (final item in all.list('items', (item) => item))
+        if (rooms[item.str('memberId')] case final at?)
+          {
+            ...item,
+            'point': {
+              ...item.object('point', (point) => point),
+              'lat': at.lat,
+              'lng': at.lng,
+              'motion': 'still',
+              'source': 'still',
+            },
+          },
+    ],
+  };
 }
