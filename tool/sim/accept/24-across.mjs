@@ -16,6 +16,8 @@ async function everythingOf(person, world) {
   for (const path of paths) answers.push(await person.get(path));
   return [...answers, await person.app.get('/me/sos')];
 }
+/** Days go by in which nobody uses their phone. Otherwise each of them is heard and lost again every 45 minutes. */
+const rest = (...people) => Promise.all(people.map(({ phone }) => phone.switchOff({ lastWords: false })));
 const kinds = async (person) => (await person.list('/feed')).map(({ type }) => type);
 
 export default feature(24, 'Across all features', ({ proves, onPhone }) => {
@@ -246,6 +248,7 @@ export default feature(24, 'Across all features', ({ proves, onPhone }) => {
     await soon(async () => near((await sosOf(ayse, id))?.point, AT.karakoy), { within: '11 s' });
     await zeynep.phone.safe();
     for (const person of [ayse, mehmet, nermin]) await person.phone.envelopes.next('sos.end');
+    await world.pass('2 min'); // her phone still hears the answer to "Güvendeyim"
 
     const words = ['Ventolin', 'Yorgunum', 'Kapıdayım', 'Aramızda', mediaId, zeynep.id, zeynep.email];
     const isGone = (person, seen) => assert.deepEqual(words.filter((word) => JSON.stringify(seen).includes(word)), [], `${person.name} still finds it`);
@@ -256,6 +259,7 @@ export default feature(24, 'Across all features', ({ proves, onPhone }) => {
     assert.deepEqual([await loads(photo), await hears()], [404, 404]);
     assert.equal(await sosOf(ayse, id), undefined);
     await soon(() => assert.equal(zeynep.phone.signedOut, true));
+    assert.equal((await zeynep.phone.ask('GET', '/device/config')).status, 401);
 
     const again = somebody('zeynep');
     again.email = zeynep.email;
@@ -275,6 +279,7 @@ export default feature(24, 'Across all features', ({ proves, onPhone }) => {
     const named = async (person) => [await person.list('/feed'), (await person.app.get('/notifications')).items]
       .map((entries) => entries.filter((entry) => JSON.stringify(entry).includes('Zeynep')).map(({ type }) => type));
     for (const person of [ayse, mehmet, nermin]) assert.deepEqual(await named(person), [['member.left'], ['member.left']], person.name);
+    await rest(ayse, mehmet, nermin);
     await world.pass('6 d', { step: '6 d' });
     for (const person of [ayse, mehmet, nermin]) assert.deepEqual(await named(person), [['member.left'], ['member.left']], person.name);
     await world.pass('2 d', { step: '2 d' });
@@ -291,6 +296,7 @@ export default feature(24, 'Across all features', ({ proves, onPhone }) => {
     const med = await prescribe(zeynep, nermin);
     await zeynep.app.delete('/me', { confirm: true });
 
+    await rest(ayse, nermin);
     await world.pass('10 d', { step: '10 d' });
     const left = {
       place: (await ayse.list('/places')).find(({ id }) => id === place.id),
@@ -318,6 +324,7 @@ export default feature(24, 'Across all features', ({ proves, onPhone }) => {
 
     const told = async () => (await ayse.app.get('/notifications')).items.filter((entry) => JSON.stringify(entry).includes('Zeynep')).map(({ type }) => type).sort();
     const isThere = async () => (await ayse.list(`/conversations/${ayse.fid}/messages`)).some((message) => message.id === question.id);
+    await rest(ayse, can, kemal);
     await world.pass('10 d', { step: '10 d' }); // what tells that she has left herself is over by then
     assert.deepEqual([await told(), await isThere(), Boolean(await sosOf(ayse, id))], [['member.left', 'sos.end'], true, true]);
     await world.pass('78 d', { step: '78 d' });
@@ -336,6 +343,7 @@ export default feature(24, 'Across all features', ({ proves, onPhone }) => {
     await zeynep.phone.safe();
     await ayse.phone.envelopes.next('sos.end');
     await zeynep.app.delete('/me', { confirm: true });
+    await rest(ayse);
     await world.pass('4 d', { step: '4 d' });
     mehmet.phone.switchOn();
     await mehmet.phone.envelopes.next('sos.end', { within: '15 s' });
@@ -349,7 +357,7 @@ export default feature(24, 'Across all features', ({ proves, onPhone }) => {
     'only we can read a report: "a report outlives the account, but not for ever" in server/src/modules/reports');
 
   proves('The licence: an id that cannot be turned back into the e-mail, the dates and the ids of the purchases, until a year after its end. What was paid is still there when somebody comes back, and there is no second trial.', async ({ dev, household, somebody, world }) => {
-    const { mehmet } = await household({ ayse: 'owner', mehmet: 'adult' });
+    const { ayse, mehmet } = await household({ ayse: 'owner', mehmet: 'adult' });
     const until = world.later('200 d');
     await dev.licence(mehmet.email, 'active', until);
     const before = await mehmet.app.get('/me/licence');
@@ -359,6 +367,7 @@ export default feature(24, 'Across all features', ({ proves, onPhone }) => {
       assert.ok(!print.includes(before.licenceId.replaceAll('-', '').toLowerCase().slice(0, 12)), `the licence id is the ${kind} of the e-mail`);
     }
     await mehmet.app.delete('/me', { confirm: true });
+    await rest(ayse);
     const comesBack = async () => {
       const again = somebody('mehmet');
       again.email = mehmet.email;
@@ -371,6 +380,7 @@ export default feature(24, 'Across all features', ({ proves, onPhone }) => {
     const now = await again.app.get('/me/licence');
     assert.deepEqual([now.state, now.licenceId, now.until], ['active', before.licenceId, before.until]);
     await again.app.delete('/me', { confirm: true });
+    await rest(again);
     await world.pass('300 d', { step: '300 d' });
     const later = await (await comesBack()).app.get('/me/licence');
     assert.deepEqual([later.state, later.licenceId], ['ended', before.licenceId]);

@@ -90,6 +90,9 @@ jobs:
         run: node tool/sim/accept.mjs --servers 4 --trace
       - uses: ./.github/actions/flutter
         if: success() || failure()
+      - run: dart run tool/l10n.dart
+        if: success() || failure()
+        working-directory: app
       - name: The licence in the app
         if: success() || failure()
         run: node tool/sim/licence.mjs
