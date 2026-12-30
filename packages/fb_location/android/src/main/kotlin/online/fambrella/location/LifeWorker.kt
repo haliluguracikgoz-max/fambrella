@@ -32,13 +32,13 @@ import online.fambrella.core.toJson
 
 /**
  * Notices that a person uses or carries this phone, and when it is about to fall silent. Runs while somebody is signed
- * in, also when nobody can see the position.
+ * in, also when nobody can see the position, but not when their licence has ended.
  */
 internal class LifeWorker(private val core: FbCoreApi, private val hub: Hub) : ServiceWorker {
     private val context = core.storage.context
 
     override val id = "life"
-    override val wanted = MutableStateFlow(true)
+    override val wanted get() = hub.isAttended
     override val serviceTypes = 0
     override val status = MutableStateFlow<String?>(null)
 

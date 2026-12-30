@@ -37,6 +37,7 @@ import online.fambrella.core.AlertPort
 import online.fambrella.core.FbCoreApi
 import online.fambrella.core.LocPoint
 import online.fambrella.core.LocationPort
+import online.fambrella.core.isSignedIn
 import online.fambrella.core.toIso
 import online.fambrella.location.crash.Sensitivity
 
@@ -91,6 +92,10 @@ internal class Hub(private val core: FbCoreApi) : LocationPort {
     /** Whether the worker should. */
     val isWanted: StateFlow<Boolean> = situation.map { it.isWanted }.stateIn(core.scope, SharingStarted.Eagerly, false)
 
+    /** Whether it matters what happens to the phone, see [Situation.isAttended]. */
+    val isAttended: StateFlow<Boolean> =
+        situation.map { it.isAttended }.stateIn(core.scope, SharingStarted.Eagerly, false)
+
     /** How easily an impact is taken for a crash. */
     val sensitivity: Sensitivity get() = Sensitivity.of(core.config.value?.crash?.sensitivity.orEmpty())
 
@@ -140,8 +145,8 @@ internal class Hub(private val core: FbCoreApi) : LocationPort {
 
     /** Everything that may change the [situation]. */
     private fun signs(): Flow<Any?> = merge(
-        lookAgain, core.session, core.config, core.live, core.paused, core.appVisible, core.guards.states,
-        core.service.running, isRunning, isMoving, fences.isWatching, pings(),
+        lookAgain, core.session, core.leaving, core.config, core.live, core.paused, core.appVisible,
+        core.guards.states, core.service.running, isRunning, isMoving, fences.isWatching, pings(),
         alert.flatMapLatest { it?.sos ?: flowOf(null) },
         alert.flatMapLatest { it?.quiet ?: flowOf(false) },
         context.broadcasts(
@@ -158,6 +163,8 @@ internal class Hub(private val core: FbCoreApi) : LocationPort {
         val now = Situation(
             isSignedIn = core.session.value != null,
             isPaused = core.paused.value,
+            isOff = config?.off == true,
+            isLeaving = core.leaving.value,
             isTracked = config?.tracking?.enabled == true,
             viewers = config?.tracking?.viewerCount ?: 0,
             isLive = core.live.value != null,
@@ -173,7 +180,7 @@ internal class Hub(private val core: FbCoreApi) : LocationPort {
         // The worker reads the pace when it starts, so that comes first.
         _pace.value = paceIn(now, access)
         _situation.value = now
-        if (before.isSignedIn && before.isLocationOn != now.isLocationOn) {
+        if (before.isAttended && before.isLocationOn != now.isLocationOn) {
             core.guards.refresh()
             core.signOfLife(if (now.isLocationOn) "location is on" else "location is off")
         }
@@ -182,7 +189,7 @@ internal class Hub(private val core: FbCoreApi) : LocationPort {
 
     /** Puts it into words for the notification and for the app. */
     private suspend fun tell(now: Situation) {
-        if (alert.value?.quiet?.value == true) {
+        if (alert.value?.quiet?.value == true && !now.isLeaving) {
             // Nothing on this phone may look different from before the silent SOS, also not after a restart.
             _line.value = keptLine
             return
@@ -330,8 +337,11 @@ internal class Hub(private val core: FbCoreApi) : LocationPort {
     /** The circles [ids] were crossed. [seen] is where the phone was when Google noticed. */
     suspend fun onCrossed(ids: List<String>, isArrival: Boolean, seen: Fix?) {
         if (!isArrival) leftFence.trySend(Unit)
-        val places = ids - Fence.REST_ID
-        if (places.isEmpty() || core.session.value == null || core.paused.value) return
+        // Google may tell of a circle that nobody has wanted for a while, because the family has removed the place, the
+        // licence has ended or the person has signed out.
+        val wanted = core.config.value?.geofences.orEmpty().map { it.placeId }
+        val places = ids.filter { it in wanted }
+        if (places.isEmpty() || !core.isSignedIn || core.paused.value) return
         val point = fresh(seen, FENCE_FIX_MS)?.toPoint(Motion.Unknown, Source.Geofence)?.also(::know)
         note("${if (isArrival) "entered" else "left"} ${places.size} places")
         if (point != null) courier.take(point, urgent = true)
