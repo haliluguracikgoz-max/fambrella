@@ -62,12 +62,14 @@ export default feature(30, 'Long days', ({ also }) => {
       zeynep: ['checkin.unanswered: Nermin'], elif: ['checkin.unanswered: Nermin'], mehmet: ['checkin.unanswered: Nermin'],
     });
     await world.pass('10 min');
-    await now('Twenty minutes after the first question');
+    await now('Twenty minutes after the first question', {
+      zeynep: ['checkin.unanswered: Nermin + 20 dakika'], elif: ['checkin.unanswered: Nermin + 20 dakika'], mehmet: ['checkin.unanswered: Nermin + 20 dakika'],
+    });
 
     await zeynep.make('/sirens', { memberIds: ids(nermin), message: 'Babaanne, iyi misin?' });
     await now('Zeynep sounds a siren', { nermin: ['! siren.start'] });
     await nermin.phone.answerSiren();
-    await now('Nermin reaches the phone', {});
+    await now('Nermin reaches the phone', { zeynep: ['siren.answered: Nermin'] });
     const { id } = await nermin.phone.sos();
     await now('She holds the red button', { zeynep: ['! sos.start: Nermin'], elif: ['! sos.start: Nermin'], mehmet: ['! sos.start: Nermin'] });
     near((await sosOf(mehmet, id)).point, AT.kuzguncuk);
