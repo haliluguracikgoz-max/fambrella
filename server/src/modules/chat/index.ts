@@ -75,6 +75,8 @@ async function arrived(ctx: Ctx, memberId: string, messageId: string): Promise<v
   if (!found) return;
   await quietly(async () => {
     const me = await ctx.access.member(found, memberId);
+    // Written before their licence ended, but it came afterwards: they cannot open it.
+    if (me.offSince) return;
     const view = await enter(ctx, me, found.message.conversationId);
     await advance(ctx, view, found.message.sentAt, 'delivered');
   });
