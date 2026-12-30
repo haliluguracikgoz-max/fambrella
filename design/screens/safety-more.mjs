@@ -79,9 +79,9 @@ const stopping = (k) => {
     title: t('Koruma dursun mu?', 'Stop the protection?'),
     body: `<div style="padding-top:16px">${k.points([
       ['mapPin', t('Ailen nerede olduğunu görmez', 'Your family does not see where you are')],
-      ['siren', t('Siren ve “Nasılsın?” sana ulaşmaz', 'Sirens and “How are you?” do not reach you')],
+      ['bellSlash', t('Siren ve “Nasılsın?” sana ulaşmaz', 'Sirens and “How are you?” do not reach you')],
       ['usersThree', t('Yakınların bunu öğrenir, çünkü hareketsiz kalırsan da fark edilmez', 'Your close contacts are told, because nobody would notice if you stopped moving')],
-      ['umbrella', t('SOS yine çalışır', 'SOS still works')],
+      ['siren', t('SOS yine çalışır', 'SOS still works')],
     ])}</div>`,
     actions: `${k.button(t('Durdur', 'Stop'))}${k.button(t('Vazgeç', 'Cancel'), { kind: 'quiet' })}`,
   });
@@ -155,6 +155,7 @@ const mine = (k) => {
         row(t('Telefonunda siren', 'A siren on your phone'), t('Ailedeki herkes çalabilir', 'Everybody in the family can sound it')),
         row(t('Sessiz SOS', 'Silent SOS'), t('Kime gideceğini seç', 'Choose who gets it')),
         row(t('SOS’u dene', 'Try the SOS'), t('Kimseye haber gitmez', 'Nobody is told')),
+        row(t('Güvenlik sayacı', 'Safety timer'), t('Süre dolunca yanıt vermezsen haber alırlar', 'They are told when you don’t answer at the end')),
       ].join(k.hair(20))}`,
   });
 };

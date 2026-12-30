@@ -12,21 +12,24 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
 /// Adds somebody who is called in an emergency of [memberId], or changes [contact]. The
-/// sheet saves by itself and closes when the server has it.
+/// sheet saves by itself and closes when the server has it. With [explains] it says what
+/// these people are for, because the page behind it does not.
 Future<void> showEmergencyContactSheet(
   BuildContext context,
   String memberId, {
   EmergencyContact? contact,
+  bool explains = false,
 }) => showFbSheet<void>(
   context,
-  builder: (_) => _ContactSheet(memberId, contact),
+  builder: (_) => _ContactSheet(memberId, contact, explains: explains),
 );
 
 class _ContactSheet extends ConsumerStatefulWidget {
-  const _ContactSheet(this.memberId, this.contact);
+  const _ContactSheet(this.memberId, this.contact, {required this.explains});
 
   final String memberId;
   final EmergencyContact? contact;
+  final bool explains;
 
   @override
   ConsumerState<_ContactSheet> createState() => _ContactSheetState();
@@ -222,21 +225,22 @@ class _ContactSheetState extends ConsumerState<_ContactSheet> {
                 spokenLabel: l10n.contactRelation,
                 maxLength: 40,
               ),
-              ValueListenableBuilder(
-                valueListenable: _name,
-                builder: (_, name, _) => Text(
-                  [
-                    l10n.contactWhat,
-                    if (contact == null)
-                      name.text.trim().isEmpty
-                          ? l10n.contactTellThem
-                          : l10n.contactTell(
-                              name: format.isolate(name.text.trim()),
-                            ),
-                  ].join('\n'),
-                  style: t.caption.tinted(c.inkSoft),
+              if (widget.explains || contact == null)
+                ValueListenableBuilder(
+                  valueListenable: _name,
+                  builder: (_, name, _) => Text(
+                    [
+                      if (widget.explains) l10n.contactWhat,
+                      if (contact == null)
+                        name.text.trim().isEmpty
+                            ? l10n.contactTellThem
+                            : l10n.contactTell(
+                                name: format.isolate(name.text.trim()),
+                              ),
+                    ].join('\n'),
+                    style: t.caption.tinted(c.inkSoft),
+                  ),
                 ),
-              ),
             ],
           ),
         ),

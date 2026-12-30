@@ -40,14 +40,14 @@ internal class WidgetViews(
         // Where only the buttons have room, whoever listens still hears who asks.
         val asker = scene.people.firstOrNull { it.calls && plan.canopy == null }
         root.setContentDescription(android.R.id.background, asker?.spoken ?: scene.across?.words?.texts?.first() ?: words.text(R.string.fb_widget_family))
-        taps.open(scene.across?.link ?: "/home")?.let { root.setOnClickPendingIntent(android.R.id.background, it) }
+        taps.open(scene.across?.link ?: scene.home)?.let { root.setOnClickPendingIntent(android.R.id.background, it) }
         if (plan.canopy == null) root.setViewVisibility(R.id.fb_canopy, View.GONE) else {
             val picture = CanopyPicture(plan.canopy, type)
             val faces = plan.canopy.places.mapNotNull { it.person }.associate { it.id to face(it.face, plan.canopy.face.roundToInt()) }
             fun picture(palette: Palette) = drawn(plan.canopy.width, plan.canopy.height, sharpness) { canvas -> picture.draw(canvas, palette) { faces.getValue(it.id) } }
             root.setImageViewBitmap(R.id.fb_picture_day, picture(day))
             root.setImageViewBitmap(R.id.fb_picture_night, picture(night))
-            people(root, plan.canopy)
+            people(root, plan.canopy, scene.home)
         }
         root.removeAllViews(R.id.fb_lower)
         if (plan.bar.buttons.isNotEmpty()) {
@@ -65,7 +65,7 @@ internal class WidgetViews(
     /** The whole place can be tapped, not only the button in it. */
     private fun sos(scene: SosScene, width: Int, height: Int, sharpness: Float): RemoteViews {
         // The hold screen opens the dialler by itself when nobody is signed in, on a locked phone the one for emergencies.
-        val tap = if (scene is SosScene.Running) taps.open(scene.link) else taps.sos()
+        val tap = (scene as? SosScene.Running)?.link?.let(taps::open) ?: taps.sos()
         return small(Disc(width, height, type), scene.spoken, tap, sharpness) { canvas, palette -> sos(canvas, scene, palette) }
     }
 
@@ -89,7 +89,7 @@ internal class WidgetViews(
     }
 
     /** The unseen areas over the panels. Where a sentence for everybody leads somewhere, it can be tapped itself. */
-    private fun people(root: RemoteViews, canopy: Canopy) {
+    private fun people(root: RemoteViews, canopy: Canopy, home: String) {
         root.removeAllViews(R.id.fb_people)
         val until = canopy.across?.takeIf { it.across.link != null }?.top?.toInt() ?: canopy.height
         var from = 0
@@ -104,7 +104,7 @@ internal class WidgetViews(
                     setViewPadding(R.id.fb_touch, 0, end - from, 0, 0)
                     if (place != null) {
                         setContentDescription(R.id.fb_touch, place.person?.spoken ?: words.count(R.plurals.fb_widget_spoken_others, canopy.more))
-                        taps.open(place.person?.link ?: "/home")?.let { setOnClickPendingIntent(R.id.fb_touch, it) }
+                        taps.open(place.person?.link ?: home)?.let { setOnClickPendingIntent(R.id.fb_touch, it) }
                     }
                 })
             }
@@ -124,7 +124,7 @@ internal class WidgetViews(
                 Button.Does.AnswerOk -> taps.answer((lower as Lower.Asked).question, help = false)
                 Button.Does.AnswerHelp -> taps.answer((lower as Lower.Asked).question, help = true)
                 Button.Does.Sos -> taps.sos()
-                Button.Does.OpenSos -> taps.open((lower as Lower.OwnSos).link)
+                Button.Does.OpenSos -> (lower as Lower.OwnSos).link?.let(taps::open) ?: taps.sos()
                 Button.Does.Nothing -> null
             }
             all.addView(R.id.fb_row, views(R.layout.fb_widget_button).apply {

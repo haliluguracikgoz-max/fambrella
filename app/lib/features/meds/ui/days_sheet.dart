@@ -109,7 +109,7 @@ class _DaysSheetState extends State<_DaysSheet> {
     final words = MedsWords.of(context);
     final dates = _dates;
     final end = _end;
-    Widget choice(_Kind kind, String title) => FbRadioRow(
+    Widget choice(_Kind kind, String title) => FbChoiceRow(
       title: title,
       selected: kind == _kind,
       onTap: () => setState(() => _kind = kind),

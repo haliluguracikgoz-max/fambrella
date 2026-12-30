@@ -1,6 +1,6 @@
 {
   "@@locale": "fr",
-  "phoneLabel": "Téléphone",
+  "phoneLabel": "Numéro de téléphone",
   "phoneShort": "C’est le numéro court d’un service, pas celui d’une personne.",
   "phoneNoCountry": "Ajoutez l’indicatif du pays au début, par exemple {example}.",
   "phoneTooFew": "Il manque des chiffres à ce numéro.",

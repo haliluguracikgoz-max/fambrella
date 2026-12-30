@@ -2,7 +2,7 @@
   "@@locale": "en",
   "listsTitle": "Lists",
   "listsListTitle": "List",
-  "listsTask": "To-do",
+  "listsTask": "Task",
   "@listsTask": {
     "description": "One thing to do. What the plus of Today can add."
   },

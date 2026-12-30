@@ -25,10 +25,11 @@ trap 'git push --quiet --no-verify origin --delete "refs/heads/$branch" >/dev/nu
 
 ask() { gh run list --repo "$repo" --branch "$branch" --commit "$sha" --limit 1 --json databaseId,status,conclusion --jq '.[] | "\(.databaseId) \(.status) \(.conclusion)"' 2>/dev/null; }
 run='' status='' conclusion=''
-for ((i = 0; i < 180; i++)); do
+sleep 150 # no check is faster than that, and each question starts several programs on this PC
+for ((i = 0; i < 115; i++)); do
   read -r run status conclusion <<<"$(ask)"
   [ "$status" = completed ] && break
-  sleep 20
+  sleep 30
 done
 [ "$status" = completed ] || { echo "no answer after an hour: https://github.com/$repo/actions" >&2; exit 3; }
 

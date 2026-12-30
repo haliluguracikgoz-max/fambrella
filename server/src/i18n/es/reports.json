@@ -1,1 +1,7 @@
-{}
+{
+  "mailSubject": "{reason, select, child {DAÑO A UN MENOR} danger {PELIGRO} harassment {Insultos o acoso} sexual {Contenido sexual} other {Otro motivo}}: denuncia de {kind, select, message {un mensaje} photo {una foto} other {una persona}}",
+  "mailTitle": "Denuncia de {kind, select, message {un mensaje} photo {una foto} other {una persona}}",
+  "mailReason": "Motivo: {reason, select, child {daño a un menor} danger {peligro} harassment {insultos o acoso} sexual {contenido sexual} other {otro motivo}}. Actúa en un plazo de {hours} horas.",
+  "mailHow": "Lo denunciado no aparece en este correo a propósito. Léelo en el servidor: node scripts/reports.ts show {id}",
+  "export": "Las denuncias no forman parte de este archivo. Para proteger a quien denuncia, no mostramos las denuncias a nadie. Si tienes una pregunta sobre una denuncia tuya, escríbenos."
+}
