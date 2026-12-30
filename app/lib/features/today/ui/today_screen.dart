@@ -8,14 +8,22 @@ import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 
 /// "Bugün": collects the `today` part of every module.
-class TodayScreen extends ConsumerWidget {
+class TodayScreen extends StatelessWidget {
   const TodayScreen({super.key});
 
+  /// The light and words like "12 dk sonra" move on with the time.
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) => FbLiveBuilder(
+    builder: (_) => Consumer(builder: (context, ref, _) => _page(context, ref)),
+  );
+
+  static Widget _page(BuildContext context, WidgetRef ref) {
     final sources = [
       for (final module in ref.watch(featureModulesProvider)) ?module.today,
     ].sortedBy<num>((source) => source.order);
+    final parts = [
+      for (final source in sources) ?source.items?.call(context, ref),
+    ];
     final adds = [
       for (final source in sources)
         for (final add in source.adds)
@@ -31,29 +39,16 @@ class TodayScreen extends ConsumerWidget {
             onPressed: () => unawaited(_add(context, adds)),
           ),
       ],
-      onRefresh: () => Future.wait([
-        for (final source in sources)
-          ?_partOf(source, context, ref)?.refresh?.call(),
-      ]),
-      // The light moves on with the time.
-      body: FbLiveBuilder(
-        builder: (context) => Consumer(
-          builder: (context, ref, _) => _Day(
-            [for (final source in sources) ?_partOf(source, context, ref)],
-            footers: [
-              for (final source in sources) ?source.footer?.call(context, ref),
-            ],
-          ),
-        ),
+      onRefresh: () =>
+          Future.wait([for (final part in parts) ?part.refresh?.call()]),
+      body: _Day(
+        parts,
+        footers: [
+          for (final source in sources) ?source.footer?.call(context, ref),
+        ],
       ),
     );
   }
-
-  static TodayItems? _partOf(
-    TodaySource source,
-    BuildContext context,
-    WidgetRef ref,
-  ) => source.items?.call(context, ref);
 
   static Future<void> _add(BuildContext context, List<TodayAdd> adds) async {
     final path = adds.length == 1

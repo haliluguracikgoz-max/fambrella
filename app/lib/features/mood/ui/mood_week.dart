@@ -73,7 +73,7 @@ class MoodStrip extends StatelessWidget {
           l10n.moodDaySpoken(
             day: context.format.day(day),
             mood: switch (levels[i]) {
-              final level? => moodName(l10n, level),
+              final level? => l10n.moodLevel(level: '$level'),
               null => l10n.moodNoDay,
             },
           ),
@@ -197,7 +197,7 @@ Future<void> showMoodsOf(
               ),
             ),
             title: context.format.sentence(context.format.day(mood.day)),
-            subtitle: mood.note ?? moodName(l10n, mood.level),
+            subtitle: mood.note ?? l10n.moodLevel(level: '${mood.level}'),
             strong: true,
           ),
       ],

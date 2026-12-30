@@ -38,7 +38,7 @@ class _Question extends ConsumerWidget {
         ),
         child: MoodFaces(
           selected: null,
-          onSelected: (level) => unawaited(saveMood(ref, level)),
+          onSelected: (level) => unawaited(saveMood(ref.read, level)),
         ),
       ),
     ],
@@ -73,13 +73,13 @@ class _Answered extends ConsumerWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Semantics(
-                    label: moodName(l10n, mood.level),
+                    label: l10n.moodLevel(level: '${mood.level}'),
                     child: MoodFace(mood.level, size: 40),
                   ),
                   FbButton.quiet(
                     l10n.moodChange,
                     dense: true,
-                    onPressed: () => unawaited(changeMood(context, ref)),
+                    onPressed: () => unawaited(changeMood(context)),
                   ),
                 ],
               ),
@@ -92,7 +92,7 @@ class _Answered extends ConsumerWidget {
             child: Text(l10n.moodLow, style: t.caption.tinted(c.inkSoft)),
           ),
         FbTap(
-          onTap: () => unawaited(changeMood(context, ref, writing: true)),
+          onTap: () => unawaited(changeMood(context, writing: true)),
           child: Padding(
             padding: FbSpace.page.add(const EdgeInsets.symmetric(vertical: 12)),
             child: note == null

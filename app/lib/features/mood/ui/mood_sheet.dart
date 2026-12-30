@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fambrella/features/mood/data/mood.dart';
 import 'package:fambrella/features/mood/data/mood_providers.dart';
 import 'package:fambrella/features/mood/ui/mood_faces.dart';
@@ -6,30 +8,25 @@ import 'package:flutter/material.dart';
 
 /// Opens the sheet for my answer of today: another face, a sentence, or no answer after
 /// all. With [writing] the keyboard is there at once.
-Future<void> changeMood(
-  BuildContext context,
-  WidgetRef ref, {
-  bool writing = false,
-}) async {
-  final before = ref.read(myMoodProvider);
+Future<void> changeMood(BuildContext context, {bool writing = false}) async {
+  // "Geri al" can be tapped when what opened this sheet is gone.
+  final read = ProviderScope.containerOf(context, listen: false).read;
+  final before = read(myMoodProvider);
   final answer = await showFbSheet<_Answer>(
     context,
     builder: (_) => _MoodSheet(before: before, writing: writing),
   );
-  if (answer == null || !context.mounted) return;
+  if (answer == null) return;
   if (answer.level case final level?) {
-    await saveMood(ref, level, note: answer.note);
-    return;
+    return saveMood(read, level, note: answer.note);
   }
-  await removeMood(ref);
+  await removeMood(read);
   if (before == null || !context.mounted) return;
   showFbToast(
     context,
     context.l10n.moodRemoved,
     actionLabel: context.l10n.moodUndo,
-    onAction: () {
-      if (context.mounted) saveMood(ref, before.level, note: before.note);
-    },
+    onAction: () => unawaited(saveMood(read, before.level, note: before.note)),
   );
 }
 

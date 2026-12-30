@@ -58,7 +58,7 @@ class _Question extends ConsumerWidget {
       MoodFaces(
         size: 52,
         selected: null,
-        onSelected: (level) => unawaited(saveMood(ref, level)),
+        onSelected: (level) => unawaited(saveMood(ref.read, level)),
       ),
       SizedBox(height: showTitle ? FbSpace.x1 : FbSpace.x6),
     ],
@@ -78,7 +78,7 @@ class _Week extends ConsumerWidget {
     final days = daysUntil(ref.watch(dayProvider), count: 7);
     final people = family.meLast.where((m) => m.status == MemberStatus.active);
     void change({bool writing = false}) =>
-        unawaited(changeMood(context, ref, writing: writing));
+        unawaited(changeMood(context, writing: writing));
 
     final today = [
       for (final member in people)

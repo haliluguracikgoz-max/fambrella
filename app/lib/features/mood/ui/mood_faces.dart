@@ -2,14 +2,6 @@ import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-String moodName(L10n l10n, int level) => switch (level) {
-  1 => l10n.moodLevel1,
-  2 => l10n.moodLevel2,
-  3 => l10n.moodLevel3,
-  4 => l10n.moodLevel4,
-  _ => l10n.moodLevel5,
-};
-
 /// One of the five drawn faces. The chosen one is yellow.
 class MoodFace extends StatelessWidget {
   const MoodFace(this.level, {this.isLit = false, this.size = 48, super.key});
@@ -49,7 +41,7 @@ class MoodFaces extends StatelessWidget {
         Semantics(
           button: true,
           selected: level == selected,
-          label: moodName(context.l10n, level),
+          label: context.l10n.moodLevel(level: '$level'),
           excludeSemantics: true,
           onTap: () => _choose(level),
           child: GestureDetector(

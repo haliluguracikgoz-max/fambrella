@@ -1,3 +1,5 @@
+import 'dart:ui' show Size;
+
 import '../../support/app.dart';
 import '../mood/mood_samples.dart';
 import 'today_samples.dart';

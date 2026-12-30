@@ -72,6 +72,7 @@ void main() {
     await app.open(tester, path: Links.today);
     await tester.settle();
     await tester.tap(find.text('Aldım'));
+    await tester.pump();
     await tester.pump(const Duration(milliseconds: 250));
     await tester.tap(find.text('Aldım'), warnIfMissed: false);
     await tester.pump(const Duration(milliseconds: 500));

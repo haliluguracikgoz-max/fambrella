@@ -46,5 +46,8 @@ void teachMoods(TestApp app, {bool answered = true, Json? week}) {
       return null;
     })
     ..answer('GET $familyPath/mood-reminder', {'enabled': true, 'at': '20:00'})
-    ..on('PUT $familyPath/mood-reminder', (request) => request.body);
+    ..on('PUT $familyPath/mood-reminder', (request) {
+      app.server.answer('GET $familyPath/mood-reminder', request.body);
+      return request.body;
+    });
 }
