@@ -151,8 +151,15 @@ async function oneOfEverything(who: TestMember, other: TestMember, third: TestMe
 
   // Only somebody who tests the app for a shop has this, in a family without others (`docs/api/core.md`, "Review
   // accounts"). The file leaves it out, so it is not in `said`.
-  const secondPhone = { id: randomUUID(), name: `${who.name}: ikinci`, phone: '+905550000099', relation: null };
-  await keepContacts(ctx, { deviceId: who.phone.deviceId, memberId: who.id, userId: who.userId }, [secondPhone]);
+  const secondPhone = {
+    id: randomUUID(),
+    name: `${who.name}: ikinci`,
+    phone: '+905550000099',
+    relation: null,
+  };
+  await keepContacts(ctx, { deviceId: who.phone.deviceId, memberId: who.id, userId: who.userId }, [
+    secondPhone,
+  ]);
 }
 
 /** The last we hear of them: they leave a place, call for help in secret, and the battery is empty. */
