@@ -28,5 +28,6 @@
   "roleOfInvite": "El rol de esta persona va en su invitación. Para cambiarlo, retira la invitación y crea una nueva.",
   "onlyThemselves": "Los roles «Persona mayor» y «13–17 años» solo los puede elegir la propia persona, y solo desde el rol «Persona adulta».",
   "cannotOwn": "La familia solo puede pasar a alguien que ya se unió como admin, persona adulta o persona mayor.",
-  "nameFirst": "Escribe primero tu nombre. Así te verá tu familia."
+  "nameFirst": "Escribe primero tu nombre. Así te verá tu familia.",
+  "adultsFound": "Solo una persona de 18 años o más puede crear una familia. Pide a una persona adulta que la cree y te invite."
 }

@@ -93,6 +93,7 @@ String? _problemOf(WidgetTester tester, RenderBox box, Rect screen) {
       point.dx * visible.width,
       point.dy * visible.height,
     );
+    if (!_isInDisc(at, area)) continue;
     final path = tester.hitTestOnBinding(at).path;
     if (_reaches(path, box)) {
       isReached = true;
@@ -110,10 +111,18 @@ String? _problemOf(WidgetTester tester, RenderBox box, Rect screen) {
         '${point == Offset.zero ? ', its middle' : ''}. It reaches\n'
         '  ${_creatorOf(front)}\n';
   }
-  if (isReached) return null;
+  // Without a cover only the corners of the box are in sight.
+  if (isReached || cover == null) return null;
   return '${_describe(box, area)}\n'
       '  is covered everywhere by\n'
-      '  ${_creatorOf(cover!)}\n';
+      '  ${_creatorOf(cover)}\n';
+}
+
+/// Whether a disc that fills [area] would feel a finger at [point]. When a page shows
+/// only a strip of a round button, the ends of the strip lie outside of it.
+bool _isInDisc(Offset point, Rect area) {
+  final off = point - area.center;
+  return Offset(off.dx / area.width, off.dy / area.height).distance <= 0.45;
 }
 
 bool _isInToast(RenderObject object) => switch (object.debugCreator) {

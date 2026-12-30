@@ -357,7 +357,7 @@ Maps here have no canopy: the fade under the clock and the floating buttons are 
 | phone silent (marker pale) | Zeynep | Ulaşılamıyor, 12 dakikadır · evden 900 m / Unreachable, for 12 min · 900 m from home |
 | arrived | Zeynep evde / Zeynep is at home | Yolculuk bitti, 18:27 / Trip over, 18:27 |
 | ended by her | Zeynep yolculuğu bitirdi / Zeynep ended the trip | 18:20, evden 900 m / 18:20, 900 m from home |
-| closed after 3 h | Zeynep | Yolculuk 21:25 olunca kapandı, varış görülmedi / The trip closed at 21:25, no arrival seen |
+| closed after 3 h | Zeynep | Yolculuk kapandı, varış görülmedi: 21:25 / Trip closed, no arrival seen: 21:25 |
 
 ### `places/trip-banner`: a trip of somebody else at home
 - Below the canopy at 12 from the edges, 56 high, radius 20, `card` with the soft shadow, face 36, `label`, arrow. One line, the same words as the title of the trip.
@@ -386,13 +386,15 @@ Maps here have no canopy: the fade under the clock and the floating buttons are 
 - "Ara" and "Ailem" are one tile: the people with picture and place in words, one call button each. That is why there are five tiles and not six.
 - Larger text: the list scrolls, "Yardım iste" stays at the lower edge. On a small phone the tiles may be 88 when all of them fit then.
 - **Nobody has to know that one can swipe.** What is longer than the page ends above a button with a place of its own, a pill of 56 in the middle: "Devamı" / "More" goes on, tile by tile, and at the end "Başa dön" / "Back to the top". What is cut fades over 20. It is `sun` while the one lit tile is still below it, otherwise `card`. This holds for every page of this mode, also for a question with many words. **A question whose words do not fit** (`health/consent` with large letters) has "Devamı" where its yes will be, filled like it; the yes takes the place once the last word was in sight. The no stands below it the whole time. Nobody agrees to what they have not seen.
-- **The green tick only says that somebody has it.** What waits for the internet, "10 dakika sonra" and "Almadığını kaydettik" have a calm disc in `line` with `clock` or `minus` in `inkSoft`: whoever does not read sees the difference.
+- **The green tick only says that somebody has it.** What waits for the internet, "10 dakika sonra" and "Almadığını kaydettik" have a calm disc in `line` with `clock` or `minus` in `inkSoft`, "Gönderilemedi" has `x` in it: whoever does not read sees the difference. **Where nobody can write any more** there is only "Tamam", which takes the message away; "Tekrar dene" and "Sil" stand below everything that may work later.
+- **Fambrella is off on the other phone**: the message is sent, but nobody sees it now. No tick and no "Gönderildi": the disc with `clock`, "Mesajın bekliyor", and below it "Ayşe bunu ancak Fambrella’yı yeniden açınca görür." The same in the conversation of the family while nobody at all has it on, and then "İyiyim" answers "Ailen sonra görecek" with `clock`. In "Kişi seç" the face is pale with the pause sign.
 - **The page of the red tile** says whom it reaches and whom not, on a line of its own: "Ailene hemen haber verilir ve nerede olduğunu görürler." and "112 aranmaz.", with the number of the country.
 - The gear is quiet, 48, and opens a question before anything changes: "Büyük butonlardan çıkılsın mı?"
 - A tap answers at once in words and with a sound: "Ailene haber verildi", the whole tile, for 3 seconds.
 - **`daily/simple-call`** is "Ara": "Kimi arayalım?", one tile per person with a face of 64, the name and the place in words ("Okulda", for a place with its own name that name, nothing if it is not known). The whole tile calls. Whoever has no number is not there. The tiles share the height, at least 96.
 - **"Mesajlar"** opens where something waits, otherwise where something was said last. The name is the title, "Kişi seç" stands opposite "Geri". The last three messages, or all new ones, are cards with face, name, time and words in `title`; "Konuş" and "Yanıt seç" stand side by side below. **One thing is lit**: the first new voice nobody has heard ("Dinle", 72 high), otherwise "Yeni mesaj: Ayşe" from elsewhere, otherwise the last voice nobody has heard. What was sent is told on a page of its own with "Tamam" and "Yanlış bastım". A microphone that is not allowed has two buttons, "Ayarı aç" and "Yanıt seç", and no sentence.
 - **"İlaçlarım"** asks one question at a time, "İlaçlarını aldın mı?", with everything of that hour, "Aldım" and "10 dakika sonra sor". After the answer a page says what was written down. When nothing waits, it is the day.
+- **The health card** has no tile. A yes to what somebody has entered leads to it, and so does every link to one's own card: one `card` with label in `body` and words in `title`, in the order of the locked phone. It is only read; whoever wants to change it uses the ordinary pages.
 - **In this mode the arrow back carries its word**, "Geri" as `heading`, 56 high, on every page. An arrow alone has to be learnt.
 
 ### `daily/mood-week`, `daily/mood-week-empty`: how were we
@@ -418,24 +420,24 @@ Maps here have no canopy: the fade under the clock and the floating buttons are 
 | Type | Word | Line, tr | en |
 |---|---|---|---|
 | `place.arrived`, `place.left` | the place | 15:10 ayrıldı / ayrıldılar, with me ayrıldınız | Left at 15:10, with me You left at 15:10 |
-| `trip.*` | the destination | Yola çıktı, then 18:55 vardı | On the way, then Arrived at 18:55 |
+| `trip.*` | the destination | Yola çıktı, then 18:55 vardı | On the way, then Arrived 18:55 |
 | `checkin.ok` | İyiyim | “…” | I’m OK |
 | `checkin.help` | Yardım lazım (`sos`) | “…” | I need help |
 | `checkin.unanswered` | Nasılsın? | Yanıt vermedi / Telefona ulaşılamadı (`warn`) | How are you? No answer / Phone out of reach |
-| `sos.started`, `sos.ended` | SOS | Sürüyor (`sos`), then 14:20 bitti | Still going on, then Over at 14:20 |
-| `timer.alerted`, `timer.done` | the note, or Süre doldu | Yanıt yok (`sos`), then 22:41 İyiyim | No answer, then I’m OK at 22:41 |
+| `sos.started`, `sos.ended` | SOS | Sürüyor (`sos`), then 14:20 bitti | Still going on, then Over since 14:20 |
+| `timer.alerted`, `timer.done` | the note, or Süre doldu | Yanıt yok (`sos`), then 22:41 İyiyim | No answer, then “I’m OK”, 22:41 |
 | `siren.rung` | Siren | the message, or Duyulmadı (`warn`) | Not heard |
-| `phone.off`, `phone.on` | Telefon | Kapandı, pil %6, then 09:10 açıldı | Phone. Switched off, battery 6%, then On again at 09:10 |
+| `phone.off`, `phone.on` | Telefon | Kapandı, pil %6, then 09:10 açıldı | Phone. Switched off, battery 6%, then On again since 09:10 |
 | `dose.missed`, `dose.late` | the medicine | 21:00 dozu alınmamış görünüyor (`warn`) / geç alındı | The 21:00 dose may have been missed / taken late |
 | `med.low` | the medicine | 5 gün yeter | Lasts 5 days |
 | `mood.set` | “the note”, or Ruh hali | none, the face of 28 stands before the person | Mood |
 | `list.done` | the list | Tamamlandı, 14 ürün | Done, 14 items |
 | `task.done` | the task | Yapıldı | Done |
-| `event.added`, `.changed`, `.removed` | the title | 3 Ocak 15:30 / Yeni saat: 16:00 / İptal edildi | January 3, 15:30 / New time: 16:00 / Cancelled |
+| `event.added`, `.changed`, `.removed` | the title | 3 Ocak 15:30 / Yeni saat: 16:00 / Takvimden silindi | January 3, 15:30 / New time: 16:00 / Removed from the calendar |
 | `member.joined`, `.left`, `.role` | the name | Aileye katıldı / Aileden ayrıldı / Artık yönetici | Joined the family / Left the family / Admin now |
 | `place.added` | the place | Yeni yer | New place |
 
-An unknown type is left out.
+An end on another day carries that day: "Dün 14:30 açıldı" / "On again since yesterday, 14:30". That is why the English lines have no "at". An unknown type is left out.
 
 ## f-sos
 

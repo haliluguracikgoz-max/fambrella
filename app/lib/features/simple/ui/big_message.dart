@@ -216,24 +216,36 @@ class _Voice extends ConsumerWidget {
                   color: ink,
                 ),
                 Expanded(
-                  child: FbWholeWords(
-                    child: Text(
-                      playback.isPlaying ? l10n.chatPause : l10n.chatPlay,
-                      style: style,
-                    ),
-                  ),
-                ),
-                Text(
-                  context.format.countdown(
-                    Duration(
-                      milliseconds: math.max(
-                        0,
-                        (voice.length - playback.position).inMilliseconds,
+                  // In large text the time stands below the word.
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: FbSpace.item,
+                    children: [
+                      FbWholeWords(
+                        child: Text(
+                          playback.isPlaying ? l10n.chatPause : l10n.chatPlay,
+                          style: style,
+                        ),
                       ),
-                    ),
+                      Text(
+                        context.format.countdown(
+                          Duration(
+                            milliseconds: math.max(
+                              0,
+                              (voice.length - playback.position).inMilliseconds,
+                            ),
+                          ),
+                        ),
+                        semanticsLabel: context.format.spokenDuration(
+                          voice.length,
+                        ),
+                        style: style
+                            .copyWith(fontWeight: FontWeight.w400)
+                            .tabular,
+                      ),
+                    ],
                   ),
-                  semanticsLabel: context.format.spokenDuration(voice.length),
-                  style: style.copyWith(fontWeight: FontWeight.w400).tabular,
                 ),
               ],
             ),
