@@ -20,12 +20,12 @@ const roomy = (k, most = 1.6) => k.scale < most;
 
 /** What is sold, the same in every form. Price and renewal are above and below the button, where the store wants them.
     Thing and price always stay with the button. */
-const offer = (k, w, { today = false, minor = false, fits = roomy(k) } = {}) => `<div class="offer">
+const offer = (k, w, { today = false, fits = roomy(k) } = {}) => `<div class="offer">
   <div class="thing"><h2 class="heading">${w('yearly')}</h2><span class="heading num price">${w.price}</span></div>
   ${fits ? `<p class="caption soft">${w('forMail')}</p>` : ''}
   ${k.button(w('subscribe'), { style: 'margin-top:16px' })}
-  ${fits ? small(k, w, { today, minor }) : ''}</div>`;
-const small = (k, w, { today, minor }) => `<p class="caption soft center" style="padding-top:12px;text-wrap:balance">${[today && w('startsToday'), w('renews'), minor ? w('minor') : w('eachOwn')].filter(Boolean).join(' ')}</p>
+  ${fits ? small(k, w, { today }) : ''}</div>`;
+const small = (k, w, { today }) => `<p class="caption soft center" style="padding-top:12px;text-wrap:balance">${[today && w('startsToday'), w('renews'), w('eachOwn')].filter(Boolean).join(' ')}</p>
   <div class="links caption" style="margin-bottom:-12px">${['restore', 'terms', 'privacy'].map((key) => `<a data-tap>${w(key)}</a>`).join('')}</div>`;
 const printed = (k, w, more, fits = roomy(k)) => (fits ? '' : `<div class="printed"><p class="caption soft">${w('forMail')}</p>${small(k, w, more)}</div>`);
 const head = (title, line) => `<header style="padding:0 20px"><h1 class="title" style="text-wrap:balance">${title}</h1><p class="body soft" style="margin-top:4px;text-wrap:pretty">${line}</p></header>`;
@@ -34,11 +34,11 @@ const head = (title, line) => `<header style="padding:0 20px"><h1 class="title" 
 const wayOut = (k, w, waits) => `<div class="bottom" style="padding-bottom:20px">${k.button(w(waits === 'paid' ? 'retry' : 'pendingOther'), { kind: 'quiet' })}</div>`;
 
 /** During the free days. It opens only when somebody asks for it. */
-const trial = (k, { minor = false, waits = false } = {}) => {
-  const w = words(k.lang), fits = roomy(k, minor ? 1.2 : 1.6), high = roomy(k) ? (k.scale > 1.15 ? 220 : 260) : 148;
+const trial = (k, { waits = false } = {}) => {
+  const w = words(k.lang), fits = roomy(k, 1.6), high = roomy(k) ? (k.scale > 1.15 ? 220 : 260) : 148;
   return `${umbrella(k, { count: 3, lit: 1, edge: high, lean: 0.4, faces: ['', { who: 'ayse', bare: !roomy(k) }, ''], size: roomy(k) ? 72 : 48 })}${k.statusbar('14:05', { light: true })}
     <div class="on-cloth">${k.iconButton('x')}</div>
-    <div class="page"><div class="scroll" style="padding-top:${high + 8}px">${waits ? head(w('pendingTitle'), w('pendingTrial')) : `${head(w('trialTitle', { date: 'end' }), w('trialLine'))}${printed(k, w, { today: true, minor }, fits)}`}</div>${waits ? wayOut(k, w) : offer(k, w, { today: true, minor, fits })}</div>${k.gesture()}`;
+    <div class="page"><div class="scroll" style="padding-top:${high + 8}px">${waits ? head(w('pendingTitle'), w('pendingTrial')) : `${head(w('trialTitle', { date: 'end' }), w('trialLine'))}${printed(k, w, { today: true }, fits)}`}</div>${waits ? wayOut(k, w) : offer(k, w, { today: true, fits })}</div>${k.gesture()}`;
 };
 
 /** Afterwards. No X: it is where the app begins. SOS and the way to my data, to help and out stay open. */
@@ -81,7 +81,6 @@ const other = (k) => {
 
 export default {
   trial: { looks: LOOKS, render: (k) => trial(k) },
-  'trial-minor': { looks: ['tr', 'de'], render: (k) => trial(k, { minor: true }) },
   ended: { looks: [...LOOKS, 'de-huge'], render: (k) => ended(k) },
   'ended-year': { render: (k) => ended(k, { over: 'yearOver' }) },
   'ended-without-alarms': { looks: ['tr', 'de'], render: (k) => ended(k, { alarms: false }) },

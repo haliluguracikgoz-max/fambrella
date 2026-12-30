@@ -151,7 +151,7 @@ Seven days free with everything, then one yearly subscription for one account (`
 - **Trial**: canopy 260 high, face 72, X at its end. The title is the answer, "Ücretsiz, son gün 5 Ocak". It opens from the row in Ayarlar or from one of the two messages, never by itself.
 - **Ended**: here the app begins, so there is no X. The gear leads to what stays open (Dil, Gizlilik ve verilerim with my data and deleting, Yardım, Aileden ayrıl, Bu telefondan çıkış yap), the ring at the end is **SOS**, as on the sign-in page, and opens the hold button. Two points say what stopped and what still works. With `LICENCE_ALARMS=closed` the ring is the phone with the number and the second point reads "SOS çalışmaz. Acil durumda 112 numarasını ara".
 - **Big buttons**: what is, one sentence, one tile with the price as its second line, and "Yardım iste" where it always is.
-- **13 to 17**: the same page, the sentence about the family becomes "Satın almayı annen, baban veya vasin onaylar".
+- **13 to 17**: the same page. No sentence about a parent who approves: Google offers that only for payments that do not renew (`LICENCE_TEENS`, the owner decides).
 - **At 200 %** thing, price and button stay at the lower edge, the small print scrolls with the page. The canopy is 148 then.
 - **Links** in one line: Geri yükle, Koşullar, Gizlilik (`caption` 600, 48 high, equal spaces).
 - **While it loads** a bar of 56 x 16 stands where the price will be and the button is pale. No store or no connection: "Fiyat şu an alınamıyor" instead of the price, the button reads "Tekrar dene". Closing the store's own sheet is no error, nothing is said.
@@ -244,7 +244,7 @@ The sheet is as high as what it has to say. "Yol tarifi" is missing; the other f
 - **The title is the answer and the master switch at once**: "Seni 4 kişi görüyor", the switch at its end, below it "Sen de onları görüyorsun". Whoever sees me stands right below. After 24 come those who do not, with the reason in their own row.
 - The row opens `map/sharing-person`. The switch turns on at once; turning off opens the same page with "Kapalı" chosen, because it hides the other one too. The master switch does the same for everybody ("Konumunu herkese kapat").
 - **The title never says more than is true.** If the location does not go out (no permission, location off on the phone, protection off), it says "Şu an seni kimse görmüyor"; the switches stay as they were chosen, and the note below the title has only the reason and the way out: "Konum izni kapalı", "Konuma izin ver".
-- The last line belongs here, not in a manual: "SOS’ta hepsi yerini görür, kapalı olanlar da".
+- The last line belongs here, not in a manual: "SOS’ta hepsi yerini görür, kapalı olanlar da; sessiz SOS’ta yalnızca onun için seçtiklerin".
 - **Left out**: a second column for "they see you", section titles, a map.
 
 | State | tr | en |
@@ -406,7 +406,7 @@ Maps here have no canopy: the fade under the clock and the floating buttons are 
 | `timer.alerted`, `timer.done` | the note, or Süre doldu | Yanıt yok (`sos`), then 22:41 İyiyim | No answer, then I’m OK at 22:41 |
 | `siren.rung` | Siren | the message, or Duyulmadı (`warn`) | Not heard |
 | `phone.off`, `phone.on` | Telefon | Kapandı, pil %6, then 09:10 açıldı | Phone. Switched off, battery 6%, then On again at 09:10 |
-| `dose.missed`, `dose.late` | the medicine | 21:00 dozu alınmadı (`warn`) / geç alındı | The 21:00 dose was missed / taken late |
+| `dose.missed`, `dose.late` | the medicine | 21:00 dozu alınmamış görünüyor (`warn`) / geç alındı | The 21:00 dose may have been missed / taken late |
 | `med.low` | the medicine | 5 gün yeter | Lasts 5 days |
 | `mood.set` | “the note”, or Ruh hali | none, the face of 28 stands before the person | Mood |
 | `list.done` | the list | Tamamlandı, 14 ürün | Done, 14 items |
@@ -592,7 +592,7 @@ Total silence is worse than all of these and stands above them, icon in `sos`: "
 ### `health/consent`, `health/consent-asked`: only if I want
 - Once, before the first medicine, the first line of the card or the first mood, and never in the first minutes. The words are those of PLAY.md 5.5, all of them and unchanged; nothing is ticked beforehand. "Şimdi değil" leads back and is as large as "Kabul ediyorum".
 - Picture `meds` (184) in the free space above, title, the long sentence as `body`, "Kabul ediyor musun?" as `label` with the rest of its line, the last sentence as `caption`. With large text the picture shrinks to 120 and the text scrolls.
-- **Somebody else has written something down for me**: their face (112) in the place of the picture, "Ayşe senin için ilaç ekledi" / "Ayşe added a medicine for you", with the line "Sen kabul etmeden kimseye göstermeyiz." / "We show it to nobody until you agree." Until the answer Ayşe reads on her side "Nermin henüz kabul etmedi" / "Nermin has not agreed yet". The other titles: "… sağlık kartını doldurdu" / "… filled in your health card".
+- **Somebody else has written something down for me**: their face (112) in the place of the picture, "Ayşe senin için ilaç ekledi" / "Ayşe added a medicine for you", with the line "Sen kabul edene kadar onu yalnızca giren kişi görür." / "Until you agree, only the person who entered it can see it." Until the answer Ayşe reads on her side "Nermin henüz kabul etmedi" / "Nermin has not agreed yet". The other titles: "… sağlık kartını doldurdu" / "… filled in your health card".
 - Taking it back is a line in "Gizlilik ve verilerim" and asks once, because everything is deleted.
 
 ### `health/meds`, `health/meds-missed`: what do I take now, and is there enough
@@ -618,7 +618,7 @@ The title is the first line that is true:
 | missed, still open | 14:00 ilacı bekliyor | Your 14:00 dose is waiting |
 | more to come today | Sıradaki 22:00 | Next at 22:00 |
 | done | Bugünlük tamam | Done for today |
-| somebody else, missed | {name} / 21:00 ilacı alınmadı | {name} / The 21:00 dose was missed |
+| somebody else, missed | {name} / 21:00 ilacı alınmamış görünüyor | {name} / The 21:00 dose may have been missed |
 | somebody else | {name} / 13:00 alındı, sıradaki 21:00 | {name} / 13:00 taken, next at 21:00 |
 
 ### `health/meds-empty`
