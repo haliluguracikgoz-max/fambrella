@@ -24,6 +24,8 @@ describe('delivery', () => {
     const ayse = await alone();
     await send(ayse, 'now');
     expect(names(ayse)).toEqual(['now']);
+    // The phone confirms it a moment later.
+    await kit.settle();
     expect(await ctx.link.waiting({ id: ayse.phone.deviceId, userId: ayse.userId }, 10)).toEqual([]);
   });
 
