@@ -25,6 +25,8 @@ const family = async () => {
 test('whoever is off neither calls nor is called, and everybody is told so', async () => {
   const { ayse, mehmet, zeynep } = await family();
   expect(await mehmet.user.get('/me/licence')).toMatchObject({ state: 'trial', alarms: true });
+  // So Ayşe's phone does not promise that a siren or an SOS would still reach somebody who is off.
+  expect(await ayse.user.get('/me/licence')).toMatchObject({ alarms: true, alarmsWhenOff: false });
   await clock.advance('1h');
   expect(await mehmet.user.get('/me/licence')).toMatchObject({ state: 'ended', alarms: false });
   expect(kit.pushes(mehmet, 'licence.ended')).toMatchObject([

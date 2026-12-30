@@ -225,15 +225,20 @@ void main() {
       teachShares(app);
       await app.open(tester, path: '/sharing/nermin');
       await tester.settle();
-      // As it is. There is nothing to decide yet, and nothing to return to.
+      // As it is. There is nothing to decide yet, and nothing to return to: chips that
+      // do not react would look broken.
       expect(isActive(tester, 'Tam konum paylaş'), isFalse);
-      await tester.tap(find.text('1 saat'));
-      await tester.pump();
-      expect(isActive(tester, 'Tam konum paylaş'), isFalse);
+      expect(find.byType(FbChip), findsNothing);
 
       await tester.tap(find.text('Yaklaşık konum'));
       await tester.settle();
       expect(isActive(tester, 'Yaklaşık konum paylaş'), isTrue);
+      expect(find.byType(FbChip), findsNWidgets(5));
+      await tester.tap(find.text('Tam konum'));
+      await tester.settle();
+      expect(find.byType(FbChip), findsNothing);
+      await tester.tap(find.text('Yaklaşık konum'));
+      await tester.settle();
       await tester.tap(find.text('1 saat'));
       await tester.settle();
       await tester.tap(find.text('Kapalı'));

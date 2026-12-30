@@ -55,6 +55,8 @@ export const Licence = z.object({
   licenceId: z.guid(),
   /** Whether the person can call for help with the app and is called when somebody else does. */
   alarms: z.boolean(),
+  /** The same for everybody: whether whoever is off still has `alarms`. So the others can say what gets through. */
+  alarmsWhenOff: z.boolean(),
 });
 export type Licence = z.output<typeof Licence>;
 
@@ -144,7 +146,7 @@ type Dates = Omit<LicenceRow, 'id' | 'offSince'>;
 export function licenceAt(
   { trialStartedAt, paidUntil, renews, givesAccess, yearsUntil, store, checkedAt }: Dates,
   now: Date,
-): Omit<Licence, 'licenceId' | 'alarms'> & { changesAt: Date | null } {
+): Omit<Licence, 'licenceId' | 'alarms' | 'alarmsWhenOff'> & { changesAt: Date | null } {
   if (givesAccess && !paidUntil) {
     return { state: 'active', until: null, renews, kind: null, store, changesAt: null };
   }
@@ -196,7 +198,12 @@ export function createLicences(ctx: Ctx): Licences {
 
   const viewOf = (row: LicenceRow, now: Date): Licence => {
     const { changesAt: _, ...licence } = licenceAt(row, now);
-    return { ...licence, licenceId: row.id, alarms: row.offSince === null || isOpenForAlarms };
+    return {
+      ...licence,
+      licenceId: row.id,
+      alarms: row.offSince === null || isOpenForAlarms,
+      alarmsWhenOff: isOpenForAlarms,
+    };
   };
 
   /** The account keeps its id. So the secret is needed only for whoever is new, or comes back after deleting it. */
