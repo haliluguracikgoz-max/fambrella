@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:fambrella/core/api/api_client.dart';
 import 'package:fambrella/core/api/api_error.dart';
@@ -156,6 +157,23 @@ class SessionController extends Notifier<Session> implements TokenSource {
   /// `displayName`, `phone`, `lang`, `timezone`.
   Future<void> updateMe(Json changes) async {
     await _api.patch('/me', changes);
+    await reload();
+  }
+
+  /// [jpeg] is what the person has cut out, see `changeMyPhoto`.
+  Future<void> setPhoto(Uint8List jpeg) async {
+    final folder = await Directory.systemTemp.createTemp('photo');
+    try {
+      final file = await File('${folder.path}/me.jpg').writeAsBytes(jpeg);
+      await _api.upload('/me/photo', file, method: 'PUT');
+    } finally {
+      await quietly(() => folder.delete(recursive: true));
+    }
+    await reload();
+  }
+
+  Future<void> removePhoto() async {
+    await _api.delete('/me/photo');
     await reload();
   }
 

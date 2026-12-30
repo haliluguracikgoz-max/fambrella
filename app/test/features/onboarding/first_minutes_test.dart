@@ -1,0 +1,331 @@
+import '../../support/app.dart';
+import 'newcomer.dart';
+
+void main() {
+  testApp('from the address to home with a new family', me: null, (
+    tester,
+    app,
+  ) async {
+    final server = Newcomer(app);
+    app.phone.core.lacks(Guard.values);
+    await app.open(tester, path: Links.welcome);
+
+    await app.press(tester, app.l10n.authStart);
+    await tester.enterText(find.byType(FbTextField), 'ayse@example.com');
+    await app.press(tester, app.l10n.authSendCode);
+    await tester.enterText(find.byType(FbCodeField), '482913');
+    await tester.pumpAndSettle();
+    expect(app.path, '/start/name');
+
+    // Nothing can be sent before there is a name.
+    expect(app.canPress(tester, app.l10n.coreContinue), isFalse);
+    await tester.enterText(find.byType(FbTextField), 'Ayşe');
+    await tester.pump();
+    expect(find.text('Ayşe'), findsNWidgets(2), reason: 'also below the face');
+    await app.press(tester, app.l10n.coreContinue);
+    expect(server.user['displayName'], 'Ayşe');
+    expect(app.path, '/start/family');
+    expect(find.text('Merhaba Ayşe'), findsOne);
+
+    await app.press(tester, app.l10n.onboardingCreate);
+    await tester.enterText(find.byType(FbTextField), 'Bizimkiler');
+    await tester.pump();
+    await app.press(tester, app.l10n.onboardingNewDone);
+    expect(server.families.single['name'], 'Bizimkiler');
+    expect(app.read(activeFamilyProvider), server.families.single['id']);
+
+    // Our own words come first, and Android is not asked before somebody has said yes.
+    expect(app.path, '/start/location');
+    expect(find.text(app.l10n.onboardingLocationMain), findsOne);
+    expect(app.asked, isEmpty);
+    await app.press(tester, app.l10n.coreContinue);
+    expect(app.asked, ['location']);
+    expect(find.text(app.l10n.onboardingLocationMain), findsOne);
+    expect(find.text('Her zaman izin ver'), findsOne);
+    await app.press(tester, app.l10n.onboardingLocationOpen);
+    expect(app.asked, ['location', 'backgroundLocation']);
+
+    expect(app.path, '/start/notifications');
+    expect(find.text('1 / 3'), findsOne);
+    await app.press(tester, app.l10n.onboardingNotifyYes);
+    expect(app.path, '/start/battery');
+    expect(find.text('2 / 3'), findsOne);
+    await app.press(tester, app.l10n.onboardingBatteryYes);
+    expect(app.path, '/start/sound');
+    expect(find.text('3 / 3'), findsOne);
+    await app.press(tester, app.l10n.onboardingSirenClose);
+    await app.press(tester, app.l10n.onboardingSoundYes);
+    expect(server.siren, 'close');
+    expect(app.asked, [
+      'location',
+      'backgroundLocation',
+      'notifications',
+      'battery',
+      'silentOverride',
+    ]);
+
+    expect(app.path, '/start/protected');
+    expect(find.text(app.l10n.onboardingWorksAll), findsOne);
+    await app.press(tester, app.l10n.onboardingEnter);
+    expect(app.path, Links.home);
+    expect(app.read(stageProvider), AppStage.ready);
+  });
+
+  testApp('from an invitation to home', me: null, (tester, app) async {
+    final server = Newcomer(app)..invite('K7M4PX');
+    app.phone.core.launchLink = 'https://www.fambrella.online/i/K7M4PX';
+    app.phone.core.lacks([Guard.location, Guard.backgroundLocation]);
+    await app.open(tester, path: Links.welcome);
+    await tester.pumpAndSettle();
+    // The welcome page says who is calling, and nothing has to be typed later.
+    expect(find.text('Ayşe seni çağırıyor'), findsOne);
+    expect(find.text('Bizimkiler ailesine, aile büyüğü olarak'), findsOne);
+
+    await app.signIn(tester, 'nermin@example.com');
+    expect(app.path, '/start/name');
+    expect(
+      tester.widget<FbTextField>(find.byType(FbTextField)).controller!.text,
+      'Nermin',
+      reason: 'as the inviter has written it',
+    );
+    await app.press(tester, app.l10n.coreContinue);
+
+    expect(app.path, Links.invite('K7M4PX'));
+    expect(find.text(app.l10n.onboardingSeesBattery), findsOne);
+    expect(find.text(app.l10n.onboardingToldElder), findsOne);
+    await app.press(tester, app.l10n.onboardingAccept, settle: false);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(server.accepted, {'mode': 'off'}, reason: 'joining shares nothing');
+    expect(find.text('Hoş geldin Nermin'), findsOne);
+    await app.isWelcomed(tester);
+
+    expect(find.text(app.l10n.onboardingShareTitle), findsOne);
+    expect(find.text('3 kişiyle paylaş'), findsOne);
+    await tester.tap(find.byType(FbSwitch).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Zeynep'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(app.l10n.onboardingApproximateMeans));
+    await tester.pumpAndSettle();
+    await app.press(tester, '2 kişiyle paylaş');
+    expect(server.shares, {'mehmet': 'precise', 'zeynep': 'approximate'});
+
+    expect(app.path, '/start/location');
+    await app.press(tester, app.l10n.coreNotNow);
+    expect(app.asked, isEmpty, reason: 'no is no');
+    expect(app.path, '/start/sound', reason: 'the rest is allowed already');
+    expect(find.text('1 / 1'), findsNothing);
+    await app.press(tester, app.l10n.coreNotNow);
+    expect(server.siren, isNull, reason: 'nothing was changed');
+
+    expect(find.text(app.l10n.onboardingWorksAlarms), findsOne);
+    expect(find.text(app.l10n.onboardingLacksLocation), findsOne);
+    await app.press(tester, app.l10n.onboardingEnter);
+    expect(app.path, Links.home);
+  });
+
+  group('closed in between', () {
+    testApp('while choosing who sees me: the page comes back', (
+      tester,
+      app,
+    ) async {
+      final server = Newcomer(app, name: 'Nermin')
+        ..invite('K7M4PX')
+        ..join();
+      await app.settings.set('user.openSharing', 'K7M4PX $familyId');
+      await app.settings.set('user.answered', 'name');
+      await app.open(tester, path: Links.start, leadsTo: '/i/K7M4PX/sharing');
+      await app.press(tester, '3 kişiyle paylaş');
+      expect(server.shares, hasLength(3));
+      expect(app.path, isNot(endsWith('/sharing')));
+      expect(app.settings['user.openSharing'], isNull);
+    });
+
+    testApp('between two permissions: nobody is asked twice', (
+      tester,
+      app,
+    ) async {
+      Newcomer(app, name: 'Ayşe').found('Bizimkiler');
+      app.phone.core.lacks(Guard.values);
+      await app.settings.set('user.answered', 'name,location,notifications');
+      await app.open(tester, path: Links.start, leadsTo: '/start/battery');
+      expect(find.text('2 / 3'), findsOne);
+      // The arrow leads back to what was answered before the app was closed.
+      await tester.tap(find.byTooltip(app.l10n.coreBack));
+      await tester.pumpAndSettle();
+      expect(app.path, '/start/notifications');
+    });
+  });
+
+  testApp('whoever was inside before finds the open question on the map', (
+    tester,
+    app,
+  ) async {
+    await app.settings.set('user.openSharing', 'K7M4PX $familyId');
+    await app.open(tester);
+    await tester.pumpAndSettle();
+    await app.press(tester, app.l10n.onboardingShareOpen);
+    expect(app.path, '/i/K7M4PX/sharing');
+    await tester.tap(find.byTooltip(app.l10n.coreBack));
+    await tester.pumpAndSettle();
+    expect(app.path, Links.home);
+    expect(find.text(app.l10n.onboardingShareOpen), findsOne);
+  });
+
+  testApp('a child reads that the admins are told, before saying so', (
+    tester,
+    app,
+  ) async {
+    final server = Newcomer(app, name: 'Zeynep')..join(me: 'zeynep');
+    await app.settings.set('user.openSharing', 'K7M4PX $familyId');
+    await app.settings.set('user.answered', 'name');
+    await app.open(tester, path: Links.start, leadsTo: '/i/K7M4PX/sharing');
+    final told = find.text(app.l10n.onboardingAdminsTold);
+    expect(told, findsNothing);
+
+    Future<void> turn(String name) async {
+      await tester.tap(
+        find.descendant(
+          of: find.ancestor(of: find.text(name), matching: find.byType(FbRow)),
+          matching: find.byType(FbSwitch),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    await turn('Nermin');
+    expect(told, findsNothing, reason: 'an elder is no admin');
+    await turn('Ayşe');
+    expect(told, findsOne);
+    expect(server.shares, isEmpty, reason: 'nothing is sent before the button');
+    await turn('Ayşe');
+    expect(told, findsNothing);
+
+    await turn('Ayşe');
+    await app.press(tester, '1 kişiyle paylaş');
+    expect(server.shares, {'mehmet': 'precise'});
+    final sent = app.server.called('PUT $familyPath/shares/ayse').single;
+    expect(sent.body, {'mode': 'off'}, reason: 'off is an answer, too');
+    expect(app.server.called('PUT $familyPath/shares/nermin'), isEmpty);
+  });
+
+  testApp('everything refused still leads home', (tester, app) async {
+    Newcomer(app, name: 'Ayşe').found('Bizimkiler');
+    app.phone.core.lacks(Guard.values);
+    await app.open(tester, path: Links.start, leadsTo: '/start/location');
+    for (final path in [
+      '/start/location',
+      '/start/notifications',
+      '/start/battery',
+      '/start/sound',
+    ]) {
+      expect(app.path, path);
+      await app.press(tester, app.l10n.coreNotNow);
+    }
+    expect(app.asked, isEmpty);
+    expect(app.path, '/start/protected');
+    expect(find.text(app.l10n.onboardingWorksSos), findsOne);
+    expect(
+      find.text(app.l10n.onboardingAllow),
+      findsNWidgets(2),
+      reason: 'two at most, the rest waits elsewhere',
+    );
+    await app.press(tester, app.l10n.onboardingEnter);
+    expect(app.path, Links.home);
+  });
+
+  testApp('Android refuses: there is no second step', (tester, app) async {
+    Newcomer(app, name: 'Ayşe').found('Bizimkiler');
+    app.phone.core
+      ..lacks(Guard.values)
+      ..refuses = {Guard.location};
+    await app.open(tester, path: Links.start, leadsTo: '/start/location');
+    await app.press(tester, app.l10n.coreContinue);
+    expect(app.asked, ['location']);
+    expect(app.path, '/start/notifications');
+  });
+
+  group('an invitation', () {
+    testApp('that is used, over or withdrawn says so', (tester, app) async {
+      Newcomer(app, name: 'Nermin');
+      app.server.answer('GET /invites/K7M4PX', {'valid': false});
+      await app.open(tester, path: Links.start, leadsTo: '/start/family');
+      await app.press(tester, app.l10n.onboardingHaveInvite);
+      await tester.enterText(find.byType(FbCodeField), 'K7M4PX');
+      await tester.pumpAndSettle();
+      expect(find.text(app.l10n.onboardingCodeGone), findsOne);
+      expect(app.path, '/start/code');
+    });
+
+    testApp('that ends while somebody reads it', (tester, app) async {
+      Newcomer(app, name: 'Nermin').invite('K7M4PX');
+      app.server.on(
+        'POST /invites/K7M4PX/accept',
+        (_) => throw const FakeError(422, 'invite_invalid'),
+      );
+      await app.open(tester, path: Links.start, leadsTo: '/start/family');
+      await app.press(tester, app.l10n.onboardingHaveInvite);
+      await tester.enterText(find.byType(FbCodeField), 'K7M4PX');
+      await tester.pumpAndSettle();
+      await app.press(tester, app.l10n.onboardingAccept);
+      expect(find.text(app.l10n.coreInviteGone), findsOne);
+      await app.press(tester, app.l10n.coreContinue);
+      expect(app.path, '/start/family');
+      expect(app.settings['app.invite'], isNull);
+    });
+
+    testApp('can be refused and is not shown again', (tester, app) async {
+      final server = Newcomer(app, name: 'Nermin')..invite('K7M4PX');
+      await app.settings.set('app.invite', 'K7M4PX');
+      await app.open(tester, path: Links.start, leadsTo: '/i/K7M4PX');
+      await app.press(tester, app.l10n.onboardingDecline);
+      expect(app.path, '/start/family');
+      expect(server.accepted, isNull);
+      expect(app.settings['app.invite'], isNull);
+    });
+
+    testApp('survives a lost answer', (tester, app) async {
+      final server = Newcomer(app, name: 'Nermin')..invite('K7M4PX');
+      await app.settings.set('app.invite', 'K7M4PX');
+      await app.open(tester, path: Links.start, leadsTo: '/i/K7M4PX');
+      app.setOnline(false);
+      await app.press(tester, app.l10n.onboardingAccept);
+      expect(app.path, '/i/K7M4PX');
+      app.setOnline(true);
+      await app.press(tester, app.l10n.onboardingAccept, settle: false);
+      await app.isWelcomed(tester);
+      expect(server.accepted, isNotNull);
+      expect(app.path, endsWith('/sharing'));
+    });
+  });
+
+  testApp('a slow answer never makes two families', (tester, app) async {
+    final server = Newcomer(app, name: 'Ayşe');
+    app.phone.core.lacks([Guard.location]);
+    await app.open(tester, path: Links.start, leadsTo: '/start/family');
+    await app.press(tester, app.l10n.onboardingCreate);
+    await tester.enterText(find.byType(FbTextField), 'Bizimkiler');
+    await tester.pump();
+    server.losesNextAnswer = true;
+    await app.press(tester, app.l10n.onboardingNewDone);
+    expect(app.path, '/start/new');
+    await app.press(tester, app.l10n.onboardingNewDone);
+    expect(server.families, hasLength(1));
+    expect(app.path, '/start/location');
+  });
+
+  testApp('a wrong address can be left before there is a name', me: null, (
+    tester,
+    app,
+  ) async {
+    Newcomer(app);
+    await app.open(tester, path: Links.welcome);
+    await app.signIn(tester, 'ayse@example.com');
+    expect(app.path, '/start/name');
+    await tester.tap(find.byTooltip(app.l10n.coreBack));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('ayse@example.com'), findsOne);
+    await app.press(tester, app.l10n.coreSignOut);
+    expect(app.path, Links.welcome);
+  });
+}

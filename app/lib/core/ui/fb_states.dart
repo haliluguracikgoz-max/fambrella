@@ -6,6 +6,7 @@ import 'package:fambrella/core/ui/fb_button.dart';
 import 'package:fambrella/core/ui/fb_icons.dart';
 import 'package:fambrella/core/ui/fb_picture.dart';
 import 'package:fambrella/core/ui/fb_time.dart';
+import 'package:fambrella/core/ui/fb_whole_words.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -129,41 +130,29 @@ class FbMessage extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final t = context.type;
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(32, 24, 32, 48),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 360),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (picture != null) ...[
-                FbPicture(picture!, height: 148),
-                const SizedBox(height: 24),
-              ] else if (icon != null) ...[
-                Icon(icon, size: 32, color: c.inkSoft),
-                const SizedBox(height: 16),
-              ],
-              Semantics(
-                header: true,
-                child: Text(
-                  title,
-                  style: t.heading,
-                  textAlign: TextAlign.center,
-                ),
+    return FbPictureAbove.message(
+      picture,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (picture == null && icon != null) ...[
+            Icon(icon, size: 32, color: c.inkSoft),
+            const SizedBox(height: 16),
+          ],
+          FbTitle(title, style: t.heading, centered: true),
+          if (body != null) ...[
+            const SizedBox(height: 6),
+            FbWholeWords(
+              balanced: true,
+              child: Text(
+                body!,
+                style: t.body.tinted(c.inkSoft),
+                textAlign: TextAlign.center,
               ),
-              if (body != null) ...[
-                const SizedBox(height: 6),
-                Text(
-                  body!,
-                  style: t.body.tinted(c.inkSoft),
-                  textAlign: TextAlign.center,
-                ),
-              ],
-              if (action != null) ...[const SizedBox(height: 24), action!],
-            ],
-          ),
-        ),
+            ),
+          ],
+          if (action != null) ...[const SizedBox(height: 24), action!],
+        ],
       ),
     );
   }

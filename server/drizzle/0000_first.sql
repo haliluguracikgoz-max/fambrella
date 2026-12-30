@@ -208,6 +208,7 @@ CREATE TABLE "emergencies" (
 	"loud_at" timestamp (3) with time zone,
 	"ended_at" timestamp (3) with time zone,
 	"snapshot" jsonb,
+	"unreachable_at" timestamp (3) with time zone,
 	CONSTRAINT "emergencies_family_id_sos_id_pk" PRIMARY KEY("family_id","sos_id"),
 	CONSTRAINT "emergencies_kind_check" CHECK ("emergencies"."kind" in ('sos', 'silent', 'crash'))
 );
@@ -233,6 +234,7 @@ CREATE TABLE "emergency_viewers" (
 --> statement-breakpoint
 CREATE TABLE "envelopes" (
 	"id" uuid PRIMARY KEY NOT NULL,
+	"number" bigint GENERATED ALWAYS AS IDENTITY (sequence name "envelopes_number_seq" INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START WITH 1 CACHE 1),
 	"device_id" uuid NOT NULL,
 	"user_id" uuid NOT NULL,
 	"family_id" uuid,
@@ -564,7 +566,7 @@ CREATE TABLE "notifications" (
 --> statement-breakpoint
 CREATE TABLE "otp_codes" (
 	"id" uuid PRIMARY KEY NOT NULL,
-	"email" text NOT NULL,
+	"email_hash" text NOT NULL,
 	"code_hash" text NOT NULL,
 	"attempts" smallint DEFAULT 0 NOT NULL,
 	"created_at" timestamp (3) with time zone NOT NULL,
@@ -591,7 +593,14 @@ CREATE TABLE "place_events" (
 	"kind" text NOT NULL,
 	"at" timestamp (3) with time zone NOT NULL,
 	"visible_to" uuid[] NOT NULL,
+	"created_at" timestamp (3) with time zone NOT NULL,
 	CONSTRAINT "place_events_kind_check" CHECK ("place_events"."kind" in ('arrive', 'leave'))
+);
+
+--> statement-breakpoint
+CREATE TABLE "place_progress" (
+	"member_id" uuid PRIMARY KEY NOT NULL,
+	"seen_at" timestamp (3) with time zone NOT NULL
 );
 
 --> statement-breakpoint
@@ -600,8 +609,15 @@ CREATE TABLE "place_visits" (
 	"place_id" uuid NOT NULL,
 	"member_id" uuid NOT NULL,
 	"entered_at" timestamp (3) with time zone NOT NULL,
+	"confirmed_at" timestamp (3) with time zone,
 	"left_at" timestamp (3) with time zone,
-	"outside_count" integer DEFAULT 0 NOT NULL
+	"away_at" timestamp (3) with time zone,
+	"inside_at" timestamp (3) with time zone NOT NULL,
+	"pace" text NOT NULL,
+	"rest_at" timestamp (3) with time zone NOT NULL,
+	"outside_at" timestamp (3) with time zone,
+	"outside_weight" integer NOT NULL,
+	CONSTRAINT "place_visits_pace_check" CHECK ("place_visits"."pace" in ('still', 'on_foot', 'unknown', 'parked', 'driving'))
 );
 
 --> statement-breakpoint
@@ -616,6 +632,7 @@ CREATE TABLE "places" (
 	"created_by" uuid,
 	"created_at" timestamp (3) with time zone NOT NULL,
 	"updated_at" timestamp (3) with time zone NOT NULL,
+	"moved_at" timestamp (3) with time zone,
 	CONSTRAINT "places_kind_check" CHECK ("places"."kind" in ('home', 'school', 'work', 'other')),
 	CONSTRAINT "places_radius_check" CHECK ("places"."radius_m" between 100 and 1000),
 	CONSTRAINT "places_point_check" CHECK ("places"."lat" between -90 and 90 and "places"."lng" between -180 and 180)
@@ -676,10 +693,9 @@ CREATE TABLE "refresh_tokens" (
 	"id" uuid PRIMARY KEY NOT NULL,
 	"session_id" uuid NOT NULL,
 	"token_hash" text NOT NULL,
+	"number" integer NOT NULL,
 	"created_at" timestamp (3) with time zone NOT NULL,
-	"used_at" timestamp (3) with time zone,
-	"successor_id" uuid,
-	"dropped_at" timestamp (3) with time zone
+	"used_at" timestamp (3) with time zone
 );
 
 --> statement-breakpoint
@@ -751,6 +767,7 @@ CREATE TABLE "sessions" (
 	"device_id" uuid NOT NULL,
 	"created_at" timestamp (3) with time zone NOT NULL,
 	"last_used_at" timestamp (3) with time zone NOT NULL,
+	"renewals" integer DEFAULT 0 NOT NULL,
 	"revoked_at" timestamp (3) with time zone
 );
 
@@ -774,8 +791,17 @@ CREATE TABLE "shares" (
 --> statement-breakpoint
 CREATE TABLE "silent_sos_choices" (
 	"member_id" uuid PRIMARY KEY NOT NULL,
-	"member_ids" uuid[],
-	"contact_ids" uuid[]
+	"to_family" boolean NOT NULL,
+	"people" jsonb,
+	"all_contacts" boolean NOT NULL,
+	"contacts" jsonb NOT NULL
+);
+
+--> statement-breakpoint
+CREATE TABLE "silent_sos_left_out" (
+	"user_id" uuid NOT NULL,
+	"other_id" uuid NOT NULL,
+	CONSTRAINT "silent_sos_left_out_user_id_other_id_pk" PRIMARY KEY("user_id","other_id")
 );
 
 --> statement-breakpoint
@@ -867,6 +893,8 @@ CREATE TABLE "timers" (
 CREATE TABLE "trip_followers" (
 	"trip_id" uuid NOT NULL,
 	"member_id" uuid NOT NULL,
+	"missed_start" boolean DEFAULT false NOT NULL,
+	"missed_end" boolean DEFAULT false NOT NULL,
 	CONSTRAINT "trip_followers_trip_id_member_id_pk" PRIMARY KEY("trip_id","member_id")
 );
 
@@ -876,7 +904,8 @@ CREATE TABLE "trips" (
 	"family_id" uuid NOT NULL,
 	"member_id" uuid NOT NULL,
 	"dest_place_id" uuid,
-	"dest_name" text NOT NULL,
+	"dest_name" text,
+	"dest_kind" text NOT NULL,
 	"dest_lat" double precision NOT NULL,
 	"dest_lng" double precision NOT NULL,
 	"dest_radius_m" integer NOT NULL,
@@ -885,8 +914,20 @@ CREATE TABLE "trips" (
 	"due_at" timestamp (3) with time zone,
 	"eta_at" timestamp (3) with time zone,
 	"remaining_m" integer,
+	"expected_at" timestamp (3) with time zone,
+	"length_m" integer,
+	"told_eta_at" timestamp (3) with time zone,
+	"heard_at" timestamp (3) with time zone,
+	"awaited_at" timestamp (3) with time zone,
+	"away_at" timestamp (3) with time zone,
+	"is_silent" boolean DEFAULT false NOT NULL,
+	"checkin_id" uuid,
+	"answered_at" timestamp (3) with time zone,
 	"ended_at" timestamp (3) with time zone,
-	CONSTRAINT "trips_status_check" CHECK ("trips"."status" in ('active', 'late', 'arrived', 'ended'))
+	"ended_by" text,
+	CONSTRAINT "trips_status_check" CHECK ("trips"."status" in ('active', 'late', 'arrived', 'ended')),
+	CONSTRAINT "trips_kind_check" CHECK ("trips"."dest_kind" in ('home', 'school', 'work', 'other')),
+	CONSTRAINT "trips_ended_by_check" CHECK ("trips"."ended_by" in ('traveller', 'nobody', 'time'))
 );
 
 --> statement-breakpoint
@@ -1084,6 +1125,8 @@ ALTER TABLE "place_events" ADD CONSTRAINT "place_events_place_id_places_id_fk" F
 --> statement-breakpoint
 ALTER TABLE "place_events" ADD CONSTRAINT "place_events_member_id_members_id_fk" FOREIGN KEY ("member_id") REFERENCES "public"."members"("id") ON DELETE cascade ON UPDATE no action;
 --> statement-breakpoint
+ALTER TABLE "place_progress" ADD CONSTRAINT "place_progress_member_id_members_id_fk" FOREIGN KEY ("member_id") REFERENCES "public"."members"("id") ON DELETE cascade ON UPDATE no action;
+--> statement-breakpoint
 ALTER TABLE "place_visits" ADD CONSTRAINT "place_visits_place_id_places_id_fk" FOREIGN KEY ("place_id") REFERENCES "public"."places"("id") ON DELETE cascade ON UPDATE no action;
 --> statement-breakpoint
 ALTER TABLE "place_visits" ADD CONSTRAINT "place_visits_member_id_members_id_fk" FOREIGN KEY ("member_id") REFERENCES "public"."members"("id") ON DELETE cascade ON UPDATE no action;
@@ -1131,6 +1174,10 @@ ALTER TABLE "shares" ADD CONSTRAINT "shares_viewer_id_members_id_fk" FOREIGN KEY
 ALTER TABLE "shares" ADD CONSTRAINT "shares_family_id_families_id_fk" FOREIGN KEY ("family_id") REFERENCES "public"."families"("id") ON DELETE cascade ON UPDATE no action;
 --> statement-breakpoint
 ALTER TABLE "silent_sos_choices" ADD CONSTRAINT "silent_sos_choices_member_id_members_id_fk" FOREIGN KEY ("member_id") REFERENCES "public"."members"("id") ON DELETE cascade ON UPDATE no action;
+--> statement-breakpoint
+ALTER TABLE "silent_sos_left_out" ADD CONSTRAINT "silent_sos_left_out_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
+--> statement-breakpoint
+ALTER TABLE "silent_sos_left_out" ADD CONSTRAINT "silent_sos_left_out_other_id_users_id_fk" FOREIGN KEY ("other_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
 --> statement-breakpoint
 ALTER TABLE "siren_targets" ADD CONSTRAINT "siren_targets_siren_id_sirens_id_fk" FOREIGN KEY ("siren_id") REFERENCES "public"."sirens"("id") ON DELETE cascade ON UPDATE no action;
 --> statement-breakpoint
@@ -1230,7 +1277,7 @@ CREATE INDEX "emergency_contacts_member_idx" ON "emergency_contacts" USING btree
 --> statement-breakpoint
 CREATE INDEX "emergency_viewers_member_idx" ON "emergency_viewers" USING btree ("member_id");
 --> statement-breakpoint
-CREATE INDEX "envelopes_waiting_idx" ON "envelopes" USING btree ("device_id","created_at") WHERE "envelopes"."delivered_at" is null;
+CREATE INDEX "envelopes_waiting_idx" ON "envelopes" USING btree ("device_id","number") WHERE "envelopes"."delivered_at" is null;
 --> statement-breakpoint
 CREATE INDEX "envelopes_replace_idx" ON "envelopes" USING btree ("device_id","replace_key");
 --> statement-breakpoint
@@ -1318,7 +1365,7 @@ CREATE UNIQUE INDEX "notifications_personal_once_key" ON "notifications" USING b
 --> statement-breakpoint
 CREATE INDEX "notifications_created_idx" ON "notifications" USING btree ("created_at");
 --> statement-breakpoint
-CREATE INDEX "otp_codes_email_idx" ON "otp_codes" USING btree ("email","created_at" DESC NULLS LAST);
+CREATE INDEX "otp_codes_email_idx" ON "otp_codes" USING btree ("email_hash","created_at" DESC NULLS LAST);
 --> statement-breakpoint
 CREATE INDEX "otp_codes_expires_idx" ON "otp_codes" USING btree ("expires_at");
 --> statement-breakpoint
@@ -1339,6 +1386,8 @@ CREATE UNIQUE INDEX "place_visits_open_key" ON "place_visits" USING btree ("memb
 CREATE INDEX "place_visits_member_idx" ON "place_visits" USING btree ("member_id","entered_at" DESC NULLS LAST);
 --> statement-breakpoint
 CREATE INDEX "place_visits_place_idx" ON "place_visits" USING btree ("place_id");
+--> statement-breakpoint
+CREATE INDEX "place_visits_left_idx" ON "place_visits" USING btree ("left_at");
 --> statement-breakpoint
 CREATE INDEX "places_family_idx" ON "places" USING btree ("family_id");
 --> statement-breakpoint
@@ -1374,6 +1423,8 @@ CREATE INDEX "shares_viewer_idx" ON "shares" USING btree ("viewer_id");
 --> statement-breakpoint
 CREATE INDEX "shares_family_idx" ON "shares" USING btree ("family_id");
 --> statement-breakpoint
+CREATE INDEX "silent_sos_left_out_other_idx" ON "silent_sos_left_out" USING btree ("other_id");
+--> statement-breakpoint
 CREATE INDEX "siren_targets_member_idx" ON "siren_targets" USING btree ("member_id");
 --> statement-breakpoint
 CREATE INDEX "sirens_family_idx" ON "sirens" USING btree ("family_id","at" DESC NULLS LAST);
@@ -1405,6 +1456,8 @@ CREATE UNIQUE INDEX "trips_running_key" ON "trips" USING btree ("member_id") WHE
 CREATE INDEX "trips_family_idx" ON "trips" USING btree ("family_id","started_at" DESC NULLS LAST);
 --> statement-breakpoint
 CREATE INDEX "trips_place_idx" ON "trips" USING btree ("dest_place_id");
+--> statement-breakpoint
+CREATE INDEX "trips_ended_idx" ON "trips" USING btree ("ended_at");
 --> statement-breakpoint
 CREATE UNIQUE INDEX "users_email_key" ON "users" USING btree ("email");
 --> statement-breakpoint

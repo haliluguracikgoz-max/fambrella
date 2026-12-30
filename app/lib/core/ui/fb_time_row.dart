@@ -1,5 +1,8 @@
+import 'package:fambrella/core/l10n/l10n.dart';
 import 'package:fambrella/core/theme/fb_theme.dart';
+import 'package:fambrella/core/ui/fb_avatar.dart';
 import 'package:fambrella/core/ui/fb_switch.dart';
+import 'package:fambrella/core/ui/fb_whole_words.dart';
 import 'package:flutter/material.dart';
 
 /// How an entry stands in a list of times.
@@ -31,6 +34,7 @@ class FbTimeRow extends StatelessWidget {
     this.onTap,
     super.key,
   }) : icon = null,
+       leading = null,
        onTick = null;
 
   /// A task without a time: its circle stands where the others have their time.
@@ -44,25 +48,30 @@ class FbTimeRow extends StatelessWidget {
     super.key,
   }) : time = null,
        icon = null,
+       leading = null,
        state = isDone ? FbTimeState.past : FbTimeState.open,
        actions = const [];
 
-  /// Something that is going on and has no time, for example a trip.
+  /// Something that is going on and has no time, for example a trip: [icon] stands where
+  /// the others have their time, or on a birthday a face of 28 as [leading].
   const FbTimeRow.running({
-    required IconData this.icon,
     required this.title,
+    this.icon,
+    this.leading,
     bool isLit = true,
     this.detail,
     this.trailing,
     this.actions = const [],
     this.onTap,
     super.key,
-  }) : time = null,
+  }) : assert((icon == null) != (leading == null), 'Give a sign or a face'),
+       time = null,
        onTick = null,
        state = isLit ? FbTimeState.lit : FbTimeState.open;
 
   final String? time;
   final IconData? icon;
+  final Widget? leading;
   final ValueChanged<bool>? onTick;
   final String title;
 
@@ -70,7 +79,8 @@ class FbTimeRow extends StatelessWidget {
   final String? detail;
   final FbTimeState state;
 
-  /// At the end of the first line: faces, a duration, a tick.
+  /// At the end of the first line: faces, a duration, a tick. Faces go below the words
+  /// when one line is too short for both.
   final Widget? trailing;
 
   /// Dense buttons below the words, only while the entry is lit or missed.
@@ -93,6 +103,7 @@ class FbTimeRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final t = context.type;
+    final format = context.format;
     final isLit = state == FbTimeState.lit;
     final isPast = state == FbTimeState.past;
     // Time, title and what is at the end share one line, whatever their size.
@@ -107,18 +118,29 @@ class FbTimeRow extends StatelessWidget {
           constraints: BoxConstraints(minHeight: line),
           child: Align(
             alignment: AlignmentDirectional.centerStart,
+            widthFactor: 1,
             heightFactor: 1,
-            child: Text(
-              title,
-              style: (isLit ? t.heading : t.body).tinted(
-                isPast ? c.inkSoft : c.ink,
+            child: FbWholeWords(
+              child: Text(
+                format.standing(title),
+                style: (isLit ? t.heading : t.body).tinted(
+                  isPast ? c.inkSoft : c.ink,
+                ),
               ),
             ),
           ),
         ),
-        if (detail != null) Text(detail!, style: t.caption.tinted(c.inkSoft)),
+        if (detail != null)
+          Text(format.standing(detail!), style: t.caption.tinted(c.inkSoft)),
       ],
     );
+    final end = trailing == null
+        ? null
+        : ConstrainedBox(
+            constraints: BoxConstraints(minHeight: line),
+            child: Align(widthFactor: 1, heightFactor: 1, child: trailing),
+          );
+    final isFaces = trailing is FbAvatarStack;
 
     final row = Padding(
       padding: const EdgeInsets.symmetric(vertical: _vertical),
@@ -136,14 +158,20 @@ class FbTimeRow extends StatelessWidget {
               ),
             ),
           ),
-          Expanded(child: words),
-          if (trailing != null)
+          Expanded(
+            child: isFaces
+                ? Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    spacing: _gap,
+                    runSpacing: 2,
+                    children: [words, end!],
+                  )
+                : words,
+          ),
+          if (end != null && !isFaces)
             Padding(
               padding: const EdgeInsetsDirectional.only(start: _gap),
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: line),
-                child: Align(widthFactor: 1, heightFactor: 1, child: trailing),
-              ),
+              child: end,
             ),
           const SizedBox(width: FbSpace.margin),
         ],
@@ -198,32 +226,22 @@ class FbTimeRow extends StatelessWidget {
   }
 
   Widget _start(BuildContext context) {
-    final c = context.colors;
     if (time != null) return FbTime(time!, state: state);
+    if (leading != null) return leading!;
     if (icon == null) return FbCheckMark(value: state == FbTimeState.past);
-    final isLit = state == FbTimeState.lit;
-    return Container(
-      width: 32,
-      height: 32,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: isLit ? c.sun : c.line,
-        borderRadius: FbRadius.fieldAll,
-      ),
-      child: Icon(icon, size: 20, color: isLit ? c.onSun : c.ink),
-    );
+    final c = context.colors;
+    return state == FbTimeState.lit
+        ? _LitPill(child: Icon(icon, size: 20, color: c.onSun))
+        : Icon(icon, size: 20, color: c.inkSoft);
   }
 }
 
-/// A time on the margin. The pill of the lit one reaches out to both sides, so that its
-/// digits stand exactly below and above the others.
+/// A time on the margin.
 class FbTime extends StatelessWidget {
   const FbTime(this.text, {this.state = FbTimeState.open, super.key});
 
   final String text;
   final FbTimeState state;
-
-  static const _side = 7.0;
 
   @override
   Widget build(BuildContext context) {
@@ -231,19 +249,40 @@ class FbTime extends StatelessWidget {
     final t = context.type;
     // "2:05 PM" and "Heute" do not fit in the size of the others.
     final isLong = text.length > 5;
-    if (state != FbTimeState.lit) {
-      return OverflowBox(
-        alignment: AlignmentDirectional.centerStart,
-        maxWidth: double.infinity,
+    if (state == FbTimeState.lit) {
+      return _LitPill(
         child: Text(
           text,
           softWrap: false,
-          style: (isLong ? t.caption : t.body)
-              .tinted(state == FbTimeState.missed ? c.warn : c.inkSoft)
-              .tabular,
+          style: (isLong ? t.caption : t.label).tinted(c.onSun).tabular,
         ),
       );
     }
+    return OverflowBox(
+      alignment: AlignmentDirectional.centerStart,
+      maxWidth: double.infinity,
+      child: Text(
+        text,
+        softWrap: false,
+        style: (isLong ? t.caption : t.body)
+            .tinted(state == FbTimeState.missed ? c.warn : c.inkSoft)
+            .tabular,
+      ),
+    );
+  }
+}
+
+/// The one yellow thing of a list. It reaches out to both sides, so that the digits or
+/// the sign in it stand exactly below and above the others.
+class _LitPill extends StatelessWidget {
+  const _LitPill({required this.child});
+
+  final Widget child;
+
+  static const _side = 7.0;
+
+  @override
+  Widget build(BuildContext context) {
     final isRtl = Directionality.of(context) == TextDirection.rtl;
     return OverflowBox(
       alignment: AlignmentDirectional.centerStart,
@@ -253,16 +292,12 @@ class FbTime extends StatelessWidget {
         offset: Offset(isRtl ? _side : -_side, 0),
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: c.sun,
+            color: context.colors.sun,
             borderRadius: FbRadius.fieldAll,
           ),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: _side, vertical: 6),
-            child: Text(
-              text,
-              softWrap: false,
-              style: (isLong ? t.caption : t.label).tinted(c.onSun).tabular,
-            ),
+            child: child,
           ),
         ),
       ),

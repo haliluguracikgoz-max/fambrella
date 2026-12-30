@@ -2,6 +2,7 @@ import { and, asc, eq } from 'drizzle-orm';
 import type { Member } from '../../core/access.ts';
 import type { Ctx } from '../../core/ctx.ts';
 import type { DeviceConfigParts, DeviceOwner } from '../../core/deviceConfig.ts';
+import { AppError } from '../../core/errors.ts';
 import { localDay } from '../../core/time.ts';
 import {
   emergencyContacts,
@@ -12,7 +13,7 @@ import {
   type HealthFacts,
 } from '../../db/schema/index.ts';
 import { medicinesOf } from '../meds/meds.ts';
-import { askConsent, consents, hasAgreed } from './consent.ts';
+import { askConsent, hasAgreed } from './consent.ts';
 import { eachOnce, type HealthCard, type NewHealthCard } from './shapes.ts';
 import { authorsFor } from './waiting.ts';
 
@@ -92,6 +93,13 @@ const maySeeContacts = (ctx: Ctx, me: Member, person: Member) =>
   me.id === person.id ||
   ((person.role === 'child' || person.role === 'elder') && ctx.access.can(me, 'meds.edit', person));
 
+/** Nobody here is younger than 13, and we keep nothing about children who are (docs/PLAY.md 6.16). */
+function isAllowedAge(ctx: Ctx, person: Member, born: string): boolean {
+  const today = localDay(ctx.clock.now(), person.timezone);
+  const year = Number(today.slice(0, 4));
+  return born <= `${year - 13}${today.slice(4)}` && born > `${year - 130}${today.slice(4)}`;
+}
+
 export async function writeCard(
   ctx: Ctx,
   me: Member,
@@ -102,7 +110,8 @@ export async function writeCard(
   ctx.access.require(me, 'health.edit', person);
   const isMine = me.id === person.id;
   const facts = factsOf(card);
-  if (isMine && !isEmpty(facts)) await consents(ctx).require(person.userId, 'health');
+  if (facts.birthDate && !isAllowedAge(ctx, person, facts.birthDate)) throw new AppError('invalid_request');
+  if (isMine && !isEmpty(facts)) await ctx.consents.require(person.userId, 'health');
   const agreed = await hasAgreed(ctx, person.userId);
 
   await ctx.db.transaction(async (tx) => {
@@ -213,7 +222,13 @@ export async function lockScreenCard(ctx: Ctx, owner: DeviceOwner): Promise<Devi
   };
 }
 
-/** Whom to call. Without emergency contacts it is whoever the family would tell first. */
+/** Buttons on the locked phone. */
+const PLACES = 3;
+
+/**
+ * Whom to call: the people chosen for it, and in the free places whoever the family would tell first. So nobody
+ * disappears from the card because somebody was added to it.
+ */
 async function contactsOf(ctx: Ctx, member: Member) {
   const chosen = await ctx.db
     .select({
@@ -225,8 +240,10 @@ async function contactsOf(ctx: Ctx, member: Member) {
     .from(emergencyContacts)
     .where(eq(emergencyContacts.memberId, member.id))
     .orderBy(asc(emergencyContacts.position));
-  if (chosen.length > 0) return chosen;
-  return (await ctx.access.closeContacts(member)).flatMap(({ displayName, phone }) =>
-    phone ? [{ id: null, name: displayName, phone, relation: null }] : [],
+  const others = (await ctx.access.closeContacts(member)).flatMap(({ displayName, phone }) =>
+    phone && !chosen.some((one) => one.phone === phone)
+      ? [{ id: null, name: displayName, phone, relation: null }]
+      : [],
   );
+  return [...chosen, ...others.slice(0, Math.max(0, PLACES - chosen.length))];
 }

@@ -74,6 +74,8 @@ class _WeekScreenState extends ConsumerState<WeekScreen> {
     final canGoBack = !isLastWeek && doses == null
         ? false
         : all.firstDayOf(person.id)?.isBefore(days.first) ?? false;
+    final onEarlier = canGoBack ? () => setState(() => _weeksBack++) : null;
+    final onLater = isLastWeek ? null : () => setState(() => _weeksBack--);
     return FbPage(
       title: isMe ? line : person.name,
       subtitle: isMe ? null : line,
@@ -85,8 +87,8 @@ class _WeekScreenState extends ConsumerState<WeekScreen> {
       body: SwipeBackInTime(
         earlierLabel: context.l10n.medsEarlierWeek,
         laterLabel: context.l10n.medsLaterWeek,
-        onEarlier: canGoBack ? () => setState(() => _weeksBack++) : null,
-        onLater: isLastWeek ? null : () => setState(() => _weeksBack--),
+        onEarlier: onEarlier,
+        onLater: onLater,
         child: FbData(
           value: week,
           onRetry: () => unawaited(refreshMeds(ref)),
@@ -102,6 +104,8 @@ class _WeekScreenState extends ConsumerState<WeekScreen> {
                 canEdit: family.canEdit(person, Editable.meds),
               ),
             ),
+            onEarlier: onEarlier,
+            onLater: onLater,
           ),
         ),
       ),
@@ -115,15 +119,20 @@ class _Week extends StatelessWidget {
     required this.today,
     required this.doses,
     required this.onTap,
+    required this.onEarlier,
+    required this.onLater,
   });
 
   final List<DateTime> days;
   final DateTime today;
   final List<Dose> doses;
   final ValueChanged<Dose> onTap;
+  final VoidCallback? onEarlier;
+  final VoidCallback? onLater;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final words = MedsWords.of(context);
     final different = [
       for (final dose in doses.reversed)
@@ -138,21 +147,75 @@ class _Week extends StatelessWidget {
         WeekGrid(days: days, today: today, doses: doses, onTap: onTap),
         const SizedBox(height: 22),
         for (final dose in different)
-          FbRow(
-            // As wide as a face, so that the words stand on the second line.
-            leading: SizedBox(
-              width: 44,
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: DoseSign(dose.state),
-              ),
-            ),
+          _Different(
+            sign: DoseSign(dose.state),
             title: words.state(dose),
-            subtitle: words.doseOf(dose, taken: true),
-            chevron: false,
+            line: words.doseOf(dose, taken: true),
             onTap: () => onTap(dose),
           ),
+        const SizedBox(height: 8),
+        // The same as swiping, for whoever does not find that.
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          children: [
+            if (onEarlier != null)
+              FbButton.quiet(l10n.medsEarlierWeek, onPressed: onEarlier),
+            if (onLater != null)
+              FbButton.quiet(l10n.medsLaterWeek, onPressed: onLater),
+          ],
+        ),
       ],
+    );
+  }
+}
+
+/// A sign and what it says. Whoever has read it knows the signs of the grid.
+class _Different extends StatelessWidget {
+  const _Different({
+    required this.sign,
+    required this.title,
+    required this.line,
+    required this.onTap,
+  });
+
+  final Widget sign;
+  final String title;
+  final String line;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final t = context.type;
+    return FbTap(
+      onTap: onTap,
+      child: Padding(
+        padding: FbSpace.page.copyWith(top: 10, bottom: 10),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // The words stand on the second line, the sign beside the first of them.
+            SizedBox(
+              width: 56,
+              height: 24 * context.textScale,
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: sign,
+              ),
+            ),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 2,
+                children: [
+                  Text(title, style: t.body.tinted(c.ink)),
+                  Text(line, style: t.caption.tinted(c.inkSoft)),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

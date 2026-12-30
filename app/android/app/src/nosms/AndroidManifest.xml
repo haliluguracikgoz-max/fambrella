@@ -1,0 +1,8 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <!-- Merged only into a build with FB_SEND_SMS=false: the finished message opens in the
+         SMS app instead. -->
+    <uses-permission
+        android:name="android.permission.SEND_SMS"
+        tools:node="remove" />
+</manifest>

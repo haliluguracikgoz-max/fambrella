@@ -1881,6 +1881,12 @@
           "type": "jsonb",
           "primaryKey": false,
           "notNull": false
+        },
+        "unreachable_at": {
+          "name": "unreachable_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {
@@ -2168,6 +2174,23 @@
           "primaryKey": true,
           "notNull": true
         },
+        "number": {
+          "name": "number",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "envelopes_number_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "9223372036854775807",
+            "cache": "1",
+            "cycle": false
+          }
+        },
         "device_id": {
           "name": "device_id",
           "type": "uuid",
@@ -2276,7 +2299,7 @@
               "nulls": "last"
             },
             {
-              "expression": "created_at",
+              "expression": "number",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -5363,8 +5386,8 @@
           "primaryKey": true,
           "notNull": true
         },
-        "email": {
-          "name": "email",
+        "email_hash": {
+          "name": "email_hash",
           "type": "text",
           "primaryKey": false,
           "notNull": true
@@ -5406,7 +5429,7 @@
           "name": "otp_codes_email_idx",
           "columns": [
             {
-              "expression": "email",
+              "expression": "email_hash",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -5620,6 +5643,12 @@
           "type": "uuid[]",
           "primaryKey": false,
           "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true
         }
       },
       "indexes": {
@@ -5766,6 +5795,45 @@
       },
       "isRLSEnabled": false
     },
+    "public.place_progress": {
+      "name": "place_progress",
+      "schema": "",
+      "columns": {
+        "member_id": {
+          "name": "member_id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "seen_at": {
+          "name": "seen_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "place_progress_member_id_members_id_fk": {
+          "name": "place_progress_member_id_members_id_fk",
+          "tableFrom": "place_progress",
+          "tableTo": "members",
+          "columnsFrom": [
+            "member_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
     "public.place_visits": {
       "name": "place_visits",
       "schema": "",
@@ -5794,18 +5862,53 @@
           "primaryKey": false,
           "notNull": true
         },
+        "confirmed_at": {
+          "name": "confirmed_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
         "left_at": {
           "name": "left_at",
           "type": "timestamp (3) with time zone",
           "primaryKey": false,
           "notNull": false
         },
-        "outside_count": {
-          "name": "outside_count",
+        "away_at": {
+          "name": "away_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "inside_at": {
+          "name": "inside_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "pace": {
+          "name": "pace",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "rest_at": {
+          "name": "rest_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "outside_at": {
+          "name": "outside_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "outside_weight": {
+          "name": "outside_weight",
           "type": "integer",
           "primaryKey": false,
-          "notNull": true,
-          "default": 0
+          "notNull": true
         }
       },
       "indexes": {
@@ -5866,6 +5969,21 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "place_visits_left_idx": {
+          "name": "place_visits_left_idx",
+          "columns": [
+            {
+              "expression": "left_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -5899,7 +6017,12 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "place_visits_pace_check": {
+          "name": "place_visits_pace_check",
+          "value": "\"place_visits\".\"pace\" in ('still', 'on_foot', 'unknown', 'parked', 'driving')"
+        }
+      },
       "isRLSEnabled": false
     },
     "public.places": {
@@ -5966,6 +6089,12 @@
           "type": "timestamp (3) with time zone",
           "primaryKey": false,
           "notNull": true
+        },
+        "moved_at": {
+          "name": "moved_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {
@@ -6511,6 +6640,12 @@
           "primaryKey": false,
           "notNull": true
         },
+        "number": {
+          "name": "number",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
         "created_at": {
           "name": "created_at",
           "type": "timestamp (3) with time zone",
@@ -6519,18 +6654,6 @@
         },
         "used_at": {
           "name": "used_at",
-          "type": "timestamp (3) with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "successor_id": {
-          "name": "successor_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "dropped_at": {
-          "name": "dropped_at",
           "type": "timestamp (3) with time zone",
           "primaryKey": false,
           "notNull": false
@@ -7107,6 +7230,13 @@
           "primaryKey": false,
           "notNull": true
         },
+        "renewals": {
+          "name": "renewals",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
         "revoked_at": {
           "name": "revoked_at",
           "type": "timestamp (3) with time zone",
@@ -7350,17 +7480,29 @@
           "primaryKey": true,
           "notNull": true
         },
-        "member_ids": {
-          "name": "member_ids",
-          "type": "uuid[]",
+        "to_family": {
+          "name": "to_family",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "people": {
+          "name": "people",
+          "type": "jsonb",
           "primaryKey": false,
           "notNull": false
         },
-        "contact_ids": {
-          "name": "contact_ids",
-          "type": "uuid[]",
+        "all_contacts": {
+          "name": "all_contacts",
+          "type": "boolean",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true
+        },
+        "contacts": {
+          "name": "contacts",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
         }
       },
       "indexes": {},
@@ -7380,6 +7522,82 @@
         }
       },
       "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.silent_sos_left_out": {
+      "name": "silent_sos_left_out",
+      "schema": "",
+      "columns": {
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "other_id": {
+          "name": "other_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "silent_sos_left_out_other_idx": {
+          "name": "silent_sos_left_out_other_idx",
+          "columns": [
+            {
+              "expression": "other_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "silent_sos_left_out_user_id_users_id_fk": {
+          "name": "silent_sos_left_out_user_id_users_id_fk",
+          "tableFrom": "silent_sos_left_out",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "silent_sos_left_out_other_id_users_id_fk": {
+          "name": "silent_sos_left_out_other_id_users_id_fk",
+          "tableFrom": "silent_sos_left_out",
+          "tableTo": "users",
+          "columnsFrom": [
+            "other_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "silent_sos_left_out_user_id_other_id_pk": {
+          "name": "silent_sos_left_out_user_id_other_id_pk",
+          "columns": [
+            "user_id",
+            "other_id"
+          ]
+        }
+      },
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
@@ -8238,6 +8456,20 @@
           "type": "uuid",
           "primaryKey": false,
           "notNull": true
+        },
+        "missed_start": {
+          "name": "missed_start",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "missed_end": {
+          "name": "missed_end",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
         }
       },
       "indexes": {
@@ -8331,6 +8563,12 @@
           "name": "dest_name",
           "type": "text",
           "primaryKey": false,
+          "notNull": false
+        },
+        "dest_kind": {
+          "name": "dest_kind",
+          "type": "text",
+          "primaryKey": false,
           "notNull": true
         },
         "dest_lat": {
@@ -8381,9 +8619,70 @@
           "primaryKey": false,
           "notNull": false
         },
+        "expected_at": {
+          "name": "expected_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "length_m": {
+          "name": "length_m",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "told_eta_at": {
+          "name": "told_eta_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "heard_at": {
+          "name": "heard_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "awaited_at": {
+          "name": "awaited_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "away_at": {
+          "name": "away_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "is_silent": {
+          "name": "is_silent",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "checkin_id": {
+          "name": "checkin_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "answered_at": {
+          "name": "answered_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
         "ended_at": {
           "name": "ended_at",
           "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ended_by": {
+          "name": "ended_by",
+          "type": "text",
           "primaryKey": false,
           "notNull": false
         }
@@ -8431,6 +8730,21 @@
           "columns": [
             {
               "expression": "dest_place_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "trips_ended_idx": {
+          "name": "trips_ended_idx",
+          "columns": [
+            {
+              "expression": "ended_at",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -8490,6 +8804,14 @@
         "trips_status_check": {
           "name": "trips_status_check",
           "value": "\"trips\".\"status\" in ('active', 'late', 'arrived', 'ended')"
+        },
+        "trips_kind_check": {
+          "name": "trips_kind_check",
+          "value": "\"trips\".\"dest_kind\" in ('home', 'school', 'work', 'other')"
+        },
+        "trips_ended_by_check": {
+          "name": "trips_ended_by_check",
+          "value": "\"trips\".\"ended_by\" in ('traveller', 'nobody', 'time')"
         }
       },
       "isRLSEnabled": false
@@ -8678,6 +9000,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "69a4661a-5f7a-4f44-9140-94ed92855af4",
+  "id": "4fd4adff-587b-4da2-9314-825e7551d151",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

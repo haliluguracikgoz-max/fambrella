@@ -36,6 +36,10 @@
   "medsRowSkipped": "{time} skipped",
   "medsLastDayOn": "Last day {date}",
   "medsFirstDayOn": "First day {date}",
+  "medsLastsToTheEnd": "Enough until the last day",
+  "@medsLastsToTheEnd": {
+    "description": "What is in the box. The last day stands in the line above."
+  },
   "medsLasts": "{n, plural, one{Lasts {n} day} other{Lasts {n} days}}",
   "@medsLasts": {
     "description": "What is in the box is enough for so many days."
