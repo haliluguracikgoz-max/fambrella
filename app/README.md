@@ -38,6 +38,15 @@ A feature imports `package:fambrella/modules/modules.dart` (and Flutter), nothin
 - `/consent/health` comes before the first medicine, health card or mood of a person: `if (!await ensureHealthConsent(context)) return;` opens it only when it is needed.
 - `/location-disclosure` (`Links.locationDisclosure`) is the only place that calls `fix(Guard.location)` and `fix(Guard.backgroundLocation)`, because Google wants our own words directly before Android's question. Everybody else opens it: `await context.push<bool>(Links.locationDisclosure)`.
 
+## The map
+
+`FbMap` is the only map. On a phone it is `RealMap` over MapLibre, in tests `DrawnMap`, with the same items and the same camera. The streets come from our own service (`MAP_BASE`).
+
+- Faces, places, circles and ways are part of the native map, so that they stick to the streets under a finger. The names of the map give way to them.
+- **Nobody may vanish from the map.** There are graphics drivers that leave out every icon without a word, the software graphics of a virtual phone among them. So the first map after a start proves itself: `MapProof` puts a square where the faces are, below the picture for waiting, and `MapPixels.kt` looks for it on the screen. Not seen, or no answer: Flutter draws the faces above the map.
+- A virtual phone needs `-gpu host` for names and faces of MapLibre itself. With `-gpu swiftshader_indirect` one sees the other way.
+- When the map cannot load, `FbMapController.hasFailed` says so.
+
 ## What the check looks for
 
 `dart run tool/check.dart` reads `lib/features` and `lib/modules` for what the analyser cannot know, and the same runs with the tests: `left` and `right` that do not turn in Arabic, texts, colours and addresses written into the code, `Icons.`, `DateTime.now()`, a feature that imports another one, and a question for the location outside its page. Where it is meant, say why on the line or the one above: `// check:ignore a voice runs from left to right in every language`.
