@@ -2,6 +2,7 @@ import { and, desc, eq, inArray, isNull, lt, ne, or, sql } from 'drizzle-orm';
 import type { Member } from '../../core/access.ts';
 import type { Ctx } from '../../core/ctx.ts';
 import type { FeedEntry } from '../../core/feed.ts';
+import { FAREWELL } from '../../core/privacy.ts';
 import { page, readCursor } from '../../core/shapes.ts';
 import { plus } from '../../core/time.ts';
 import { feedEntries, members } from '../../db/schema/index.ts';
@@ -49,7 +50,11 @@ async function whoLeft(ctx: Ctx, entries: FeedEntry[]): Promise<FeedPage['people
 }
 
 export function register(ctx: Ctx): void {
-  ctx.cleanup.add('feed', (now) => ctx.db.delete(feedEntries).where(lt(feedEntries.at, plus(now, '-90d'))));
+  ctx.cleanup.add('feed', (now) => {
+    const { at, type, subjectId } = feedEntries;
+    const farewell = and(eq(type, 'member.left'), isNull(subjectId), lt(at, plus(now, `-${FAREWELL}`)));
+    return ctx.db.delete(feedEntries).where(or(lt(at, plus(now, '-90d')), farewell));
+  });
 
   // Only what the person can read in the app as well: a silent SOS stays a secret in this file too.
   ctx.privacy.onExport('feed', (userId) =>
@@ -61,12 +66,16 @@ export function register(ctx: Ctx): void {
       .orderBy(desc(feedEntries.at)),
   );
 
-  // What is about the person goes with them. What they did for others stays without their name. That somebody left
-  // stays too, otherwise the family would only notice that a person is missing.
+  // What is about the person goes with them. What they did for others stays without their name and their words. That
+  // they have left stays for a while, otherwise the family would only notice that a person is missing.
   ctx.privacy.onDelete('feed', async (userId) => {
     const mine = ctx.db.select({ id: members.id }).from(members).where(eq(members.userId, userId));
     const { subjectId, actorId } = feedEntries;
     const aboutThem = or(inArray(subjectId, mine), and(inArray(actorId, mine), isNull(subjectId)));
     await ctx.db.delete(feedEntries).where(and(ne(feedEntries.type, 'member.left'), aboutThem));
+    await ctx.db
+      .update(feedEntries)
+      .set({ data: sql`${feedEntries.data} || '{"message": null}'` })
+      .where(and(inArray(actorId, mine), sql`${feedEntries.data} ? 'message'`));
   });
 }

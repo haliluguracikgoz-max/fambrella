@@ -132,3 +132,13 @@ One is enough for a long time. `bash tool/check.sh load` measures it on GitHub: 
 For a moment the old version runs next to the new one, so a migration must leave tables that both can use. The phones hear that the server goes and connect to the new one within seconds; what was sent meanwhile waits for them.
 
 Reports are read in the running container: `railway ssh`, then `node scripts/reports.ts`.
+
+### Before a backup is put back
+
+Railway keeps daily backups of the database for 6 days and weekly ones for 27. One of them brings back **everything that people have taken away since then**: accounts they have deleted, members who have left or were removed and would see the family again, positions somebody no longer shares, a consent they have withdrawn, whom a silent SOS must not reach. For somebody who has just left a violent partner that is a danger and not only a question of privacy. So the server must not start with a backup as it is:
+
+1. Put the backup into a new database next to the old one, never over it.
+2. If the old one can still be read, take these from it, for everything that exists in both: `users` that are missing there are deleted here, then `members`, `shares`, the choices for the silent SOS and the consents as they are there.
+3. If it cannot be read, nobody knows what was deleted since the backup. Then no family may see anybody until each person has opened the app and said so again.
+
+There is no script for any of this yet, and nobody has tried it.
