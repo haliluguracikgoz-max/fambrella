@@ -59,7 +59,7 @@ button, a { all: unset; box-sizing: border-box; }
 
 /* The phone: 28 px clock above, 20 px gesture line below. */
 .phone { position: relative; width: 360px; height: 800px; overflow: hidden; background: var(--ground); display: flex; flex-direction: column; isolation: isolate; }
-.statusbar { position: absolute; z-index: 40; inset: 0 0 auto; height: 28px; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; font: 600 13px/18px Figtree; pointer-events: none; }
+.statusbar { position: absolute; z-index: 40; inset: 0 0 auto; height: 28px; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; font: 600 13px/18px Figtree, Plex; pointer-events: none; }
 .statusbar > span { display: flex; gap: 4px; align-items: center; }
 .gesture { position: absolute; z-index: 40; bottom: 7px; left: 126px; width: 108px; height: 4px; border-radius: 2px; background: currentColor; opacity: .5; pointer-events: none; }
 
@@ -87,7 +87,7 @@ button, a { all: unset; box-sizing: border-box; }
 .tab.on { color: var(--ink); } .tab.on > .caption { font-weight: 600; }
 .tab .new { position: relative; } .tab .new::after { content: ''; position: absolute; top: -1px; inset-inline-end: -3px; width: 11px; height: 11px; border-radius: 50%; background: var(--rain); border: 2px solid var(--card); }
 .tab .sosdot.on { background: none; color: var(--sos-text); box-shadow: inset 0 0 0 1.5px var(--line); }
-.tab .sosdot { width: 48px; height: 48px; border-radius: 50%; background: var(--sos); color: var(--on-sos); display: grid; place-items: center; font: 700 14px/1 Figtree; letter-spacing: .2px; }
+.tab .sosdot { width: 48px; height: 48px; border-radius: 50%; background: var(--sos); color: var(--on-sos); display: grid; place-items: center; font: 700 14px/1 Figtree, Plex; letter-spacing: .2px; }
 
 /* FbIconButton, FbRoundAction */
 .iconbtn { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; flex: none; }

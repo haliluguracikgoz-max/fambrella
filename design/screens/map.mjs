@@ -61,7 +61,7 @@ const homeNamed = (k) => {
     line: t('Spor salonu, 40 dakikadır · Pil %58', 'Spor salonu, for 40 min · Battery 58%', 'Spor salonu، منذ 40 دقيقة · البطارية 58%'),
     day: [
       { when: '16:40', what: 'Spor salonu' },
-      { when: '16:22', what: t('Yürüyerek 1,1 km', 'On foot, 1.1 km', 'مشياً، 1.1 كم'), value: t('18 dk', '18 min', '18 د'), quiet: true },
+      { when: '16:22', what: t('Yürüyerek 1,1 km', 'On foot, 1.1 km', 'مشيًا، 1.1 كم'), value: t('18 dk', '18 min', '18 د'), quiet: true },
       { when: '08:24', what: t('Okul', 'School', 'المدرسة'), value: t('7 sa 58 dk', '7 hr 58 min', '7 س 58 د') },
     ],
   })}${k.tabs('family')}${k.gesture()}`;

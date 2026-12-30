@@ -27,9 +27,9 @@ export const css = `${emergency}
 .fine > .grow { flex: 1; min-width: 0; }
 
 /* The timer */
-.minutes { font: 600 200px Figtree; font-variant-numeric: tabular-nums; letter-spacing: -.05em; margin-inline-start: -.065em; }
+.minutes { font: 600 200px Figtree, Plex; font-variant-numeric: tabular-nums; letter-spacing: -.05em; margin-inline-start: -.065em; }
 .bar.onpanel { position: relative; z-index: 2; margin-top: 28px; color: var(--on-canopy); }
-.quietsos { width: 48px; height: 48px; margin-inline-end: 16px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--on-canopy) 40%, transparent); display: grid; place-items: center; font: 700 14px/1 Figtree; letter-spacing: .2px; }
+.quietsos { width: 48px; height: 48px; margin-inline-end: 16px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--on-canopy) 40%, transparent); display: grid; place-items: center; font: 700 14px/1 Figtree, Plex; letter-spacing: .2px; }
 `;
 
 /* ---------------------------------------------------------------- Koruma durumu */
