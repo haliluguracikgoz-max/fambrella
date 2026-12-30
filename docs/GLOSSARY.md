@@ -138,6 +138,16 @@ For the grandmother of 75, the child of 13 and the parent in a hurry. "du" for e
 | the free days | kostenlose Tage; Kostenlos bis {date} | Probezeit: the first months of a job |
 | withdraw a consent | die Einwilligung widerrufen | zurücknehmen |
 | whoever comes to help | Helfende | Helfer; Ersthelfer: we do not know who comes |
+| a question ("How are you?") is over: by itself, taken back, after 12 hours | hat sich von selbst erledigt; zurücknehmen, zurückgenommen; ist abgelaufen | geschlossen: a question has no door |
+| {names} with the reader among them | Du und Mehmet habt Bescheid bekommen; as an object after a colon: "bekommt ihr zuerst Bescheid: du und Mehmet" | haben: the reader is one of them |
+| who hears first about somebody | Ist etwas mit {name}, bekommst du zuerst Bescheid | Bei {name}: sounds like a visit |
+| nothing comes from a phone any more | Von {name} kommen gerade keine Meldungen | Alarme gestoppt |
+| switch the protection off, on | Schutz ausschalten, einschalten; Dein Schutz ist aus | stoppen, beenden, pausieren |
+| the connection dropped | abgebrochen, bricht ab; Längste Unterbrechung | verloren, abgerissen |
+| the phone puts the app to sleep | legt die App schlafen; App wach halten | Standby, Ruhezustand |
+| try something out: a siren, a notification; an SOS | testen; üben | ausprobieren, Probealarm |
+| start an SOS | SOS starten, ein SOS startet | auslösen: that is the siren |
+| impact | ein starker, mittlerer, leichter Aufprall | Crash, Schlag |
 
 - Nobody knows whether Can is he or she. "Hat den Standort ausgeschaltet", not "seinen"; "die Person", "das neue Mitglied"; never brackets, stars or colons inside a word. A name has no ending: "der Standort von {name}".
 - A button is an infinitive (Weg beenden) or what the person says (Ich komme), an instruction the short imperative people use (Versuch es noch einmal, Ruf an).
