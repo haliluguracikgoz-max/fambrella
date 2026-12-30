@@ -1,4 +1,30 @@
 import { z } from 'zod';
+import { EmailAddress, isReviewAddress } from './email.ts';
+
+/** Google's testers cannot read our mails: this address gets none, and its code never changes. */
+export interface ReviewAccount {
+  email: string;
+  code: string;
+  /** The family of this account has the paid plan. */
+  plus: boolean;
+}
+
+function readReviewAccounts(text: string, issues: z.RefinementCtx<string>): ReviewAccount[] {
+  const accounts = new Map<string, ReviewAccount>();
+  const entries = text.split(',').filter((entry) => entry.trim() !== '');
+  for (const entry of entries) {
+    const [address, code = '', plan, ...more] = entry.trim().split(':');
+    const email = EmailAddress.safeParse(address).data ?? '';
+    const isPlan = plan === undefined || plan === 'plus';
+    if (isReviewAddress(email) && /^\d{6}$/.test(code) && isPlan && more.length === 0) {
+      accounts.set(email, { email, code, plus: plan === 'plus' });
+    }
+  }
+  if (accounts.size < entries.length) {
+    issues.addIssue('only name@review.fambrella.online:six digits, perhaps with :plus, separated by commas');
+  }
+  return [...accounts.values()];
+}
 
 const optional = z
   .string()
@@ -21,6 +47,8 @@ const Schema = z.object({
   WEB_URL: z.url().default('https://www.fambrella.online'),
   /** The header in which the proxy in front of us names the client; `x-real-ip` on Railway. Empty: nobody is in front. */
   CLIENT_IP_HEADER: optional.transform((name) => name?.toLowerCase()),
+
+  REVIEW_ACCOUNTS: z.string().default('').transform(readReviewAccounts),
 
   RESEND_API_KEY: optional,
   MAIL_FROM: z.string().default('Fambrella <login@fambrella.online>'),

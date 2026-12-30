@@ -75,6 +75,10 @@ class FbFormat {
     return glueDate(format.format(local));
   }
 
+  /// "December 30, 2026"
+  String fullDate(DateTime time) =>
+      glueDate(DateFormat.yMMMMd(_locale).format(time.toLocal()));
+
   /// "December 2026"
   String month(DateTime time) => DateFormat.yMMMM(_locale).format(time);
 

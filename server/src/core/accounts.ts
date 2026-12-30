@@ -64,6 +64,8 @@ export interface Accounts {
   /** After a report: no more writing, asking, ringing and inviting. Everything that protects goes on. */
   suspend(userId: string): Promise<void>;
   restore(userId: string): Promise<void>;
+  /** Somebody who tests the app for a shop. They live in a family of their own, away from all real people. */
+  isReview(userId: string): Promise<boolean>;
   /**
    * Where the clocks of this person are now. Announced as `person.timezone` when it is another zone than before. During
    * a silent SOS nothing changes, because it would show that the phone is there; its next word brings it again.
@@ -71,7 +73,8 @@ export interface Accounts {
   setTimezone(userId: string, timezone: string): Promise<void>;
   /**
    * Runs in the same transaction for everybody who leaves, however it happens. For what must not work a moment longer,
-   * for example their invitations; everything else listens to `member.left`.
+   * for example their invitations; everything else listens to `member.left`. Who had chosen them as a close contact is
+   * still to be found then.
    */
   onLeave(fn: (member: Member, how: Departure) => Promise<void>): void;
   /** This SOS is over, or reports from another device: soon ends what has only waited for that. */
@@ -152,12 +155,12 @@ export function createAccounts(ctx: Ctx): Accounts {
     const ids = rows.map((row) => row.id);
     if (ids.length === 0) return [];
     const left = who.filter((member) => ids.includes(member.id));
-    await ctx.db
-      .delete(closeContacts)
-      .where(or(inArray(closeContacts.memberId, ids), inArray(closeContacts.contactId, ids)));
     for (const id of ids) await ctx.shares.forget(id);
     await ctx.link.forget({ memberIds: ids });
     for (const member of left) for (const fn of leaving) await fn(member, how);
+    await ctx.db
+      .delete(closeContacts)
+      .where(or(inArray(closeContacts.memberId, ids), inArray(closeContacts.contactId, ids)));
     await ctx.deviceConfig.touch(family.map((member) => member.userId));
     ctx.ws.toMembers(
       family.map((member) => member.id),
@@ -276,6 +279,11 @@ export function createAccounts(ctx: Ctx): Accounts {
     },
     async restore(userId) {
       await ctx.db.update(users).set({ suspendedAt: null }).where(eq(users.id, userId));
+    },
+
+    async isReview(userId) {
+      const [user] = await ctx.db.select({ review: users.review }).from(users).where(eq(users.id, userId));
+      return user?.review ?? false;
     },
 
     setTimezone: (userId, timezone) =>

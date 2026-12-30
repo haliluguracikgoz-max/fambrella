@@ -116,20 +116,30 @@ void main() {
       return spokenBy(tester);
     }
 
+    Future<void> hold(Finder title, {required int seconds}) async {
+      final finger = await holdDown(
+        tester,
+        title,
+        Duration(seconds: seconds, milliseconds: 50),
+      );
+      await finger.up();
+      await tester.pump();
+    }
+
     final plain = await show();
-    await tester.longPress(find.text('Market').last);
+    await hold(find.text('Market').last, seconds: 2);
     expect(await show(onTitleHeld: () => held++), plain);
 
     await tester.tap(find.text('Market').last);
-    await tester.pump(const Duration(seconds: 1));
+    await hold(find.text('Market').last, seconds: 1);
     expect(held, 0);
-    await tester.longPress(find.text('Market').last);
+    await hold(find.text('Market').last, seconds: 2);
     expect(held, 1);
 
     // Scrolled away, it stands in the bar.
     await tester.drag(find.byType(CustomScrollView), const Offset(0, -300));
     await tester.pump(const Duration(seconds: 1));
-    await tester.longPress(find.text('Market').first);
+    await hold(find.text('Market').first, seconds: 2);
     expect(held, 2);
   });
 

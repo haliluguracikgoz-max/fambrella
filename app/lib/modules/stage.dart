@@ -87,13 +87,18 @@ String? gate(AppStage stage, String path) {
     case AppStage.opening:
       return path == Links.opening ? null : Links.opening;
     case AppStage.noFamily:
-      final fits = under(Links.start) || under(Links.settings) || isInvite;
+      final fits =
+          under(Links.start) ||
+          under(Links.settings) ||
+          under(Links.devices) ||
+          isInvite;
       return fits ? null : Links.start;
     case AppStage.setup:
       // Somebody else's emergency cannot wait for our permissions.
       final fits =
           under(Links.start) ||
           under(Links.settings) ||
+          under(Links.devices) ||
           under(Links.locationDisclosure) ||
           under(Links.smsDisclosure) ||
           under(Links.inviteSomebody) ||
