@@ -3,7 +3,7 @@
   "offForYou": "No puedes ver dónde está {name}.",
   "approximate": "{name} comparte su ubicación aproximada",
   "approximateForYou": "Solo ves la zona, no el punto exacto.",
-  "limited": "{name} limitó el acceso a su ubicación",
+  "limited": "{name} limitó quién ve su ubicación",
   "offForOthers": "Ubicación desactivada para {names}.",
   "approximateForOthers": "Ubicación aproximada para {names}.",
   "forNow": "{what} Es temporal. Termina: {end}.",

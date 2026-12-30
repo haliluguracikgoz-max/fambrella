@@ -20,7 +20,7 @@
     <string name="fb_widget_off">Teléfono apagado</string>
     <string name="fb_widget_off_short">Apagado</string>
     <string name="fb_widget_hidden">Ubicación desactivada</string>
-    <string name="fb_widget_hidden_short">Oculta</string>
+    <string name="fb_widget_hidden_short">Sin ubicación</string>
     <string name="fb_widget_paused">Protección desactivada</string>
     <string name="fb_widget_paused_short">En pausa</string>
     <string name="fb_widget_how_are_you">¿Cómo estás?</string>

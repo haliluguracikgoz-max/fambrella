@@ -42,12 +42,13 @@ class _PermissionPageState extends ConsumerState<PermissionPage> {
       await core.fix(widget.guard);
       isAllowed = (await core.protection())[widget.guard] == GuardState.ok;
     });
-    if (mounted) _answered(isAllowed: isAllowed);
+    if (mounted) _answered(isYes: true, isAllowed: isAllowed);
   }
 
-  void _answered({bool isAllowed = false}) {
+  /// A yes counts as one, even if Android has refused it afterwards.
+  void _answered({bool isYes = false, bool isAllowed = false}) {
     if (widget.step case final step?) {
-      ref.read(answeredProvider.notifier).add(step);
+      ref.read(answeredProvider.notifier).add(step, isYes: isYes);
       goOn(context);
     } else if (context.canPop()) {
       context.pop(isAllowed);
