@@ -5,17 +5,17 @@ import 'package:flutter/widgets.dart';
 /// The words at the top of a page or a sheet, and beside them the face of the person they
 /// are about.
 class FbHead extends StatelessWidget {
-  const FbHead({this.title, this.subtitle, this.end, super.key});
+  const FbHead({this.title, this.subtitle, this.face, super.key});
 
   final String? title;
 
   /// One short line, or a sentence that explains.
   final String? subtitle;
 
-  /// An avatar of [endSize].
-  final Widget? end;
+  /// An avatar of [faceSize].
+  final Widget? face;
 
-  static const endSize = 60.0;
+  static const faceSize = 60.0;
 
   @override
   Widget build(BuildContext context) {
@@ -32,13 +32,13 @@ class FbHead extends StatelessWidget {
           ),
       ],
     );
-    return end == null
+    return face == null
         ? words
         : Row(
             spacing: FbSpace.x4,
             children: [
               Expanded(child: words),
-              end!,
+              face!,
             ],
           );
   }

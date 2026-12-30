@@ -75,6 +75,7 @@ export async function remindersFor(ctx: Ctx, owner: DeviceOwner): Promise<Remind
       if (expiresAt <= now) continue;
       const id = `dose:${memberId}:${at.getTime()}`;
       reminders.push({
+        memberId,
         id,
         at,
         kind: 'dose',

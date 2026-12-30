@@ -39,6 +39,8 @@ export const Conversation = z.object({
   muted: z.boolean(),
   blocked: z.boolean(),
   writable: z.boolean(),
+  /** What the reader finds in the place of the field when it is their own account that cannot write. */
+  notice: z.string().nullable(),
 });
 export type Conversation = z.output<typeof Conversation>;
 

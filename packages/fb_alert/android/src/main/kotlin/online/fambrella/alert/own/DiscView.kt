@@ -84,7 +84,7 @@ internal class DiscView(context: Context, private val look: Look) : View(context
     }
 
     init {
-        isFocusable = true
+        defaultFocusHighlightEnabled = false
         setOnClickListener { listener?.onTap() }
         Ticker(this) {
             val disc = disc as? SosPage.Disc.Runs ?: return@Ticker
@@ -109,6 +109,7 @@ internal class DiscView(context: Context, private val look: Look) : View(context
             SosPage.Disc.Done, null -> null
         }
         isClickable = disc is SosPage.Disc.Press || disc is SosPage.Disc.Number
+        isFocusable = isClickable
         importantForAccessibility = if (disc == SosPage.Disc.Done) IMPORTANT_FOR_ACCESSIBILITY_NO else IMPORTANT_FOR_ACCESSIBILITY_YES
         if (disc is SosPage.Disc.Press) {
             // A screen reader holds with a double tap that lasts; a short one asks first.
@@ -155,6 +156,7 @@ internal class DiscView(context: Context, private val look: Look) : View(context
             }
             null -> Unit
         }
+        if (isFocused) look.chosen(canvas, x, y, radius + look.dp(6f * scale))
     }
 
     /** Clockwise in every language, like a clock. */

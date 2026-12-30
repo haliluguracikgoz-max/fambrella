@@ -5,12 +5,12 @@
     <string name="fb_widget_sos">SOS</string>
     <string name="fb_widget_ok">Je vais bien</string>
     <string name="fb_widget_family_about">Voyez où est votre famille, dites que vous allez bien ou demandez de l’aide</string>
-    <string name="fb_widget_sos_about">Ouvre l’écran SOS. Maintenez-y le bouton pour demander de l’aide.</string>
+    <string name="fb_widget_sos_about">Ouvre la page SOS. Là, un appui long appelle à l’aide.</string>
     <string name="fb_widget_ok_about">Dit à votre famille que vous allez bien, d’un seul geste</string>
 
     <!-- One sentence instead of the family -->
     <string name="fb_widget_alone">Invitez votre famille</string>
-    <string name="fb_widget_soon">Votre famille apparaît ici</string>
+    <string name="fb_widget_soon">Votre famille apparaîtra ici</string>
     <string name="fb_widget_nobody_shares">Partage de position désactivé</string>
 
     <!-- Under a person: where, or what is wrong. The short one is used when the panel is narrow. -->
@@ -22,11 +22,11 @@
     <string name="fb_widget_hidden">Position masquée</string>
     <string name="fb_widget_hidden_short">Masquée</string>
     <string name="fb_widget_paused">Protection désactivée</string>
-    <string name="fb_widget_paused_short">Inactive</string>
+    <string name="fb_widget_paused_short">Désactivée</string>
     <string name="fb_widget_how_are_you">Ça va\u00A0?</string>
     <string name="fb_widget_battery">Batterie\u00A0%1$s\u00A0%%</string>
     <string name="fb_widget_battery_short">%1$s\u00A0%%</string>
-    <string name="fb_widget_together">Tous ensemble</string>
+    <string name="fb_widget_together">En famille</string>
 
     <!-- Since when, as it is read out -->
     <string name="fb_widget_now">à l’instant</string>
@@ -82,8 +82,8 @@
     </plurals>
 
     <!-- Under the family when the phone has had no connection for a while: 14:05, yesterday 14:05, 28 Dec 14:05 -->
-    <string name="fb_widget_as_of">Mis à jour %1$s</string>
-    <string name="fb_widget_yesterday">hier %1$s</string>
+    <string name="fb_widget_as_of">Mise à jour\u00A0: %1$s</string>
+    <string name="fb_widget_yesterday">hier à %1$s</string>
 
     <!-- Buttons, and what became of a press -->
     <string name="fb_widget_sign_in">Se connecter</string>

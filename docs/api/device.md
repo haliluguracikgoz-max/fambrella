@@ -43,7 +43,7 @@ DeviceConfig = {
          silentSmsRecipients: [{ name, phone }] }, // for a silent SOS: the same without those the person left out
   healthCard: HealthCard | null,          // only what the person allows on the lock screen
   reminders: Reminder[],                  // the next 7 days, at most 100
-  summary: Summary                        // for widget and watch
+  summary: Summary | null                 // for widget and watch; null when the person is in no family
 }
 
 HealthCard = { name, birthDate, bloodType, allergies: string[], conditions: string[], notes,
@@ -104,6 +104,8 @@ One WebSocket per signed-in phone, open day and night. There is no other push pa
 - **Confirming.** The phone writes an envelope to disk, sends the receipt `delivered` within 2 s and then shows it; after a restart of the app it shows what it had stored and not shown. Without it the server sends once more after 5 s; after 10 s it closes the connection and counts the phone as not reachable. An envelope waits on the server until it is confirmed or expired. A repeated id is confirmed again and otherwise ignored.
 - **Reached.** `delivered` only says that a phone has it. For every `critical` envelope the phone also sends, within 3 s, `ringing` when the sound really plays or `failed` when it cannot (total silence, a Do Not Disturb without alarms, no permission). A person counts as reached when their main device reports `ringing` (`shown` for an envelope that is not critical) or when they answered on any device. An alert that came `quiet` counts only with an answer.
 - **One connection per device.** A new one replaces the old one (`bye: replaced`). A device token that is no longer valid gets 401 when connecting and `bye: revoked` with close code 4401 on an open connection.
+- **Close codes.** 1012 a new version starts (after `bye: restart`), 1011 an error on our side, 4400 a frame that is not understood or no `hello` within 10 s, 4401 the token is over (after `bye: revoked`), 4408 no answer to a ping or an envelope, 4409 this phone has a newer connection (after `bye: replaced`). After 4401 the phone signs out, after 4409 the newer connection goes on, after all others it connects again.
+- **Newer and older.** A frame of an unknown `type` is ignored by both sides, so either may be newer. A `call` that cannot be read is answered with the result 400, otherwise the phone would send it for ever.
 - **Signed out from elsewhere.** Only `bye: revoked`, or a 401 with our own error body, means that the device token is over. The phone then signs itself out without the app, because on a lost phone nobody opens it: service, alarms, credentials, cached data and cards go, and one quiet notification says that Fambrella no longer protects this phone and leads to sign-in. Any other answer, such as the sign-in page of a hotel or an error of the host, is no refusal: the phone keeps everything and tries again. An SOS of this phone that is still running goes on by SMS until it is over. While the server still needs the phone for an SOS it says nothing: the token keeps working, but the configuration names no family any more (`owner.families` is empty, `summary` null, no places and reminders) and only the messages of SOSes arrive.
 - **Clock.** The phone compares `serverTime` with its own clock and corrects `at` and `expiresAt` by the difference, so that a wrong clock never makes an emergency look expired.
 - **Coming back.** After 1, 2, 5, 10, 30, 60 s, then every 2 minutes while the phone is awake, each with some chance added; at once when the network, the screen, the charger or the movement state changes.
@@ -159,6 +161,8 @@ Notification channels: `sos`, `siren`, `checkin`, `safety`, `arrivals`, `meds`, 
 ## Links
 
 `fambrella://` and `https://www.fambrella.online/…` share one path scheme: `/home`, `/member/:id` (the map with that person lit), `/member/:id/history`, `/family/person/:id` (number, close contacts and settings of a person), `/sos/:id`, `/checkins/:id`, `/chat/:conversationId`, `/today`, `/meds/:id`, `/calendar/:id`, `/lists/:id`, `/places/:id`, `/trips/:id`, `/timers/:id`, `/mood`, `/protection`, `/sharing` (the ongoing notification opens it), `/devices`, `/health` (the own health card), `/consent/health`, `/i/:code`. In `/calendar/:id` the id is an event, one occurrence of it (`<event>_<day>`) or a day.
+
+Every link that the server sends ends in `?family=<familyId>` when it is about a family: of a notification, of its buttons (`kind: 'link'`), in the list of notifications and in `reminders`. The app shows that family first, then the page, because somebody may be in two and be looking at the other one. Without a family, or with one the person is not in, the family on the screen stays. `/sos/:id` works without it too: whoever has left the family is still told about an SOS they had got.
 
 ## Watch link
 

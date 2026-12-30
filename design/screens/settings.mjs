@@ -57,7 +57,7 @@ const help = (k) => {
     body: `${rows(k, [
       k.row({ glyph: 'bookOpen', title: t('Sık sorulan sorular', 'Common questions') }),
       k.row({ glyph: 'envelopeSimple', title: t('Bize yaz', 'Write to us'), sub: '<span class="ltr">support@fambrella.online</span>' }),
-    ])}<p class="caption soft" style="padding:20px 20px 0">${t('Acil bir durumda bize yazma, 112’yi ara.', 'In an emergency call 112, don’t write to us.')}</p>`,
+    ])}<p class="caption soft" style="padding:20px 20px 0">${t('Acil bir durumda bize yazma, 112 numarasını ara.', 'In an emergency call 112, don’t write to us.')}</p>`,
   });
 };
 

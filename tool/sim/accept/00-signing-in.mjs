@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { feature } from '../lib/accept.mjs';
-import { AT, near, soon } from './stage.mjs';
+import { AT, near, running, soon } from './stage.mjs';
 
 const TABLET = { kind: 'tablet', model: 'Galaxy Tab S10' };
 
@@ -107,7 +107,8 @@ export default feature(0, 'Signing in, and several devices', ({ proves, onPhone,
     const { data } = await ayse.phone.envelopes.next('sos.reach', { within: '15 s' });
     assert.deepEqual(data.reached, []);
     await tablet.press(alert, 'Geliyorum');
-    await ayse.phone.envelopes.next(({ type, data: { reached } }) => type === 'sos.reach' && reached.includes(nermin.id));
+    // Everybody stands in one list only, the one that says most about them.
+    await ayse.phone.envelopes.next(({ type, data }) => type === 'sos.reach' && data.coming.includes(nermin.id), { what: 'that Nermin is coming' });
   });
 
   explains('Several devices.');
@@ -145,7 +146,7 @@ export default feature(0, 'Signing in, and several devices', ({ proves, onPhone,
     assert.deepEqual([state, battery.pct], ['ok', 62]);
 
     await tablet.sos();
-    await soon(async () => near((await mehmet.list('/sos?status=active'))[0].point, AT.library));
+    await soon(async () => near((await running(mehmet))[0]?.point, AT.library));
   });
 
   proves('Alerts, questions and sirens go to all devices of the person, and an answer on one ends them on the others.', async ({ household }) => {
@@ -154,10 +155,10 @@ export default feature(0, 'Signing in, and several devices', ({ proves, onPhone,
     await tablet.link.diary.next('welcome');
 
     await ayse.make('/sirens', { memberIds: [nermin.id], message: 'Telefona bak' });
-    await nermin.phone.alarms.next('siren.start');
+    const { notify: { tag } } = await nermin.phone.alarms.next('siren.start');
     await tablet.alarms.next('siren.start');
     await tablet.answerSiren();
-    await nermin.phone.envelopes.next('siren.stop');
+    await nermin.phone.envelopes.next(({ type, data }) => type === 'siren.stop' || (type === 'cancel' && data.tag === tag), { what: 'the end of the siren' });
 
     await ayse.make('/checkins', { memberIds: [nermin.id] });
     const question = await nermin.phone.envelopes.next('checkin.ask');

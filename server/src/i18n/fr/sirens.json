@@ -1,1 +1,9 @@
-{}
+{
+  "title": "{name} vous cherche",
+  "noMessage": "Attend votre réponse",
+  "here": "Je suis là",
+  "answerDone": "C’est transmis : vous avez entendu la sirène.",
+  "answeredTitle": "{name} : « Je suis là »",
+  "answeredBody": "A entendu votre sirène et a répondu.",
+  "limited": "Vous pouvez déclencher une sirène pour la même personne 5 fois par heure au maximum. Essayez plutôt d’appeler."
+}

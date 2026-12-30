@@ -206,3 +206,44 @@ Vibration, position, SIM cards, full screen and the search for the emergency dia
 ## Trying things on the emulator
 
 `adb emu geo fix`, `adb emu sensor set acceleration`, `adb shell dumpsys battery set level 12`, `adb shell cmd connectivity airplane-mode enable`, `adb shell cmd notification set_dnd priority`, `adb shell am force-stop`, `adb reboot`. The app on the emulator reaches the local server at `http://10.0.2.2:8787`.
+
+## Not proven yet: a phone whose processor sleeps
+
+The processor of the virtual phone never sleeps, not even in forced Doze: `adb shell dumpsys batterystats` counts as much uptime as real time. What `packages/harness/prove.mjs` proves there is what Android's rules allow. Only a real phone can show the following. Until somebody has done it, nobody says that a siren reaches a phone that has been lying still for hours.
+
+1. A packet from the server, a ping or a siren, wakes a sleeping processor. If not, a siren waits for the alarm that looks after the connection, at most the ping interval and 60 seconds.
+2. That alarm and the reminders ring on time on such a phone.
+3. A connection on which nothing but the pings happens lives through a night on a mobile network.
+4. The battery saver of the maker leaves the app alone.
+
+### Points 1 and 2: two and a quarter hours, one phone, one computer
+
+You need a phone that nobody needs meanwhile and that has no other apps running, a cable, and a computer in the same Wi-Fi with this repository, Flutter and `adb`. The script does the measuring; you only move the phone.
+
+1. On the phone: *Settings, About phone*, tap *Build number* seven times. Then *Developer options, USB debugging* on. Connect the cable and allow the computer. `adb devices` shows one phone.
+2. On the computer, switch its own sleep off for three hours and find its address in the Wi-Fi with `ipconfig` (macOS: `ipconfig getifaddr en0`, Linux: `ip addr`), for example 192.168.1.20. When the firewall asks whether Node may be reached, allow it for the private network. The phone's browser must open `http://192.168.1.20:8788` once the script runs.
+3. Build and start, with your own address (on Windows in Git Bash):
+   ```bash
+   (cd packages/harness && flutter build apk --debug)
+   APK=packages/harness/build/app/outputs/flutter-apk/app-debug.apk
+   SERVER=192.168.1.20:8788 node packages/harness/prove.mjs $APK setup field
+   ```
+4. When the script asks for it: pull out the cable, switch the screen off, lay the phone on a table and press Enter. Do not touch the table either, movement ends the deep sleep. After 81 minutes the phone rings for a timer, after 90, 99 and 108 for an envelope and two sirens. Leave it alone every time.
+5. When it asks again, after about two hours: plug the cable in, unlock the phone and press Enter.
+6. Look first at *the processor really slept*. If that line says FAIL, none of the others counts: something kept the phone awake. Try again with the phone further away from everything, or longer: `SLEEP_MIN=180`.
+7. Every other line should say ok: envelope and sirens within 5 seconds, the dead line replaced within the ping interval and 90 seconds, the timer at most 5 seconds late.
+8. `node packages/harness/prove.mjs $APK tidy` removes the harness. Switch USB debugging off again.
+
+### Points 3 and 4: one night with the app itself
+
+Do this once for each maker, above all Xiaomi, Samsung, Oppo and Huawei, with the app signed in to the test server and a second phone in the same family.
+
+1. *Koruma durumu* shows everything in green. Switch Wi-Fi off, so that only the mobile network is left. Note the battery, do not charge, and leave the phone from evening to morning.
+2. In the morning, before anybody touches it, send a siren from the second phone and stop the time until it rings.
+3. Note the battery again and open the diary in *Koruma durumu* (`linkDiary()`). Every `dropped` has to be followed by `connected` within two minutes, there is no `gap` and no `alarm`, and the last `connected` names the ping interval that this network allows.
+
+### What was measured
+
+| Phone, Android, date | Processor awake | Envelope, sirens | Dead line after | Timer late by | Night: longest gap, interval, battery |
+|---|---|---|---|---|---|
+| none yet | | | | | |

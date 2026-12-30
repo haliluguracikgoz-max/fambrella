@@ -1,1 +1,8 @@
-{}
+{
+  "questionTitle": "Comment s’est passée votre journée ?",
+  "questionBody": "Choisissez un visage, votre famille le verra.",
+  "lowTitle": "{name} n’a pas trop le moral aujourd’hui",
+  "lowBody": "Un appel ou un petit mot peut faire du bien.",
+  "lowCall": "Appeler",
+  "dayNotOpen": "Vous pouvez choisir une humeur pour les sept derniers jours seulement."
+}

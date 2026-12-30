@@ -1,7 +1,7 @@
 {
   "@@locale": "tr",
   "phoneTitle": "{whose, select, mine{Ailen seni hangi numaradan arasın?} other{{name} hangi numaradan aransın?}}",
-  "phoneLabel": "Telefon",
+  "phoneLabel": "Telefon numarası",
   "phoneShort": "Bu bir kişinin numarası değil, kısa bir servis numarası.",
   "phoneNoCountry": "Başına ülke kodunu da yaz, örneğin {example}.",
   "phoneTooFew": "Bu numarada rakam eksik.",

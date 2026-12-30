@@ -6,6 +6,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -30,11 +31,17 @@ internal class Vitals(
         /** The configuration in force. */
         fun config(): DeviceConfig?
 
+        /** Sends what has to arrive before a sign of life. Usually that is nothing. */
+        suspend fun prepare()
+
         /** What a sign of life says. */
         fun facts(): JsonObject
 
         /** Sends a sign of life. It is worthless later, so nobody tries again. */
         suspend fun send(facts: JsonObject): HttpResult
+
+        /** The server has received one. */
+        fun onSent()
 
         /** Remembers when the person last did something. Returns false when something newer is known. */
         fun remember(at: Instant): Boolean
@@ -54,6 +61,12 @@ internal class Vitals(
     /** Sends one when the last one is a quarter of an hour old. [toleranceMs] is for good moments that come early. */
     suspend fun ifDue(toleranceMs: Long = 0) {
         if (isDue(toleranceMs)) turn.withLock { if (isDue(toleranceMs)) send() }
+    }
+
+    /** How long until the next one is due; a whole period when it is due already, because then it is being sent. */
+    fun restMs(toleranceMs: Long = 0): Long {
+        val rest = (sentAt ?: return PERIOD_MS) + PERIOD_MS - elapsed()
+        return if (rest > toleranceMs) rest else PERIOD_MS
     }
 
     /** Sends one and waits for the answer. */
@@ -105,13 +118,23 @@ internal class Vitals(
     private fun isDue(toleranceMs: Long) = sentAt.let { it == null || elapsed() - it >= PERIOD_MS - toleranceMs }
 
     private suspend fun send() {
-        val startedAt = elapsed()
-        if (host.send(host.facts()).ok) sentAt = startedAt
+        withTimeoutOrNull(PREPARE_MS) { host.prepare() }
+        // That may have lasted longer than the lock of whoever asked for this.
+        val held = locks?.take("vitals")
+        try {
+            val startedAt = elapsed()
+            if (!host.send(host.facts()).ok) return
+            sentAt = startedAt
+            host.onSent()
+        } finally {
+            held?.release()
+        }
     }
 
     companion object {
         /** The server worries when it hears nothing for longer. */
         const val PERIOD_MS = 15 * 60_000L
+        private const val PREPARE_MS = 20_000L
         private const val GAP_MS = 10 * 60_000L
         private const val WORRIED_GAP_MS = 20_000L
 

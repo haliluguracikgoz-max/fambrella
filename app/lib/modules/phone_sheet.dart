@@ -108,11 +108,11 @@ class _PhoneSheetState extends ConsumerState<_PhoneSheet> with FbSending {
         whose: _other == null ? 'mine' : 'theirs',
         name: _other?.name ?? '',
       ),
-      titleEnd: switch (_other) {
+      face: switch (_other) {
         null => null,
         final other => MemberAvatar(
           other,
-          size: FbHead.endSize,
+          size: FbHead.faceSize,
           showState: false,
         ),
       },

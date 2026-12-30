@@ -42,7 +42,6 @@ const airplane = (on) => sh(`cmd connectivity airplane-mode ${on ? 'enable' : 'd
 const internet = (on) => sh(`svc wifi ${on ? 'enable' : 'disable'}; svc data ${on ? 'enable' : 'disable'}`);
 /** Ends the app without a word, as Android does when it needs the memory. A release build can only be made to crash. */
 const kill = async () => /not debuggable/.test(await sh(`run-as ${APP} kill -9 ${await pid()}`)) && sh(`am crash ${APP}`);
-const tile = (name) => sh(`cmd statusbar click-tile ${APP}/${ALERT}.quick.${name}`);
 
 async function picture(name) {
   mkdirSync(OUT, { recursive: true });
@@ -94,6 +93,9 @@ async function tap(text) {
   await sh(`input tap ${hit.x} ${hit.y}`);
   return true;
 }
+
+/** A touch that Android treats like one of a real finger, also a screen reader. Those of `input` go past it. */
+const finger = (x, y) => adb(['emu', `event mouse ${x} ${y} 0 1\nevent mouse ${x} ${y} 0 0`]);
 
 /** Holds something for as long as it wants. */
 async function hold(text, ms) {
@@ -200,21 +202,34 @@ async function happened(since) {
   return found.sort((a, b) => a[0] - b[0]);
 }
 
-/** Opens the button from the tile on the locked phone and holds it. Returns when the phone took it, on its own clock. */
-async function askForHelp() {
-  await sh(`cmd statusbar add-tile ${APP}/${ALERT}.quick.SosTile`);
+const TILES = { SOS: 'SosTile', 'Sessiz SOS': 'SilentSosTile', İyiyim: 'OkTile' };
+
+/** Lights the locked phone up, opens the quick settings and touches one of our tiles there, with a finger and not by command. */
+async function touchTile(label) {
+  await sh(`cmd statusbar add-tile ${APP}/${ALERT}.quick.${TILES[label]}`);
   await lay();
   await sh('input keyevent WAKEUP');
   await sleep(1000);
+  await sh('cmd statusbar expand-settings');
+  await sleep(1500);
+  await picture(`tile-${TILES[label]}`);
+  return tap(label);
+}
+
+/** Opens the button from the tile on the locked phone and holds it. Returns when the phone took it, on its own clock. */
+async function askForHelp() {
   const since = await phoneTime();
-  await tile('SosTile');
-  await reads('SOS', 8000);
+  await touchTile('SOS');
+  await until(async () => (await front()).includes('SosActivity'), 8000);
   await hold('SOS', 2300);
   return (await until(async () => (await noted(since, /asked for/))[0], 5000))?.[0];
 }
 
 const plays = (ms = 3000) => until(async () => (await players()).some((p) => p.usage === 'USAGE_ALARM'), ms, 200).then(Boolean);
 const isStill = async () => (await players()).length === 0;
+
+/** Whether the lit screen shows the card, at the latest after a while. A touch on a dark screen would be lost. */
+const cardIsThere = (ms = 8000) => until(async () => (await front()).includes('AlertActivity') && (await isAwake()), ms).then(Boolean);
 
 /** Restarts the phone and waits until Android says that it has started. */
 async function restart() {
@@ -293,9 +308,18 @@ async function takeBack() {
   await until(async () => !(await front()).includes('AlertActivity'), 4000, 400);
 }
 
+/** The server's own words. What the mock server says by itself are only samples. */
+const WORDS = {
+  'siren.start': { 'notify.title': 'Mehmet sana sesleniyor' },
+  silent: {
+    'notify.title': 'Arama, mesaj atma',
+    'notify.body': 'Zeynep sessizce yardım istiyor. Bunu yalnızca listedekiler biliyor, başka kimseye söyleme.',
+  },
+};
+
 /** Sends an alert and says after how many milliseconds the phone has said [state] about it. */
 async function alert(template, more = {}, state = 'ringing', ms = 15_000) {
-  const envelope = await mock('send', { template, ...more });
+  const envelope = await mock('send', { template, ...WORDS[more.kind ?? template], ...more });
   sentNow.push(envelope);
   const sent = await until(async () => (await mock('state'))?.sent.find((e) => e.id === envelope.id && state in e.ms), ms);
   const all = (await mock('state')).sent.find((e) => e.id === envelope.id)?.ms;
@@ -351,8 +375,7 @@ const steps = {
     result('… as an alarm, by Android\'s own list of players', await plays());
     const volume = await alarmVolume();
     result(`… as loud as the phone can (${volume.now} of ${volume.most})`, volume.now === volume.most);
-    result('… the screen is on', await isAwake());
-    result('… with the card in front', (await front()).includes('AlertActivity'));
+    result('… the card fills the lit screen', await cardIsThere());
     result('… above the lock screen', await isLocked());
     await sleep(800);
     await picture('siren-silent-locked');
@@ -414,7 +437,7 @@ const steps = {
       if (heard) {
         result(`Do Not Disturb (${mode}): the siren rings after`, siren.ms, 1000);
         result('… as an alarm', await plays());
-        result('… the card is in front', await until(async () => (await front()).includes('AlertActivity'), 4000));
+        result('… the card fills the lit screen', await cardIsThere());
         await picture(`siren-dnd-${mode}`);
         await tap('Buradayım');
       } else {
@@ -422,7 +445,7 @@ const steps = {
         result('total silence: the phone says that it cannot be heard, after', siren.ms, 3500);
         await sh('input keyevent WAKEUP');
         await sleep(1500);
-        result('… the alert is on the lock screen', await reads('Mehmet seni arıyor'));
+        result('… the alert is on the lock screen', await reads('Mehmet sana sesleniyor'));
         await picture(`siren-dnd-${mode}`);
       }
       await sleep(1500);
@@ -452,13 +475,13 @@ const steps = {
     await lay();
     const sos = await alert('sos.start');
     result('SOS of somebody else: rings after', sos.ms, 1000);
-    result('… with the card in front', (await front()).includes('AlertActivity'));
+    result('… the card fills the lit screen', await cardIsThere());
     await sleep(600);
     await picture('sos-locked');
     await alert('siren.start', {}, 'delivered');
     await sleep(1200);
     await picture('two-at-once');
-    result('a siren meanwhile waits behind it', await reads('Mehmet seni arıyor'));
+    result('a siren meanwhile waits behind it', await reads('Mehmet sana sesleniyor'));
     await tap('Geliyorum');
     result('"Geliyorum": at the server', await answered(sos.envelope.data.comingToken));
     await sleep(1500);
@@ -473,7 +496,12 @@ const steps = {
     result('… without any sound', await isStill());
     await shade(true);
     await picture('sos-silent-of-others');
-    await shade(false);
+    result('… and says first what not to do', await reads('Arama, mesaj atma', 2000));
+    await tap('Arama, mesaj atma');
+    result('… its card fills the lit screen', await cardIsThere());
+    await sleep(1000);
+    await picture('sos-silent-of-others-card');
+    await sh('input keyevent BACK');
   },
 
   /** The other alerts that ring. */
@@ -487,6 +515,7 @@ const steps = {
       await lay();
       const it = await alert(template, more);
       result(`${template}: rings after`, it.ms, 1000);
+      result('… the card fills the lit screen', await cardIsThere());
       await sleep(900);
       await picture(`card-${name}`);
       if (answer) await tap(answer);
@@ -509,7 +538,7 @@ const steps = {
     say(`volume right after the app was ended in the middle: ${(await alarmVolume()).now}`);
     const again = await until(async () => (await players()).length > 0, 60_000, 500);
     result('ended while it rings: rings again by itself after', again ? Date.now() - since : null, 30_000);
-    result('… and fills the screen again', await until(async () => (await front()).includes('AlertActivity'), 8000));
+    result('… and fills the screen again', await cardIsThere());
     await sleep(1500);
     await picture('siren-after-kill');
     await tap('Buradayım');
@@ -535,7 +564,7 @@ const steps = {
     const sirenId = siren.envelope.data.sirenId;
     const second = await alert('siren.start', { sirenId, 'data.round': 2 });
     result('the next round of the same siren rings again after', second.ms, 1000);
-    result('… and fills the screen again', await until(async () => (await front()).includes('AlertActivity'), 4000));
+    result('… and fills the screen again', await cardIsThere());
     await tap('Buradayım');
     await sleep(1000);
     const third = await alert('siren.start', { sirenId, 'data.round': 3 }, 'ringing', 4000);
@@ -543,24 +572,42 @@ const steps = {
     await sh('input keyevent BACK');
   },
 
+  /** Somebody calls again while their first call still rings, and once more right after the answer: the card is closing then. */
+  async twice() {
+    await lay();
+    await alert('siren.start');
+    await cardIsThere();
+    const second = await alert('siren.start');
+    result('a second call while the first one rings: rings after', second.ms, 1000);
+    await sleep(1500);
+    result('… and its card fills the lit screen', await cardIsThere());
+    await picture('siren-second-call');
+    await tap('Buradayım');
+    result('… whose answer is at the server', await answered(second.envelope.data.answerToken));
+    await sleep(1000);
+    const third = await alert('siren.start');
+    result('a third one right after the answer: rings after', third.ms, 1000);
+    await sleep(2500);
+    result('… and its card fills the lit screen', await cardIsThere());
+    await tap('Buradayım');
+    result('… whose answer is at the server', await answered(third.envelope.data.answerToken));
+  },
+
   /** An SOS from the tile, on a locked phone, with everything working. */
   async tile() {
     await pin(true);
-    await sh(`cmd statusbar add-tile ${APP}/${ALERT}.quick.SosTile`);
-    await lay();
-    await sh('input keyevent WAKEUP');
-    await sleep(1000);
-    await tile('SosTile');
-    result('the tile opens the button above the lock screen', await reads('SOS', 8000));
+    await touchTile('SOS');
+    result('the tile opens the button above the lock screen', !!(await until(async () => (await front()).includes('SosActivity'), 8000)));
     result('… still locked', await isLocked());
     await sleep(600);
     await picture('own-rest');
     await hold('SOS', 700);
     result('let go too soon: it says so', await reads('Biraz daha uzun bas', 3000));
-    const since = Date.now();
+    const since = await phoneTime();
     await hold('SOS', 2300);
-    const call = await sosCall();
-    result('held for two seconds: the server has it after', call ? Date.parse(call.at) - since - 2000 : null, 2500);
+    result('held for two seconds: the server has it', !!(await sosCall()));
+    const [[asked], [told]] = [await noted(since, /asked for/), await noted(since, /the server has it/)];
+    result('… after', asked && told ? told[0] - asked[0] : null, 1000);
     result('… the page says that it runs', await reads('SOS açık', 6000));
     await picture('own-running');
     await mock('send', { template: 'sos.reach' });
@@ -581,6 +628,8 @@ const steps = {
     result('… and the page says so', await reads('Ailen güvende olduğunu biliyor', 6000));
     await picture('own-over');
     await sh('input keyevent BACK');
+    await touchTile('SOS');
+    result('opened once more: the button is there again', await reads('basılı tut', 6000));
   },
 
   /** What the picture of the app in the launcher offers when it is held, and "İyiyim" as a tile on the locked phone. */
@@ -599,15 +648,10 @@ const steps = {
     result('"İyiyim" from there: the server has it', !!(await heard('/device/ok')));
     await picture('shortcut-ok');
     await home();
-    await sh(`cmd statusbar add-tile ${APP}/${ALERT}.quick.OkTile`);
-    await lay();
-    await sh('input keyevent WAKEUP');
-    await sleep(3000);
     const before = (await calls('/device/ok')).length;
-    await tile('OkTile');
+    await touchTile('İyiyim');
     result('"İyiyim" as a tile on the locked phone: the server has it', !!(await until(async () => (await calls('/device/ok')).length > before, 10_000)));
     result('… still locked', await isLocked());
-    await shade(true);
     await picture('tile-ok');
     await shade(false);
   },
@@ -616,14 +660,8 @@ const steps = {
   async quiet() {
     await pin(true);
     await setRinger('NORMAL');
-    await lay();
-    await sh('input keyevent WAKEUP');
-    await sleep(1000);
-    await sh(`cmd statusbar add-tile ${APP}/${ALERT}.quick.SilentSosTile`);
-    await sleep(1000);
     const before = (await notifications()).map((n) => `${n.tag} ${n.title} ${n.text}`).sort().join('\n');
-    await picture('silent-before');
-    await tile('SilentSosTile');
+    await touchTile('Sessiz SOS');
     result('silent SOS: the server has it', !!(await sosCall((c) => c.body?.kind === 'silent')));
     await sleep(2500);
     await picture('silent-after');
@@ -635,9 +673,11 @@ const steps = {
     result('… a siren meanwhile does not ring', siren.ms === null && (await isStill()));
     await tell('sos-end');
     result('… afterwards the ringer is as before', await until(async () => (await ringerMode()) === 'NORMAL', 5000));
-    result('… and the siren that was held back rings', await plays(6000));
-    await tap('Buradayım');
-    await sh('input keyevent BACK');
+    const kept = await until(async () => (await notifications()).some((n) => n.title === 'Mehmet sana seslendi'), 6000);
+    result('… and what was held back lies there, without a sound', kept && (await isStill()));
+    await shade(true);
+    await picture('silent-over');
+    await shade(false);
   },
 
   /** Without internet the family gets text messages, with the place when the phone can find it. */
@@ -727,6 +767,8 @@ const steps = {
   /** What a stranger finds on the locked phone, without internet. The country is the one of the SIM. */
   async health() {
     await pin(true);
+    // What Android itself keeps from the lock screen, on this version and as it comes out of the box.
+    say(`lock screen: ${(await sh('settings list secure | grep -i lock_screen; settings list global | grep -i lock_screen')).replaceAll('\n', ', ')}`);
     await airplane(true);
     await lay();
     await sh('input keyevent WAKEUP');
@@ -820,14 +862,29 @@ const steps = {
     await sh(`settings put secure enabled_accessibility_services ${TALKBACK}/${TALKBACK}.TalkBackService; settings put secure accessibility_enabled 1`);
     // When it starts for the first time it wants to explain itself.
     await sleep(8000);
+    result('TalkBack runs', /touchExplorationEnabled=true/.test(await sh('dumpsys accessibility')));
+    const speaks = async () =>
+      (await sh('dumpsys audio')).split('\n').some((l) => ['AudioPlaybackConfiguration', 'USAGE_ASSISTANCE_ACCESSIBILITY', 'state:started'].every((word) => l.includes(word)));
     await lay();
     const sos = await alert('sos.start');
     result('with TalkBack: an SOS rings after', sos.ms, 1000);
-    result('… the card is in front', await until(async () => (await front()).includes('AlertActivity'), 6000));
-    result('… and is read out', await until(async () => /usage=USAGE_ASSISTANCE_ACCESSIBILITY[^\n]*state:started/.test(await sh('dumpsys audio')), 10_000, 200));
+    result('… the card fills the lit screen', await cardIsThere());
+    result('… and is read out', await until(speaks, 10_000, 200));
     await picture('talkback-sos');
-    await sleep(4000);
-    await picture('talkback-sos-later');
+    // Whoever cannot see it feels for the button. Nothing here may look at the screen as uiautomator does: that ends TalkBack.
+    const [x, y] = [540, 1811];
+    await finger(x, y);
+    await sleep(1500);
+    result('… a finger on "Geliyorum" only reads it out', await speaks());
+    await picture('talkback-touched');
+    for (let i = 0; i < 4 && !(await calls('/device/actions')).length; i++) {
+      finger(x, y);
+      await sleep(180);
+      await finger(x, y);
+      await sleep(2000);
+    }
+    result('… and a double tap answers', await answered(sos.envelope.data.comingToken));
+    await picture('talkback-answered');
     await sh('settings put secure accessibility_enabled 0; settings delete secure enabled_accessibility_services');
     await takeBack();
     result('… taken back by the server: it is still', await until(isStill, 5000));
@@ -861,6 +918,8 @@ if (apk === 'steps' || wanted.length === 0) {
       if (!steps[name]) throw new Error(`no step "${name}", there are: ${Object.keys(steps).join(' ')}`);
       say(`--- ${name}`);
       began = Date.now();
+      // The clock of the virtual phone runs behind the one of this computer.
+      const beganThere = await phoneTime();
       try {
         await steps[name]();
       } catch (e) {
@@ -868,7 +927,7 @@ if (apk === 'steps' || wanted.length === 0) {
         say(e.stack);
       }
       if (name !== 'tidy') await takeBack();
-      for (const [at, words] of await noted(began)) say(`  ${new Date(at).toISOString().slice(11, 23)} the phone: ${words}`);
+      for (const [at, words] of await noted(beganThere)) say(`  ${new Date(at).toISOString().slice(11, 23)} the phone: ${words}`);
       const crash = await adb(['logcat', '-b', 'crash', '-d']);
       if (crash.includes(APP) && !/shell-induced crash/.test(crash)) {
         result('no crash', null);

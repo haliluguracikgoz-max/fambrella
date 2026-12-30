@@ -18,7 +18,7 @@ import online.fambrella.core.FbCore
 internal class Alarms(private val context: Context, private val show: () -> PendingIntent) {
     /** What an alarm is for. Every purpose has one alarm; setting it again replaces the earlier one. */
     enum class Slot {
-        /** Every 15 minutes: is everything still running? */
+        /** No sign of life for 15 minutes: is everything still running? */
         Tick,
 
         /** The server should have been heard by now, or it is time to try again. */

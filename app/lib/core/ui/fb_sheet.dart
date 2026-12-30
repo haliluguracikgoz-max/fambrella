@@ -56,7 +56,7 @@ class FbSheet extends StatelessWidget {
     required this.children,
     this.title,
     this.message,
-    this.titleEnd,
+    this.face,
     this.actions = const [],
     this.handle = true,
     super.key,
@@ -65,8 +65,8 @@ class FbSheet extends StatelessWidget {
   final String? title;
   final String? message;
 
-  /// Beside the title: the avatar of the person it is about, [FbHead.endSize].
-  final Widget? titleEnd;
+  /// Beside the title: the avatar of the person it is about, [FbHead.faceSize].
+  final Widget? face;
 
   /// Rows and other content. Give them their own [FbSpace.page] margin.
   final List<Widget> children;
@@ -105,7 +105,7 @@ class FbSheet extends StatelessWidget {
                           child: FbHead(
                             title: title,
                             subtitle: message,
-                            end: titleEnd,
+                            face: face,
                           ),
                         ),
                       if (hasHead && children.isNotEmpty)

@@ -1,4 +1,5 @@
 import 'package:fambrella/core/fb_build.dart';
+import 'package:fambrella/domain/sharing/shares.dart';
 
 /// Every address inside the app that more than one feature uses.
 ///
@@ -55,6 +56,11 @@ abstract final class Links {
 
   /// Who sees me. The ongoing notification opens it.
   static const sharing = '/sharing';
+
+  /// How one person sees me, or everybody. [mode] is chosen from the start instead of
+  /// what counts now.
+  static String sharingWith(String? memberId, {ShareMode? mode}) =>
+      '/sharing/${memberId ?? 'all'}${mode == null ? '' : '?mode=${mode.name}'}';
 
   /// Where I am signed in.
   static const devices = '/devices';

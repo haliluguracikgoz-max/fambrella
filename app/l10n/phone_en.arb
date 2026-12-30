@@ -1,7 +1,7 @@
 {
   "@@locale": "en",
   "phoneTitle": "{whose, select, mine{Which number should your family call?} other{Which number should the family call for {name}?}}",
-  "phoneLabel": "Phone",
+  "phoneLabel": "Phone number",
   "phoneShort": "This is a short service number, not a person’s number.",
   "@phoneShort": {
     "description": "Somebody typed 112, 155 or 911 as the number of a person."

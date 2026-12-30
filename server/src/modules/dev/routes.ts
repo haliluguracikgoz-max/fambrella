@@ -21,7 +21,8 @@ export async function routes(app: App, ctx: Ctx, dev: Dev): Promise<void> {
     routes.get('/dev/clock', { schema: { response: { 200: Now } } }, async () => ({ now: ctx.clock.now() }));
 
     routes.post('/dev/clock', { schema: { body: Move, response: { 200: Now } } }, async ({ body }) => {
-      await moveTo((now) => ('to' in body ? body.to : new Date(now.getTime() + body.advanceSec * 1000)));
+      if ('to' in body) await moveTo(() => body.to);
+      else await moveTo((now) => new Date(now.getTime() + body.advanceSec * 1000), body.away);
       return { now: ctx.clock.now() };
     });
 

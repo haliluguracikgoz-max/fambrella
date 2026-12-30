@@ -30,6 +30,13 @@ PersonHeadline? headlineOf(
           first == null || other.rank > first.rank ? other : first,
     );
 
+/// What a feature puts in the place of everything that is usually said about [member], or
+/// null.
+Widget? personCardOf(BuildContext context, WidgetRef ref, Member member) => [
+  for (final module in ref.watch(featureModulesProvider))
+    ?module.personCard?.call(context, ref, member),
+].firstOrNull;
+
 /// The round buttons of a person, five at most: Nasılsın?, Mesaj, Ara, Yol tarifi,
 /// Siren.
 class PersonQuickActions extends ConsumerWidget {

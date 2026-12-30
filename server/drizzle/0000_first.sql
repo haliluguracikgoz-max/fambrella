@@ -490,6 +490,8 @@ CREATE TABLE "members" (
 	"phone" text,
 	"simple_mode" boolean DEFAULT false NOT NULL,
 	"share_default" text,
+	"guardian_id" uuid,
+	"guardian_at" timestamp (3) with time zone,
 	"created_at" timestamp (3) with time zone NOT NULL,
 	"joined_at" timestamp (3) with time zone,
 	"left_at" timestamp (3) with time zone,
@@ -1109,6 +1111,8 @@ ALTER TABLE "meds" ADD CONSTRAINT "meds_created_by_members_id_fk" FOREIGN KEY ("
 ALTER TABLE "members" ADD CONSTRAINT "members_family_id_families_id_fk" FOREIGN KEY ("family_id") REFERENCES "public"."families"("id") ON DELETE cascade ON UPDATE no action;
 --> statement-breakpoint
 ALTER TABLE "members" ADD CONSTRAINT "members_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
+--> statement-breakpoint
+ALTER TABLE "members" ADD CONSTRAINT "members_guardian_id_members_id_fk" FOREIGN KEY ("guardian_id") REFERENCES "public"."members"("id") ON DELETE set null ON UPDATE no action;
 --> statement-breakpoint
 ALTER TABLE "messages" ADD CONSTRAINT "messages_conversation_id_conversations_id_fk" FOREIGN KEY ("conversation_id") REFERENCES "public"."conversations"("id") ON DELETE cascade ON UPDATE no action;
 --> statement-breakpoint

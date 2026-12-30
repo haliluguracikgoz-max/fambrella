@@ -7,7 +7,7 @@ export type View = 'precise' | 'approximate' | 'none';
 
 export interface Sight {
   view: View;
-  /** Since when without interruption. Nothing recorded before may be shown because of this view. */
+  /** Since when without interruption. Nothing is shown because of this view that was recorded before. */
   since: Date;
   /** With `none`: whose switch is off, seen from the viewer. */
   blockedBy: 'me' | 'them' | null;
@@ -66,6 +66,29 @@ export function changeSetting(old: Setting | undefined, change: ShareChange, now
     tempFrom: temp && since(temp.mode),
     tempUntil: temp?.until ?? null,
   };
+}
+
+/**
+ * How somebody starts towards a newcomer: as carefully as towards the others, now and later. So a pause also covers
+ * whoever joins meanwhile, and it ends for them as well. What is open only for a while opens nothing to somebody new.
+ */
+export function towardsNewcomer(others: Setting[], forEverybody: ShareMode | null, now: Date): Setting {
+  const modes = others.map((setting) => setting.mode);
+  const mode = mostCareful(forEverybody ? [...modes, forEverybody] : modes);
+  const pauses = others.flatMap(({ tempMode, tempUntil }) =>
+    tempMode &&
+    tempUntil &&
+    tempUntil > now &&
+    tempMode !== mode &&
+    mostCareful([tempMode, mode]) === tempMode
+      ? [{ mode: tempMode, until: tempUntil }]
+      : [],
+  );
+  const pause = pauses.length > 0 && {
+    mode: mostCareful(pauses.map((one) => one.mode)),
+    until: pauses.map((one) => one.until).reduce(later),
+  };
+  return { ...changeSetting(undefined, { mode, temp: pause || null }, now), modeChosen: false };
 }
 
 export interface Pair {
