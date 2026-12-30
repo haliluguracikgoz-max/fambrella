@@ -306,7 +306,10 @@ void main() {
       await app.open(tester, path: Links.plan);
       await tester.settle();
       expect(find.text('Aboneliği yönet'), findsNothing);
-      expect(find.text('Aboneliği Mehmet yönetiyor.'), findsOneWidget);
+      expect(
+        find.textContaining('Aboneliği Mehmet yönetiyor.'),
+        findsOneWidget,
+      );
     });
 
     testApp('nobody pays for a present', (tester, app) async {

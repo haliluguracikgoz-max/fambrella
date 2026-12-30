@@ -17,7 +17,5 @@
   "planPaidBody": "Fambrella Plus démarrera tout seul dans un instant, ou dès que vous serez en ligne.",
   "planOn": "Fambrella Plus est activé",
   "planOnBody": "Toute la famille voit les 30 derniers jours.",
-  "planOnUntil": "Toute la famille voit les 30 derniers jours.\nPayé jusqu’au {date}.",
-  "planManage": "Gérer l’abonnement",
-  "planManagedBy": "La personne qui a pris l’abonnement le gère sur Google Play."
+  "planManage": "Gérer l’abonnement"
 }

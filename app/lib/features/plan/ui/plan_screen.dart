@@ -87,6 +87,8 @@ class _Active extends ConsumerWidget {
         l10n.planOnBody,
         if (plan case Plan(:final renews, buyerId: _?))
           renews ? l10n.planRenews : l10n.planEnds,
+        if (buyer != null && !isMine)
+          l10n.planManagedBy(name: context.format.isolate(buyer.name)),
       ].join('\n'),
       action: isMine
           ? FbButton.outline(
@@ -94,9 +96,6 @@ class _Active extends ConsumerWidget {
               onPressed: () => unawaited(manageSubscription(context, ref)),
             )
           : null,
-      note: buyer == null || isMine
-          ? null
-          : l10n.planManagedBy(name: context.format.isolate(buyer.name)),
     );
   }
 }
@@ -253,9 +252,8 @@ class _OfferRow extends StatelessWidget {
       PlusPeriod.yearly => perMonth(offer),
       PlusPeriod.monthly => null,
     };
-    final line =
-        MediaQuery.textScalerOf(context).scale(t.body.fontSize!) *
-        t.body.height!;
+    final height = t.body.fontSize! * t.body.height!;
+    final line = MediaQuery.textScalerOf(context).scale(height);
     return MergeSemantics(
       child: Semantics(
         inMutuallyExclusiveGroup: true,
@@ -295,7 +293,13 @@ class _OfferRow extends StatelessWidget {
                             ),
                         ],
                       ),
-                      Text(format.isolate(offer.price), style: t.label.tabular),
+                      // As high as the line of the words, so that both stand on it.
+                      Text(
+                        format.isolate(offer.price),
+                        style: t.label.tabular.copyWith(
+                          height: height / t.label.fontSize!,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -339,6 +343,33 @@ class _PlanPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final t = context.type;
+    final below = action == null && note == null
+        ? null
+        : Visibility(
+            visible: !isWaiting,
+            maintainState: true,
+            maintainAnimation: true,
+            maintainSize: true,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ?action,
+                if (note case final note?)
+                  Padding(
+                    padding: const EdgeInsets.only(top: FbSpace.item),
+                    child: Text(
+                      note,
+                      textAlign: TextAlign.center,
+                      style: t.caption.tinted(c.inkSoft),
+                    ),
+                  ),
+                if (hasLegal) const _Legal(),
+              ],
+            ),
+          );
+    // Fixed below, the button and all it needs would cover the prices in large text.
+    final flows = rows.isNotEmpty;
     return FbPage(
       hasBack: false,
       actions: [
@@ -378,34 +409,15 @@ class _PlanPage extends StatelessWidget {
                   ),
                 ),
               ),
+            if (flows)
+              Padding(
+                padding: FbSpace.page.copyWith(top: FbSpace.item),
+                child: below,
+              ),
           ],
         ),
       ),
-      bottom: action == null && note == null
-          ? null
-          : Visibility(
-              visible: !isWaiting,
-              maintainState: true,
-              maintainAnimation: true,
-              maintainSize: true,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  ?action,
-                  if (note case final note?)
-                    Padding(
-                      padding: const EdgeInsets.only(top: FbSpace.item),
-                      child: Text(
-                        note,
-                        textAlign: TextAlign.center,
-                        style: t.caption.tinted(c.inkSoft),
-                      ),
-                    ),
-                  if (hasLegal) const _Legal(),
-                ],
-              ),
-            ),
+      bottom: flows ? null : below,
     );
   }
 }
