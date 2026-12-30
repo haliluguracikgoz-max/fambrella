@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- A cloud, crossed out: no internet. -->
+  <use href="_shelter.svg#shelter"/>
+  <path fill="var(--body,#FFFFFF)" d="M76 178A21 21 0 0 1 72.5 136.3A29 29 0 0 1 127 130.3A24 24 0 0 1 124 178Z"/>
+  <path fill="none" stroke="var(--disc,#E3E7EF)" stroke-width="17" stroke-linecap="round" stroke-linejoin="round" d="M73 119L129.5 178.5"/>
+  <path fill="none" stroke="var(--ink,#141E33)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" d="M73 119L129.5 178.5"/>
+</svg>
