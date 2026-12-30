@@ -3,6 +3,7 @@ package online.fambrella.wear
 import android.graphics.Bitmap
 import android.os.Build
 import java.io.ByteArrayOutputStream
+import java.time.Duration
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import online.fambrella.core.Face
@@ -33,7 +34,7 @@ internal class PhotoPost(private val core: FbCoreApi, private val watches: Watch
 
     /** Null while there is only the first letter to show, because the photo cannot be loaded. */
     private suspend fun photo(face: Face): ByteArray? {
-        val picture = core.faces.load(face, SIDE)
+        val picture = core.faces.load(face, SIDE, LOADING)
         if (picture.sameAs(core.faces.cached(face.copy(photoUrl = null), SIDE))) return null
         val format = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) Bitmap.CompressFormat.WEBP_LOSSY else {
             @Suppress("DEPRECATION")
@@ -45,5 +46,8 @@ internal class PhotoPost(private val core: FbCoreApi, private val watches: Watch
     private companion object {
         const val SIDE = 96
         const val QUALITY = 85
+
+        /** Nobody waits for it. */
+        val LOADING: Duration = Duration.ofSeconds(30)
     }
 }
