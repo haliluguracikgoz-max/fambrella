@@ -22,7 +22,15 @@ final routerProvider = Provider<GoRouter>((ref) {
     routes: [
       GoRoute(path: Links.opening, builder: (_, _) => const OpeningScreen()),
       StatefulShellRoute.indexedStack(
-        builder: (_, _, shell) => AppShell(shell: shell),
+        // After the first minutes home appears softly below the umbrella that is already
+        // there.
+        pageBuilder: (_, state, shell) => CustomTransitionPage(
+          key: state.pageKey,
+          transitionDuration: FbMotion.fast,
+          transitionsBuilder: (_, animation, _, child) =>
+              FadeTransition(opacity: animation, child: child),
+          child: AppShell(shell: shell),
+        ),
         branches: [
           for (final tab in FbTab.values)
             StatefulShellBranch(routes: [_rootOf(tab, modules)]),

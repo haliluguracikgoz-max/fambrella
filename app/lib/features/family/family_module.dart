@@ -17,7 +17,7 @@ final familyModule = FeatureModule(
       builder: (_, _) => const InviteScreen(),
     ),
     GoRoute(
-      path: '/member/:id',
+      path: Links.person(':id'),
       builder: (_, state) => MemberScreen(id: state.pathParameters['id']!),
     ),
     GoRoute(
@@ -40,6 +40,7 @@ final familyModule = FeatureModule(
       order: 30,
       icon: FbIcons.phone,
       label: (l) => l.familyCall,
+      needsProtection: false,
       isVisible: (family, member) =>
           !family.isMe(member) && (member.phone ?? '').isNotEmpty,
       onPressed: (_, _, member) =>

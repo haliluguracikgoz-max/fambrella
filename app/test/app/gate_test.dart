@@ -108,6 +108,7 @@ void main() {
         Links.home,
         Links.member('1'),
         Links.memberHistory('1'),
+        Links.person('1'),
         Links.sos('1'),
         Links.checkin('1'),
         Links.chat('1'),
@@ -141,6 +142,8 @@ void main() {
         'fambrella://sos/1/2',
         'fambrella://sos/1%2F2',
         'fambrella://member/mehmet/settings',
+        // It asks everybody the moment it opens.
+        'fambrella://ask',
         'javascript:alert(1)',
         '',
         '::',
@@ -177,7 +180,8 @@ void main() {
           .signIn(email: 'ayse@example.com', code: '123456');
       await tester.pumpAndSettle();
       await signedIn;
-      expect(app.path, Links.member('mehmet'));
+      expect(app.path, Links.home);
+      expect(app.read(litMemberProvider), 'mehmet');
     });
 
     testApp('that is tapped twice opens one page', (tester, app) async {

@@ -76,7 +76,7 @@ class _Everybody extends ConsumerWidget {
             isMe: family.isMe(member),
             onTap: () => member.isActive
                 ? onSelected(member.id)
-                : context.push(Links.member(member.id)),
+                : context.push(Links.person(member.id)),
           ),
       ],
     );
@@ -136,7 +136,7 @@ class _Person extends ConsumerWidget {
     children: [
       Expanded(
         child: InkWell(
-          onTap: () => context.push(Links.member(member.id)),
+          onTap: () => context.push(Links.person(member.id)),
           child: Padding(
             padding: const EdgeInsetsDirectional.only(
               start: FbSpace.margin,

@@ -337,6 +337,8 @@ class PersonAction {
     required this.label,
     required this.onPressed,
     this.isVisible,
+    this.needsPosition = false,
+    this.needsProtection = true,
   }) : isQuick = true,
        value = null;
 
@@ -348,7 +350,9 @@ class PersonAction {
     required this.onPressed,
     this.value,
     this.isVisible,
-  }) : isQuick = false;
+  }) : isQuick = false,
+       needsPosition = false,
+       needsProtection = false;
 
   final bool isQuick;
 
@@ -365,6 +369,13 @@ class PersonAction {
 
   /// Without a rule: for everybody who has joined, except oneself.
   final bool Function(FamilyState family, Member member)? isVisible;
+
+  /// Not offered while nobody may see exactly where this person is.
+  final bool needsPosition;
+
+  /// Not offered while this person has switched the protection off. A call and a message
+  /// get through all the same.
+  final bool needsProtection;
 
   bool showsFor(FamilyState family, Member member) =>
       isVisible?.call(family, member) ??

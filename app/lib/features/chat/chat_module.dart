@@ -39,6 +39,7 @@ final chatModule = FeatureModule(
       order: 20,
       icon: FbIcons.chatCircle,
       label: (l10n) => l10n.chatMessage,
+      needsProtection: false,
       onPressed: (context, ref, member) {
         final id = _privateTalk(ref, member);
         if (id != null) context.push(Links.chat(id));

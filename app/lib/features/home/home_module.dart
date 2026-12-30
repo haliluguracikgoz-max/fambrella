@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fambrella/features/home/ui/home_screen.dart';
+import 'package:fambrella/features/home/ui/light_somebody.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -12,6 +13,13 @@ final homeModule = FeatureModule(
     tab: FbTab.family,
     route: GoRoute(path: Links.home, builder: (_, _) => const HomeScreen()),
   ),
+  routes: [
+    GoRoute(
+      path: Links.member(':id'),
+      pageBuilder: (_, state) =>
+          LightSomebody.page(state, state.pathParameters['id']!),
+    ),
+  ],
   homeBanners: (ref) => [
     if (ref.watch(networkProvider).valueOrNull == false)
       HomeBanner(
@@ -30,6 +38,7 @@ final homeModule = FeatureModule(
       order: 40,
       icon: FbIcons.navigationArrow,
       label: (l) => l.homeDirections,
+      needsPosition: true,
       onPressed: _showWay,
     ),
   ],
