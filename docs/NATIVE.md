@@ -157,15 +157,17 @@ The alarm for somebody who is quiet for long rests on this, so the rule is stric
 
 | Counts, once, for that moment | Does not count |
 | --- | --- |
-| The lock screen was there and is gone. Android says so (`USER_PRESENT`), and a look at the lock shows it as well | It went away while an alarm clock or a caller rang, or less than a minute after an alert of ours |
-| The screen stays lit 90 seconds longer than it does by itself, without a lock screen. Whoever has none at all is seen only like this | There is any sound, a screen of ours is in front, the phone is set to stay awake while charging, or its screen never goes dark |
-| A phone call was made or answered | It only rings. Calls inside other apps, because Android does not say which of them only ring |
+| The lock screen was there and is gone. Android says so (`USER_PRESENT`), and a look at the lock shows it as well | It went away while an alarm clock or a caller rang, or less than a minute after an alert of ours. On a phone without a code also: within a second, or with any sound, because there every app may push it aside |
+| The screen stays lit 90 seconds longer than it does by itself, without a lock screen. Whoever has none at all is seen only like this | There is any sound or a call, a screen of ours is in front, the phone is set to stay awake while charging, or its screen never goes dark |
 | Steps: the phone was moved, and in the next nine seconds the accelerometer feels a walk (`Gait`) | A car, a bus, a robot that pushes the phone about, picking it up and putting it down |
 | Inside the app: a touch, reported by `fb_core` and the app itself | A screen of ours that opened by itself |
+| | A phone call, made or answered |
 
 - An unlocked screen that stays lit for hours counts once. It may be a film or a map.
 - The charger, a message, the screen coming on and the position never count.
-- Nobody can tell **who** does it. A phone that somebody else took along looks used, and so does one that answers calls by itself (a setting for people who cannot reach it).
+- **Phone calls do not count**, because a phone may answer by itself: a setting, a hearing aid or a car does that, and it is made for people who cannot reach the phone. Android tells no app without a permission who began a call. The sound mode shows that it rang, but not when the sound is off, so a call that was made cannot be told apart either. Whoever makes one has unlocked the phone before, and that counts.
+- **Somebody who shuffles, limps or walks with a frame may never be seen walking.** In the invented walks of `GaitTest` an even step is seen nearly always and a limping one in two of three tries, and there is a try at most every four minutes. The help text should tell such a person to unlock the phone once a morning and once in the afternoon, and not to walk with it.
+- Nobody can tell **who** does it. A phone that somebody else took along or uses looks used.
 - `USER_PRESENT` comes from the lock screen, which is an app of its own. A receiver with `RECEIVER_NOT_EXPORTED` never hears it, without any error. The same goes for whatever the telephone or Bluetooth sends. Such a receiver must be exported, and that is safe only for broadcasts that Android protects.
 
 ### What was measured about location

@@ -45,12 +45,12 @@ class PhoneWatchTest {
     fun `a person takes the phone and unlocks it`() {
         use.onScreenOff()
         use.onScreenOn(0, isLocked = true)
-        assertTrue(use.isOpened(1_000, open))
-        assertFalse(use.isOpened(1_100, open), "Android tells it twice")
+        assertTrue(use.isOpened(2_000, open))
+        assertFalse(use.isOpened(2_100, open), "Android tells it twice")
         assertFalse(use.isOpen, "nobody has to look any more")
         use.onScreenOff()
         use.onScreenOn(300_000, isLocked = true)
-        assertTrue(use.isOpened(301_000, open), "the next time counts again")
+        assertTrue(use.isOpened(302_000, open), "the next time counts again")
     }
 
     @Test
@@ -119,17 +119,24 @@ class PhoneWatchTest {
     }
 
     @Test
-    fun `a call that somebody takes or makes is a person, one that only rings is none`() {
+    fun `a reminder of another app pushes a lock without a code aside, before its sound begins`() {
         use.onScreenOn(0, isLocked = true)
-        assertFalse(use.isUsed(5_000, locked.copy(isRinging = true)))
+        assertFalse(use.isOpened(400, open))
+        assertEquals(emptyList(), use.usedIn(1..10) { open.copy(isPlaying = it < 10) })
         use.onScreenOff()
-        assertFalse(use.isUsed(40_000, locked), "nobody has taken it")
-        use.onScreenOn(100_000, isLocked = true)
-        assertTrue(use.isUsed(101_000, locked.copy(isCalling = true)))
+        use.onScreenOn(700_000, isLocked = true)
+        assertTrue(use.isOpened(701_200, open), "nobody swipes that fast, but a second later it is a person")
+    }
+
+    @Test
+    fun `a call is no person, because a phone may answer by itself`() {
+        val call = locked.copy(isPlaying = true)
+        use.onScreenOn(0, isLocked = true)
+        assertEquals(emptyList(), use.usedIn(0..1) { call.copy(isRinging = true) })
+        assertEquals(emptyList(), use.usedIn(2..30) { call })
         use.onScreenOff()
-        assertFalse(use.isUsed(120_000, locked.copy(isCalling = true)), "the same call, however long it takes")
-        assertFalse(use.isUsed(900_000, locked))
-        assertTrue(use.isUsed(990_000, locked.copy(isCalling = true)), "another one, also in the dark")
+        use.onScreenOn(0, isLocked = false)
+        assertEquals(emptyList(), use.usedIn(0..30) { open.copy(isPlaying = true) }, "without a lock screen neither")
     }
 
     @Test

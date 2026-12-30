@@ -96,9 +96,7 @@ internal class LifeWorker(private val core: FbCoreApi, private val hub: Hub) : S
             isOurs = core.appVisible.value,
             isRinging = audio.mode == AudioManager.MODE_RINGTONE || AudioAttributes.USAGE_ALARM in usages ||
                 AudioAttributes.USAGE_NOTIFICATION_RINGTONE in usages,
-            isPlaying = usages.isNotEmpty(),
-            // Only Android's own telephone may say so, and only once somebody has dialled or answered.
-            isCalling = audio.mode == AudioManager.MODE_IN_CALL,
+            isPlaying = usages.isNotEmpty() || audio.mode != AudioManager.MODE_NORMAL,
             darkAfterMs = Settings.System.getLong(settings, Settings.System.SCREEN_OFF_TIMEOUT, DARK_MS),
             staysLit = Settings.Global.getInt(settings, Settings.Global.STAY_ON_WHILE_PLUGGED_IN, 0) != 0,
         )

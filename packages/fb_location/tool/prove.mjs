@@ -810,20 +810,22 @@ const steps = {
     await nobody('the screen goes on, with a lock that takes no code', 6000, wake);
     await somebody('it is pushed aside', 20, () => sh('wm dismiss-keyguard'));
 
-    await lock();
-    await nobody('a call that nobody takes', 5000, async () => {
-      await adb(['emu', 'gsm', 'call', '5550001']);
-      await sleep(15_000);
-      say(`it rings: ${/MODE_RINGTONE/.test(await sh('dumpsys audio | grep -i -m3 "mode"'))}`);
+    // A phone may answer by itself, and with the sound off nothing tells that it rang.
+    for (const [what, mode] of [['with the sound on', 'NORMAL'], ['with the sound off', 'SILENT']]) {
+      await sh(`cmd audio set-ringer-mode ${mode}`);
+      await lock();
+      const sound = async () => (await sh('dumpsys audio')).match(/MODE_(?:NORMAL|RINGTONE|IN_CALL|CALL_SCREENING)/)?.[0];
+      await nobody(`${what}, a call that is answered`, 15_000, async () => {
+        await adb(['emu', 'gsm', 'call', '5550001']);
+        await sleep(8000);
+        const before = await sound();
+        await sh('input keyevent CALL');
+        await sleep(3000);
+        say(`Android's sound: ${before} while it rings, ${await sound()} once it is answered`);
+      });
       await adb(['emu', 'gsm', 'cancel', '5550001']);
-    });
-    await lock();
-    await somebody('a call that somebody takes', 30, async () => {
-      await adb(['emu', 'gsm', 'call', '5550001']);
-      await sleep(5000);
-      await sh('input keyevent CALL');
-    });
-    await adb(['emu', 'gsm', 'cancel', '5550001']);
+    }
+    await sh('cmd audio set-ringer-mode NORMAL');
 
     await lock();
     await nobody('our own question, loud and on the whole screen', 45_000, async () => {
