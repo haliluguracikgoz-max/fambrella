@@ -30,7 +30,7 @@ export type Marker = {
 
 /**
  * What an old copy of the database must not undo when it is put back. Each is an empty file whose name holds a time and
- * random ids, which mean nothing to anybody without that copy.
+ * random ids, which mean nothing to anybody without the database or a copy of it.
  */
 export interface Markers {
   /** Belongs into the transaction in which it happens. */

@@ -29,6 +29,9 @@ const { clock, files } = kit;
 const { newPhone, screens, online } = createPhones(kit);
 const { help } = stories(kit);
 
+/** Each story makes a database and fills it again. */
+const SLOW = { timeout: 120_000 };
+
 /** What `scripts/restored.ts --yes` does. */
 async function runScript() {
   const gap = await findGap({ age: kit.server.age, files });
@@ -72,7 +75,7 @@ const sharesOf = async (who: TestMember) =>
     [...(await kit.ctx.shares.settings(await who.me()))].map(([id, { mine }]) => [id, mine.mode]),
   );
 
-describe('a server on an old database', () => {
+describe('a server on an old database', SLOW, () => {
   test('lets nobody in until the script has run, and says so to nobody but us', async () => {
     const { ayse } = await kit.family({ members: { ayse: 'owner' } });
     const { ayse: other } = await kit.family({ members: { ayse: 'owner' } });
@@ -174,7 +177,7 @@ describe('a server on an old database', () => {
   });
 });
 
-describe('after yesterday’s backup was put back', () => {
+describe('after yesterday’s backup was put back', SLOW, () => {
   test('whoever has left, was removed or has deleted the account is gone again', async () => {
     const { ayse, mehmet, zeynep, can, selin } = await kit.family({
       members: { ayse: 'owner', mehmet: 'adult', zeynep: 'adult', can: 'child', selin: 'adult' },
@@ -239,7 +242,7 @@ describe('after yesterday’s backup was put back', () => {
       { mode: 'off', chosen: false, temp: null },
     ]);
     const stranger = await newPhone().signIn('zeynep.new@example.com');
-    const accept = { code, displayName: 'Zeynep', shareMode: 'precise' };
+    const accept = { displayName: 'Zeynep', mode: 'precise' };
     await screens(stranger).post(`/invites/${code}/accept`, accept).fails('invite_invalid');
 
     await his.app.put(`/families/${ayse.familyId}/shares/${ayse.id}`, { mode: 'precise' });
@@ -387,20 +390,22 @@ describe('after yesterday’s backup was put back', () => {
     const timer = (minutes: number) => ({ id: randomUUID(), minutes, alertIds: [mehmet.id] });
     const short = await ayse.post('/timers', timer(5));
     const long = await mehmet.post('/timers', { ...timer(240), alertIds: [ayse.id] });
-    await loseTheDay(async () => {
-      await clock.advance('30m');
-    });
+    await clock.advance('1m');
+    const said = () =>
+      kit.ctx.db.select({ id: notifications.id, title: notifications.title }).from(notifications);
+    const before = await said();
+    await loseTheDay(() => clock.advance('30m'));
 
     const { db } = kit.ctx;
+    expect(await said()).toEqual(before);
     expect(await db.select().from(emergencies).where(isNull(emergencies.endedAt))).toEqual([]);
     expect(await db.select().from(envelopes)).toEqual([]);
     expect(await db.select().from(alarms)).toEqual([]);
     const waiting = (await db.select({ kind: jobs.kind }).from(jobs)).map(({ kind }) => kind);
     for (const what of ['sos', 'trip', 'siren', 'checkin', 'alarm', 'device'])
       expect(waiting.filter((kind) => kind.startsWith(`${what}.`))).toEqual([]);
-    const said = await db.select({ type: notifications.type }).from(notifications);
 
-    const back = [];
+    const back: Awaited<ReturnType<typeof comeBack>>[] = [];
     for (const { user } of everybody) back.push(await comeBack(user));
     const [her, his] = back;
     if (!her || !his) throw new Error('Nobody came back');
@@ -408,14 +413,14 @@ describe('after yesterday’s backup was put back', () => {
     expect((await his.in(ayse.familyId, `/timers/${long.id}`)).status).toBe('running');
 
     await clock.advance('3h');
-    for (const { phone } of back) {
-      const heard = phone.received.filter(({ type }) => type !== 'config.changed').map(({ type }) => type);
-      expect(heard).toEqual(['account.restored']);
-    }
+    const heard = ({ phone }: { phone: { received: Json[] } }) =>
+      phone.received.map(({ type }) => type).filter((type) => type !== 'config.changed');
+    // The phone of whoever has the timer reports often, as with every timer.
+    expect(heard(his)).toEqual(['live.start', 'account.restored']);
+    for (const other of back) if (other !== his) expect(heard(other)).toEqual(['account.restored']);
     // And when its time is up, the phone asks as always.
     await clock.advance('1h');
-    expect(his.phone.received.map(({ type }) => type)).toContain('timer.due');
-    expect(said.filter(({ type }) => type.startsWith('sos.end'))).toEqual([]);
+    expect(heard(his)).toContain('timer.due');
   });
 
   test('photos that came later are removed, and the marks as well when no backup is older', async () => {
@@ -438,6 +443,26 @@ describe('after yesterday’s backup was put back', () => {
     expect(await readMarkers(files, new Date(0))).not.toEqual([]);
     await clock.jump('2d');
     expect(await readMarkers(files, plus(clock.now(), '-90d'))).toEqual([]);
+  });
+
+  test('when the script is cut off in the middle nobody gets in, and it can run again', async () => {
+    const { ayse, mehmet } = await kit.family({ members: { ayse: 'owner', mehmet: 'adult' } });
+    await kit.server.age.check();
+    const backup = await kit.backup();
+    await clock.advance('10m');
+    await ayse.delete(`/members/${mehmet.id}`);
+    await kit.putBack(backup);
+    const gap = await findGap({ age: kit.server.age, files });
+    if (!gap) throw new Error('This database is no old one');
+    const list = async () => Promise.reject(new Error('The bucket answered 500 to GET'));
+    await expect(bringBack(kit.server, { ...files, list }, gap)).rejects.toThrow('500');
+    await kit.server.age.check();
+    expect(kit.server.age.isOld()).toBe(true);
+    kit.errors();
+
+    await runScript();
+    expect(kit.server.age.isOld()).toBe(false);
+    expect(await namesIn(ayse.familyId)).toEqual(['Ayşe']);
   });
 
   test('the shop is asked again what everybody has bought', async () => {
