@@ -35,7 +35,7 @@ const factsOf = ({ bloodType, allergies, conditions, notes, birthDate }: HealthF
   bloodType,
   allergies,
   conditions,
-  notes,
+  notes: notes || null,
   birthDate,
 });
 const isEmpty = ({ bloodType, allergies, conditions, notes, birthDate }: HealthFacts) =>
