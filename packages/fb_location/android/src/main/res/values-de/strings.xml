@@ -2,8 +2,8 @@
 <resources>
     <!-- Line in the permanent notification; the number is how many people see the location -->
     <plurals name="fb_location_shared">
-        <item quantity="one">Dein Standort wird mit %1$d Person geteilt</item>
-        <item quantity="other">Dein Standort wird mit %1$d Personen geteilt</item>
+        <item quantity="one">Du teilst deinen Standort mit %1$d Person</item>
+        <item quantity="other">Du teilst deinen Standort mit %1$d Personen</item>
     </plurals>
-    <string name="fb_location_switched_off">Der Standort ist auf diesem Telefon ausgeschaltet</string>
+    <string name="fb_location_switched_off">Der Standort ist auf diesem Handy ausgeschaltet</string>
 </resources>
