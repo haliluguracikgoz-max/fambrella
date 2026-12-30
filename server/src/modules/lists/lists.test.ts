@@ -347,6 +347,16 @@ describe('who has to do it', () => {
     expect(texts(can)).toEqual(['Ayşe sana 8 görev verdi | İş 1, İş 2, İş 3, İş 4 ve 4 tane daha']);
   });
 
+  test('reads several things with the comma of their language', async () => {
+    const { ayse, layla } = await kit.family({
+      members: { ayse: 'owner', layla: { role: 'adult', lang: 'ar' } },
+    });
+    const { id } = await listOf(ayse, 'tasks');
+    for (const text of ['خبز', 'حليب']) await write(ayse, id, text, { assigneeId: layla.id });
+    await kit.clock.advance('1m');
+    expect(kit.pushes(layla).map(({ body }) => body)).toEqual(['خبز، حليب']);
+  });
+
   test('hears nothing of what is done, taken back, given to somebody else or taken by themselves', async () => {
     const { ayse, mehmet, can, tasks } = await family();
     const give = async (text: string) =>
