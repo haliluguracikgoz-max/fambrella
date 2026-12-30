@@ -69,7 +69,7 @@ export interface FbModule {
 
 | In `ctx` | What it decides or does |
 |---|---|
-| `db`, `afterCommit`, `background`, `bus`, `jobs`, `cleanup`, `limits`, `clock`, `log`, `env`, `t` | The ground. Inside `db.transaction` everything belongs to the transaction, also events, jobs and messages: nothing is told that was not stored. `t` writes in the reader's language and time zone |
+| `db`, `afterCommit`, `reading`, `background`, `bus`, `jobs`, `cleanup`, `limits`, `clock`, `log`, `env`, `t` | The ground. Inside `db.transaction` everything belongs to the transaction, also events, jobs and messages: nothing is told that was not stored. `reading` is for pages that are put together from many places: what several of them ask goes to the database once. `t` writes in the reader's language and time zone |
 | `access` | Who is a member, what a role may do, who hears first |
 | `shares`, `grants`, `positions`, `live` | Who sees whom, exactly or as a circle; for a while because of an SOS or a trip; where somebody is and was; how often a phone reports |
 | `emergencies`, `alarms` | Who is in an SOS and who may know of it; who was reached, and who is told next |

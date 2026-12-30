@@ -14,8 +14,16 @@ const MACHINERY = /^(version|configVersion|serverTime|expiresAt|token|\w+Token|c
 /** What the machinery sends without showing it. */
 const UNSEEN = ['config.changed', 'live.start', 'live.end', 'ready', 'closed'];
 
+/** The same spot told once more is nothing new, and a phone may do that once or twice. */
+const isRepeated = ({ type, data }, i, all) => {
+  const { data: before } = all[i - 1] ?? {};
+  return type === 'location.updated' && before?.point && data.memberId === before.memberId
+    && data.point?.lat === before.point.lat && data.point.lng === before.point.lng;
+};
+
 /** What comes in the same second comes now in this order and now in that. */
-const byType = (messages) => messages.filter(({ type }) => !UNSEEN.includes(type)).sort((a, b) => a.type.localeCompare(b.type));
+const byType = (messages) => messages.filter(({ type }) => !UNSEEN.includes(type))
+  .sort((a, b) => a.type.localeCompare(b.type)).filter((message, i, all) => !isRepeated(message, i, all));
 
 /** Everything `viewer` can find out about `other`, each time it is called. */
 export function eyesOf(viewer, other) {

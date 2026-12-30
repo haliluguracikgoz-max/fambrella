@@ -40,6 +40,8 @@ export interface Ctx {
   /** Drizzle. Inside `db.transaction(...)` everything below belongs to the transaction too. */
   db: Db;
   afterCommit: Database['afterCommit'];
+  /** For pages put together from many places: what several of them ask goes to the database once. */
+  reading: Database['reading'];
   /** For work the caller should not wait for. */
   background: Background;
   bus: Bus;

@@ -58,8 +58,9 @@ export default feature(9, 'Location history', ({ proves }) => {
       `${stays[1].from} instead of ${new Date(arrived).toISOString()}`);
     assert.equal(moves.length, 1);
     assert.equal(moves[0].motion, 'walking');
-    // What she walks inside the two places belongs to the stays there, so the way between them may be told shorter.
-    const [least, most] = [way.length - PLACES.home.radiusM - pier.radiusM, way.length * 1.2];
+    // What she walks inside the two places belongs to the stays there, so the way between them may be told shorter. Her
+    // phone tells where she is only every 75 m, so its first and last position may lie that far outside.
+    const [least, most] = [way.length - PLACES.home.radiusM - pier.radiusM - 2 * 75, way.length * 1.2];
     assert.ok(moves[0].distanceM > least && moves[0].distanceM < most, `${moves[0].distanceM} m instead of ${Math.round(way.length)} m`);
     const minutes = (Date.parse(moves[0].to) - Date.parse(moves[0].from)) / 60_000;
     assert.ok(minutes > 15 && minutes < 25, `${minutes} min on the way, she walked for 22`);

@@ -82,7 +82,7 @@ void main() {
     app.server.answer(call, null);
     await show(tester, app);
     expect(
-      find.text('Kimse seçili değilse bütün aile haber alır'),
+      find.text('Kimse seçili değilse önce ailenin bir yetişkini haber alır'),
       findsOneWidget,
     );
     await tap(tester, 'Ayşe (sen)');
