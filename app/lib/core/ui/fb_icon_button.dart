@@ -17,7 +17,8 @@ class FbIconButton extends StatelessWidget {
     super.key,
   }) : _floating = false;
 
-  /// On a round `card` with the soft shadow, for what floats above the map.
+  /// On a round `card` with the soft shadow, for what floats above the map. In the dark
+  /// it is `line`, or it would sink into the streets.
   const FbIconButton.floating(
     this.icon, {
     required this.label,
@@ -45,7 +46,7 @@ class FbIconButton extends StatelessWidget {
         child: FbTap(
           onTap: onPressed,
           shape: const CircleBorder(),
-          color: _floating ? c.card : null,
+          color: _floating ? (c.isDark ? c.line : c.card) : null,
           child: SizedBox.square(
             dimension: FbSize.touch,
             child: Icon(

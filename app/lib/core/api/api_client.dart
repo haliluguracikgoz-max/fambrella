@@ -46,7 +46,11 @@ class ApiClient {
   final Uri _base;
   final TokenSource _tokens;
   final String Function() _language;
+  final _refusals = StreamController<void>.broadcast();
   Future<String?>? _refreshing;
+
+  /// The server has said that the licence of the person has ended.
+  Stream<void> get refusals => _refusals.stream;
 
   Future<Object?> get(String path, {Map<String, Object?>? query}) =>
       _send('GET', path, query: query);
@@ -186,6 +190,7 @@ class ApiClient {
       return data;
     } on DioException catch (e) {
       final error = _toApiError(e);
+      if (error.code == ApiErrorCode.licenceRequired) _refusals.add(null);
       final expired = error.status == 401 && token != null && !isRetry;
       if (!expired) throw error;
       if (await _refresh(instead: token) == null) throw error;

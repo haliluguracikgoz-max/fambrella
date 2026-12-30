@@ -62,7 +62,7 @@ Numbers follow the owner's list. This is the acceptance checklist for Android an
 
 ## 9. Location history
 - A day as a line on the map plus a list: stays (place, from, to) and moves (distance, duration, way of moving).
-- Free plan: today and yesterday, kept 48 h. Paid plan ("Fambrella Plus"): 30 days, and 3 days of grace after it ended. The server enforces it.
+- **30 days** for everybody, then deleted. The server enforces it.
 - Only the last known position stays longer: until there is a newer one, for 30 days at most. It is what a family needs when a phone has been silent for days.
 - You only see the parts of the day during which the person was sharing the exact position with you. These stay visible when they switch it off later.
 
@@ -84,7 +84,7 @@ Numbers follow the owner's list. This is the acceptance checklist for Android an
 - If "İyiyim" is not pressed when the time is up, a loud reminder runs for **2 min**; then the chosen people get a critical alert with the live position. The server keeps the time, so it works even if the phone is off, in which case the last known position is sent. The alert is over with "İyiyim" or after 12 h, and those who were alerted are told. If none of the chosen people can be reached, the next circle (7) learns whose timer has run out, but not where the person is or what the note says.
 
 ## 14. Car crash detection
-- On only while driving. A strong impact followed by a sudden stop opens a full-screen **30 s** countdown with siren: "İyiyim" or "Yardım çağır". No answer starts an SOS of kind *crash*, with SMS if there is no internet.
+- On only while driving. A strong impact followed by a sudden stop opens a full-screen **30 s** countdown with siren: "İyiyim" or "Yardım iste". No answer starts an SOS of kind *crash*, with SMS if there is no internet.
 - Off by default, explained honestly: it can miss a crash and can be wrong.
 
 ## 15. Silent SOS
@@ -150,6 +150,16 @@ Numbers follow the owner's list. This is the acceptance checklist for Android an
 - Towards a new member everybody starts with the most careful setting they have towards any other member, caregivers aside, so with exact sharing if they never limited anything; a pause that is running counts for the new member too and ends for them like for the others; towards a *caregiver* everybody starts with off. Otherwise a second address of the same person would bring back a position that was switched off.
 - People can leave; admins can remove; the owner can hand over ownership. A person can belong to more than one family. Whoever is removed, and everybody when a family is deleted, is told at once that an SOS no longer reaches anybody there.
 
+## The subscription
+- **The first 7 days are free**, with everything and without a card. They begin with the first sign-in of an e-mail; there is one trial per e-mail, also after the account was deleted and made again. After that a subscription is needed: **4.99 USD a year**, in the currency and at the price that the store shows. It renews itself until it is cancelled in the store.
+- **It belongs to the account**, that is to the e-mail: on every phone where somebody signs in with it, the app is licensed. Everybody in a family has their own, a *child* too; there is no plan for families and no smaller version for free.
+- **A single year** at the same price, bought once and not renewing itself, is there for whoever cannot take a subscription: Google lets a teenager ask a parent for a purchase inside an app, but not for a subscription that renews, and one Google account can hold the subscription only once. The role *child* is offered the single year; others see it when their Google account has the subscription already. It counts from the end of what the account still has.
+- Only the server decides. A phone without a connection never locks itself, and nobody loses protection because a payment is being retried or RevenueCat does not answer, for 3 days at the most.
+- When the time is over, these stay open: signing in and out, the page of the subscription, help, legal texts, export, leaving a family, deleting the account and the emergency number. SOS keeps working in both directions, and the sirens of the family still ring on this phone (`LICENCE_ALARMS=open`); sounding a siren on somebody else's phone needs the subscription. What was running (an SOS, a timer, a trip, a question) runs to its end.
+- The others see at once that Fambrella is off on this person's phone, without a word about money, and are told once. Inactivity (6) and questions (7) do not run for them, and nobody may believe they do. Their own phone, widgets and watch say plainly that they are off.
+- It is said in time: a quiet line in the settings during the trial, a message two days before the end and on the last day, never beside or during an alarm.
+- Payments run through Google Play (later the App Store) and RevenueCat, which only gets a number that tells nothing about the person: never a name, an e-mail or a position.
+
 ## Across all features
 - **Bugün** gathers today's doses, appointments, due tasks, running trips and timers. **Akış** (feed) lists what happened in the family, limited to what each person may see.
 - **Koruma durumu** shows whether this phone can really do its job (running without battery limits and connected to the family, location in the background, notifications, exact alarms, siren over silent mode, full-screen alerts, not put to sleep when it is not opened for months, SMS), with one tap to fix each. Admins see it for members too, because a siren that cannot ring is worse than none.
@@ -158,3 +168,12 @@ Numbers follow the owner's list. This is the acceptance checklist for Android an
 - **Health data** (medicines, health card, mood) is stored only after the person said yes to exactly that, once, on a screen of its own. When somebody else enters it for them, their own phone asks, and a no deletes it.
 - Notification choices per kind; SOS, sirens, questions and safety timers cannot be switched off.
 - Export of one's data and deletion of the account, inside the app; deletion also from the website without the app. An owner whose family has other members is offered both ways out in the same flow: handing it over or deleting it.
+  Deletion takes everything away from our server at once: profile, photo, phones, positions, health data, messages and recordings, also from the chats of the others. While an SOS of the person is open it waits for its end. **This stays, and nothing else** (the website and the store say the same):
+  - **That they have left**, with their name: 7 days, in the feed and the notifications of the family, then the entry is gone. Whoever relied on them has to learn who can no longer help, and "somebody has left" would not tell them.
+  - **What belongs to the family or to somebody else**, without a word about who made it: places, lists, appointments with others, medicines entered for somebody else. Until the family deletes it.
+  - **What is about somebody else and names them**: what others wrote themselves, whom the phone of somebody else sent an SMS in an SOS, who ended the SOS of a child, who removed somebody. As long as it is kept for that person: 90 days in notifications and for an SOS, a message in the chat until it is deleted.
+  - **What is already on its way to the phone of somebody else**, for example that an alarm is over: 5 days at most.
+  - **A report to us**, without the name of whoever deleted the account, but with the words, the photo or the recording that was reported: until 90 days after we have decided, a year at most. Otherwise whoever is reported could make it disappear.
+  - **The licence**: an id that cannot be turned back into the e-mail, the dates and the ids of the purchases, until a year after its end. What was paid is still there when somebody comes back, and there is no second trial. The store and RevenueCat keep the purchase by their own rules; a subscription has to be cancelled in the store.
+  - **Backups** of the whole database, which nobody reads and which exist only for an accident: 27 days at most. What has to happen before one is used stands in `server/README.md`.
+  - **The mails we have sent**, with the address, at Resend, which sends them for us: 30 days.

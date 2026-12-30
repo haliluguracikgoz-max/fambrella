@@ -62,7 +62,8 @@ export default feature(26, 'Everything twice, and a quiet configuration', ({ als
       for (const person of [ayse, mehmet]) await once(person, 'sos.end', 'its end');
       const kinds = (await ayse.list('/feed')).map(({ type }) => type);
       same(kinds.filter((kind) => kind.startsWith('sos.')), ['sos.started', 'sos.ended']);
-      assert.equal((await dev.mail(ayse.email)).filter(({ kind }) => kind === 'sos').length, 1);
+      const subjects = (await dev.mail(ayse.email)).filter(({ kind }) => kind === 'sos').map(({ subject }) => subject);
+      assert.deepEqual([subjects.length, new Set(subjects).size], [2, 2], `one mail at the start and one at the end, not ${subjects}`);
     });
 
     also(`Buttons, arrivals and positions count once when the phone sends them ${how}`, async (stage) => {

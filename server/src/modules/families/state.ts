@@ -5,7 +5,7 @@ import type { Ctx } from '../../core/ctx.ts';
 import { AppError } from '../../core/errors.ts';
 import { Presence } from '../../core/presence.ts';
 import { Avatar, Id, Time } from '../../core/shapes.ts';
-import { closeContacts, families, members, PLANS, ROLES, users } from '../../db/schema/index.ts';
+import { closeContacts, families, members, ROLES, users } from '../../db/schema/index.ts';
 
 export const MemberView = z.object({
   id: Id,
@@ -21,12 +21,13 @@ export const MemberView = z.object({
   /** Who really hears first, also when nobody was chosen. */
   closeContactIds: z.array(Id),
   joinedAt: Time.nullable(),
+  /** Null for somebody who has not joined yet, and of the others when one's own licence has ended. */
   presence: Presence.nullable(),
 });
 export type MemberView = z.output<typeof MemberView>;
 
 export const FamilyState = z.object({
-  family: z.object({ id: Id, name: z.string(), plan: z.enum(PLANS), planUntil: Time.nullable() }),
+  family: z.object({ id: Id, name: z.string() }),
   me: Id,
   members: z.array(MemberView),
 });
@@ -36,9 +37,8 @@ export type FamilyState = z.output<typeof FamilyState>;
 export async function familyState(ctx: Ctx, me: Member): Promise<FamilyState> {
   const [family] = await ctx.db.select().from(families).where(eq(families.id, me.familyId));
   if (!family) throw new AppError('not_found');
-  const { plan, until } = await ctx.plan.of(me.familyId);
   return {
-    family: { id: family.id, name: family.name, plan, planUntil: until },
+    family: { id: family.id, name: family.name },
     me: me.id,
     members: await memberViews(ctx, me),
   };
@@ -58,7 +58,8 @@ async function memberViews(ctx: Ctx, me: Member): Promise<MemberView[]> {
     .where(and(eq(members.familyId, me.familyId), ne(members.status, 'left')))
     .orderBy(asc(members.joinedAt), asc(members.createdAt), asc(members.id));
   const active = await ctx.access.family(me.familyId);
-  const presences = await ctx.presence.of(me, active);
+  const { state } = await ctx.licence.of(me.userId);
+  const presences = await ctx.presence.of(me, state === 'ended' ? [me] : active);
   const chosen = await ctx.db
     .select()
     .from(closeContacts)

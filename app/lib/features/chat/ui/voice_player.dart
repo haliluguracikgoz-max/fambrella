@@ -77,7 +77,7 @@ class VoicePlayer extends ConsumerWidget {
     }
 
     final icon = Padding(
-      // A triangle looks centred when it stands a little further.
+      // check:ignore a triangle looks centred when it stands a little further
       padding: EdgeInsets.only(left: isPlaying ? 0 : 2),
       child: Icon(
         isPlaying ? FbIconsFill.pause : FbIconsFill.play,
@@ -159,6 +159,7 @@ class VoicePlayer extends ConsumerWidget {
       child: ConstrainedBox(
         constraints: BoxConstraints(minHeight: _height(context, style)),
         child: Padding(
+          // check:ignore a voice runs from left to right in every language
           padding: const EdgeInsets.only(left: 4),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,

@@ -11,6 +11,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import online.fambrella.core.FbChannel
 import online.fambrella.core.R
+import online.fambrella.core.bool
 import online.fambrella.core.internal.service.ServiceHostImpl
 import online.fambrella.core.parseJsonObject
 import online.fambrella.core.text
@@ -28,17 +29,25 @@ internal class ServiceNotice(
     private val texts: () -> Context,
     private val open: (link: String) -> PendingIntent,
     private val memory: Memory,
+    private val lockScreen: LockScreen,
 ) {
-    /** How the connection looks. */
-    enum class Mood { Connected, Connecting, Offline }
+    /** How the connection looks. [Leaving]: the person has signed out, and nothing else is to be seen. */
+    enum class Mood { Connected, Connecting, Offline, Leaving }
 
     /** Everything that can be seen. [link] is the screen behind it. */
-    data class Look(val mood: Mood, val lines: List<String> = emptyList(), val link: String? = null) {
+    data class Look(
+        val mood: Mood,
+        val lines: List<String> = emptyList(),
+        val link: String? = null,
+        /** Fambrella is off on this phone, see [online.fambrella.core.DeviceConfig.off]. */
+        val off: Boolean = false,
+    ) {
         /** As text, for the next start. */
         fun write(): String = buildJsonObject {
             put("mood", mood.name)
             put("lines", JsonArray(lines.map(::JsonPrimitive)))
             put("link", link)
+            put("off", off)
         }.toString()
 
         companion object {
@@ -46,7 +55,7 @@ internal class ServiceNotice(
             fun read(text: String?): Look? {
                 val json = text?.let(::parseJsonObject) ?: return null
                 val mood = Mood.entries.firstOrNull { it.name == json.text("mood") } ?: return null
-                return Look(mood, json.texts("lines"), json.text("link"))
+                return Look(mood, json.texts("lines"), json.text("link"), json.bool("off") ?: false)
             }
         }
     }
@@ -80,6 +89,18 @@ internal class ServiceNotice(
         if (visible) runCatching { manager.notify(ServiceHostImpl.NOTIFICATION_ID, build()) }
     }
 
+    companion object {
+        /** Who may read it on the lock screen. It names nobody, see also [LockScreen]. */
+        fun visibility(look: Look, keepsAway: Boolean): Int =
+            if (keepsAway || look.mood == Mood.Leaving) NotificationCompat.VISIBILITY_SECRET else NotificationCompat.VISIBILITY_PUBLIC
+    }
+
+    private fun page(now: Look): String = when {
+        now.mood == Mood.Leaving -> "/home"
+        now.off -> "/licence"
+        else -> now.link?.takeIf { now.mood == Mood.Connected } ?: "/protection"
+    }
+
     /** Forgets what it showed, for sign-out. */
     @Synchronized
     fun forget() {
@@ -96,10 +117,11 @@ internal class ServiceNotice(
         shown = now
         val t = texts()
         channels.ensureService(t)
-        val title = when (now.mood) {
+        val title = if (now.off && now.mood != Mood.Leaving) R.string.fb_core_service_off else when (now.mood) {
             Mood.Connected -> R.string.fb_core_service_connected
             Mood.Connecting -> R.string.fb_core_service_connecting
             Mood.Offline -> R.string.fb_core_service_offline
+            Mood.Leaving -> R.string.fb_core_service_leaving
         }
         val text = when {
             now.mood == Mood.Offline -> t.getString(R.string.fb_core_service_offline_text)
@@ -111,13 +133,12 @@ internal class ServiceNotice(
             .setContentTitle(t.getString(title))
             .setContentText(text?.substringBefore('\n'))
             .setStyle(text?.let { NotificationCompat.BigTextStyle().bigText(it) })
-            .setContentIntent(open(now.link?.takeIf { now.mood == Mood.Connected } ?: "/protection"))
+            .setContentIntent(open(page(now)))
             .setOngoing(true)
             .setSilent(true)
             .setLocalOnly(true)
             .setShowWhen(false)
-            // It says nothing about anybody, but a lock screen should be calm.
-            .setVisibility(NotificationCompat.VISIBILITY_SECRET)
+            .setVisibility(visibility(now, lockScreen.keepsAway))
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_DEFERRED)
             .build()
     }

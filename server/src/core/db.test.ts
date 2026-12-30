@@ -1,10 +1,11 @@
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { eq, sql } from 'drizzle-orm';
 import { expect, test } from 'vitest';
 import { users } from '../db/schema/index.ts';
 import { createKit } from '../testing/kit.ts';
 
 const kit = await createKit();
-const { db, afterCommit } = kit.ctx;
+const { db, afterCommit, reading } = kit.ctx;
 
 const nameOf = async (id: string) =>
   (await db.select({ name: users.displayName }).from(users).where(eq(users.id, id)))[0]?.name;
@@ -66,4 +67,48 @@ test('what an inner transaction left to do is forgotten when only that one fails
   });
   expect(effects).toEqual(['outer']);
   expect(await nameOf(id)).not.toBe('inner');
+});
+
+test('what comes first after a transaction does not wait for the rest', async () => {
+  const effects: string[] = [];
+  await db.transaction(async () => {
+    await afterCommit(() => void effects.push('slow'));
+    await db.transaction(async () => {
+      await afterCommit(() => void effects.push('alarm'), { first: true });
+      await afterCommit(() => void effects.push('slower'));
+    });
+    await afterCommit(() => void effects.push('second alarm'), { first: true });
+  });
+  expect(effects).toEqual(['alarm', 'second alarm', 'slow', 'slower']);
+});
+
+test('whoever only reads gets one answer to the same question, until they write something', async () => {
+  const { id } = await kit.user('One');
+  const elsewhere = AsyncLocalStorage.snapshot();
+  await rename(id, 'One');
+  await reading(async () => {
+    expect(await nameOf(id)).toBe('One');
+    await elsewhere(async () => await rename(id, 'Two'));
+    expect(await nameOf(id)).toBe('One');
+
+    await rename(id, 'Three');
+    expect(await nameOf(id)).toBe('Three');
+    await db.transaction(async () => await rename(id, 'Four'));
+    expect(await nameOf(id)).toBe('Four');
+  });
+});
+
+test('what was only started by whoever reads, and goes on afterwards, asks anew', async () => {
+  const { id } = await kit.user('One');
+  let goOn = () => {};
+  const after = new Promise<void>((resolve) => {
+    goOn = resolve;
+  });
+  const { started } = await reading(async () => {
+    await nameOf(id);
+    return { started: after.then(() => nameOf(id)) };
+  });
+  await rename(id, 'Two');
+  goOn();
+  expect(await started).toBe('Two');
 });

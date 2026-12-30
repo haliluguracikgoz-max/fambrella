@@ -112,6 +112,19 @@ void main() {
     expect(words(lateStart), ['00:00 Kayıt yok', '10:00 Ev']);
   });
 
+  at(
+    thisMorning,
+    'knows what goes on now, until it has been silent too long',
+    () {
+      HistoryDay until(String end) => (Recorded(
+        todayDay,
+      )..stay('00:00', end, at: homeAt, place: homePlace)).decoded;
+      expect(until('09:10').latest, isA<Stay>());
+      expect(until('08:40').latest, isNull);
+      expect(Recorded(todayDay).decoded.latest, isNull);
+    },
+  );
+
   at(thisMorning, 'nothing is missing before somebody has joined', () {
     final first = (Recorded(
       yesterday,

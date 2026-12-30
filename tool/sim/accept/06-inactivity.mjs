@@ -105,7 +105,7 @@ export default feature(6, 'Inactivity', ({ proves }) => {
 
     await nermin.phone.use('app');
     nermin.phone.envelopes.clear();
-    await world.pass('241 min');
+    await world.pass('247 min');
     const question = await isAsked(nermin, 1);
     await nermin.phone.press(question, 'İyiyim');
     await world.pass('30 min');

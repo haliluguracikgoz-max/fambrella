@@ -64,6 +64,8 @@ export interface PersonOptions {
   /** Of somebody who already exists: they sign in on one more device. */
   email?: string;
   kind?: Device['kind'];
+  /** Without it their licence has no end, so that nothing closes in the middle of a story about something else. */
+  licence?: 'trial';
 }
 type Seat = Role | (PersonOptions & { role: Role; user?: TestUser });
 
@@ -99,6 +101,8 @@ export interface Kit {
   settle(): Promise<void>;
   /** Errors the server logged. A test fails if there are any it did not ask for here. */
   errors(): { message: string; [field: string]: unknown }[];
+  /** Everything that was logged, as text. */
+  logged(): string;
   /** While set, mails cannot be sent, for this reason. */
   mailProblem: string | null;
 }
@@ -110,7 +114,7 @@ const NAMES: Record<string, string> = { ayse: 'Ayşe' };
 export interface KitOptions {
   /** With `APP_ENV: 'development'` there is a `ctx.dev`. */
   env?: Partial<Env>;
-  /** Only for this test, in addition to all others. */
+  /** Only for this test, and before all others. */
   modules?: FbModule[];
 }
 
@@ -121,18 +125,18 @@ export async function createKit(options: KitOptions = {}): Promise<Kit> {
   const mails: KeptMail[] = [];
   const people: TestUser[] = [];
 
+  const lines: string[] = [];
+  const write = (details: unknown, message = '') => {
+    const { err, ...rest } = details as Record<string, unknown>;
+    const line = { ...rest, ...(err !== undefined && { error: describeError(err) }), message };
+    lines.push(JSON.stringify(line));
+    return line;
+  };
   const log: Logger = {
-    debug() {},
-    info() {},
-    warn() {},
-    error(details: unknown, message?: string) {
-      const { err, ...rest } = details as Record<string, unknown>;
-      errors.push({
-        ...rest,
-        ...(err !== undefined && { error: describeError(err) }),
-        message: message ?? '',
-      });
-    },
+    debug: write,
+    info: write,
+    warn: write,
+    error: (details: unknown, message?: string) => void errors.push(write(details, message)),
   };
   const clock = createTestClock(START, {
     async next() {
@@ -159,7 +163,7 @@ export async function createKit(options: KitOptions = {}): Promise<Kit> {
       maxConnections: 5,
       dev: isDevelopment ? { setTime: (at) => clock.set(at), mails: () => mails.toReversed() } : null,
     });
-    return { server: running, app: await buildApp(running, [...allModules, ...(options.modules ?? [])]) };
+    return { server: running, app: await buildApp(running, [...(options.modules ?? []), ...allModules]) };
   };
   let { server, app } = await start();
   const killed: { server: Server; app: App }[] = [];
@@ -186,6 +190,8 @@ export async function createKit(options: KitOptions = {}): Promise<Kit> {
       lang,
       timezone,
     };
+    const isNew = !people.some((person) => person.email === email);
+    if (isNew && options.licence !== 'trial') await ctx.licence.grant(email);
     const { user: row } = await personBehind(ctx, email, info);
     const session = await openSession(ctx, row, info);
     // The app renews its access token when it runs out; here every request has a fresh one.
@@ -306,6 +312,7 @@ export async function createKit(options: KitOptions = {}): Promise<Kit> {
       }
     },
     errors: () => errors.splice(0),
+    logged: () => lines.join('\n'),
     mailProblem: null,
   };
 

@@ -61,7 +61,7 @@ function callsOf(world, { ayse, zeynep, place, med, dose, trip, timer, question,
     'PUT /members/:mid/emergency-contacts': [`/members/${mid}/emergency-contacts`, { items: [] }],
     'POST /reports': ['/reports', { id, kind: 'member', targetId: mid, reason: 'other' }],
     'GET /invites': ['/invites'], 'POST /invites': ['/invites', { role: 'adult' }], 'DELETE /invites/:id': [`/invites/${invite.id}`],
-    'GET /feed': ['/feed'], 'GET /plan': ['/plan'], 'GET /notification-prefs': ['/notification-prefs'],
+    'GET /feed': ['/feed'], 'GET /notification-prefs': ['/notification-prefs'],
     'PUT /notification-prefs': ['/notification-prefs', { arrivals: true, battery: true, moods: true, chat: true, calendar: true, lists: true, meds: true, family: true }],
     'GET /locations': ['/locations'], 'GET /shares': ['/shares'], 'PUT /shares': ['/shares', { mode: 'precise' }],
     'PUT /shares/:memberId': [`/shares/${mid}`, { mode: 'precise' }],
@@ -73,6 +73,7 @@ function callsOf(world, { ayse, zeynep, place, med, dose, trip, timer, question,
     'GET /place-events': [`/place-events?memberId=${mid}`],
     'GET /trips': ['/trips?status=active'], 'GET /trips/:id': [`/trips/${trip.id}`],
     'POST /trips': ['/trips', { id, dest: { placeId: place.id }, followerIds: [mid] }], 'POST /trips/:id/end': [`/trips/${trip.id}/end`],
+    'POST /trips/estimate': ['/trips/estimate', { dest: { placeId: place.id } }], 'GET /trips/:id/way': [`/trips/${trip.id}/way`],
     'POST /checkins': ['/checkins', { id, memberIds: [mid] }], 'GET /checkins': ['/checkins?state=open'],
     'GET /checkins/:id': [`/checkins/${question.id}`], 'POST /checkins/:id/settle': [`/checkins/${question.id}/settle`],
     'POST /checkins/:id/answer': [`/checkins/${question.id}/answer`, { answer: 'ok' }], 'POST /checkins/:id/cancel': [`/checkins/${question.id}/cancel`],
@@ -242,6 +243,10 @@ export default feature(25, 'Strangers, people who left, and what a viewer may no
     await write(zeynep, 'Artık yok');
     await zeynep.phone.safe();
     await mehmet.phone.envelopes.next('sos.end');
+    await stage.settled();
+    await sleep('500 ms');
+    await mehmet.phone.envelopes.none(({ type }) => type !== 'config.changed', { during: 0 }); // the SOS stood in it until now
+    mehmet.phone.envelopes.clear();
     await zeynep.phone.batteryAt(9);
     await mehmet.phone.envelopes.none();
     await mehmet.screen.events.none(({ type }) => type !== 'sos.changed');

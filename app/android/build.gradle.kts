@@ -19,9 +19,10 @@ val dartDefines =
             val define = String(Base64.getDecoder().decode(it))
             define.substringBefore("=") to define.substringAfter("=")
         }
-for (switch in listOf("FB_HEALTH", "FB_SEND_SMS", "FB_SPECIAL_USE", "FB_PLUS")) {
+for (switch in listOf("FB_HEALTH", "FB_SEND_SMS", "FB_SPECIAL_USE", "FB_BILLING")) {
     extra[switch] = if (dartDefines[switch] == "false") "false" else "true"
 }
+extra["RC_KEY"] = dartDefines["RC_KEY"].orEmpty()
 
 val newBuildDir: Directory =
     rootProject.layout.buildDirectory

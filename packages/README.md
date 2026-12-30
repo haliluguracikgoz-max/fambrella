@@ -23,6 +23,7 @@ Everything that has to work while the app is closed is in here. `docs/NATIVE.md`
 |---|---|---|---|
 | Signed in | run | ring | goes out at once |
 | Protection stopped, or app ended in Android's list of active apps | rest | ring | goes out over HTTP |
+| Off, because the subscription has ended | run, for as long as the server leaves the alarms open | none | goes out at once |
 | The same during an SOS | run | ring, silently when the SOS is silent | goes out at once |
 | Signed out | rest | none | nothing |
 

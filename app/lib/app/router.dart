@@ -10,19 +10,29 @@ import 'package:flutter/widgets.dart';
 /// All addresses of the app: the tabs, and above them the pages of every feature.
 final routerProvider = Provider<GoRouter>((ref) {
   final modules = ref.watch(featureModulesProvider);
+  final zone = ref.watch(appZoneProvider);
   final stage = ValueNotifier(ref.read(stageProvider));
   ref.listen(stageProvider, (_, now) => stage.value = now);
 
   final router = GoRouter(
     initialLocation: Links.home,
     refreshListenable: stage,
-    redirect: (_, state) => gate(ref.read(stageProvider), state.uri.path),
+    redirect: (_, state) =>
+        zone.run(() => gate(ref.read(stageProvider), state.uri.path)),
     // An address nobody knows, for example from an old notification.
     errorBuilder: (_, _) => const GonePage(),
     routes: [
       GoRoute(path: Links.opening, builder: (_, _) => const OpeningScreen()),
       StatefulShellRoute.indexedStack(
-        builder: (_, _, shell) => AppShell(shell: shell),
+        // After the first minutes home appears softly below the umbrella that is already
+        // there.
+        pageBuilder: (_, state, shell) => CustomTransitionPage(
+          key: state.pageKey,
+          transitionDuration: FbMotion.fast,
+          transitionsBuilder: (_, animation, _, child) =>
+              FadeTransition(opacity: animation, child: child),
+          child: AppShell(shell: shell),
+        ),
         branches: [
           for (final tab in FbTab.values)
             StatefulShellBranch(routes: [_rootOf(tab, modules)]),

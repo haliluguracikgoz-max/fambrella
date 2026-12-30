@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:fambrella/features/auth/data/address.dart';
 import 'package:fambrella/features/auth/data/sign_in.dart';
 import 'package:fambrella/features/auth/ui/code_screen.dart';
-import 'package:fambrella/features/auth/ui/linked_text.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -121,7 +120,7 @@ class _AddressScreenState extends ConsumerState<AddressScreen> {
     final isAgain = _known(ref.watch) != null;
     return FbPage(
       hasBack: !isAgain,
-      actions: [if (isAgain) const _SosRing()],
+      actions: [if (isAgain) const SosRing()],
       bottom: FbButton(l10n.authSendCode, busy: _busy, onPressed: _submit),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -185,40 +184,6 @@ class _AddressScreenState extends ConsumerState<AddressScreen> {
           : isAgain
           ? LinkedLine(l10n.authLeave, links: {'leave': _leavePhone})
           : const SizedBox.shrink(),
-    );
-  }
-}
-
-/// SOS without signing in, where other pages have nothing.
-class _SosRing extends StatelessWidget {
-  const _SosRing();
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return Padding(
-      padding: const EdgeInsetsDirectional.only(end: 6),
-      child: Semantics(
-        button: true,
-        label: context.l10n.coreSosSpoken,
-        excludeSemantics: true,
-        onTap: () => context.go(Links.emergency),
-        child: FbTap(
-          onTap: () => context.go(Links.emergency),
-          shape: CircleBorder(side: BorderSide(color: c.sos, width: 1.5)),
-          color: c.ground,
-          child: SizedBox.square(
-            dimension: FbSize.touch,
-            child: Center(
-              child: Text(
-                context.l10n.coreSos,
-                textScaler: TextScaler.noScaling,
-                style: context.type.label.tinted(c.sosText),
-              ),
-            ),
-          ),
-        ),
-      ),
     );
   }
 }

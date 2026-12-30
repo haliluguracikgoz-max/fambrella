@@ -5,6 +5,7 @@ import 'package:fambrella/core/ui/fb_button.dart';
 import 'package:fambrella/core/ui/fb_icon_button.dart';
 import 'package:fambrella/core/ui/fb_icons.dart';
 import 'package:fambrella/core/ui/fb_sheet.dart';
+import 'package:fambrella/core/ui/fb_weekdays.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -99,7 +100,7 @@ class _TimeSheetState extends State<_TimeSheet> {
                 count: 2,
                 initial: _hour ~/ 12,
                 loops: false,
-                text: (value) => value == 0 ? 'AM' : 'PM',
+                text: (value) => context.format.halvesOfTheDay[value],
                 onChanged: (value) => _hour = _hour % 12 + value * 12,
               ),
           ],
@@ -110,7 +111,7 @@ class _TimeSheetState extends State<_TimeSheet> {
 }
 
 /// Wheels next to each other with one calm band behind the chosen line. For times,
-/// durations and small numbers.
+/// durations, small numbers and a date of birth.
 class FbWheels extends StatelessWidget {
   const FbWheels({required this.wheels, super.key});
 
@@ -201,10 +202,13 @@ class _FbWheelState extends State<FbWheel> {
     final items = [
       for (var i = 0; i < widget.count; i++)
         Center(
-          child: Text(
-            widget.text(i),
-            textScaler: TextScaler.linear(context.textScale.clamp(1.0, 1.6)),
-            style: style,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              widget.text(i),
+              textScaler: TextScaler.linear(context.textScale.clamp(1.0, 1.6)),
+              style: style,
+            ),
           ),
         ),
     ];
@@ -317,7 +321,6 @@ class FbMonth extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
     final t = context.type;
     final l10n = context.l10n;
     final format = context.format;
@@ -328,9 +331,8 @@ class FbMonth extends StatelessWidget {
     final lead = (start.weekday - format.firstWeekday + 7) % 7;
     final weeks = ((lead + days) / 7).ceil();
     // The 1st of January 2024 was a Monday.
-    String weekday(int column) => format.shortWeekday(
-      DateTime(2024, 1, 1 + (format.firstWeekday - 1 + column) % 7),
-    );
+    DateTime weekday(int column) =>
+        DateTime(2024, 1, 1 + (format.firstWeekday - 1 + column) % 7);
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -355,25 +357,9 @@ class FbMonth extends StatelessWidget {
             ),
           ],
         ),
-        ExcludeSemantics(
-          child: Row(
-            children: [
-              for (var column = 0; column < 7; column++)
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        weekday(column),
-                        style: t.caption.tinted(c.inkSoft),
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
+        WeekdayNames([
+          for (var column = 0; column < 7; column++) weekday(column),
+        ]),
         for (var week = 0; week < weeks; week++)
           Row(
             children: [

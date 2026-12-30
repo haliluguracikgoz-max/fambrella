@@ -49,7 +49,7 @@ const moodEmpty = (k) => {
   return k.page({
     time: '14:05',
     body: `<div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 32px 40px;text-align:center">${k.picture('mood', 148)}
-      <h1 class="heading" style="margin-top:24px">${t('Bugün nasılsın?', 'How are you today?')}</h1>
+      <h1 class="heading" style="margin-top:24px">${t('Keyfin nasıl?', 'How’s your mood?')}</h1>
       <p class="body soft" style="margin-top:6px">${t('Günde bir yüz, istersen bir cümle. Ailen görür, kötü günde yakınların haber alır.', 'One face a day, a sentence if you like. Your family sees it, and on a bad day your close contacts are told.')}</p></div>`,
     bottom: `<div style="display:flex;justify-content:space-between;padding-bottom:24px">${[1, 2, 3, 4, 5].map((l) => k.mood(l, { size: 52 })).join('')}</div>`,
   });
@@ -72,7 +72,7 @@ const feed = (k) => {
       { when: '08:24', what: t('Okul', 'School'), sub: t('15:10 ayrıldılar', 'Left at 15:10'), people: ['zeynep', 'can'] },
     ]],
     [t('Dün', 'Yesterday'), [
-      { when: '21:30', what: t('Tansiyon ilacı', 'Blood pressure tablet'), sub: t('21:00 dozu alınmadı', 'The 21:00 dose was missed'), warns: true, people: ['nermin'] },
+      { when: '21:30', what: t('Tansiyon ilacı', 'Blood pressure tablet'), sub: t('21:00 dozu alınmamış görünüyor', 'The 21:00 dose may have been missed'), warns: true, people: ['nermin'] },
       { when: '18:12', what: t('Ev', 'Home'), people: ['mehmet'] },
     ]],
   ];

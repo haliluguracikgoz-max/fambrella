@@ -108,16 +108,25 @@ enum FbTab { family, messages, sos, today, menu }
 
 @immutable
 class FeatureTab {
-  const FeatureTab({required this.tab, required this.route, this.badge});
+  const FeatureTab({
+    required this.tab,
+    required this.route,
+    this.badge,
+    this.isAlone,
+  });
 
   final FbTab tab;
   final GoRoute route;
 
   /// How many things wait there. Shown as a dot.
   final int Function(WidgetRef ref)? badge;
+
+  /// While this is true the page has the whole screen, without the five places below it.
+  /// Back still leads to the map.
+  final bool Function(WidgetRef ref)? isAlone;
 }
 
-enum MenuGroup { family, safety, daily, app }
+enum MenuGroup { family, safety, app }
 
 @immutable
 class MenuEntry {
@@ -337,10 +346,13 @@ class PersonAction {
     required this.label,
     required this.onPressed,
     this.isVisible,
+    this.needsPosition = false,
+    this.needs = PhoneNeed.protection,
   }) : isQuick = true,
        value = null;
 
-  /// A row below them: medicines, history, trips.
+  /// A row below them: medicines, history, trips. With an [order] of 900 or more it is
+  /// rarely needed and stands behind three dots: reporting somebody, blocking them.
   const PersonAction.row({
     required this.order,
     required this.icon,
@@ -348,7 +360,9 @@ class PersonAction {
     required this.onPressed,
     this.value,
     this.isVisible,
-  }) : isQuick = false;
+  }) : isQuick = false,
+       needsPosition = false,
+       needs = PhoneNeed.nothing;
 
   final bool isQuick;
 
@@ -366,9 +380,35 @@ class PersonAction {
   /// Without a rule: for everybody who has joined, except oneself.
   final bool Function(FamilyState family, Member member)? isVisible;
 
+  bool get isRare => !isQuick && order >= 900;
+
+  /// Not offered while nobody may see exactly where this person is.
+  final bool needsPosition;
+
+  /// Not offered while the phone of this person would not hear of it.
+  final PhoneNeed needs;
+
   bool showsFor(FamilyState family, Member member) =>
       isVisible?.call(family, member) ??
       (member.isActive && !family.isMe(member));
+}
+
+/// What has to work on the phone of somebody so that an action reaches them.
+enum PhoneNeed {
+  /// Gets through to every phone, like a call.
+  nothing,
+
+  /// Fambrella is not off on it, see [Presence.isOff].
+  app,
+
+  /// The person has not switched the protection off either.
+  protection;
+
+  bool isMetBy(Presence? presence) => switch (this) {
+    nothing => true,
+    app => !(presence?.isOff ?? false),
+    protection => presence?.state != PresenceState.paused,
+  };
 }
 
 /// Stands on the sheet of a person instead of "Zeynep yolda" and the line below it.

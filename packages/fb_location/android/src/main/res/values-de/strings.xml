@@ -2,23 +2,23 @@
 <resources>
     <!-- Line in the permanent notification; the number is how many people see the location -->
     <plurals name="fb_location_shared">
-        <item quantity="one">Dein Standort wird mit %1$d Person geteilt</item>
-        <item quantity="other">Dein Standort wird mit %1$d Personen geteilt</item>
+        <item quantity="one">Du teilst deinen Standort mit %1$d Person</item>
+        <item quantity="other">Du teilst deinen Standort mit %1$d Personen</item>
     </plurals>
     <!-- The same while the person allows only the approximate location -->
     <plurals name="fb_location_shared_roughly">
-        <item quantity="one">Dein ungefährer Standort wird mit %1$d Person geteilt</item>
-        <item quantity="other">Dein ungefährer Standort wird mit %1$d Personen geteilt</item>
+        <item quantity="one">Du teilst deinen ungefähren Standort mit %1$d Person</item>
+        <item quantity="other">Du teilst deinen ungefähren Standort mit %1$d Personen</item>
     </plurals>
     <!-- While somebody looks at this moment, or the own SOS runs -->
-    <string name="fb_location_live">Dein Standort wird gerade live verfolgt</string>
+    <string name="fb_location_live">Dein Standort ist gerade live zu sehen</string>
     <!-- For example during a safety timer: only an alarm would show it -->
-    <string name="fb_location_recorded">Dein Standort wird aufgezeichnet, gerade sieht ihn niemand</string>
+    <string name="fb_location_recorded">Dein Standort wird gespeichert, gerade sieht ihn niemand</string>
     <!-- Nobody may see the location, but driving has to be noticed -->
-    <string name="fb_location_crash_only">Unfallerkennung ist an, dein Standort wird nicht geteilt</string>
+    <string name="fb_location_crash_only">Die Unfallerkennung ist an, dein Standort wird nicht geteilt</string>
     <!-- Location is shared in the app, but Android does not give it to us -->
-    <string name="fb_location_no_permission">Keine Standortberechtigung: Niemand sieht, wo du bist</string>
+    <string name="fb_location_no_permission">Standort nicht erlaubt: Niemand sieht, wo du bist</string>
     <!-- Android gives it to us only while a screen of the app is visible -->
     <string name="fb_location_only_open">Dein Standort wird nur geteilt, solange die App offen ist</string>
-    <string name="fb_location_switched_off">Der Standort ist auf diesem Telefon ausgeschaltet</string>
+    <string name="fb_location_switched_off">Der Standort ist auf diesem Handy ausgeschaltet</string>
 </resources>

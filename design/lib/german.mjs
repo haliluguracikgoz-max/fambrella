@@ -6,7 +6,7 @@ export const GERMAN = {
   // buttons
   'Report': 'Melden', 'Call 112': '112 anrufen', 'Report anyway': 'Trotzdem melden', 'Block': 'Blockieren', 'Cancel': 'Abbrechen',
   'Add your home to the map': 'Zuhause auf der Karte hinzufügen', 'Taken': 'Genommen', 'In 10 min': 'In 10 Min.', 'Invite somebody': 'Jemanden einladen',
-  'Prepare the invitation': 'Einladung vorbereiten', 'Send the invitation': 'Einladung senden', 'Sign it out': 'Abmelden', 'It was me': 'Das war ich', 'Get Plus': 'Plus holen',
+  'Prepare the invitation': 'Einladung vorbereiten', 'Send the invitation': 'Einladung senden', 'Sign it out': 'Abmelden', 'It was me': 'Das war ich',
   'Hand over to Mehmet': 'An Mehmet übergeben', 'Delete the family too': 'Familie auch löschen', 'Delete my account': 'Mein Konto löschen', 'Not now': 'Jetzt nicht', 'I agree': 'Ich stimme zu',
   'Add a medicine': 'Medikament hinzufügen', 'Call': 'Anrufen', 'Add this medicine': 'Medikament hinzufügen', 'Message': 'Nachricht', 'Share again': 'Wieder teilen', 'Switch it on': 'Einschalten',
   'Share approximately until tonight': 'Bis heute Abend ungefähr teilen', 'Switch off for 1 hour': 'Für 1 Stunde ausschalten', 'Right here': 'Genau hier', 'Set off': 'Losgehen', 'End the trip': 'Weg beenden', 'Siren': 'Sirene',
@@ -41,7 +41,7 @@ export const GERMAN = {
   'Are you OK?': 'Alles gut bei dir?', 'Ayşe has been waiting for 5 minutes': 'Ayşe wartet seit 5 Minuten', 'Make Zeynep hear it': 'Zeynep soll es hören', 'Rings even when the phone is on silent': 'Klingelt auch, wenn das Handy stumm ist', 'Another message': 'Andere Nachricht',
   // home and sharing
   'Zeynep is at school': 'Zeynep ist in der Schule', 'For 5 hr · Battery 64%': 'Seit 5 Std. · Akku 64 %', 'School': 'Schule', 'By vehicle, 3.2 km': 'Mit dem Fahrzeug, 3,2 km', '36 min': '36 Min.', 'Night': 'Nacht', 'Home': 'Zuhause',
-  'And you see them': 'Und du siehst sie', 'Exact location': 'Genauer Standort', 'Approximate, until tonight': 'Ungefähr, bis heute Abend', 'Switched off their location': 'Hat den Standort ausgeschaltet', 'In an SOS they all see you, even those switched off': 'Bei einem SOS sehen dich alle, auch wer sonst aus ist',
+  'And you see them': 'Und du siehst sie', 'Exact location': 'Genauer Standort', 'Approximate, until tonight': 'Ungefähr, bis heute Abend', 'Switched off their location': 'Hat den Standort ausgeschaltet', 'In an SOS they all see you, even those switched off; in a silent SOS, only the people you choose for it': 'Bei einem SOS sehen dich alle, auch wer sonst aus ist; bei einem stillen SOS nur, wen du dafür ausgewählt hast',
   'Who may see you?': 'Wer darf dich sehen?', 'How should Nermin see you?': 'Wie soll Nermin dich sehen?', 'Exact': 'Genau', 'Sees where you are': 'Sieht, wo du bist', 'Approximate': 'Ungefähr', 'Sees roughly where you are': 'Sieht grob, wo du bist', 'Off': 'Aus', 'Neither of you sees the other': 'Ihr seht euch beide nicht',
   // every day
   'Wednesday, December 30': 'Mittwoch, 30. Dezember', 'Antibiotic': 'Antibiotikum', '1 capsule, after food': '1 Kapsel, nach dem Essen', 'Dentist': 'Zahnarzt', 'Dinner': 'Abendessen', 'Call the boiler service': 'Heizungsservice anrufen', 'Buy tangerines and chestnuts': 'Mandarinen und Maronen kaufen',

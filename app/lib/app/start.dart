@@ -1,6 +1,7 @@
 import 'package:fambrella/app/feature_modules.dart';
 import 'package:fambrella/core/api/cache_store.dart';
 import 'package:fambrella/core/config.dart';
+import 'package:fambrella/core/map/real_map.dart';
 import 'package:fambrella/core/outbox/outbox_store.dart';
 import 'package:fambrella/core/storage/app_database.dart';
 import 'package:fambrella/core/storage/settings_store.dart';
@@ -29,6 +30,7 @@ Future<List<Override>> prepareApp(AppConfig config) async {
     sessionStoreProvider.overrideWithValue(sessions),
     cacheStoreProvider.overrideWithValue(DatabaseCacheStore(database)),
     outboxStoreProvider.overrideWithValue(DatabaseOutboxStore(database)),
+    mapBuilderProvider.overrideWithValue(RealMap.new),
   ];
 }
 

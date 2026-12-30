@@ -20,9 +20,14 @@ export interface Sighting {
 export interface Positions {
   /**
    * Stores what a phone recorded, each point with the members who were allowed to see it then, and shows the newest
-   * to them. Repeating the same points is harmless, and those of a device whose positions do not count are dropped.
+   * to them. Repeating the same points is harmless, and those of a device whose positions do not count are dropped, and
+   * those of a person whose app is off, except in an SOS of theirs.
    */
-  record(device: { id: string; userId: string }, points: LocPoint[]): Promise<void>;
+  record(
+    device: { id: string; userId: string },
+    points: LocPoint[],
+    how?: { ofCrossing: boolean },
+  ): Promise<void>;
   /**
    * A phone at rest gave a sign of life. It says no position then, because nothing has changed, so its last one counts
    * once more: otherwise a night at home would look like a night without a phone. Only if somebody could see it all the
@@ -176,9 +181,14 @@ export function createPositions(ctx: Ctx): Positions {
   };
 
   /** `copied`: the person is still where that point was, so nobody has to think about it. */
-  const take = async (device: { id: string; userId: string }, points: LocPoint[], copied: Row | null) => {
+  const take = async (
+    device: { id: string; userId: string },
+    points: LocPoint[],
+    { copied = null, ofCrossing = false }: { copied?: Row | null; ofCrossing?: boolean } = {},
+  ) => {
     const now = ctx.clock.now();
     if (points.length === 0 || (await ctx.phones.locating(device.userId)) !== device.id) return;
+    if ((await ctx.licence.isOff(device.userId)) && !(await ctx.emergencies.running(device.userId))) return;
 
     const watchers = await ctx.shares.audience(device.userId);
     // While nobody could see it the phone was silent and may have moved. And whoever sees it only now must not learn
@@ -263,11 +273,12 @@ export function createPositions(ctx: Ctx): Positions {
       members: await ctx.access.memberships(device.userId),
       points: stored,
       current,
+      ofCrossing,
     });
   };
 
   return {
-    record: (device, points) => take(device, points, null),
+    record: take,
 
     async still(device) {
       const now = ctx.clock.now();
@@ -283,7 +294,7 @@ export function createPositions(ctx: Ctx): Positions {
       if (isBlind || !last || last.motion === 'walking' || last.motion === 'vehicle') return;
       if (last.at > plus(now, `-${STILL_EVERY}`) || last.at < plus(now, `-${SILENT_AFTER}`)) return;
       const rest = { speed: null, heading: null, motion: 'still', source: 'still' } as const;
-      await take(device, [{ ...toPoint(last), at: now, ...rest }], last);
+      await take(device, [{ ...toPoint(last), at: now, ...rest }], { copied: last });
     },
 
     async current(viewer, subjects) {

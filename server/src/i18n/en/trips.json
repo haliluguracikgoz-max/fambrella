@@ -56,5 +56,6 @@
   "@theyKnow": "{names}: one to three names, or trips.people.",
   "theyKnow": "{count, plural, one {{names} was told} other {{names} were told}}",
   "youClosed": "Trip closed",
-  "theyKnowNoArrival": "{count, plural, one {No arrival was seen, {names} was told} other {No arrival was seen, {names} were told}}"
+  "theyKnowNoArrival": "{count, plural, one {No arrival was seen, {names} was told} other {No arrival was seen, {names} were told}}",
+  "followerOff": "Fambrella is off on {name}'s phone. Choose somebody else."
 }

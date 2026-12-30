@@ -1,1 +1,11 @@
-{}
+{
+  "off": "{name} hat den Standort für dich ausgeschaltet",
+  "offForYou": "Du siehst nicht, wo {name} ist.",
+  "approximate": "{name} teilt nur den ungefähren Standort",
+  "approximateForYou": "Du siehst nur die Gegend, nicht die genaue Stelle.",
+  "limited": "{name} teilt den Standort nur eingeschränkt",
+  "offForOthers": "Für {names} ist der Standort von {name} ausgeschaltet.",
+  "approximateForOthers": "Für {names} ist nur die Gegend zu sehen, in der {name} ist.",
+  "forNow": "{what} Ab {end} Uhr ist es von selbst wieder wie vorher.",
+  "endIsOver": "Diese Uhrzeit ist schon vorbei. Wähle eine spätere."
+}

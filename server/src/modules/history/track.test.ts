@@ -161,6 +161,17 @@ describe('on the way', () => {
     },
   );
 
+  it.each(phones)('a short walk is as long as its time allows (phone %i)', (phone) => {
+    const corner: Spot = { id: 'corner', ...beside(home, 420, 0), radiusM: 100 };
+    const morning = on(phone).rest(30, { every: 30 }).go(corner, walk).rest(30, { every: 30 });
+    const track = read(morning, [home, corner]);
+    expect(told(track)).toBe('home, walking, corner');
+    // The two circles nearly touch each other, but the way goes from door to door.
+    const [move] = track.moves;
+    expect(move?.distanceM).toBeGreaterThan(350);
+    expect((move?.distanceM ?? 0) / (minutes(move) * 60)).toBeLessThan(3);
+  });
+
   it.each(phones)('driving and walking past the school are no visits (phone %i)', (phone) => {
     const past = [beside(school, -60, -90), beside(school, 700, 900)];
     const byBus = on(phone).rest(40).go(past, bus).go(office, bus).rest(60);
