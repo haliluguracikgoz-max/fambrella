@@ -1,4 +1,9 @@
 {
+  "trialEnds": "Seu teste termina: {until}",
+  "subscriptionEnds": "Sua assinatura termina: {until}",
+  "yearEnds": "Seu ano termina: {until}",
+  "endingBody": "Depois disso, o Fambrella será desativado neste celular. Sua família não verá onde você está, e você não receberá lembretes. O SOS continuará funcionando.",
+  "endingBodyClosed": "Depois disso, o Fambrella será desativado neste celular. Sua família não verá onde você está, você não receberá lembretes e o SOS não funcionará.",
   "endedTitle": "O Fambrella está desativado neste celular",
   "endedBody": "Sua família não vê onde você está, e você não recebe lembretes. O SOS continua funcionando. Com uma assinatura, tudo volta a funcionar.",
   "endedBodyClosed": "Sua família não vê onde você está, você não recebe lembretes e o SOS não funciona. Em uma emergência, ligue para o número de emergência.",

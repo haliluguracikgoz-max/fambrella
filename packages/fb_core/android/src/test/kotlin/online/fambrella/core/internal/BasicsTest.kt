@@ -1,5 +1,6 @@
 package online.fambrella.core.internal
 
+import androidx.core.app.NotificationCompat
 import java.time.Instant
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -8,6 +9,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import online.fambrella.core.internal.notify.FacesImpl
+import online.fambrella.core.internal.notify.ServiceNotice
 import online.fambrella.core.internal.notify.ServiceNotice.Look
 import online.fambrella.core.internal.notify.ServiceNotice.Mood
 import online.fambrella.core.internal.service.aimEarly
@@ -127,6 +129,16 @@ class LinksTest {
     }
 
     @Test
+    fun `the same page in another family is another page`() {
+        assertEquals("/today?family=f-1", Links.page("/today?family=f-1"))
+        assertEquals("/today?family=f-1", Links.page("/today?dose=5&family=f-1"))
+        assertEquals("/today", Links.page("/today?dose=5"))
+        // An id belongs to one family only.
+        assertEquals("/chat/c-1", Links.page("/chat/c-1?family=f-1"))
+        assertEquals(Links.page("/chat/c-1"), Links.page("/chat/c-1?family=f-1"))
+    }
+
+    @Test
     fun `nobody climbs out of the path`() {
         assertEquals("/sos/1", path("/../sos/./1"))
     }
@@ -215,6 +227,16 @@ class NoticeLookTest {
         val look = Look(Mood.Connected, listOf("Konumun 3 kişiyle paylaşılıyor", "\"x\""), "/sharing")
         assertEquals(look, Look.read(look.write()))
         assertEquals(Look(Mood.Offline), Look.read(Look(Mood.Offline).write()))
+        assertEquals(Look(Mood.Connected, off = true), Look.read(Look(Mood.Connected, off = true).write()))
         for (broken in listOf(null, "", "{", "[]", "{}", """{"mood":"Sunny"}""")) assertNull(Look.read(broken), broken)
+    }
+
+    @Test
+    fun `everybody may read the permanent notification on the lock screen`() {
+        for (mood in listOf(Mood.Connected, Mood.Connecting, Mood.Offline)) {
+            assertEquals(NotificationCompat.VISIBILITY_PUBLIC, ServiceNotice.visibility(Look(mood), keepsAway = false))
+            assertEquals(NotificationCompat.VISIBILITY_SECRET, ServiceNotice.visibility(Look(mood), keepsAway = true))
+        }
+        assertEquals(NotificationCompat.VISIBILITY_SECRET, ServiceNotice.visibility(Look(Mood.Leaving), keepsAway = false))
     }
 }
