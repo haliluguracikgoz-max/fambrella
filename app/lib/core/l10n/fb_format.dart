@@ -1,6 +1,7 @@
 import 'package:clock/clock.dart' as time_source;
 import 'package:fambrella/core/l10n/fb_language.dart';
 import 'package:fambrella/core/l10n/glue.dart';
+import 'package:fambrella/core/l10n/phone_number.dart';
 import 'package:fambrella/generated_l10n/l10n.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
@@ -280,6 +281,10 @@ class FbFormat {
   /// turns into "+A Rh" in Arabic.
   String isolate(String text) =>
       Bidi.hasAnyRtl(text) == language.isRtl ? text : '\u2068$text\u2069';
+
+  /// A telephone number for the eye. It is one word, because nobody dials half of it.
+  String phone(PhoneNumber number) =>
+      isolate('$number'.replaceAll(' ', '\u00a0'));
 
   /// An e-mail address keeps its direction in Arabic and may wrap after the "@", but
   /// nowhere else.

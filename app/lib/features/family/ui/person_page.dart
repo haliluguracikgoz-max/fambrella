@@ -86,10 +86,7 @@ class _Rows extends ConsumerWidget {
             if (phone != null)
               FbRow(
                 icon: FbIcons.phone,
-                // Never broken in two, rather a little smaller.
-                title: context.format.isolate(
-                  '$phone'.replaceAll(' ', '\u00A0'),
-                ),
+                title: context.format.phone(phone),
                 onTap: isMe ? editPhone : () => callNumber(phone.dialled),
               )
             else if (canEditPhone)
