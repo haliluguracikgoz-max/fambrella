@@ -1,10 +1,8 @@
 package online.fambrella.wear
 
-import android.util.Log
 import java.time.Duration
 import java.time.Instant
 import java.util.UUID
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
@@ -77,7 +75,7 @@ internal class WatchSos(private val core: FbCoreApi) {
         val oldest = core.now().minus(MEMORY)
         val next = calls().filter { it.id != call.id && it.at > oldest } + call
         calls = next
-        val json = buildJsonObject {
+        core.storage.keep(FILE, buildJsonObject {
             put("calls", JsonArray(next.map {
                 buildJsonObject {
                     put("id", it.id)
@@ -86,15 +84,7 @@ internal class WatchSos(private val core: FbCoreApi) {
                     put("at", it.at.toIso())
                 }
             }))
-        }
-        try {
-            core.storage.write(FILE, json.toString().encodeToByteArray())
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            // The call is out, and that is what counts.
-            Log.w("fb_wear", "SOS not kept: ${e.javaClass.simpleName}")
-        }
+        })
     }
 
     private companion object {
