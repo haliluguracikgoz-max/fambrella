@@ -4,7 +4,7 @@
   "healthMine": "Sağlık kartın",
   "healthEmergencyCard": "Acil durum kartı",
   "healthAskTitle": "Sağlık bilgilerin, yalnızca sen istersen",
-  "healthAskMedicine": "{name} senin için bir ilaç ekledi",
+  "healthAskMedicine": "{name} senin için bir ilaç ekledi",
   "healthAskCard": "{name} sağlık kartını doldurdu",
   "healthAskNobody": "Sen kabul etmeden kimseye göstermeyiz.",
   "healthAskWhy": "İlaçlarını, kan grubunu, alerjilerini, hastalıklarını, notlarını ve ruh halini yalnızca sen istersen saklarız: sana hatırlatmak, kartını kilit ekranında göstermek ve kaçan bir dozu yakınlarına bildirmek için.",
