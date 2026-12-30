@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { describe, expect, test } from 'vitest';
 import { weekday } from '../../core/time.ts';
-import type { Json } from '../../testing/kit.ts';
+import type { Json, TestMember } from '../../testing/kit.ts';
 import { createStories, states } from './story.ts';
 
 const { kit, day, at, home, add, doses, answer, ringing } = await createStories();
@@ -145,8 +145,13 @@ describe('the phone', () => {
     const { nextDose: second } = (await nermin.phone.get('/config')).summary;
     expect(second.at).toBe(at('21:00').toISOString());
 
-    const { message } = await nermin.phone.post('/actions', { token: second.takenToken, at: at('13:02') });
-    expect(message).toBe('Bu dozun saatine daha çok var. Zamanı gelince hatırlatacağız.');
+    expect(await nermin.phone.post('/actions', { token: second.takenToken, at: at('13:02') })).toEqual({
+      ok: true,
+      counted: false,
+      reason: 'tooEarly',
+      dueAt: at('21:00').toISOString(),
+      message: 'Bu dozun saati 21:00, o yüzden işaretlemedik. Zamanı gelince hatırlatacağız.',
+    });
     expect(states(await doses(nermin))).toEqual(['13:00 taken', '21:00 upcoming']);
   });
 
@@ -159,6 +164,116 @@ describe('the phone', () => {
     await kit.clock.to(at('14:00'));
     expect(states(await doses(nermin))).toEqual(['13:00 skipped']);
     expect(kit.pushes(ayse)).toEqual([]);
+  });
+});
+
+/** Whoever hears nothing presses again, or takes another tablet. */
+describe('every press says whether it has counted', () => {
+  const press = (person: TestMember, token: string, when: Date): Promise<Json> =>
+    Promise.resolve(person.phone.post('/actions', { token, at: when }));
+  const boxOf = async (person: TestMember) => (await person.get('/meds')).items[0].stock.left;
+
+  test('phone and watch within the same second: one of the two, and the other hears that it is taken', async () => {
+    const { nermin } = await home();
+    await add(nermin, nermin, { stock: { left: 30, perDose: 1 } });
+    await kit.clock.to(at('13:03'));
+    const { taken: onPhone } = await ringing(nermin, '13:00');
+    const { takenToken: onWatch } = (await nermin.phone.get('/config')).summary.nextDose;
+    const [first, second] = [300, 800].map((ms) => new Date(at('13:02').getTime() + ms));
+    const answers = await Promise.all([press(nermin, onPhone, first!), press(nermin, onWatch, second!)]);
+    const already = {
+      ok: true,
+      counted: false,
+      reason: 'alreadyTaken',
+      by: nermin.id,
+      message: 'Bu dozu zaten alındı olarak işaretledin, saat 13:02.',
+    };
+    expect(answers).toContainEqual({ ok: true, counted: true });
+    expect(answers).toContainEqual({ ...already, at: expect.any(String) });
+    expect(await doses(nermin)).toMatchObject([{ state: 'taken', at: first!.toISOString() }]);
+    expect(await boxOf(nermin)).toBe(29);
+
+    // The phone did not hear the answer and sends both once more. Nothing has become another tablet by that.
+    expect(await Promise.all([press(nermin, onPhone, first!), press(nermin, onWatch, second!)])).toEqual(
+      answers,
+    );
+    expect(await boxOf(nermin)).toBe(29);
+  });
+
+  test('somebody else has marked it while the phone was offline, also when her own press is the earlier one', async () => {
+    const { ayse, nermin } = await home();
+    await add(nermin, nermin, { stock: { left: 30, perDose: 1 } });
+    const { taken } = await ringing(nermin, '13:00');
+    await nermin.phone.offline();
+    await kit.clock.to(at('13:10'));
+    const [dose] = await doses(nermin);
+    await answer(ayse, dose, 'taken');
+    await kit.clock.to(at('16:00'));
+    await nermin.phone.online();
+    expect(await press(nermin, taken, at('13:05'))).toEqual({
+      ok: true,
+      counted: false,
+      reason: 'alreadyTaken',
+      at: at('13:10').toISOString(),
+      by: ayse.id,
+      message: 'Ayşe bu dozu zaten alındı olarak işaretledi, saat 13:10.',
+    });
+    // Her own time is the true one.
+    expect(await doses(nermin)).toMatchObject([{ state: 'taken', at: at('13:05').toISOString() }]);
+    expect(await boxOf(nermin)).toBe(29);
+  });
+
+  test('skipped since: "taken" from before does not count, and says so', async () => {
+    const { ayse, nermin } = await home();
+    await add(nermin, nermin);
+    const { taken, skip } = await ringing(nermin, '13:00');
+    await kit.clock.to(at('13:20'));
+    const [dose] = await doses(nermin);
+    await answer(ayse, dose, 'skipped');
+    expect(await press(nermin, taken, at('13:05'))).toMatchObject({
+      counted: false,
+      reason: 'alreadySkipped',
+      by: ayse.id,
+      message: 'Bu doz sonradan atlandı olarak işaretlendi, saat 13:20.',
+    });
+    // Both say the same.
+    expect(await press(nermin, skip, at('13:21'))).toEqual({ ok: true, counted: true });
+  });
+
+  test('two medicines behind one button count when one of them does, and the other one is named', async () => {
+    const { ayse, nermin } = await home();
+    await add(nermin, nermin);
+    await add(nermin, nermin, { name: 'Antibiyotik', dose: '1 kapsül' });
+    const { taken } = await ringing(nermin, '13:00');
+    await nermin.phone.offline();
+    await kit.clock.to(at('13:05'));
+    const pill = (await doses(nermin)).find(({ name }) => name === 'Tansiyon ilacı');
+    await answer(ayse, pill, 'taken');
+    await nermin.phone.online();
+    expect(await press(nermin, taken, at('13:04'))).toEqual({
+      ok: true,
+      counted: true,
+      message: 'Tansiyon ilacı: Ayşe bu dozu zaten alındı olarak işaretledi, saat 13:05.',
+    });
+    expect(states(await doses(nermin))).toEqual(['13:00 taken', '13:00 taken']);
+    expect(await press(nermin, taken, at('13:06'))).toMatchObject({ counted: false, reason: 'alreadyTaken' });
+  });
+
+  test('one of the two has another time by now: the other one counts all the same', async () => {
+    const { ayse, nermin } = await home();
+    await add(nermin, nermin);
+    const moved = await add(nermin, nermin, { name: 'Antibiyotik', dose: '1 kapsül' });
+    const { taken } = await ringing(nermin, '13:00');
+    await nermin.phone.offline();
+    await ayse.patch(`/meds/${moved.id}`, { times: ['21:00'] });
+    await kit.clock.to(at('13:05'));
+    await nermin.phone.online();
+    expect(await press(nermin, taken, at('13:04'))).toEqual({
+      ok: true,
+      counted: true,
+      message: 'Antibiyotik: Bu dozun saati 21:00, o yüzden işaretlemedik. Zamanı gelince hatırlatacağız.',
+    });
+    expect(states(await doses(nermin))).toEqual(['13:00 taken', '21:00 upcoming']);
   });
 });
 
@@ -217,8 +332,12 @@ describe('a phone without internet', () => {
     const { nermin } = await home();
     const payload = { doseIds: [randomUUID()], state: 'taken' as const };
     const token = kit.ctx.actions.token(nermin.id, 'meds.answer', payload, '1d');
-    const { message } = await nermin.phone.post('/actions', { token, at: kit.clock.now() });
-    expect(message).toBe('Bu doz artık planda yok.');
+    expect(await nermin.phone.post('/actions', { token, at: kit.clock.now() })).toEqual({
+      ok: true,
+      counted: false,
+      reason: 'gone',
+      message: 'Bu doz artık planda yok.',
+    });
   });
 
   test('and with a wrong clock does not make a dose early, late or impossible', async () => {

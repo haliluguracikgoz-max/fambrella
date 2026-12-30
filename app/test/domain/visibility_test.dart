@@ -56,6 +56,17 @@ void main() {
         isTrue,
         reason: 'a close contact',
       );
+      final standsIn = Member.fromJson({
+        ...memberJson('elif'),
+        'role': Role.elder.wire,
+        'closeContactIds': ['owner'],
+        'alarmContactIds': ['me'],
+      });
+      expect(
+        canSee(person('me', Role.adult), standsIn, Private.meds),
+        isFalse,
+        reason: 'only stands in for one when there is an alarm',
+      );
     });
 
     test('the health card, also not for close contacts', () {

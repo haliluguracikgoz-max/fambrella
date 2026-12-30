@@ -112,6 +112,24 @@ describe('during a silent SOS', () => {
     expect(kit.pushes(ayse, 'dose.taken')).toEqual([]);
   });
 
+  test('whoever was left out and marks the same dose does not learn that she has done it', async () => {
+    const { ayse, elif, nermin } = await hiding();
+    await kit.clock.to(at('13:05'));
+    const [dose] = await doses(nermin);
+    await answer(nermin, dose, 'taken');
+    await kit.clock.to(at('13:10'));
+    const answered = await answer(elif, dose, 'taken');
+    expect(answered).toMatchObject({ counted: true, by: elif.id });
+    expect(answered).not.toHaveProperty('message');
+    // She herself hears it, and Ayşe, who knows.
+    for (const [person, message] of [
+      [nermin, 'Bu dozu zaten alındı olarak işaretledin, saat 13:05.'],
+      [ayse, 'Nermin bu dozu zaten alındı olarak işaretledi, saat 13:05.'],
+    ] as const) {
+      expect(await answer(person, dose, 'taken')).toMatchObject({ counted: false, message });
+    }
+  });
+
   test('she can take an answer back, and then nothing was held', async () => {
     const { ayse, mehmet, nermin, safeAgain } = await hiding();
     await kit.clock.to(at('13:05'));

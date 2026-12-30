@@ -49,52 +49,52 @@ void main() {
     });
   });
 
-  group('who hears first', () {
-    FamilyState family(Map<String, Json> change, {List<String>? who}) =>
-        FamilyState.fromJson(familyJson(who: who ?? everybody, change: change));
+  group('the close contacts, and who hears an alarm first', () {
+    FamilyState family(Json kemal) => FamilyState.fromJson(
+      familyJson(who: everybody, change: {'kemal': kemal}),
+    );
+    (List<String>, List<String>) of(FamilyState family) {
+      final kemal = family.member('kemal')!;
+      List<String> ids(List<Member> people) => [
+        for (final person in people) person.id,
+      ];
+      return (
+        ids(family.closeContactsOf(kemal)),
+        ids(family.alarmContactsOf(kemal)),
+      );
+    }
 
-    List<String> first(FamilyState family, String id) => [
-      for (final person in firstToHear(family, family.member(id)!)) person.id,
-    ];
-
-    test('the chosen ones in their order', () {
-      final family_ = family({
-        'kemal': {
-          'closeContactIds': ['nermin', 'ayse'],
-        },
-      });
-      expect(first(family_, 'kemal'), ['nermin', 'ayse']);
+    test('come from the server, in the order of the person', () {
+      expect(
+        of(
+          family({
+            'closeContactIds': ['nermin', 'ayse'],
+            'alarmContactIds': ['nermin', 'ayse'],
+          }),
+        ),
+        (['nermin', 'ayse'], ['nermin', 'ayse']),
+      );
+      expect(
+        of(
+          family({
+            'closeContactIds': ['ayse'],
+            'alarmContactIds': ['mehmet'],
+          }),
+        ),
+        (['ayse'], ['mehmet']),
+        reason: 'nobody was chosen, and the app of the owner is off',
+      );
     });
 
-    test('nobody chosen: the owner, for the owner the first adult', () {
-      final family_ = family({
-        'kemal': {'closeContactIds': <String>[]},
-        'ayse': {'closeContactIds': <String>[]},
-      });
-      expect(first(family_, 'kemal'), ['ayse']);
-      expect(first(family_, 'ayse'), ['mehmet']);
-    });
-
-    test('not somebody whose app is off, unless they were chosen', () {
-      const off = {
-        'presence': {'state': 'paused', 'off': true},
-      };
-      final family_ = family({
-        'ayse': {'closeContactIds': <String>[], ...off},
-        'kemal': {'closeContactIds': <String>[]},
-        'nermin': {
-          'closeContactIds': ['ayse'],
-        },
-      });
-      expect(first(family_, 'kemal'), ['mehmet']);
-      expect(first(family_, 'nermin'), ['ayse']);
-      // With nobody else there it is still them.
-      final two = family({'ayse': off}, who: ['ayse', 'kemal']);
-      expect(first(two, 'kemal'), ['ayse']);
-    });
-
-    test('nobody is there', () {
-      expect(first(family({}, who: ['ayse']), 'ayse'), isEmpty);
+    test('are the same in an answer that was kept from before', () {
+      expect(
+        of(
+          family({
+            'closeContactIds': ['ayse'],
+          }),
+        ),
+        (['ayse'], ['ayse']),
+      );
     });
   });
 }

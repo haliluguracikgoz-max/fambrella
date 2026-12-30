@@ -108,6 +108,31 @@ void main() {
       );
     });
 
+    testApp('not whoever stands in for an alarm, because nobody chose them', (
+      tester,
+      app,
+    ) async {
+      family(
+        app,
+        me: 'nermin',
+        change: {
+          'ayse': off,
+          'nermin': {
+            'closeContactIds': ['ayse'],
+            'alarmContactIds': ['mehmet'],
+          },
+        },
+      );
+      await app.open(tester, path: '/meds/pressure/edit');
+      await tester.settle();
+      expect(says(app, 'one', people: ['Mehmet']), findsNothing);
+      expect(says(app, 'family'), findsOneWidget);
+      expect(
+        find.text(app.l10n.safetyFirstOff(n: 1, names: 'Ayşe')),
+        findsOneWidget,
+      );
+    });
+
     testApp('that nobody comes, when Fambrella is off for everybody', (
       tester,
       app,

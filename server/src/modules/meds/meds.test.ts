@@ -246,9 +246,21 @@ describe('two answers', () => {
     await add(nermin, nermin, { stock: { left: 10, perDose: 1 } });
     await kit.clock.to(at('13:20'));
     const [dose] = await doses(nermin);
-    await answer(ayse, dose, 'taken', at('13:20'));
-    await answer(nermin, dose, 'taken', at('13:02'));
-    await answer(ayse, dose, 'taken', at('13:20'));
+    expect(await answer(ayse, dose, 'taken', at('13:20'))).toMatchObject({ counted: true });
+    // The phone sends it again when it has not heard the answer.
+    expect(await answer(ayse, dose, 'taken', at('13:20'))).toMatchObject({ counted: true });
+    // Two people may each have given a tablet, so the second one is told.
+    expect(await answer(nermin, dose, 'taken', at('13:02'))).toMatchObject({
+      counted: false,
+      reason: 'alreadyTaken',
+      message: 'Ayşe bu dozu zaten alındı olarak işaretledi, saat 13:20.',
+      at: at('13:02').toISOString(),
+      by: nermin.id,
+    });
+    expect(await answer(ayse, dose, 'taken', at('13:20'))).toMatchObject({
+      counted: false,
+      message: 'Nermin bu dozu zaten alındı olarak işaretledi, saat 13:02.',
+    });
     expect(await doses(nermin)).toMatchObject([
       { state: 'taken', at: at('13:02').toISOString(), by: nermin.id },
     ]);
@@ -309,7 +321,10 @@ describe('two answers', () => {
     await add(nermin, nermin, { times: ['21:00'] });
     const [dose] = await doses(nermin);
     const problem = await answer(nermin, dose, 'taken').fails('conflict');
-    expect(problem.message).toBe('Bu dozun saatine daha çok var. Zamanı gelince hatırlatacağız.');
+    expect(problem.details).toEqual({ dueAt: at('21:00').toISOString() });
+    expect(problem.message).toBe(
+      'Bu dozun saati 21:00, o yüzden işaretlemedik. Zamanı gelince hatırlatacağız.',
+    );
     await kit.clock.to(at('18:30'));
     expect(await answer(nermin, dose, 'taken')).toMatchObject({ state: 'taken' });
   });
