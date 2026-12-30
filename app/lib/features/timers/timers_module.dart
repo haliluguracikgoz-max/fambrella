@@ -16,15 +16,6 @@ final timersModule = FeatureModule(
       builder: (_, state) => TimerScreen(id: state.pathParameters['id']!),
     ),
   ],
-  menu: [
-    MenuEntry(
-      group: MenuGroup.safety,
-      order: 10,
-      icon: FbIcons.timer,
-      label: (l) => l.timersTitle,
-      path: timersPath,
-    ),
-  ],
   personActions: [
     PersonAction.quick(
       order: 30,

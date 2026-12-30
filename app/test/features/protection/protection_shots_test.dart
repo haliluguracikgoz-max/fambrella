@@ -1,5 +1,4 @@
 import 'package:clock/clock.dart';
-import 'package:fambrella/modules/modules.dart';
 
 import '../../support/app.dart';
 import '../../support/protection.dart';
@@ -59,7 +58,10 @@ void main() {
         ? null
         : (tester, app) async {
             for (final words in tap) {
-              await tester.tap(find.text(words(app.l10n)));
+              final row = find.text(words(app.l10n));
+              await tester.ensureVisible(row);
+              await tester.settle();
+              await tester.tap(row);
               await tester.settle();
             }
           },

@@ -1,7 +1,6 @@
 import 'package:clock/clock.dart';
 import 'package:fambrella/app/feature_modules.dart';
 import 'package:fambrella/features/protection/protection_module.dart';
-import 'package:fambrella/modules/modules.dart';
 
 import '../../support/app.dart';
 import '../../support/protection.dart';
@@ -66,6 +65,7 @@ void main() {
       await tester.pump();
       expect(app.phone.core.calls, contains('fix battery'));
       expect(find.text('Pil kısıtlaması yok'), findsOneWidget, reason: 'tick');
+      await tester.pump(const Duration(milliseconds: 1200));
       await tester.settle();
       expect(find.text('Pil kısıtlaması yok'), findsNothing);
       expect(find.text('1 ayar eksik'), findsWidgets);
@@ -410,7 +410,7 @@ void main() {
       );
       await open(tester, app, _kemal);
       expect(find.text('Kemal: telefonuna ulaşılamıyor'), findsWidgets);
-      expect(find.text('Son bağlantı 2 sa önce'), findsOneWidget);
+      expect(find.text('Son bağlantı 2 saat önce'), findsOneWidget);
       expect(find.text('Şu an bağlı'), findsNothing);
     });
 

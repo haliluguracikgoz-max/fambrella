@@ -116,9 +116,9 @@ class FbFormat {
       : DateFormat.E(_locale).format(time.toLocal());
 
   /// Today, yesterday, tomorrow, otherwise only "Saturday": for the days around now.
-  String weekday(DateTime time) =>
-      _namedDay(time) ??
-      sentence(DateFormat.EEEE(_locale).format(time.toLocal()));
+  String weekday(DateTime time) => sentence(
+    _namedDay(time) ?? DateFormat.EEEE(_locale).format(time.toLocal()),
+  );
 
   /// "yesterday 14:30", "Dec 12, 14:30", and only the clock for today.
   String moment(DateTime time) {
