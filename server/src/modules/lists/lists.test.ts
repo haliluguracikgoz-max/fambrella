@@ -442,7 +442,8 @@ test('a person can take their lines along', async () => {
   await write(ayse, tasks, 'Kombi', { assigneeId: mehmet.id });
   await write(ayse, tasks, 'Çiçekler');
   const { lists } = await kit.ctx.privacy.export(mehmet.userId);
-  expect((lists as Json[]).map(({ list, text }) => `${list}: ${text}`)).toEqual([
+  // Written in the same moment, so they stand in any order.
+  expect((lists as Json[]).map(({ list, text }) => `${list}: ${text}`).sort()).toEqual([
     'Yapılacaklar: Fatura',
     'Yapılacaklar: Kombi',
   ]);

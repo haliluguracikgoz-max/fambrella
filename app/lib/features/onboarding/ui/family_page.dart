@@ -1,8 +1,6 @@
 import 'dart:async';
 
 import 'package:fambrella/features/onboarding/data/steps.dart';
-import 'package:fambrella/features/onboarding/ui/join_page.dart';
-import 'package:fambrella/features/onboarding/ui/new_family_page.dart';
 import 'package:fambrella/features/onboarding/ui/step_parts.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
@@ -58,12 +56,12 @@ class FamilyPage extends ConsumerWidget {
           children: [
             FbButton(
               l10n.onboardingCreate,
-              onPressed: () => context.go(NewFamilyPage.path),
+              onPressed: () => context.go(Links.newFamily),
             ),
             FbButton.outline(
               l10n.onboardingHaveInvite,
               onPressed: () => context.go(
-                invite == null ? JoinPage.path : Links.invite(invite),
+                invite == null ? Links.joinFamily : Links.invite(invite),
               ),
             ),
           ],
