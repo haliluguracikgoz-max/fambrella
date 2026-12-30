@@ -171,7 +171,7 @@ export interface DeviceConfigService {
    * next sign of life, and at most every ten minutes.
    */
   touch(userIds: string[], options?: { quiet?: boolean }): Promise<void>;
-  /** The version a phone should have. Quiet changes become a new one here. */
+  /** The version a phone should have. Quiet changes become a new one here, and so does every day. */
   version(userId: string): Promise<number>;
   build(device: DeviceCaller): Promise<DeviceConfig>;
 }
@@ -186,6 +186,8 @@ const DEFAULTS: Omit<DeviceConfigParts, (typeof LISTS)[number]> = {
 };
 const MAX_REMINDERS = 100;
 const QUIET_PAUSE = '10m';
+/** Reminders reach only some days ahead, so a phone has to come for the next ones even if nothing else changes. */
+const LONGEST = '1d';
 const idAndVersion = { id: users.id, version: users.configVersion };
 
 export function createDeviceConfig(ctx: Ctx): DeviceConfigService {
@@ -284,12 +286,14 @@ export function createDeviceConfig(ctx: Ctx): DeviceConfigService {
     },
 
     async version(userId) {
-      const pause = plus(ctx.clock.now(), `-${QUIET_PAUSE}`);
+      const now = ctx.clock.now();
+      const pause = plus(now, `-${QUIET_PAUSE}`);
       const rested = or(isNull(users.configRaisedAt), lte(users.configRaisedAt, pause));
+      const old = lte(sql`coalesce(${users.configRaisedAt}, ${users.createdAt})`, plus(now, `-${LONGEST}`));
       const [changed] = await ctx.db
         .update(users)
         .set(raised())
-        .where(and(eq(users.id, userId), eq(users.summaryChanged, true), rested))
+        .where(and(eq(users.id, userId), or(and(eq(users.summaryChanged, true), rested), old)))
         .returning(idAndVersion);
       if (changed) return changed.version;
       const [user] = await ctx.db.select(idAndVersion).from(users).where(eq(users.id, userId));

@@ -1,0 +1,15 @@
+{
+  "@@locale": "en",
+  "contactTitle": "Emergency contact",
+  "contactWhat": "In an SOS they get a text message if there is no internet or nobody in the family responds. They don’t need the app.",
+  "contactName": "Name",
+  "contactRelation": "Relation",
+  "contactRelationHint": "Mother, neighbour, doctor",
+  "@contactRelationHint": {
+    "description": "Examples inside the empty field: who the contact is to the person."
+  },
+  "contactAdd": "Add this person",
+  "contactRemove": "Remove this person",
+  "contactRemoveAsk": "Remove {name}?",
+  "contactRemoveMeans": "They will no longer get a text message in an SOS or stand on the lock-screen card."
+}

@@ -27,7 +27,7 @@ android {
         targetSdk = 36
         versionCode = flutter.versionCode
         versionName = flutter.versionName
-        // Links to the website open the app. The address comes from gradle.properties.
+        // For the links in src/health. The address comes from gradle.properties, as for fb_core.
         manifestPlaceholders["siteHost"] = providers.gradleProperty("fambrella.linkHost").get()
     }
 

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:fambrella/app/app_controller.dart';
 import 'package:fambrella/app/router.dart';
+import 'package:fambrella/app/strip_frame.dart';
 import 'package:fambrella/core/l10n/language_controller.dart';
 import 'package:fambrella/core/media/media_store.dart';
 import 'package:fambrella/core/theme/theme_controller.dart';
@@ -80,7 +81,7 @@ class _FrameState extends ConsumerState<_Frame> {
             onPointerDown: (_) => ref.read(lastTouchProvider).now(),
             child: Stack(
               children: [
-                widget.child,
+                StripFrame(child: widget.child),
                 if (isIn)
                   for (final module in ref.watch(featureModulesProvider))
                     if (module.overlay?.call(context, ref) case final overlay?)

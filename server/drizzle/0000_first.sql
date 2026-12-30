@@ -208,6 +208,7 @@ CREATE TABLE "emergencies" (
 	"loud_at" timestamp (3) with time zone,
 	"ended_at" timestamp (3) with time zone,
 	"snapshot" jsonb,
+	"unreachable_at" timestamp (3) with time zone,
 	CONSTRAINT "emergencies_family_id_sos_id_pk" PRIMARY KEY("family_id","sos_id"),
 	CONSTRAINT "emergencies_kind_check" CHECK ("emergencies"."kind" in ('sos', 'silent', 'crash'))
 );
@@ -790,8 +791,17 @@ CREATE TABLE "shares" (
 --> statement-breakpoint
 CREATE TABLE "silent_sos_choices" (
 	"member_id" uuid PRIMARY KEY NOT NULL,
-	"member_ids" uuid[],
-	"contact_ids" uuid[]
+	"to_family" boolean NOT NULL,
+	"people" jsonb,
+	"all_contacts" boolean NOT NULL,
+	"contacts" jsonb NOT NULL
+);
+
+--> statement-breakpoint
+CREATE TABLE "silent_sos_left_out" (
+	"user_id" uuid NOT NULL,
+	"other_id" uuid NOT NULL,
+	CONSTRAINT "silent_sos_left_out_user_id_other_id_pk" PRIMARY KEY("user_id","other_id")
 );
 
 --> statement-breakpoint
@@ -802,7 +812,7 @@ CREATE TABLE "siren_targets" (
 	"at" timestamp (3) with time zone NOT NULL,
 	"rounds" smallint DEFAULT 0 NOT NULL,
 	CONSTRAINT "siren_targets_siren_id_member_id_pk" PRIMARY KEY("siren_id","member_id"),
-	CONSTRAINT "siren_targets_state_check" CHECK ("siren_targets"."state" in ('sent', 'delivered', 'ringing', 'answered', 'unreachable', 'not_allowed'))
+	CONSTRAINT "siren_targets_state_check" CHECK ("siren_targets"."state" in ('sent', 'delivered', 'ringing', 'answered', 'failed', 'unreachable', 'not_allowed', 'limited'))
 );
 
 --> statement-breakpoint
@@ -810,43 +820,60 @@ CREATE TABLE "sirens" (
 	"id" uuid PRIMARY KEY NOT NULL,
 	"family_id" uuid NOT NULL,
 	"from_id" uuid NOT NULL,
-	"message" text NOT NULL,
+	"message" text,
 	"at" timestamp (3) with time zone NOT NULL,
 	"stopped_at" timestamp (3) with time zone
 );
 
 --> statement-breakpoint
 CREATE TABLE "sos_alerts" (
-	"id" uuid NOT NULL,
-	"family_id" uuid NOT NULL,
-	"member_id" uuid NOT NULL,
+	"id" uuid PRIMARY KEY NOT NULL,
 	"user_id" uuid NOT NULL,
 	"kind" text NOT NULL,
-	"note" text,
+	"other_ids" uuid[] DEFAULT '{}'::uuid[] NOT NULL,
 	"started_at" timestamp (3) with time zone NOT NULL,
-	"received_at" timestamp (3) with time zone NOT NULL,
+	"loud_at" timestamp (3) with time zone,
+	"alerted_at" timestamp (3) with time zone NOT NULL,
+	"point" jsonb,
+	"note" text,
+	"sms_sent_to" text[] DEFAULT '{}'::text[] NOT NULL,
+	"note_while_silent" text,
+	"sms_while_silent" text[] DEFAULT '{}'::text[] NOT NULL,
+	CONSTRAINT "sos_alerts_kind_check" CHECK ("sos_alerts"."kind" in ('sos', 'silent', 'crash'))
+);
+
+--> statement-breakpoint
+CREATE TABLE "sos_families" (
+	"sos_id" uuid NOT NULL,
+	"family_id" uuid NOT NULL,
+	"member_id" uuid NOT NULL,
+	"place" text,
 	"ended_at" timestamp (3) with time zone,
 	"ended_by" uuid,
 	"reason" text,
-	"point_at" timestamp (3) with time zone,
-	"lat" double precision,
-	"lng" double precision,
-	"accuracy" real,
-	"sms_sent_to" text[] DEFAULT '{}'::text[] NOT NULL,
-	CONSTRAINT "sos_alerts_family_id_id_pk" PRIMARY KEY("family_id","id"),
-	CONSTRAINT "sos_alerts_kind_check" CHECK ("sos_alerts"."kind" in ('sos', 'silent', 'crash')),
-	CONSTRAINT "sos_alerts_reason_check" CHECK ("sos_alerts"."reason" in ('safe', 'mistake', 'helped'))
+	CONSTRAINT "sos_families_sos_id_family_id_pk" PRIMARY KEY("sos_id","family_id"),
+	CONSTRAINT "sos_families_reason_check" CHECK ("sos_families"."reason" in ('safe', 'mistake', 'helped', 'expired'))
 );
 
 --> statement-breakpoint
 CREATE TABLE "sos_responses" (
-	"family_id" uuid NOT NULL,
 	"sos_id" uuid NOT NULL,
 	"member_id" uuid NOT NULL,
-	"delivered_at" timestamp (3) with time zone,
+	"reached_at" timestamp (3) with time zone,
 	"seen_at" timestamp (3) with time zone,
 	"coming_at" timestamp (3) with time zone,
-	CONSTRAINT "sos_responses_family_id_sos_id_member_id_pk" PRIMARY KEY("family_id","sos_id","member_id")
+	"mailed_at" timestamp (3) with time zone,
+	CONSTRAINT "sos_responses_sos_id_member_id_pk" PRIMARY KEY("sos_id","member_id")
+);
+
+--> statement-breakpoint
+CREATE TABLE "sos_track" (
+	"sos_id" uuid NOT NULL,
+	"at" timestamp (3) with time zone NOT NULL,
+	"lat" double precision NOT NULL,
+	"lng" double precision NOT NULL,
+	"accuracy" real NOT NULL,
+	CONSTRAINT "sos_track_sos_id_at_pk" PRIMARY KEY("sos_id","at")
 );
 
 --> statement-breakpoint
@@ -1165,6 +1192,10 @@ ALTER TABLE "shares" ADD CONSTRAINT "shares_family_id_families_id_fk" FOREIGN KE
 --> statement-breakpoint
 ALTER TABLE "silent_sos_choices" ADD CONSTRAINT "silent_sos_choices_member_id_members_id_fk" FOREIGN KEY ("member_id") REFERENCES "public"."members"("id") ON DELETE cascade ON UPDATE no action;
 --> statement-breakpoint
+ALTER TABLE "silent_sos_left_out" ADD CONSTRAINT "silent_sos_left_out_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
+--> statement-breakpoint
+ALTER TABLE "silent_sos_left_out" ADD CONSTRAINT "silent_sos_left_out_other_id_users_id_fk" FOREIGN KEY ("other_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
+--> statement-breakpoint
 ALTER TABLE "siren_targets" ADD CONSTRAINT "siren_targets_siren_id_sirens_id_fk" FOREIGN KEY ("siren_id") REFERENCES "public"."sirens"("id") ON DELETE cascade ON UPDATE no action;
 --> statement-breakpoint
 ALTER TABLE "siren_targets" ADD CONSTRAINT "siren_targets_member_id_members_id_fk" FOREIGN KEY ("member_id") REFERENCES "public"."members"("id") ON DELETE cascade ON UPDATE no action;
@@ -1173,17 +1204,21 @@ ALTER TABLE "sirens" ADD CONSTRAINT "sirens_family_id_families_id_fk" FOREIGN KE
 --> statement-breakpoint
 ALTER TABLE "sirens" ADD CONSTRAINT "sirens_from_id_members_id_fk" FOREIGN KEY ("from_id") REFERENCES "public"."members"("id") ON DELETE cascade ON UPDATE no action;
 --> statement-breakpoint
-ALTER TABLE "sos_alerts" ADD CONSTRAINT "sos_alerts_family_id_families_id_fk" FOREIGN KEY ("family_id") REFERENCES "public"."families"("id") ON DELETE cascade ON UPDATE no action;
---> statement-breakpoint
-ALTER TABLE "sos_alerts" ADD CONSTRAINT "sos_alerts_member_id_members_id_fk" FOREIGN KEY ("member_id") REFERENCES "public"."members"("id") ON DELETE cascade ON UPDATE no action;
---> statement-breakpoint
 ALTER TABLE "sos_alerts" ADD CONSTRAINT "sos_alerts_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
 --> statement-breakpoint
-ALTER TABLE "sos_alerts" ADD CONSTRAINT "sos_alerts_ended_by_members_id_fk" FOREIGN KEY ("ended_by") REFERENCES "public"."members"("id") ON DELETE set null ON UPDATE no action;
+ALTER TABLE "sos_families" ADD CONSTRAINT "sos_families_sos_id_sos_alerts_id_fk" FOREIGN KEY ("sos_id") REFERENCES "public"."sos_alerts"("id") ON DELETE cascade ON UPDATE no action;
+--> statement-breakpoint
+ALTER TABLE "sos_families" ADD CONSTRAINT "sos_families_family_id_families_id_fk" FOREIGN KEY ("family_id") REFERENCES "public"."families"("id") ON DELETE cascade ON UPDATE no action;
+--> statement-breakpoint
+ALTER TABLE "sos_families" ADD CONSTRAINT "sos_families_member_id_members_id_fk" FOREIGN KEY ("member_id") REFERENCES "public"."members"("id") ON DELETE cascade ON UPDATE no action;
+--> statement-breakpoint
+ALTER TABLE "sos_families" ADD CONSTRAINT "sos_families_ended_by_members_id_fk" FOREIGN KEY ("ended_by") REFERENCES "public"."members"("id") ON DELETE set null ON UPDATE no action;
+--> statement-breakpoint
+ALTER TABLE "sos_responses" ADD CONSTRAINT "sos_responses_sos_id_sos_alerts_id_fk" FOREIGN KEY ("sos_id") REFERENCES "public"."sos_alerts"("id") ON DELETE cascade ON UPDATE no action;
 --> statement-breakpoint
 ALTER TABLE "sos_responses" ADD CONSTRAINT "sos_responses_member_id_members_id_fk" FOREIGN KEY ("member_id") REFERENCES "public"."members"("id") ON DELETE cascade ON UPDATE no action;
 --> statement-breakpoint
-ALTER TABLE "sos_responses" ADD CONSTRAINT "sos_responses_family_id_sos_id_sos_alerts_family_id_id_fk" FOREIGN KEY ("family_id","sos_id") REFERENCES "public"."sos_alerts"("family_id","id") ON DELETE cascade ON UPDATE no action;
+ALTER TABLE "sos_track" ADD CONSTRAINT "sos_track_sos_id_sos_alerts_id_fk" FOREIGN KEY ("sos_id") REFERENCES "public"."sos_alerts"("id") ON DELETE cascade ON UPDATE no action;
 --> statement-breakpoint
 ALTER TABLE "timer_alerts" ADD CONSTRAINT "timer_alerts_timer_id_timers_id_fk" FOREIGN KEY ("timer_id") REFERENCES "public"."timers"("id") ON DELETE cascade ON UPDATE no action;
 --> statement-breakpoint
@@ -1409,19 +1444,23 @@ CREATE INDEX "shares_viewer_idx" ON "shares" USING btree ("viewer_id");
 --> statement-breakpoint
 CREATE INDEX "shares_family_idx" ON "shares" USING btree ("family_id");
 --> statement-breakpoint
+CREATE INDEX "silent_sos_left_out_other_idx" ON "silent_sos_left_out" USING btree ("other_id");
+--> statement-breakpoint
 CREATE INDEX "siren_targets_member_idx" ON "siren_targets" USING btree ("member_id");
 --> statement-breakpoint
 CREATE INDEX "sirens_family_idx" ON "sirens" USING btree ("family_id","at" DESC NULLS LAST);
 --> statement-breakpoint
 CREATE INDEX "sirens_from_idx" ON "sirens" USING btree ("from_id","at" DESC NULLS LAST);
 --> statement-breakpoint
-CREATE INDEX "sos_alerts_id_idx" ON "sos_alerts" USING btree ("id");
+CREATE INDEX "sirens_at_idx" ON "sirens" USING btree ("at");
 --> statement-breakpoint
 CREATE INDEX "sos_alerts_user_idx" ON "sos_alerts" USING btree ("user_id");
 --> statement-breakpoint
-CREATE UNIQUE INDEX "sos_alerts_active_key" ON "sos_alerts" USING btree ("member_id") WHERE "sos_alerts"."ended_at" is null;
+CREATE INDEX "sos_alerts_started_idx" ON "sos_alerts" USING btree ("started_at");
 --> statement-breakpoint
-CREATE INDEX "sos_alerts_family_idx" ON "sos_alerts" USING btree ("family_id","started_at" DESC NULLS LAST);
+CREATE INDEX "sos_families_family_idx" ON "sos_families" USING btree ("family_id");
+--> statement-breakpoint
+CREATE INDEX "sos_families_member_idx" ON "sos_families" USING btree ("member_id");
 --> statement-breakpoint
 CREATE INDEX "sos_responses_member_idx" ON "sos_responses" USING btree ("member_id");
 --> statement-breakpoint

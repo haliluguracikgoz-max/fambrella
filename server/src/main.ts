@@ -8,6 +8,14 @@ import { createMovableClock, systemClock } from './core/time.ts';
 
 const env = readEnv(process.env);
 const log = createLogger(env.LOG_LEVEL);
+// Through the log, which leaves out the values of a failed query. One forgotten promise must not cut off every phone.
+process.on('unhandledRejection', (error) =>
+  log.error({ err: error }, 'nobody waited for something that failed'),
+);
+process.on('uncaughtException', (error) => {
+  log.error({ err: error }, 'stopping after an error nobody expected');
+  process.exit(1);
+});
 const common = { env, log, steady: systemClock, files: openFiles(env) };
 
 function inDevelopment() {

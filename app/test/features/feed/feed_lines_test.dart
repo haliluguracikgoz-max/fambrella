@@ -1,7 +1,7 @@
 import 'package:fambrella/features/feed/data/feed.dart';
 import 'package:fambrella/features/feed/data/feed_lines.dart';
-import 'package:flutter_test/flutter_test.dart';
 
+import '../../support/app.dart';
 import 'feed_samples.dart';
 
 /// "22:38 place.arrived ayse mehmet", with " bis 22:05" when something ended it.
@@ -67,13 +67,14 @@ void main() {
       );
     });
 
-    test('more than ten minutes apart is not together', () {
+    test('within two hours after the first, at the time of the first', () {
       expect(
         read([
           ...visits('Ev', ['ayse'], (18, 0)),
-          ...visits('Ev', ['can'], (18, 11)),
+          ...visits('Ev', ['can'], (19, 55)),
+          ...visits('Ev', ['mehmet'], (20, 5)),
         ]),
-        hasLength(2),
+        ['20:05 place.arrived mehmet', '18:00 place.arrived ayse can'],
       );
     });
 
@@ -87,20 +88,32 @@ void main() {
       );
     });
 
-    test('leaving in the morning is news of the morning', () {
+    test('leaving in the morning is news until they arrive', () {
+      final morning = [
+        ...visits('Ev', ['zeynep', 'can'], (18, 0), day: 29),
+        for (final (i, person) in ['zeynep', 'can'].indexed)
+          entryJson(
+            'place.left',
+            8,
+            5 + i,
+            person: person,
+            data: placeJson('Ev'),
+          ),
+      ];
+      expect(read(morning), [
+        '08:05 place.left zeynep can',
+        '18:00 place.arrived zeynep can',
+      ]);
       expect(
         read([
-          ...visits('Ev', ['zeynep', 'can'], (18, 0), day: 29),
-          for (final (i, person) in ['zeynep', 'can'].indexed)
-            entryJson(
-              'place.left',
-              8,
-              5 + i,
-              person: person,
-              data: placeJson('Ev'),
-            ),
+          ...morning,
+          ...visits('Okul', ['zeynep'], (8, 24)),
         ]),
-        ['08:05 place.left zeynep can', '18:00 place.arrived zeynep can'],
+        [
+          '08:24 place.arrived zeynep',
+          '08:06 place.left can',
+          '18:00 place.arrived zeynep can',
+        ],
       );
     });
   });
@@ -114,6 +127,35 @@ void main() {
           entryJson('phone.on', 14, 30, person: 'kemal', data: {'pct': 40}),
         ]),
         ['13:05 phone.off can', '13:00 phone.off kemal -14:30'],
+      );
+    });
+
+    test('also when it was off for the night', () {
+      expect(
+        read([
+          entryJson(
+            'phone.off',
+            23,
+            0,
+            person: 'can',
+            data: {'pct': 2},
+            day: 29,
+          ),
+          entryJson('phone.on', 7, 10, person: 'can', data: {'pct': 9}),
+        ]),
+        ['23:00 phone.off can -07:10'],
+      );
+    });
+
+    test('a call for help is over when the person says “I’m OK”', () {
+      Map<String, Object?> about(String? id) => {'checkinId': id, 'note': null};
+      expect(
+        read([
+          entryJson('checkin.help', 12, 0, person: 'can', data: about('a')),
+          entryJson('checkin.ok', 12, 5, person: 'kemal', data: about('b')),
+          entryJson('checkin.ok', 12, 20, person: 'can', data: about('a')),
+        ]),
+        ['12:05 checkin.ok kemal', '12:00 checkin.help can -12:20'],
       );
     });
 
@@ -176,30 +218,34 @@ void main() {
       );
     });
 
-    test('a trip that ended at a place is one arrival', () {
-      final trip = {'tripId': 't1', 'name': 'Ofis'};
-      final started = entryJson(
-        'trip.started',
-        9,
-        0,
+    test('a trip is one line, and none when a place tells of the arrival', () {
+      Json trip(String type, int hour, int minute) => entryJson(
+        'trip.$type',
+        hour,
+        minute,
         person: 'ayse',
-        data: trip,
+        data: {'tripId': 't1', 'name': 'Ofis'},
       );
-      final arrived = entryJson(
-        'trip.arrived',
-        9,
-        40,
-        person: 'ayse',
-        data: trip,
-      );
-      expect(read([started, arrived]), ['09:40 trip.arrived ayse']);
+      expect(read([trip('started', 9, 0)]), ['09:00 trip.started ayse']);
+      expect(read([trip('started', 9, 0), trip('ended', 9, 20)]), [
+        '09:00 trip.started ayse -09:20',
+      ]);
+      final whole = [trip('started', 9, 0), trip('arrived', 9, 40)];
+      expect(read(whole), ['09:00 trip.started ayse -09:40']);
       expect(
         read([
-          started,
-          arrived,
+          ...whole,
           ...visits('Ofis', ['ayse'], (9, 41)),
         ]),
         ['09:41 place.arrived ayse'],
+      );
+      // Somebody else was there before.
+      expect(
+        read([
+          ...whole,
+          ...visits('Ofis', ['mehmet'], (9, 41)),
+        ]),
+        ['09:41 place.arrived mehmet', '09:00 trip.started ayse -09:40'],
       );
     });
   });
@@ -273,6 +319,19 @@ void main() {
         ['09:20 checkin.ok kemal', '09:10 checkin.ok kemal'],
       );
     });
+  });
+
+  test('an app without health says nothing about it', () {
+    final types = [
+      for (final (day: _, :lines) in foldFeed(
+        entriesOf(evening),
+        health: false,
+      ))
+        for (final line in lines) line.type,
+    ];
+    expect(types, isNot(contains('mood.set')));
+    expect(types, isNot(contains('dose.missed')));
+    expect(types, contains('place.arrived'));
   });
 
   test('a type from the future stands alone', () {

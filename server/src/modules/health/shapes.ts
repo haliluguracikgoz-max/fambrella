@@ -40,8 +40,8 @@ export const HealthCard = z.object({
   /** What the plan says today, whether or not it is on the card. */
   medicines: z.array(z.object({ name: z.string(), dose: z.string() })),
   /**
-   * Whom the card tells people to call. Without an id it is a close contact, who stands there as long as nobody was
-   * chosen. Null for whoever may not see the emergency contacts.
+   * Whom the card tells people to call, the chosen ones first. Without an id it is a close contact, who fills a place
+   * nobody was chosen for. Null for whoever may not see the emergency contacts.
    */
   contacts: z
     .array(

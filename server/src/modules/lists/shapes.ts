@@ -18,7 +18,14 @@ export type ItemView = z.output<typeof ItemView>;
 
 const Kind = z.enum(LIST_KINDS);
 
-export const ListView = z.object({ id: Id, kind: Kind, title: z.string(), items: z.array(ItemView) });
+export const ListView = z.object({
+  id: Id,
+  kind: Kind,
+  title: z.string(),
+  /** The last word about the title. */
+  changedAt: Time,
+  items: z.array(ItemView),
+});
 export type ListView = z.output<typeof ListView>;
 
 export const NewList = z.object({ id: Id.optional(), kind: Kind, title: line(80) });

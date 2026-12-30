@@ -1,3 +1,6 @@
+import 'package:fambrella/features/mood/mood_module.dart';
+import 'package:fambrella/features/today/data/today_sources.dart';
+
 import '../../support/app.dart';
 
 Json moodJson(String memberId, int daysAgo, int level, {String? note}) => {
@@ -11,21 +14,49 @@ Json moodJson(String memberId, int daysAgo, int level, {String? note}) => {
 /// A week of the family in `test/support/family.dart`, from Thursday to today. 0 is a
 /// day without an answer.
 const _week = {
-  'ayse': (null, [4, 3, 4, 5, 3, 3, 4]),
-  'mehmet': (null, [4, 4, 4, 5, 3, 4, 4]),
-  'zeynep': ('Yazılı bitti', [3, 2, 4, 4, 2, 2, 5]),
-  'can': ('Dolgu yapıldı', [5, 4, 5, 5, 0, 4, 2]),
-  'nermin': ('Hepiniz buradaydınız', [3, 4, 3, 4, 4, 0, 5]),
-  'kemal': (null, [3, 0, 3, 4, 0, 3, 4]),
+  'ayse': [4, 3, 4, 5, 3, 3, 4],
+  'mehmet': [4, 4, 4, 5, 3, 4, 4],
+  'zeynep': [3, 2, 4, 4, 2, 2, 5],
+  'can': [5, 4, 5, 5, 0, 4, 2],
+  'nermin': [3, 4, 3, 4, 4, 0, 5],
+  'kemal': [3, 0, 3, 4, 0, 3, 4],
+};
+
+/// What they said about it, today and before.
+const _notes = {
+  'zeynep': {0: 'Yazılı bitti', 1: 'Çok çalıştım'},
+  'can': {0: 'Dolgu yapıldı', 1: 'Maç kazandık'},
+  'nermin': {0: 'Hepiniz buradaydınız', 2: 'Börek yaptım'},
 };
 
 /// [answered] is false when I have not said anything today.
 Json weekJson({bool answered = true}) => listToJson([
-  for (final MapEntry(key: id, value: (note, levels)) in _week.entries)
+  for (final MapEntry(key: id, value: levels) in _week.entries)
     for (final (i, level) in levels.indexed)
       if (level > 0 && (answered || id != 'ayse' || i < 6))
-        moodJson(id, 6 - i, level, note: i == 6 ? note : null),
+        moodJson(id, 6 - i, level, note: _notes[id]?[6 - i]),
 ]);
+
+/// Twelve people, some of them with long names.
+Json largeFamilyJson() => familyJson(
+  invited: [
+    for (final (i, name) in const [
+      'Büyükanneannem Nermin',
+      'Maximilian-Alexander',
+      'Selin',
+      'Emre',
+      'Defne',
+      'Ömer',
+    ].indexed)
+      {
+        ...memberJson('elif'),
+        'id': 'member-$i',
+        'userId': 'user-$i',
+        'displayName': name,
+        'colorIndex': i + 6,
+      },
+  ],
+);
 
 /// The server remembers what the app sends. [week] instead of the usual one.
 void teachMoods(TestApp app, {bool answered = true, Json? week}) {
@@ -51,3 +82,8 @@ void teachMoods(TestApp app, {bool answered = true, Json? week}) {
       return request.body;
     });
 }
+
+/// Bugün with nothing but the question. What others add to the day is not taught here.
+void onlyMoodToday(TestApp app) => app.replace.add(
+  todaySourcesProvider.overrideWithValue([moodModule.today!]),
+);
