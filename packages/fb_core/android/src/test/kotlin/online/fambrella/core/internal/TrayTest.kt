@@ -1,5 +1,6 @@
 package online.fambrella.core.internal
 
+import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -11,6 +12,7 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runTest
 import online.fambrella.core.internal.notify.Bundles
+import online.fambrella.core.internal.notify.Lane
 import online.fambrella.core.internal.notify.Tray
 import online.fambrella.core.internal.notify.Tray.Item
 import online.fambrella.core.internal.notify.Tray.Place
@@ -82,6 +84,8 @@ private class SlowAndroid(private val now: () -> Long, private val lateMs: () ->
     }
 }
 
+private fun Tray<Place>.put(tag: String, place: Place) = put(tag) { place }
+
 @OptIn(ExperimentalCoroutinesApi::class)
 class TrayTest {
     private val chat = Bundles.shared.first { "chat" in it }
@@ -92,7 +96,7 @@ class TrayTest {
     @Test
     fun `an emergency stands alone below a heading of its own, and both go together`() = runTest {
         val android = slow()
-        val tray = Tray(android, backgroundScope)
+        val tray = Tray(android, backgroundScope, Lane(EmptyCoroutineContext))
         tray.put("sos:1", alone("sos:1"))
         tray.put("a", Place(news))
         delay(5_000)
@@ -104,7 +108,7 @@ class TrayTest {
 
     @Test
     fun `knows at once what Android has not got to yet`() = runTest {
-        val tray = Tray(slow(lateMs = 400), backgroundScope)
+        val tray = Tray(slow(lateMs = 400), backgroundScope, Lane(EmptyCoroutineContext))
         assertNull(tray["c"])
         tray.put("c", Place(chat, timeoutMs = 9_000))
         assertEquals(Place(chat, timeoutMs = 9_000), tray["c"]?.notification)
@@ -116,7 +120,7 @@ class TrayTest {
     @Test
     fun `an answer that goes by itself takes its heading along, but nobody else`() = runTest {
         val android = slow()
-        val tray = Tray(android, backgroundScope)
+        val tray = Tray(android, backgroundScope, Lane(EmptyCoroutineContext))
         tray.put("a", Place(news, timeoutMs = 4_000))
         delay(2_000)
         assertTrue(android.timeoutOf(news)!! > 0)
@@ -133,7 +137,7 @@ class TrayTest {
     @Test
     fun `a question that was answered moves to the news`() = runTest {
         val android = slow()
-        val tray = Tray(android, backgroundScope)
+        val tray = Tray(android, backgroundScope, Lane(EmptyCoroutineContext))
         tray.put("checkin:1", alone("checkin:1"))
         delay(3_000)
         tray.put("checkin:1", Place(news))
@@ -144,7 +148,7 @@ class TrayTest {
     @Test
     fun `there is always room for an emergency`() = runTest {
         val android = slow()
-        val tray = Tray(android, backgroundScope)
+        val tray = Tray(android, backgroundScope, Lane(EmptyCoroutineContext))
         repeat(30) { tray.put("question:$it", Place(Bundles.alone("question:$it"))) }
         repeat(60) {
             tray.put("arrival:$it", Place(news))
@@ -165,7 +169,7 @@ class TrayTest {
                 val random = Random(seed)
                 val latest = listOf(1L, 300L, 2_500L)[seed % 3]
                 val android = SlowAndroid({ currentTime }) { random.nextLong(latest) }
-                val tray = Tray(android, backgroundScope)
+                val tray = Tray(android, backgroundScope, Lane(EmptyCoroutineContext))
                 val wanted = HashMap<String, Long>()
                 repeat(80) {
                     val tag = tags.random(random)

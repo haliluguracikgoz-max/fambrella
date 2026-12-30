@@ -69,6 +69,27 @@ class SoundGateTest {
     }
 
     @Test
+    fun `on a slow phone a question does not wait for all the messages before it`() = runTest {
+        val gate = gate()
+        repeat(60) {
+            launch {
+                gate.message {
+                    delay(700)
+                    show("message")
+                }
+            }
+        }
+        launch {
+            delay(1_000)
+            gate.question { show("question") }
+        }
+        testScheduler.advanceUntilIdle()
+        // The second message is on its way when the question comes, and its second has to be over.
+        assertEquals(listOf("message 700", "message 1400", "question ${1_400 + SECOND_MS}"), shown.take(3))
+        assertEquals(61, shown.size)
+    }
+
+    @Test
     fun `alone a question is heard at once`() = runTest {
         delay(50)
         gate().question { show("question") }

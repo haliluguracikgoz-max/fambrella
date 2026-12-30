@@ -1,8 +1,11 @@
 package online.fambrella.core.internal.notify
 
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 /**
@@ -10,9 +13,12 @@ import kotlinx.coroutines.launch
  *
  * Android does what it is told some milliseconds later, and with a heading it takes away whatever still lies below. So
  * this remembers what was done a moment ago, and a heading goes only when it is certain that nothing is left. Knows no
- * Android. Safe from any thread.
+ * Android.
+ *
+ * Safe from any thread, but every call may block for a while. The core comes through the [lane]; only the plugins call
+ * directly, and because the lock is fair they wait for one piece of work at most.
  */
-internal class Tray<N : Any>(private val android: Android<N>, private val scope: CoroutineScope) {
+internal class Tray<N : Any>(private val android: Android<N>, private val scope: CoroutineScope, private val lane: Lane) {
     /** Where a notification belongs. Android removes it after [timeoutMs], 0 for never. Something [urgent] never makes room. */
     data class Place(val group: String, val timeoutMs: Long = 0, val urgent: Boolean = false)
 
@@ -44,19 +50,19 @@ internal class Tray<N : Any>(private val android: Android<N>, private val scope:
 
     private val done = HashMap<String, Done<N>>()
     private val settling = HashMap<String, Job>()
+    private val lock = ReentrantLock(true)
 
     /** Everything that lies there, without the headings. */
-    @Synchronized
-    fun items(): List<Item<N>> = all(android.active().orEmpty()).filterNot { Bundles.isHeading(it.tag) }
+    fun items(): List<Item<N>> = lock.withLock { all(android.active().orEmpty()).filterNot { Bundles.isHeading(it.tag) } }
 
     /** What lies there under a tag, or null. */
     operator fun get(tag: String): Item<N>? = items().firstOrNull { it.tag == tag }
 
-    /** Shows something, in place of whatever has the same tag. */
-    @Synchronized
-    fun put(tag: String, notification: N) {
+    /** Shows something, in place of whatever has the same tag. [choose] says what, knowing everything that lies there. */
+    fun put(tag: String, choose: (List<Item<N>>) -> N): Unit = lock.withLock {
         val all = all(android.active().orEmpty())
-        Bundles.surplus(all.filter { it.tag != tag }).forEach(::take)
+        val notification = choose(all)
+        Bundles.surplus(all.filter { it.tag != tag }).forEach(::takeNow)
         val place = android.place(notification)
         fun head(timeoutMs: Long) = show(place.group, android.heading(place.group, notification, timeoutMs))
         val heading = all.firstOrNull { it.tag == place.group }
@@ -75,8 +81,11 @@ internal class Tray<N : Any>(private val android: Android<N>, private val scope:
     }
 
     /** Takes something away. */
-    @Synchronized
     fun take(tag: String) {
+        lock.withLock { takeNow(tag) }
+    }
+
+    private fun takeNow(tag: String) {
         val group = all(android.active().orEmpty()).firstOrNull { it.tag == tag }?.place?.group
         hide(tag)
         hide(Bundles.alone(tag))
@@ -86,8 +95,7 @@ internal class Tray<N : Any>(private val android: Android<N>, private val scope:
     }
 
     /** Takes everything away, except the permanent notification of the service. */
-    @Synchronized
-    fun clear() {
+    fun clear(): Unit = lock.withLock {
         settling.values.forEach(Job::cancel)
         settling.clear()
         for (item in all(android.active().orEmpty())) done[item.tag] = Done(null, android.elapsed())
@@ -95,7 +103,6 @@ internal class Tray<N : Any>(private val android: Android<N>, private val scope:
     }
 
     /** Brings a heading in line with what lies below it. */
-    @Synchronized
     private fun settle(group: String) {
         val shown = android.active() ?: return
         val all = all(shown)
@@ -124,9 +131,14 @@ internal class Tray<N : Any>(private val android: Android<N>, private val scope:
     private fun settleSoon(group: String, afterMs: Long = 0) {
         val job = scope.launch {
             delay(afterMs + SETTLE_MS)
-            synchronized(this@Tray) {
-                settling.remove(group)
-                settle(group)
+            lane.run(first = false) {
+                lock.withLock {
+                    // Somebody else may have planned it anew while this waited for its turn.
+                    if (isActive) {
+                        settling.remove(group)
+                        settle(group)
+                    }
+                }
             }
         }
         settling.put(group, job)?.cancel()

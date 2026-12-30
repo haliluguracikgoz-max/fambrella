@@ -78,6 +78,7 @@ import online.fambrella.core.LiveRequest
 import online.fambrella.core.NetworkKind
 import online.fambrella.core.OutboundQueue
 import online.fambrella.core.Ports
+import online.fambrella.core.Priority
 import online.fambrella.core.R
 import online.fambrella.core.ReceiptState
 import online.fambrella.core.ServiceHost
@@ -134,6 +135,12 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
     // ================================================================== basics
 
     override val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default + CoroutineExceptionHandler { _, e -> failed(e) })
+
+    /**
+     * For what an emergency needs: taking in what the server sends, and sending. As many threads as the phone has
+     * processors serve everything else, and calls to Android or a plugin may hold every one of them for a while.
+     */
+    private val vital = CoroutineScope(scope.coroutineContext + Dispatchers.IO.limitedParallelism(8))
     private val elapsed: () -> Long = SystemClock::elapsedRealtime
     private val phone = PhoneState(app)
     private val screens = Screens(app)
@@ -318,7 +325,7 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
     // ================================================================== calls that must arrive
 
     private val outbox: Outbox = Outbox(
-        db, scope, clock::now, elapsed,
+        db, vital, clock::now, elapsed,
         // While the protection is stopped only what the person does themselves goes out, and all of that is urgent.
         { phone.network.value != null && !_paused.value }, ::send,
         object : Outbox.Listener {
@@ -516,16 +523,17 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
 
     // ================================================================== envelopes
 
-    private val receipts: Receipts = Receipts(scope, outbox, ::now, { _paused.value }) { line.confirm(it, ReceiptState.Delivered.id) }
+    private val receipts: Receipts = Receipts(vital, outbox, ::now, { _paused.value }) { line.confirm(it, ReceiptState.Delivered.id) }
 
     private val inbox: Inbox = Inbox(
-        db, scope, locks, clock::now,
+        db, vital, locks, clock::now,
         object : Inbox.Host, Notes by diary {
             override fun confirm(ids: List<String>) = receipts.confirm(ids)
             override fun report(id: String, state: ReceiptState) = receipts.report(id, state)
             override suspend fun handleOwn(envelope: Envelope): Boolean = this@CoreImpl.handleOwn(envelope)
             override suspend fun show(envelope: Envelope): ReceiptState = this@CoreImpl.show(envelope)
         },
+        ordinary = Dispatchers.Default,
     )
 
     override val envelopes: SharedFlow<Envelope> get() = inbox.envelopes
@@ -574,12 +582,12 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
     }
 
     /** The types that concern the core alone. True when nothing is left to do. */
-    private fun handleOwn(envelope: Envelope): Boolean {
+    private suspend fun handleOwn(envelope: Envelope): Boolean {
         when (envelope.type) {
             "config.changed" -> keeper.hint(envelope.data.long("version"))
             "live.start" -> keeper.setLive(LiveRequest.parse(envelope.data))
             "live.end" -> keeper.setLive(null)
-            "cancel" -> envelope.data.text("tag")?.let(notifier::cancel)
+            "cancel" -> envelope.data.text("tag")?.let { notifier.cancel(it, first = envelope.priority == Priority.Critical) }
             else -> return false
         }
         return envelope.notify == null
@@ -664,7 +672,7 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
 
             override fun ring(envelope: Envelope) = inbox.receiveLocal(envelope)
             override suspend fun lay(envelope: Envelope) = notifier.lay(envelope)
-            override fun remove(tag: String) = notifier.remove(tag)
+            override suspend fun remove(tag: String) = notifier.remove(tag)
         },
     )
 
@@ -691,7 +699,9 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
                 types and ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION == 0 || guards.mayLocate(appVisible.value)
             override fun notification() = notice.build()
             override fun onRefused(reason: String) = withoutService()
-            override fun onRunning() = notifier.remove(STOPPED)
+            override fun onRunning() {
+                scope.launch { notifier.remove(STOPPED) }
+            }
             override fun onGone(inMs: Long) = alarms.set(Alarms.Slot.Restart, elapsed() + inMs)
         },
     )

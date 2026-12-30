@@ -1,10 +1,16 @@
 package online.fambrella.core.internal
 
 import java.time.Instant
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import kotlin.coroutines.CoroutineContext
+import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
@@ -54,8 +60,8 @@ class InboxTest {
     private val notes = mutableListOf<String>()
     private var showing: suspend (Envelope) -> ReceiptState = { ReceiptState.Shown }
 
-    private fun TestScope.inbox(disk: Disk = Disk()) = Inbox(
-        disk, backgroundScope, null, { START + currentTime },
+    private fun TestScope.inbox(disk: Disk = Disk(), scope: CoroutineScope = backgroundScope, ordinary: CoroutineContext = EmptyCoroutineContext) = Inbox(
+        disk, scope, null, { START + currentTime },
         object : Inbox.Host {
             override fun confirm(ids: List<String>) {
                 confirmed += ids
@@ -71,6 +77,7 @@ class InboxTest {
                 notes += "$event: $detail"
             }
         },
+        ordinary,
     ).also { it.onPluginsReady() }
 
     private fun envelope(id: String, type: String = "chat.message", more: String = "", data: String = "{}", notify: Boolean = true) =
@@ -91,6 +98,22 @@ class InboxTest {
         assertEquals(listOf("a"), shown)
         assertEquals(listOf("a" to ReceiptState.Shown), reports)
         assertEquals(mapOf<String, JsonObject?>("a" to null), disk.bodies)
+    }
+
+    @Test
+    fun `an emergency gets through while everything else holds its threads`() = runTest {
+        val hold = CountDownLatch(1)
+        val rang = CountDownLatch(1)
+        showing = {
+            if (it.type == "sos.start") rang.countDown() else hold.await(20, TimeUnit.SECONDS)
+            ReceiptState.Shown
+        }
+        val inbox = inbox(scope = CoroutineScope(backgroundScope.coroutineContext + Dispatchers.IO.limitedParallelism(1)), ordinary = Dispatchers.Default)
+        inbox.resume()
+        inbox.receive((1..200).map { envelope("m$it", data = """{"checkinId":"$it"}""") })
+        inbox.receive(listOf(envelope("sos", type = "sos.start", more = """"priority":"critical"""")))
+        assertTrue(rang.await(10, TimeUnit.SECONDS))
+        hold.countDown()
     }
 
     @Test

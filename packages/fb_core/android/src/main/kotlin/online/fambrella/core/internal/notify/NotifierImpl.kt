@@ -15,6 +15,7 @@ import androidx.core.app.RemoteInput
 import androidx.core.graphics.drawable.IconCompat
 import java.time.Instant
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -76,7 +77,8 @@ internal class NotifierImpl(
     private val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
     private val _over = MutableSharedFlow<String>(extraBufferCapacity = 64, onBufferOverflow = BufferOverflow.DROP_OLDEST)
     private val gate = SoundGate(SystemClock::elapsedRealtime)
-    private val tray = Tray(Android(), scope)
+    private val lane = Lane(Dispatchers.IO)
+    private val tray = Tray(Android(), scope, lane)
 
     override val over: SharedFlow<String> = _over.asSharedFlow()
 
@@ -86,10 +88,11 @@ internal class NotifierImpl(
         val notify = envelope.notify ?: return false
         val tag = envelope.tag
         val notification = builder(envelope).build()
-        // The sound of anything else would end the one of an alarm.
-        fun besides() = post(tag, if (host.canRing() && tray.items().any { isAlarm(it.notification) }) hushed(notification) else notification)
+        suspend fun besides(first: Boolean = false) = lane.run(first) { put(tag, notification, besides = true) }
         val shown = when {
             ringOf(envelope) == Ring.Alarm -> gate.alarm { ring(tag, notification) }
+            // Without a sound of its own, but it has to be there at once.
+            envelope.priority == Priority.Critical -> besides(first = true)
             needsHearing(envelope) -> gate.question { besides() }
             else -> gate.message { besides() }
         }
@@ -107,11 +110,11 @@ internal class NotifierImpl(
         notification.flags = notification.flags or Notification.FLAG_INSISTENT
         var heard = false
         for (listenMs in ATTEMPTS) {
-            if (!post(tag, notification)) return false
+            if (!lane.run(first = true) { post(tag, notification) }) return false
             if (!host.canRing()) break
             heard = withTimeoutOrNull(listenMs) { while (!host.rings()) delay(LISTEN_MS) } != null
             // Or somebody has looked at it meanwhile.
-            if (heard || tray[tag] == null) break
+            if (heard || lane.run(first = true) { tray[tag] } == null) break
         }
         scope.launch { keepRinging(tag, envelopeOf(notification), heard) }
         return true
@@ -132,22 +135,22 @@ internal class NotifierImpl(
                 heard = true
             }
             // On a phone that does not say what it plays the sound must not stutter.
-            else if (host.canRing() && (heard || second % 10 == 0)) post(tag, now)
+            else if (host.canRing() && (heard || second % 10 == 0)) lane.run(first = true) { post(tag, now) }
         }
         val now = ringing(tag, envelopeId) ?: return
         // Only another channel ends the sound of this one.
         val calm = Notification.Builder.recoverBuilder(context, now).setChannelId(channels.id(FbChannel.Sos, Ring.Card)).setOnlyAlertOnce(true).build()
         calm.flags = calm.flags and Notification.FLAG_INSISTENT.inv()
-        post(tag, calm)
+        lane.run(first = true) { post(tag, calm) }
     }
 
     /** The alarm of an envelope, or null when it is over or rings for something else by now. */
-    private fun ringing(tag: String, envelopeId: String?): Notification? =
-        tray[tag]?.notification?.takeIf { isAlarm(it) && envelopeOf(it) == envelopeId }
+    private suspend fun ringing(tag: String, envelopeId: String?): Notification? =
+        lane.run(first = true) { tray[tag] }?.notification?.takeIf { isAlarm(it) && envelopeOf(it) == envelopeId }
 
     /** Goes on with the alarms that rang when this process was killed. Without this nobody would ever end them. */
-    fun resume() {
-        for (item in tray.items()) if (isAlarm(item.notification)) scope.launch { keepRinging(item.tag, envelopeOf(item.notification), known = false) }
+    suspend fun resume() {
+        for (item in lane.run(first = true) { tray.items() }) if (isAlarm(item.notification)) scope.launch { keepRinging(item.tag, envelopeOf(item.notification), known = false) }
     }
 
     private suspend fun addPhoto(envelope: Envelope, face: Face) {
@@ -155,13 +158,16 @@ internal class NotifierImpl(
         // An alarm that is still ringing would stop with every change.
         if (faces.needsLoading(face) || ringOf(envelope) == Ring.Alarm) return
         // Something else may have happened to it meanwhile.
-        if (tray[envelope.tag]?.notification?.let(::envelopeOf) != envelope.id) return
-        post(envelope.tag, builder(envelope).setOnlyAlertOnce(true).build())
+        val notification = builder(envelope).setOnlyAlertOnce(true).build()
+        lane.run(first = false) {
+            if (tray[envelope.tag]?.notification?.let(::envelopeOf) == envelope.id) post(envelope.tag, notification)
+        }
     }
 
     /** Shows it without a sound, because it has been there before. */
     suspend fun lay(envelope: Envelope) {
-        post(envelope.tag, builder(envelope).setSilent(true).build())
+        val notification = builder(envelope).setSilent(true).build()
+        lane.run(first = false) { post(envelope.tag, notification) }
     }
 
     override suspend fun builder(envelope: Envelope, ring: Ring?): NotificationCompat.Builder {
@@ -259,9 +265,15 @@ internal class NotifierImpl(
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
 
-    override fun post(tag: String, notification: Notification): Boolean = try {
+    override fun post(tag: String, notification: Notification): Boolean = put(tag, notification, besides = false)
+
+    /** Shows it. [besides] an alarm that rings it comes without a sound, which would end the one of the alarm. */
+    private fun put(tag: String, notification: Notification, besides: Boolean): Boolean = try {
         val open = channels.isOpen(notification.channelId)
-        if (open) tray.put(tag, inGroup(tag, if (host.quiet()) hushed(notification) else notification))
+        if (open) tray.put(tag) { all ->
+            val hush = host.quiet() || besides && host.canRing() && all.any { isAlarm(it.notification) }
+            inGroup(tag, if (hush) hushed(notification) else notification)
+        }
         open
     } catch (_: RuntimeException) {
         // For example when the pictures together are too big for Android.
@@ -280,32 +292,37 @@ internal class NotifierImpl(
     // ------------------------------------------------------------------ taking away and changing
 
     override fun cancel(tag: String) {
-        remove(tag)
+        tray.take(tag)
+        ended(tag)
+        host.onCancelled(tag)
+    }
+
+    /** The same in its turn, because the server says so. With [first] before everything that waits. */
+    suspend fun cancel(tag: String, first: Boolean) {
+        remove(tag, first)
         host.onCancelled(tag)
     }
 
     /** Takes a notification away. A reminder behind it goes on. */
-    fun remove(tag: String) {
-        tray.take(tag)
+    suspend fun remove(tag: String, first: Boolean = true) {
+        lane.run(first) { tray.take(tag) }
         ended(tag)
     }
 
     /** Takes away whatever is showing about a subject, see [InboxRules.subject]. */
-    fun removeAbout(subject: String) {
-        for (item in tray.items()) if (item.notification.extras.getString(EXTRA_SUBJECT) == subject) remove(item.tag)
-    }
+    suspend fun removeAbout(subject: String) = removeWhere { it.notification.extras.getString(EXTRA_SUBJECT) == subject }
 
     /** The person is looking at this page of the app: what lies there about it is not news any more. */
-    fun removePage(page: String) {
-        for (item in tray.items()) if (item.notification.extras.getString(EXTRA_PAGE) == page) remove(item.tag)
-    }
-
-    /** Takes everything away, except the permanent notification. */
-    fun removeAll() = tray.clear()
+    suspend fun removePage(page: String) = removeWhere { it.notification.extras.getString(EXTRA_PAGE) == page }
 
     /** Takes everything away that is not about an SOS of this phone, for a sign-out in the middle of one. */
-    fun removeOthers() {
-        for (item in tray.items()) if (!item.place.urgent || envelopeOf(item.notification) != null) remove(item.tag)
+    suspend fun removeOthers() = removeWhere { !it.place.urgent || envelopeOf(it.notification) != null }
+
+    /** Takes everything away, except the permanent notification. */
+    suspend fun removeAll() = lane.run(first = true) { tray.clear() }
+
+    private suspend fun removeWhere(isMeant: (Item<Notification>) -> Boolean) {
+        for (item in lane.run(first = true) { tray.items() }) if (isMeant(item)) remove(item.tag)
     }
 
     /** The person has dealt with an alert on this phone. */
@@ -317,7 +334,11 @@ internal class NotifierImpl(
      * Shows what became of a button press in the notification itself: without buttons, without a sound, and for
      * [forMs] only when that is given. [title] replaces the title when something needs attention.
      */
-    fun restate(tag: String, title: String?, text: String, forMs: Long?) {
+    suspend fun restate(tag: String, title: String?, text: String, forMs: Long?) {
+        lane.run(first = true) { restateNow(tag, title, text, forMs) }
+    }
+
+    private fun restateNow(tag: String, title: String?, text: String, forMs: Long?) {
         val shown = tray[tag]?.notification
         // It was wiped away: then only bad news is worth a new one.
         if (shown == null && title == null) return

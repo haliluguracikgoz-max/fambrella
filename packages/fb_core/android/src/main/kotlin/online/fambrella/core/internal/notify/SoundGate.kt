@@ -4,6 +4,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
@@ -16,6 +18,9 @@ internal class SoundGate(private val elapsed: () -> Long) {
     private val alarms = MutableStateFlow(0)
     private val questions = MutableStateFlow(0)
 
+    /** Questions and messages come one after the other, so that it is certain when the last one was shown. */
+    private val turn = Mutex()
+
     @Volatile
     private var messageAt = Long.MIN_VALUE / 2
 
@@ -25,16 +30,27 @@ internal class SoundGate(private val elapsed: () -> Long) {
     /** Shows a question or a reminder as soon as it can be heard. */
     suspend fun <T> question(show: suspend () -> T): T = ahead(questions) {
         none(alarms)
-        delay(messageAt + SECOND_MS - elapsed())
-        show()
+        turn.withLock {
+            delay(messageAt + SECOND_MS - elapsed())
+            show()
+        }
     }
 
     /** Shows a message as soon as it takes nobody's place. */
     suspend fun <T> message(show: suspend () -> T): T {
-        none(alarms)
-        none(questions)
-        messageAt = elapsed()
-        return show()
+        while (true) {
+            val patient = none(alarms) and none(questions)
+            turn.withLock {
+                // Something more important may have come while this waited for its turn.
+                if (!patient || alarms.value + questions.value == 0) {
+                    try {
+                        return show()
+                    } finally {
+                        messageAt = elapsed()
+                    }
+                }
+            }
+        }
     }
 
     private suspend fun <T> ahead(waiting: MutableStateFlow<Int>, block: suspend () -> T): T {
@@ -46,10 +62,9 @@ internal class SoundGate(private val elapsed: () -> Long) {
         }
     }
 
-    /** Whatever goes wrong with those ahead, nothing stays hidden because of it. */
-    private suspend fun none(ahead: MutableStateFlow<Int>) {
-        withTimeoutOrNull(PATIENCE_MS) { ahead.first { it == 0 } }
-    }
+    /** Whatever goes wrong with those ahead, nothing stays hidden because of it: false when the patience is at its end. */
+    private suspend fun none(ahead: MutableStateFlow<Int>): Boolean =
+        withTimeoutOrNull(PATIENCE_MS) { ahead.first { it == 0 } } != null
 
     companion object {
         /** A little more than Android's own second, because it gets to some notifications later than to others. */

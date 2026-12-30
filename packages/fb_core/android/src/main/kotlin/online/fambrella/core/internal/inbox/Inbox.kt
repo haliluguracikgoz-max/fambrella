@@ -1,6 +1,8 @@
 package online.fambrella.core.internal.inbox
 
 import java.util.concurrent.ConcurrentHashMap
+import kotlin.coroutines.CoroutineContext
+import kotlin.coroutines.EmptyCoroutineContext
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -30,6 +32,8 @@ internal class Inbox(
     private val locks: WakeLocks?,
     private val serverNow: () -> Long,
     private val host: Host,
+    /** Where everything that is not critical is handled, so that it can hold up no thread that an emergency needs. */
+    private val ordinary: CoroutineContext = EmptyCoroutineContext,
 ) {
     /** What the inbox needs from the core. */
     interface Host : Notes {
@@ -161,7 +165,7 @@ internal class Inbox(
         val subject = InboxRules.subject(envelope)
         synchronized(tails) {
             val before = tails[subject]
-            val job = scope.launch {
+            val job = scope.launch(if (envelope.priority == Priority.Critical) EmptyCoroutineContext else ordinary) {
                 before?.join()
                 work()
             }

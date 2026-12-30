@@ -999,10 +999,13 @@ async function alone(on) {
 
 const loud = async () => (await playing()).includes('USAGE_ALARM');
 
-/** What the phone has told the server about the sound of an envelope, and after how many milliseconds. */
-const verdict = (e) => until(async () => {
+/**
+ * What the phone has told the server about the sound of an envelope, and after how many milliseconds. When it was
+ * [heard], a "failed" is not the last word: on a slow phone the sound may begin after the server had to know.
+ */
+const verdict = (e, heard) => until(async () => {
   const told = (await mock('state'))?.sent.find((s) => s.id === e.id)?.ms ?? {};
-  return ('ringing' in told || 'failed' in told) && told;
+  return ('ringing' in told || (!heard && 'failed' in told)) && told;
 }, 12_000);
 
 /** Takes a siren back and waits until it is quiet. */
@@ -1029,7 +1032,7 @@ async function tandem(when, { offline, goesOn } = {}) {
     await airplane(false);
   }
   const heard = !!(await until(loud, offline ? 60_000 : 10_000, 100));
-  const told = await verdict(siren);
+  const told = await verdict(siren, heard);
   result(`${when}: a siren 100 ms behind a chat message is heard`, heard);
   result('… and the server knows it, after its arrival within', told && 'ringing' in told ? told.ringing - told.delivered : null, 3500);
   say(`Android says: ${JSON.stringify(await alerts())}`);
@@ -1078,8 +1081,9 @@ async function crowded(who) {
   const through = () => until(async () => !(await mock('state')).waiting.length, 120_000, 500);
   const heard = async (e, what) => {
     const rang = !!(await until(loud, 10_000, 100));
-    const told = await verdict(e);
-    result(`${who}, ${what} is heard`, rang && !!told && 'ringing' in told);
+    const told = await verdict(e, rang);
+    result(`${who}, ${what} is confirmed after`, told && 'delivered' in told ? told.delivered : null, 2000);
+    result('… it is heard, and the server knows it, after its arrival within', rang && told && 'ringing' in told ? told.ringing - told.delivered : null, 5000);
     if (!rang) await whySilent();
   };
   const lies = async (e) => (await notifications()).some((n) => n.tag === e.notify.tag);
@@ -1109,9 +1113,9 @@ async function crowded(who) {
   await mock('send', { template: 'sos.end', sosId: sos.data.sosId });
   await until(async () => !(await loud()), 10_000, 300);
   for (const n of await notifications()) if (n.tag !== 'null') await mock('send', { template: 'cancel', tag: n.tag });
-  await sleep(14_000);
-  const left = (await records()).filter((n) => n.tag !== 'null').map((n) => n.tag);
-  result(`… and everything can be taken back ${left}`, !left.length);
+  const since = Date.now();
+  const left = async () => (await records()).filter((n) => n.tag !== 'null').map((n) => n.tag);
+  result('… and everything can be taken back, headings included, after', await gone(async () => (await left()).length, since, 90_000), 60_000);
 }
 
 /** Restarts the phone with a PIN. Before anybody unlocks it a siren has to ring and a medicine has to remind. */

@@ -94,6 +94,12 @@ There is no push service of anybody else: if the link is down, a siren does not 
 - Phones of makers that close apps on their own (Xiaomi, Huawei, Honor, Oppo, Vivo, Samsung) get their exact settings page and a check afterwards.
 - It keeps a small diary of connections, drops and restarts (times and reasons only) that "Koruma durumu" can show and a tester can read.
 
+### Notifications and alarms
+
+- Everything goes through `core.notifier`, also what a plugin builds itself, because Android has three rules that can silence an alarm. It plays one sound a second for each app and drops the others, also that of a siren 100 ms behind a chat message. It refuses the 51st notification of an app. And since Android 16 it puts whatever has no group into a bundle, where an SOS is one line without buttons.
+- So an alarm goes first, then a question, then a message. The core listens whether its alarm is really played, rings again when it is not, and tells the server `ringing` or `failed` after that and not after what Android promises. When the list is nearly full, old news make room, never an emergency. Every notification stands in a group with a heading; `core.notifier.post` sees to that, and a plugin must not set a group.
+- **An emergency never waits for ordinary work.** Android needs a while for every call about notifications, on a slow phone half a second, and after a night without internet a hundred of them come at once. They are done one after the other, and an emergency overtakes them. Taking in envelopes, sending, and the handlers of critical envelopes have threads of their own. All other handlers may block without harm to an alarm, and yet they should not: use `withContext(Dispatchers.IO)`.
+
 ### Build switches
 
 Google Play forbids code that is only switched off by a server, so what may have to go is left out when building. Each is one `--dart-define`, read by Dart as a constant and by Gradle from the same definition (`dart-defines` project property), so that manifest, resources and screens always agree. All are `true` by default.
