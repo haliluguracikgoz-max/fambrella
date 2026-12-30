@@ -153,7 +153,14 @@ class Checkin {
   /// Who closed it although there was no answer.
   final String? closedBy;
 
-  bool get isOpen => state == CheckinState.open;
+  /// Nobody has answered, and somebody still waits.
+  bool get isOpen => state == CheckinState.open && !isExpired;
+
+  /// After twelve hours the server has closed it, also if this phone could not hear of it.
+  bool get isExpired =>
+      state == CheckinState.expired ||
+      (state == CheckinState.open &&
+          clock.now().difference(askedAt) >= const Duration(hours: 12));
 
   /// They pressed "Yardım lazım", and no SOS has taken over.
   bool get isCallForHelp =>
@@ -209,12 +216,7 @@ class Checkin {
 }
 
 extension Checkins on List<Checkin> {
-  /// The question that waits for an answer of this person. After twelve hours the server
-  /// has closed it, also if this phone could not hear of it.
-  Checkin? openTo(String memberId) => firstWhereOrNull(
-    (one) =>
-        one.isOpen &&
-        one.toId == memberId &&
-        clock.now().difference(one.askedAt) < const Duration(hours: 12),
-  );
+  /// The question that waits for an answer of this person.
+  Checkin? openTo(String memberId) =>
+      firstWhereOrNull((one) => one.isOpen && one.toId == memberId);
 }
