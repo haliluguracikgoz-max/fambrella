@@ -5380,8 +5380,8 @@
           "primaryKey": true,
           "notNull": true
         },
-        "email": {
-          "name": "email",
+        "email_hash": {
+          "name": "email_hash",
           "type": "text",
           "primaryKey": false,
           "notNull": true
@@ -5423,7 +5423,7 @@
           "name": "otp_codes_email_idx",
           "columns": [
             {
-              "expression": "email",
+              "expression": "email_hash",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -6528,6 +6528,12 @@
           "primaryKey": false,
           "notNull": true
         },
+        "number": {
+          "name": "number",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
         "created_at": {
           "name": "created_at",
           "type": "timestamp (3) with time zone",
@@ -6536,18 +6542,6 @@
         },
         "used_at": {
           "name": "used_at",
-          "type": "timestamp (3) with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "successor_id": {
-          "name": "successor_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "dropped_at": {
-          "name": "dropped_at",
           "type": "timestamp (3) with time zone",
           "primaryKey": false,
           "notNull": false
@@ -7123,6 +7117,13 @@
           "type": "timestamp (3) with time zone",
           "primaryKey": false,
           "notNull": true
+        },
+        "renewals": {
+          "name": "renewals",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
         },
         "revoked_at": {
           "name": "revoked_at",
@@ -8695,6 +8696,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "f88e449b-a1a0-4363-aa93-57b8903c4007",
+  "id": "d0f34ae4-f243-415c-b8b9-9923f9687f4d",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }
