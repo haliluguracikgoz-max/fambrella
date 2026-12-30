@@ -53,6 +53,37 @@ export const LICENCE = {
   otherSignIn: ['Öbür e-postayla gir', 'Sign in with that e-mail', 'Me connecter avec cette adresse', 'Mit der anderen E-Mail anmelden', 'Entrar con ese correo', 'Entrar com aquele e-mail', 'الدخول بذلك البريد'],
   otherStore: ['Google Play’i aç', 'Open Google Play', 'Ouvrir Google Play', 'Google Play öffnen', 'Abrir Google Play', 'Abrir o Google Play', 'فتح Google Play'],
 
+  // The single year: bought once, never renewed. The role child sees only this one (a parent can approve it at Google, a
+  // subscription they cannot), everybody else only when their Google account already has the subscription.
+  once: ['1 yıl', '1 year', '1 an', '1 Jahr', '1 año', '1 ano', 'سنة واحدة'],
+  buy: ['Satın al', 'Buy', 'Acheter', 'Kaufen', 'Comprar', 'Comprar', 'شراء'],
+  onceTrial: ['Her şey açık. Sonra bir yıl için bir kez ödenir.', 'Everything is included. After that, one payment covers a whole year.', 'Tout est inclus. Ensuite, un seul paiement suffit pour un an.', 'Alles ist dabei. Danach reicht eine Zahlung für ein ganzes Jahr.', 'Todo está incluido. Después, un solo pago vale para un año.', 'Tudo está incluído. Depois, um único pagamento vale por um ano.', 'كل شيء متاح. بعد ذلك تكفي دفعة واحدة لسنة كاملة.'],
+  onceRenews: ['Kendiliğinden yenilenmez.', 'It does not renew by itself.', 'Pas de renouvellement automatique.', 'Es verlängert sich nicht von selbst.', 'No se renueva automáticamente.', 'Não renova automaticamente.', 'لا تتجدّد تلقائيًا.'],
+  // only while days are left, free or paid: the server adds the year at their end
+  onceStarts: ['Kalan günlerin bitince başlar.', 'It starts when your remaining days are over.', 'L’année commence à la fin de vos jours restants.', 'Es beginnt, wenn deine übrigen Tage vorbei sind.', 'Empieza cuando terminen los días que te quedan.', 'Começa quando seus dias restantes terminarem.', 'تبدأ بعد انتهاء أيامك المتبقية.'],
+  parent: ['Annen, baban veya vasin onaylayabilir ya da ödeyebilir.', 'A parent or guardian can approve it or pay for it.', 'Un parent ou un tuteur peut valider l’achat ou payer.', 'Ein Elternteil oder Vormund kann zustimmen oder bezahlen.', 'Tu madre, tu padre o tu tutor puede aprobarlo o pagarlo.', 'Sua mãe, seu pai ou responsável pode aprovar ou pagar.', 'يمكن لأحد والديك أو وليّ أمرك الموافقة أو الدفع.'],
+  approveTitle: ['Onay bekleniyor', 'Waiting for approval', 'En attente d’approbation', 'Zustimmung steht noch aus', 'Pendiente de aprobación', 'Aguardando aprovação', 'بانتظار الموافقة'],
+  approveLine: ['Google Play’de onaylanınca Fambrella kendiliğinden açılır. Bunu annen, baban veya vasin yapabilir.', 'Fambrella switches on by itself once this is approved in Google Play. A parent or guardian can do that.', 'Fambrella se réactivera automatiquement dès l’approbation dans Google Play. Un parent ou un tuteur peut la donner.', 'Fambrella geht von selbst an, sobald der Kauf bei Google Play bestätigt ist. Das kann ein Elternteil oder Vormund tun.', 'Fambrella se activará solo cuando se apruebe en Google Play. Puede hacerlo tu madre, tu padre o tu tutor.', 'O Fambrella será ativado sozinho quando isso for aprovado no Google Play. Sua mãe, seu pai ou responsável pode aprovar.', 'يعمل Fambrella تلقائيًا بعد الموافقة في Google Play. يمكن لأحد والديك أو وليّ أمرك أن يوافق.'],
+  approveTrial: ['Google Play’de onaylanınca bir yılın kendiliğinden eklenir. Bunu annen, baban veya vasin yapabilir.', 'Your year is added by itself once this is approved in Google Play. A parent or guardian can do that.', 'Votre année s’ajoutera automatiquement dès l’approbation dans Google Play. Un parent ou un tuteur peut la donner.', 'Dein Jahr kommt von selbst dazu, sobald der Kauf bei Google Play bestätigt ist. Das kann ein Elternteil oder Vormund tun.', 'Tu año se añadirá solo cuando se apruebe en Google Play. Puede hacerlo tu madre, tu padre o tu tutor.', 'Seu ano será adicionado sozinho quando isso for aprovado no Google Play. Sua mãe, seu pai ou responsável pode aprovar.', 'تُضاف سنتك تلقائيًا بعد الموافقة في Google Play. يمكن لأحد والديك أو وليّ أمرك أن يوافق.'],
+  // it leads back to the offer: a parent who said no leaves no trace here
+  approveAgain: ['Tekrar iste', 'Ask again', 'Redemander', 'Noch einmal fragen', 'Pedirlo de nuevo', 'Pedir de novo', 'الطلب مرة أخرى'],
+  // the page while a single year runs (also below “Şemsiyen açık” right after the purchase)
+  onceActive: ['Yılın ödendi', 'Your year is paid', 'Votre année est payée', 'Dein Jahr ist bezahlt', 'Tu año está pagado', 'Seu ano está pago', 'سنتك مدفوعة'],
+  onceEnds: ['{date} günü biter, yenilenmez', 'Ends on {date} and does not renew', 'Prend fin le {date}, sans renouvellement', 'Endet am {date} und verlängert sich nicht', 'Termina el {date} y no se renueva', 'Termina em {date} e não renova', 'تنتهي في {date} ولا تتجدّد'],
+  // the value in Ayarlar, and the title of the first of its two messages
+  oncePaid: ['Ödendi, son gün {date}', 'Paid until {date}', 'Payé jusqu’au {date}', 'Bezahlt bis {date}', 'Pagado hasta el {date}', 'Pago até {date}', 'مدفوع حتى {date}'],
+  onceOver: ['Ödediğin yıl {date} günü bitti.', 'The year you paid for ended on {date}.', 'L’année payée a pris fin le {date}.', 'Dein bezahltes Jahr endete am {date}.', 'El año que pagaste terminó el {date}.', 'O ano que você pagou terminou em {date}.', 'انتهت السنة المدفوعة في {date}.'],
+  onceLast: ['Bugün ödenen yılın son günü', 'Today is the last day of your year', 'C’est le dernier jour de votre année', 'Heute endet dein bezahltes Jahr', 'Hoy es el último día de tu año', 'Hoje é o último dia do seu ano', 'اليوم آخر يوم في سنتك'],
+  onceSoon: ['Sonra konumun, “Nasılsın?”, mesajlar ve hatırlatmalar durur. SOS çalışmaya devam eder.', 'After that, your location, “How are you?”, messages and reminders stop. SOS keeps working.', 'Ensuite, votre position, « Ça va ? », les messages et les rappels s’arrêtent. Le SOS continue de fonctionner.', 'Danach gehen Standort, „Alles gut?“, Nachrichten und Erinnerungen aus. SOS läuft weiter.', 'Después se detienen tu ubicación, «¿Cómo estás?», los mensajes y los recordatorios. El SOS sigue funcionando.', 'Depois disso, sua localização, “Tudo bem?”, as mensagens e os lembretes param. O SOS continua funcionando.', 'بعد ذلك يتوقّف موقعك و«كيف حالك؟» والرسائل والتذكيرات. ويستمر SOS في العمل.'],
+  onceLook: ['Nasıl devam edilir?', 'How to continue', 'Comment continuer', 'So geht es weiter', 'Cómo continuar', 'Como continuar', 'كيف تتابع'],
+  onceRow: ['Ödeme', 'Payment', 'Paiement', 'Zahlung', 'Pago', 'Pagamento', 'الدفع'],
+  onceNoStore: ['Bu telefonda Google Play yok. Başka bir telefonda aynı e-postayla ödenirse burada da geçerli olur.', 'This phone has no Google Play. Pay on another phone with the same e-mail and it works here too.', 'Google Play n’est pas disponible sur ce téléphone. Payez sur un autre téléphone avec la même adresse e-mail et tout fonctionnera aussi ici.', 'Auf diesem Handy gibt es kein Google Play. Bezahl auf einem anderen Handy mit derselben E-Mail, dann gilt es auch hier.', 'Este teléfono no tiene Google Play. Paga en otro teléfono con el mismo correo y también valdrá aquí.', 'Este celular não tem Google Play. Pague em outro celular com o mesmo e-mail e valerá aqui também.', 'لا يوجد Google Play على هذا الهاتف. ادفع على هاتف آخر بالبريد نفسه ليعمل هنا أيضًا.'],
+  onceBig: ['Bir kez ödenince bir yıl yeniden açık olur.', 'One payment switches it on again for a year.', 'Un seul paiement le réactive pour un an.', 'Eine Zahlung schaltet es für ein Jahr wieder ein.', 'Un solo pago lo activa de nuevo por un año.', 'Um único pagamento ativa de novo por um ano.', 'دفعة واحدة تشغّله من جديد لمدة سنة.'],
+  oncePrice: ['1 yıl için {price}', '{price} for 1 year', '{price} pour 1 an', '{price} für 1 Jahr', '{price} por 1 año', '{price} por 1 ano', '{price} لسنة واحدة'],
+  // for somebody else, when this Google account already has the subscription: in the sheet, instead of otherLine and otherStore
+  otherOnce: ['O e-postayla girersen Fambrella burada da açılır. {mail} için 1 yıl {price}, kendiliğinden yenilenmez.', 'Sign in with that e-mail and Fambrella works here too. For {mail}, 1 year costs {price} and does not renew by itself.', 'Connectez-vous avec cette adresse et Fambrella fonctionnera ici aussi. Pour {mail}, 1 an coûte {price}, sans renouvellement automatique.', 'Melde dich mit dieser E-Mail an, dann läuft Fambrella auch hier. Für {mail} kostet 1 Jahr {price} und verlängert sich nicht von selbst.', 'Entra con ese correo y Fambrella funcionará aquí también. Para {mail}, 1 año cuesta {price} y no se renueva automáticamente.', 'Entre com aquele e-mail e o Fambrella funcionará aqui também. Para {mail}, 1 ano custa {price} e não renova automaticamente.', 'سجّل الدخول بذلك البريد ليعمل Fambrella هنا أيضًا. وللحساب {mail} سنة واحدة بسعر {price} لا تتجدّد تلقائيًا.'],
+  otherPay: ['1 yıl için bir kez öde', 'Pay once for 1 year', 'Payer une fois pour 1 an', 'Einmal für 1 Jahr zahlen', 'Pagar una vez por 1 año', 'Pagar uma vez por 1 ano', 'الدفع مرة واحدة لسنة'],
+
   // paid
   mail: ['{mail}', '{mail}', '{mail}', '{mail}', '{mail}', '{mail}', '{mail}'],
   activeTitle: ['Aboneliğin açık', 'Your subscription is active', 'Votre abonnement est actif', 'Dein Abo ist aktiv', 'Tu suscripción está activa', 'Sua assinatura está ativa', 'اشتراكك فعّال'],
@@ -97,6 +128,8 @@ export const LICENCE = {
 const DATES = {
   end: ['5 Ocak', 'January 5', '5 janvier', '5. Januar', '5 de enero', '5 de janeiro', '5 يناير'],
   renewal: ['30 Aralık 2027', 'December 30, 2027', '30 décembre 2027', '30. Dezember 2027', '30 de diciembre de 2027', '30 de dezembro de 2027', '30 ديسمبر 2027'],
+  // 365 days after the last free day
+  onceEnd: ['5 Ocak 2028', 'January 5, 2028', '5 janvier 2028', '5. Januar 2028', '5 de enero de 2028', '5 de janeiro de 2028', '5 يناير 2028'],
   soonDay: ['3 Ocak Pazar', 'Sunday, January 3', 'dimanche 3 janvier', 'Sonntag, 3. Januar', 'domingo, 3 de enero', 'domingo, 3 de janeiro', 'الأحد، 3 يناير'],
   lastDay: ['5 Ocak Salı', 'Tuesday, January 5', 'mardi 5 janvier', 'Dienstag, 5. Januar', 'martes, 5 de enero', 'terça-feira, 5 de janeiro', 'الثلاثاء، 5 يناير'],
   now: ['şimdi', 'now', 'maint.', 'jetzt', 'ahora', 'agora', 'الآن'],
@@ -110,7 +143,7 @@ export const words = (lang) => {
   const ltr = (s) => `<bdi class="ltr" dir="ltr">${s}</bdi>`;
   const day = (key) => DATES[key][i];
   const w = (key, put = {}) => {
-    const all = { mail: ltr('ayse@example.com'), price: ltr(PRICE[i]), time: '19:02', ...(put.date ? { date: day(put.date) } : {}) };
+    const all = { mail: ltr(put.mail ?? 'ayse@example.com'), price: ltr(PRICE[i]), time: '19:02', ...(put.date ? { date: day(put.date) } : {}) };
     return LICENCE[key][i].replace(/\{(\w+)\}/g, (_, name) => all[name] ?? put[name]);
   };
   return Object.assign(w, { day, price: ltr(PRICE[i]) });
