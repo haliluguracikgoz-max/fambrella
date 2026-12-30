@@ -50,7 +50,7 @@ class Newcomer {
   /// What was sent with the yes to an invitation.
   Json? accepted;
 
-  /// How this person shares with the others, by member id. Whoever is `off` is missing.
+  /// What this person has answered for the others, by member id. Everybody else is off.
   final shares = <String, String>{};
 
   /// Who may sound a siren here, once somebody has changed it.
@@ -137,16 +137,19 @@ class Newcomer {
             if (other != me)
               {
                 'memberId': other,
-                'mine': {'mode': shares[other] ?? 'off', 'temp': null},
+                'mine': {
+                  'mode': shares[other] ?? 'off',
+                  'chosen': shares.containsKey(other),
+                  'temp': null,
+                },
                 'theirs': {'mode': 'precise'},
-                'visible': shares.containsKey(other),
+                'visible': (shares[other] ?? 'off') != 'off',
               },
         ]),
       );
     for (final other in who) {
       _app.server.on('PUT $path/shares/$other', (request) {
-        final mode = (request.body! as Json).str('mode');
-        mode == 'off' ? shares.remove(other) : shares[other] = mode;
+        shares[other] = (request.body! as Json).str('mode');
         return null;
       });
     }

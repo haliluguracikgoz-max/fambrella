@@ -3,7 +3,7 @@ import { and, asc, eq, isNull } from 'drizzle-orm';
 import type { Member } from '../../core/access.ts';
 import type { Ctx } from '../../core/ctx.ts';
 import { AppError } from '../../core/errors.ts';
-import { later, plus } from '../../core/time.ts';
+import { later, phoneTime } from '../../core/time.ts';
 import { LIST_KINDS, listItems, lists, type ListItemRow, type ListRow } from '../../db/schema/index.ts';
 import { changedAt, type Item } from './merge.ts';
 import type { ItemView, ListEdit, ListView, NewList } from './shapes.ts';
@@ -36,9 +36,9 @@ export async function listsOf(ctx: Ctx, familyId: string): Promise<ListView[]> {
     .innerJoin(lists, eq(lists.id, listItems.listId))
     .where(and(here, isNull(listItems.offAt)))
     .orderBy(asc(listItems.position), asc(listItems.id));
-  return all.map(({ id, kind, title }) => {
+  return all.map(({ id, kind, title, titledAt }) => {
     const lines = items.filter(({ item }) => item.listId === id);
-    return { id, kind, title, items: lines.map(({ item }) => viewOf(item)) };
+    return { id, kind, title, changedAt: titledAt, items: lines.map(({ item }) => viewOf(item)) };
   });
 }
 
@@ -66,14 +66,10 @@ export async function hold(ctx: Ctx, me: Member, id: string): Promise<ListRow> {
   return list;
 }
 
-/**
- * When something was said. Without a time it is the last word so far. The clock of a phone may be wrong; if it is far
- * ahead, its words would win against everybody's for a long time.
- */
+/** When something was said. Without a time it is the last word so far. */
 export function saidAt(ctx: Ctx, at: Date | undefined, last: Date): Date {
   const now = ctx.clock.now();
-  if (at) return at > plus(now, '2m') ? now : at;
-  return later(now, new Date(last.getTime() + 1));
+  return at ? phoneTime(at, now) : later(now, new Date(last.getTime() + 1));
 }
 
 export async function addList(ctx: Ctx, me: Member, request: NewList): Promise<ListView> {
