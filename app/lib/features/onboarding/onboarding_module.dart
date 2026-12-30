@@ -20,7 +20,7 @@ final onboardingModule = FeatureModule(
   name: 'onboarding',
   // Whoever is inside already and joins one more family may leave before answering.
   homeBanners: (ref) => [
-    if (ref.watch(openSharingProvider) case final open?)
+    if (ref.watch(openSharingProvider).valueOrNull ?? false)
       HomeBanner(
         id: 'onboarding.sharing',
         priority: HomeBannerPriority.protection,
@@ -30,7 +30,7 @@ final onboardingModule = FeatureModule(
           title: context.l10n.onboardingShareOpen,
           message: context.l10n.onboardingShareOpenBody,
           floating: true,
-          onTap: () => unawaited(context.push(OpenSharing.pathOf(open.code))),
+          onTap: () => unawaited(context.push(Links.startSharing)),
         ),
       ),
   ],
@@ -40,10 +40,22 @@ final onboardingModule = FeatureModule(
       redirect: (context, _) async {
         final container = ProviderScope.containerOf(context);
         var guards = const <Guard, GuardState>{};
-        await quietly(
-          () async => guards = await container.read(protectionProvider.future),
-        );
-        return nextStep(container.read, guards);
+        var isSharingOpen = false;
+        // Without internet the question comes later, on the map.
+        final sharing = container.listen(openSharingProvider.future, (_, _) {});
+        await Future.wait([
+          quietly(
+            () async =>
+                guards = await container.read(protectionProvider.future),
+          ),
+          quietly(
+            () async => isSharingOpen = await sharing.read().timeout(
+              const Duration(seconds: 3),
+            ),
+          ),
+        ]);
+        sharing.close();
+        return nextStep(container.read, guards, isSharingOpen: isSharingOpen);
       },
     ),
     GoRoute(
@@ -57,12 +69,12 @@ final onboardingModule = FeatureModule(
           fbStepPage(state, const FamilyPage(), hasUmbrella: true),
     ),
     GoRoute(
-      path: NewFamilyPage.path,
+      path: Links.newFamily,
       pageBuilder: (_, state) =>
           fbStepPage(state, const NewFamilyPage(), hasUmbrella: true),
     ),
     GoRoute(
-      path: JoinPage.path,
+      path: Links.joinFamily,
       pageBuilder: (_, state) => fbStepPage(state, const JoinPage()),
     ),
     GoRoute(
@@ -74,7 +86,7 @@ final onboardingModule = FeatureModule(
       ),
     ),
     GoRoute(
-      path: OpenSharing.pathOf(':code'),
+      path: StartStep.sharing.path,
       pageBuilder: (_, state) => fbStepPage(state, const SharingPage()),
     ),
     GoRoute(

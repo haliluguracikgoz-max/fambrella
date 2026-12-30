@@ -12,6 +12,9 @@ enum StartStep {
   /// Start a family or join one.
   family('/start/family'),
 
+  /// Who sees me there, for whoever has joined.
+  sharing(Links.startSharing),
+
   /// Our own words about the position, then the questions of Android.
   location('/start/location'),
   notifications('/start/notifications'),
@@ -56,54 +59,44 @@ class AnsweredSteps extends Notifier<Set<StartStep>> {
   }
 }
 
-/// The family somebody has joined without having said yet who may see them there. Joining
-/// comes first and shares with nobody, so the question comes back until it is answered.
-final openSharingProvider = NotifierProvider<OpenSharing, OpenQuestion?>(
-  OpenSharing.new,
-);
-
-/// [code] is the invitation they came with.
-typedef OpenQuestion = ({String code, String familyId});
-
-class OpenSharing extends Notifier<OpenQuestion?> {
-  static const _key = 'user.openSharing';
-
-  static String pathOf(String code) => '${Links.invite(code)}/sharing';
-
-  @override
-  OpenQuestion? build() {
-    ref.watch(accountKeyProvider);
-    return switch (ref.read(settingsStoreProvider)[_key]?.split(' ')) {
-      [final code, final familyId] => (code: code, familyId: familyId),
-      _ => null,
-    };
-  }
-
-  void ask({required String code, required String familyId}) {
-    state = (code: code, familyId: familyId);
-    _keep('$code $familyId');
-  }
-
-  void answered() {
-    state = null;
-    _keep(null);
-  }
-
-  void _keep(String? text) =>
-      unawaited(ref.read(settingsStoreProvider).set(_key, text));
-}
+/// Whether somebody has joined the family on screen without having said who sees them
+/// there. Joining comes first and shares with nobody, so the question comes back until it
+/// is answered, on another phone too.
+///
+/// Whoever was here before is not asked when somebody new comes: they show as much as they
+/// show the others. Neither is a caregiver, who shares with nobody to begin with.
+final openSharingProvider = FutureProvider.autoDispose<bool>((ref) async {
+  if (ref.watch(activeFamilyProvider) == null) return false;
+  final (family, shares) = await (
+    ref.watch(familyProvider.future),
+    ref.watch(sharesProvider.future),
+  ).wait;
+  if (family.value.me.role == Role.caregiver) return false;
+  bool isPaid(String id) => family.value.member(id)?.role == Role.caregiver;
+  final mine = [
+    for (final share in shares.value)
+      if (!isPaid(share.memberId)) share.mine,
+  ];
+  final open = [
+    for (final share in mine)
+      if (!share.isChosen) share,
+  ];
+  bool isOff(Share share) => share.mode == ShareMode.off;
+  return open.isNotEmpty &&
+      open.every(isOff) &&
+      !mine.any((share) => share.isChosen && isOff(share));
+});
 
 /// Where the first minutes go on. `/start` always leads there.
 String nextStep(
   T Function<T>(ProviderListenable<T>) read,
-  Map<Guard, GuardState> guards,
-) {
+  Map<Guard, GuardState> guards, {
+  required bool isSharingOpen,
+}) {
   final answered = read(answeredProvider);
   final name = read(userProvider)?.displayName ?? '';
   if (name.isEmpty) return StartStep.name.path;
-  if (read(openSharingProvider) case (:final code, familyId: _)?) {
-    return OpenSharing.pathOf(code);
-  }
+  if (isSharingOpen) return StartStep.sharing.path;
   if (read(keptInviteProvider) case final code?) return Links.invite(code);
   if (read(stageProvider) == AppStage.noFamily) return StartStep.family.path;
   for (final step in const [StartStep.location, ...StartStep.counted]) {

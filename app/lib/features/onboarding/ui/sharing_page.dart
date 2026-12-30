@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:fambrella/features/onboarding/data/steps.dart';
 import 'package:fambrella/features/onboarding/ui/step_parts.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
@@ -15,26 +14,24 @@ class SharingPage extends ConsumerStatefulWidget {
 }
 
 class _SharingPageState extends ConsumerState<SharingPage> {
-  @override
-  void initState() {
-    super.initState();
-    // The question may have waited while the person was looking at another family.
-    final familyId = ref.read(openSharingProvider)?.familyId;
-    if (familyId == null) return;
-    Future(() {
-      if (mounted) ref.read(activeFamilyProvider.notifier).choose(familyId);
-    });
-  }
-
   /// What the person has changed on this page.
   final _chosen = <String, ShareMode>{};
   bool _busy = false;
   String? _problem;
 
+  /// What the server knows already, by member id: some of it may have arrived before the
+  /// internet went away.
+  Map<String, ShareMode> get _given => {
+    for (final share
+        in ref.read(sharesProvider).valueOrNull?.value ?? const <MemberShare>[])
+      if (share.mine.isChosen) share.memberId: share.mine.mode,
+  };
+
   /// Exactly for the family, not at all towards somebody who is paid to care, and for
   /// such a person not at all towards the family.
   ShareMode _modeFor(FamilyState family, Member member) =>
       _chosen[member.id] ??
+      _given[member.id] ??
       (family.me.role == Role.caregiver || member.role == Role.caregiver
           ? ShareMode.off
           : ShareMode.precise);
@@ -73,27 +70,33 @@ class _SharingPageState extends ConsumerState<SharingPage> {
       _busy = true;
       _problem = null;
     });
+    final given = _given;
+    // Whoever sees the most comes first. If the internet goes away in between, what is
+    // missing is off without having been chosen, and the question comes back.
+    final answers = {
+      for (final mode in ShareMode.values)
+        for (final member in family.others)
+          if (_modeFor(family, member) == mode && given[member.id] != mode)
+            member.id: mode,
+    };
     final api = ref.read(apiProvider);
     try {
-      // Some may have been sent before the app was closed.
-      final answer = await api.get('/families/${family.id}/shares');
-      final before = {
-        for (final share in readList(answer, MemberShare.fromJson))
-          share.memberId: share.mine.mode,
-      };
-      for (final member in family.others) {
-        final mode = _modeFor(family, member);
-        // Joining began with off. What a child then says towards an admin is an answer
-        // also when it stays off: the admins are told.
-        final isAnswer =
-            family.me.role == Role.child && member.role.managesFamily;
-        if (mode == before[member.id] && !isAnswer) continue;
-        await api.put('/families/${family.id}/shares/${member.id}', {
-          'mode': mode.wire,
-        });
-      }
-      ref.invalidate(sharesProvider);
-      ref.read(openSharingProvider.notifier).answered();
+      await ref.read(sharesProvider.notifier).change(
+        (shares) => [
+          for (final share in shares)
+            switch (answers[share.memberId]) {
+              final mode? => share.withMine(mode),
+              null => share,
+            },
+        ],
+        () async {
+          for (final MapEntry(key: id, value: mode) in answers.entries) {
+            await api.put('/families/${family.id}/shares/$id', {
+              'mode': mode.wire,
+            });
+          }
+        },
+      );
       if (mounted) goOn(context);
     } on ApiError catch (e) {
       if (mounted) {
@@ -115,6 +118,8 @@ class _SharingPageState extends ConsumerState<SharingPage> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final family = ref.watch(familyNowProvider);
+    ref.watch(sharesProvider);
+    final given = _given;
     final others = family?.others ?? const <Member>[];
     final count = [
       for (final member in others)
@@ -126,7 +131,10 @@ class _SharingPageState extends ConsumerState<SharingPage> {
     ];
     final tellsAdmins =
         family?.me.role == Role.child &&
-        admins.any((admin) => _modeFor(family!, admin) != ShareMode.precise);
+        admins.any((admin) {
+          final mode = _modeFor(family!, admin);
+          return mode != ShareMode.precise && mode != given[admin.id];
+        });
     return FbPage(
       // Joining cannot be undone from here, and whoever leaves shares with nobody. Only
       // somebody who was inside before comes from the map.

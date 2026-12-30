@@ -43,9 +43,6 @@ class _InvitationPageState extends ConsumerState<InvitationPage> {
         {'mode': ShareMode.off.wire},
       );
       final family = FamilyState.fromJson(answer! as Json);
-      ref
-          .read(openSharingProvider.notifier)
-          .ask(code: widget.code, familyId: family.id);
       ref.read(keptInviteProvider.notifier).forget();
       if (!mounted) return;
       final welcomed = Completer<void>();
@@ -94,7 +91,7 @@ class _InvitationPageState extends ConsumerState<InvitationPage> {
   void _enter() {
     if (!mounted) return;
     ref.read(activeFamilyProvider.notifier).choose(_joined!.id);
-    context.go(OpenSharing.pathOf(widget.code));
+    context.go(Links.startSharing);
   }
 
   void _decline() {

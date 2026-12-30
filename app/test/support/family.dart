@@ -175,14 +175,20 @@ Json locationsJson({
 };
 
 /// The answer to `GET /families/yilmaz/shares`: everybody sees everybody.
-Json sharesJson() => listToJson([
+/// Everybody shares exactly. With [answers] only those are chosen and everything else is
+/// off, as it is after joining.
+Json sharesJson({Map<String, String>? answers}) => listToJson([
   for (final id in everybody)
     if (id != 'ayse')
       {
         'memberId': id,
-        'mine': {'mode': 'precise', 'temp': null},
+        'mine': {
+          'mode': answers == null ? 'precise' : answers[id] ?? 'off',
+          'chosen': answers?.containsKey(id) ?? true,
+          'temp': null,
+        },
         'theirs': {'mode': 'precise'},
-        'visible': true,
+        'visible': answers == null || (answers[id] ?? 'off') != 'off',
       },
 ]);
 
