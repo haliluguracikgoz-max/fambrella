@@ -152,4 +152,8 @@ What the script does, without a word to anybody (`src/core/restored/`):
 
 What it cannot know comes back as it was, or is gone. Who is told first, emergency contacts, blocked conversations and names are as they were at that time. Reports to us since then are gone, and our mails say only that there were some. Whoever has joined a family since then needs a new invitation; whoever has signed up since then does it again. If a family was handed over to somebody the backup does not know, its longest admin owns it. Also not noticed is a backup that is younger than the last step, so at most a minute old, unless somebody has left or deleted something in that minute.
 
+For the same reason every environment has a bucket of its own: with two databases the one that is behind lets nobody in.
+
+The whole way was tried on one PC, with a base backup, an archive and a recovery to a moment, but not yet on Railway.
+
 If the bucket is lost as well, the server cannot notice anything and lets everybody in; it only writes `these files know nothing of this database` into its log. So set the pre-deploy command for this one deployment to `sh -c "node scripts/migrate.ts && node scripts/restored.ts --without-files --yes"`. Then everything in the list happens except the second point. Never run it so on a database that is in use: it does not ask.

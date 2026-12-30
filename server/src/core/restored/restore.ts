@@ -49,6 +49,11 @@ const JOBS: Record<Exclude<JobKind, `test.${string}`>, 'ends' | 'goes' | 'stays'
   'lists.tell': 'goes',
   'mood.low': 'goes',
   'place.settle': 'goes',
+  'review.press': 'goes',
+  'review.rest': 'goes',
+  'review.safe': 'goes',
+  'review.walk': 'goes',
+  'review.word': 'goes',
   'share.expire': 'goes',
   'siren.again': 'goes',
   'siren.settle': 'goes',
@@ -70,6 +75,8 @@ const JOBS: Record<Exclude<JobKind, `test.${string}`>, 'ends' | 'goes' | 'stays'
   'reports.mail': 'stays',
   'reports.restore': 'stays',
   'reports.suspend': 'stays',
+  'review.forget': 'stays',
+  'review.renew': 'stays',
   'safety.look': 'stays',
   'system.cleanup': 'stays',
   // One whose time is not up yet still protects somebody. The others are ended, see `endWhatRuns`.
@@ -202,6 +209,7 @@ async function closeEverything(ctx: Ctx): Promise<void> {
   await ctx.accounts.endDevices(signedIn.map(({ id }) => id));
 }
 
+const IS_ID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 /** Photos and recordings that came later belong to nobody here. With a row the clean-up finds and removes them. */
 async function adoptFiles(ctx: Ctx, files: FileStore): Promise<void> {
   const rows = await ctx.db.select({ id: media.id }).from(media);
@@ -209,7 +217,8 @@ async function adoptFiles(ctx: Ctx, files: FileStore): Promise<void> {
   const at = ctx.clock.now();
   const nobodys = { kind: 'lost', mime: 'application/octet-stream', size: 0, createdAt: at, expiresAt: at };
   for (const id of await files.list()) {
-    if (!known.has(id)) await ctx.db.insert(media).values({ id, ...nobodys });
+    // Whatever else somebody has put there is not ours.
+    if (IS_ID.test(id) && !known.has(id)) await ctx.db.insert(media).values({ id, ...nobodys });
   }
 }
 

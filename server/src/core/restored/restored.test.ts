@@ -47,6 +47,7 @@ async function loseTheDay(day: () => PromiseLike<unknown>): Promise<void> {
   const backup = await kit.backup();
   await clock.advance('10m');
   await day();
+  await kit.settle();
   await kit.server.age.check();
   await kit.putBack(backup);
   await runScript();
@@ -426,6 +427,7 @@ describe('after yesterday’s backup was put back', SLOW, () => {
   test('photos that came later are removed, and the marks as well when no backup is older', async () => {
     const { ayse } = await kit.family({ members: { ayse: 'owner' } });
     await sendPhoto(kit, ayse.user, picture());
+    await files.write('note.txt', Buffer.from('from us'), 'text/plain');
     const before = await files.list();
     await loseTheDay(async () => {
       await sendPhoto(kit, ayse.user, picture());
@@ -437,7 +439,8 @@ describe('after yesterday’s backup was put back', SLOW, () => {
     await kit.ctx.cleanup.start();
     await kit.settle();
     const { rows } = await kit.ctx.db.execute<{ id: string }>(sql`select id from media`);
-    expect((await files.list()).toSorted()).toEqual(rows.map(({ id }) => id).toSorted());
+    expect((await files.list()).toSorted()).toEqual([...rows.map(({ id }) => id), 'note.txt'].toSorted());
+    await files.remove('note.txt');
 
     await clock.jump('34d');
     expect(await readMarkers(files, new Date(0))).not.toEqual([]);
