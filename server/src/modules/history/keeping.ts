@@ -1,34 +1,18 @@
 import { asc, eq, lt, sql } from 'drizzle-orm';
 import type { Ctx } from '../../core/ctx.ts';
 import { plus } from '../../core/time.ts';
-import { approximatePositions, families, members, positions, users } from '../../db/schema/index.ts';
+import { approximatePositions, positions, users } from '../../db/schema/index.ts';
 
-const FREE = '48h';
-const PLUS = '30d';
-/** A renewal can come a little late. That must not cost a family its whole history. */
-const LATE = '3d';
+/** How long positions are kept, also the last known one. */
+export const KEPT_DAYS = 30;
 
-/** How long positions are kept: as long as the plan says, and the last known one for thirty days in any case. */
 export function register(ctx: Ctx): void {
   ctx.cleanup.add('positions', async (now) => {
-    const isPaid = sql`exists (
-      select 1 from ${members} m join ${families} f on f.id = m.family_id
-      where m.user_id = ${users.id} and m.status = 'active' and f.plan <> 'free'
-        and (f.plan_until is null or f.plan_until > ${plus(now, `-${LATE}`)}::timestamptz)
-    )`;
-    const last = plus(now, `-${PLUS}`);
+    const last = plus(now, `-${KEPT_DAYS}d`);
     // By person, so that the index does the work however long the table is.
-    await ctx.db.execute(sql`
-      delete from ${positions} p
-      using (
-        select ${users.id} as id,
-          case when ${isPaid} then ${last}::timestamptz else ${plus(now, `-${FREE}`)}::timestamptz end as since
-        from ${users}
-      ) person
-      where p.user_id = person.id and p.at < person.since and (
-        p.at < ${last}::timestamptz
-        or exists (select 1 from ${positions} newer where newer.user_id = p.user_id and newer.at > p.at)
-      )`);
+    await ctx.db.execute(
+      sql`delete from ${positions} p using ${users} u where p.user_id = u.id and p.at < ${last}::timestamptz`,
+    );
     await ctx.db.delete(approximatePositions).where(lt(approximatePositions.pointAt, last));
   });
 

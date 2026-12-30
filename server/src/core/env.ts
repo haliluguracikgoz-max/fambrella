@@ -5,23 +5,23 @@ import { EmailAddress, isReviewAddress } from './email.ts';
 export interface ReviewAccount {
   email: string;
   code: string;
-  /** The family of this account has the paid plan. */
-  plus: boolean;
+  /** They have to buy: their trial is over from the first moment. Otherwise the licence has no end. */
+  ended: boolean;
 }
 
 function readReviewAccounts(text: string, issues: z.RefinementCtx<string>): ReviewAccount[] {
   const accounts = new Map<string, ReviewAccount>();
   const entries = text.split(',').filter((entry) => entry.trim() !== '');
   for (const entry of entries) {
-    const [address, code = '', plan, ...more] = entry.trim().split(':');
+    const [address, code = '', word, ...more] = entry.trim().split(':');
     const email = EmailAddress.safeParse(address).data ?? '';
-    const isPlan = plan === undefined || plan === 'plus';
-    if (isReviewAddress(email) && /^\d{6}$/.test(code) && isPlan && more.length === 0) {
-      accounts.set(email, { email, code, plus: plan === 'plus' });
+    const isKnown = word === undefined || word === 'ended';
+    if (isReviewAddress(email) && /^\d{6}$/.test(code) && isKnown && more.length === 0) {
+      accounts.set(email, { email, code, ended: word === 'ended' });
     }
   }
   if (accounts.size < entries.length) {
-    issues.addIssue('only name@review.fambrella.online:six digits, perhaps with :plus, separated by commas');
+    issues.addIssue('only name@review.fambrella.online:six digits, perhaps with :ended, separated by commas');
   }
   return [...accounts.values()];
 }
@@ -40,6 +40,11 @@ const Schema = z.object({
   DATABASE_URL: z.string().default('postgres://fambrella@127.0.0.1:54329/fambrella'),
   /** Everything that must be signed or hidden is derived from this. Changing it signs nobody out but ends open links. */
   SECRET: z.string().min(32).default('development only, never used in production'),
+
+  /** Finds the licence of an e-mail address again. It never changes, see "Secrets" in `docs/ARCHITECTURE.md`. */
+  LICENCE_SECRET: z.string().min(32).default('development only, never used in production'),
+  /** What somebody whose licence has ended still gets of an emergency: `open` everything, `closed` nothing. */
+  LICENCE_ALARMS: z.enum(['open', 'closed']).default('open'),
 
   /** This server as clients reach it. */
   API_URL: z.url().default('http://localhost:8787'),
@@ -68,6 +73,7 @@ const Schema = z.object({
 const PRODUCTION_NEEDS = [
   'DATABASE_URL',
   'SECRET',
+  'LICENCE_SECRET',
   'API_URL',
   'RESEND_API_KEY',
   'S3_ENDPOINT',
