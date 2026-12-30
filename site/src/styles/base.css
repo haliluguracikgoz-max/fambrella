@@ -402,17 +402,19 @@ svg {
   gap: 1.5rem;
 }
 
+/* The space belongs to the links, so that short words are easy to tap and the gaps stay equal. */
 .foot ul {
   display: flex;
   flex-wrap: wrap;
-  column-gap: 1.75rem;
+  column-gap: 0.25rem;
+  margin-inline: -0.75rem;
 }
 
 .foot a {
   display: inline-flex;
   align-items: center;
-  min-inline-size: 3rem;
   min-block-size: 3rem;
+  padding-inline: 0.75rem;
   color: var(--ink-soft);
   text-decoration: none;
   overflow-wrap: anywhere;
