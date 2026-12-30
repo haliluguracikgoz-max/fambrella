@@ -1,6 +1,6 @@
 # Fambrella's map
 
-One small server that holds the whole map of the app: vector tiles, a light and a dark style in seven languages, label fonts and icons. The data comes from OpenStreetMap through [Protomaps](https://protomaps.com). Phones talk to this server only, never to a map provider.
+One small server that holds the whole map of the app: vector tiles, a light and a dark style in seven languages, label fonts and icons. The data comes from OpenStreetMap through [Protomaps](https://protomaps.com). Phones talk to this server only, never to a map provider. It runs at https://tiles.fambrella.online.
 
 | | |
 |---|---|
@@ -62,7 +62,7 @@ A deploy interrupts the service for about two seconds, as always with a volume. 
 | `PORT`, `DATA_DIR` | `8080`, `/data` | |
 | `PMTILES_BIN`, `PLANET_URL`, `BUILDS_URL` | | the copy tool, and where the data comes from |
 
-**Another host name**, such as `tiles.fambrella.online`: add the domain to the service, set `PUBLIC_URL` to it. The old address goes on working.
+**Another host name:** add the domain to the service and set `PUBLIC_URL` to it. The old address goes on working.
 
 ## Cover more
 
@@ -114,12 +114,12 @@ Every address in a style carries a version made from the data and from the code 
 
 ## Costs
 
-Measured on 30 December 2026, at Railway's prices of that day. Everything together is about **2 dollars a month**.
+Measured on 30 December 2026, at Railway's prices of that day. Everything together is **1 to 3 dollars a month**.
 
 | | Use | Per month |
 |---|---|---|
 | Storage | 5.7 GB | $0.86 |
-| Memory | 0.04 GB idle, 0.15 GB after 11,000 different tiles | $0.40 to $1.50; at the ceiling $5 |
+| Memory | 0.04 GB after a start, 0.2 GB after 11,000 different tiles | $0.40 to $2; at the ceiling $5 |
 | Processor | 2.4 ms per tile | cents |
 | Traffic | first look around with 13 moves: 1.3 MB, plus 0.25 MB once for fonts and icons | $0.05 per GB, nothing for what the CDN answers |
 
