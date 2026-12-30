@@ -14,22 +14,16 @@
     <string name="fb_core_channel_safety_text">Güvenlik sayacı, hareketsizlik, düşük pil, ulaşılamayan telefonlar ve SOS ile ilgili gelişmeler.</string>
     <string name="fb_core_channel_arrivals">Varış ve ayrılış</string>
     <string name="fb_core_channel_arrivals_text">Seçtiğin kişiler bir yere vardığında ya da oradan ayrıldığında.</string>
-    <string name="fb_core_channel_meds">İlaçlar</string>
-    <string name="fb_core_channel_meds_text">İlaç saatleri ve bitmek üzere olan kutular.</string>
     <string name="fb_core_channel_chat">Mesajlar</string>
     <string name="fb_core_channel_chat_text">Aile sohbeti ve özel mesajlar.</string>
     <string name="fb_core_channel_calendar">Takvim</string>
     <string name="fb_core_channel_calendar_text">Randevu ve etkinlik hatırlatmaları.</string>
     <string name="fb_core_channel_lists">Listeler</string>
     <string name="fb_core_channel_lists_text">Sana verilen görevler ve listelerdeki değişiklikler.</string>
-    <string name="fb_core_channel_mood">Ruh hali</string>
-    <string name="fb_core_channel_mood_text">Günlük soru ve ailenin kendini nasıl hissettiği.</string>
     <string name="fb_core_channel_family">Aile</string>
     <string name="fb_core_channel_family_text">Katılanlar, ayrılanlar ve diğer haberler.</string>
     <string name="fb_core_channel_service">Bağlantı</string>
     <string name="fb_core_channel_service_text">Telefonunun ailene bağlı olup olmadığını gösteren kalıcı bildirim.</string>
-    <string name="fb_core_channel_health">Sağlık kartı</string>
-    <string name="fb_core_channel_health_text">Kilit ekranındaki sağlık kartın.</string>
 
     <!-- The one permanent notification -->
     <string name="fb_core_service_connected">Ailene bağlı</string>

@@ -1017,11 +1017,21 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
     /** Everything that goes on for as long as somebody is signed in. */
     private fun run(why: String) {
         if (!active) return
-        line.setWanted(!prefs.leaving)
         serviceHost.ensure(why)
+        connect()
         plan()
         alive()
         secondNet.keepLooking()
+    }
+
+    /**
+     * Opens the connection while somebody is signed in. In a build without `FB_SPECIAL_USE` it only stands while the
+     * service runs or somebody looks at the app: Android freezes everything else after a moment, and the family would
+     * believe that this phone can be reached. In between every sign of life fetches what waits, see [plan].
+     */
+    private fun connect() {
+        val alive = BuildConfig.SPECIAL_USE || serviceHost.running.value || appVisible.value
+        if (prefs.leaving) line.setWanted(false, LinkReason.SignedOut) else line.setWanted(alive, LinkReason.Starting)
     }
 
     /** The next look at whether everything is all right. */
@@ -1066,6 +1076,9 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
                 first = false
                 onSos(runs)
             }
+        }
+        if (!BuildConfig.SPECIAL_USE) scope.launch {
+            combine(serviceHost.running, screens.visible, Boolean::or).distinctUntilChanged().collect { if (active) connect() }
         }
         val quiet: Flow<Boolean> = ports.alerts.flatMapLatest { it?.quiet ?: flowOf(false) }.distinctUntilChanged()
         // A change of network takes a moment. That is no reason to make anybody look.
