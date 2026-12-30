@@ -81,7 +81,7 @@
   "medsEveryNDays": "{n, plural, =2{Jeden zweiten Tag} one{Jeden Tag} other{Alle {n} Tage}}",
   "medsFirstDay": "Erster Tag",
   "medsLastDay": "Letzter Tag",
-  "medsNoEnd": "Offen",
+  "medsNoEnd": "Unbegrenzt",
   "medsBoxAsk": "Wie viele sind in der Packung?",
   "medsInBox": "{amount} in der Packung",
   "medsBoxHint": "5 Tage bevor sie leer ist, erinnern wir dich.",
