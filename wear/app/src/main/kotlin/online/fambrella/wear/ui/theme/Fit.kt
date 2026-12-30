@@ -1,0 +1,142 @@
+package online.fambrella.wear.ui.theme
+
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.Hyphens
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.wear.compose.material3.EdgeButtonSize
+import kotlin.math.ceil
+import kotlin.math.sqrt
+
+/** How much of a page's width words may take, to keep clear of the curve. */
+internal const val TEXT_PART = 0.86f
+
+/** Nothing on this watch is smaller, whatever the text size. */
+private val SMALLEST = 13.dp
+
+/** What the glass leaves free on either side of a button. */
+@Composable
+fun sideMargin(): Dp = (LocalConfiguration.current.screenWidthDp * 0.052f).dp
+
+@Composable
+fun buttonWidth(): Dp = LocalConfiguration.current.screenWidthDp.dp - sideMargin() * 2
+
+@Composable
+fun textWidth(): Dp = buttonWidth() * TEXT_PART
+
+/** How wide a line may be whose middle is [y] below the upper end of the glass, clear of a ring along the edge. */
+@Composable
+internal fun lineWidth(y: Dp): Dp {
+    val glass = LocalConfiguration.current
+    if (!glass.isScreenRound) return textWidth()
+    val radius = glass.screenWidthDp / 2f
+    val inside = radius - 9f
+    val up = (radius - y.value).coerceIn(0f, inside)
+    return minOf(textWidth(), (2 * sqrt(inside * inside - up * up)).dp)
+}
+
+/** The room for words inside an [EdgeButton], worked out like the library does it for itself. */
+@Composable
+internal fun edgeWidth(size: EdgeButtonSize): Dp {
+    val screen = LocalConfiguration.current.screenWidthDp.toFloat()
+    val height = if (size == EdgeButtonSize.Medium) 70f else 56f
+    val half = (58f + (height - 46f) * 1.42f) / 2
+    val chord = sqrt(screen * screen / 4 - (screen / 2 - 3f - half).let { it * it })
+    return (2 * (chord - 20f - (height - half)) - 1f).dp
+}
+
+/**
+ * [style], or up to [steps] sp smaller, so that every word of [text] stays whole in [room], the whole text on at most
+ * [lines] lines and the first of them within [first]. Null when that does not help.
+ */
+@Composable
+fun fitting(
+    text: String,
+    style: TextStyle,
+    room: Dp,
+    lines: Int = Int.MAX_VALUE,
+    steps: Int = 2,
+    first: Dp = room,
+): TextStyle? {
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    return remember(text, style, room, lines, steps, first, measurer, density) {
+        with(density) {
+            val width = room.roundToPx()
+            // Words that belong together are tied by a no-break space and count as one.
+            val words = text.split(BREAKS).filter { it.length > 5 }
+            val full = style.fontSize.value
+            (0..steps).asSequence()
+                .map { (full - it).coerceAtLeast(minOf(full, SMALLEST.toSp().value)) }
+                .distinct()
+                .map { if (it == full) style else style.sized(it) }
+                .firstOrNull { size ->
+                    if (words.any { measurer.measure(it, size, softWrap = false).size.width > width }) return@firstOrNull false
+                    if (lines == Int.MAX_VALUE && first >= room) return@firstOrNull true
+                    val whole = measurer.measure(text, size, constraints = Constraints(maxWidth = width))
+                    whole.lineCount <= lines && whole.getLineRight(0) - whole.getLineLeft(0) <= first.toPx()
+                }
+        }
+    }
+}
+
+/** Lines come closer together as the letters get smaller. */
+private fun TextStyle.sized(size: Float): TextStyle = copy(fontSize = size.sp, lineHeight = (lineHeight.value * size / fontSize.value).sp)
+
+/** Where a line may end: at a space, and where [breakable] allows it. */
+private val BREAKS = Regex("[ \n\u200B]")
+
+private val HYPHENATED = Regex("\\p{L}+(-\\p{L}+)+")
+
+/**
+ * Lets a line end behind the hyphen of a name like "Maximilian-Alexander". The system would tear one of its halves instead.
+ * A short word like "peut-être" stays whole.
+ */
+internal fun String.breakable(): String =
+    replace(HYPHENATED) { if (it.value.length > 12) it.value.replace("-", "-\u200B") else it.value }
+
+/** The same, and where nothing helps [otherwise]: the full size, with the long words split at a hyphen. */
+@Composable
+fun fitted(
+    text: String,
+    style: TextStyle,
+    room: Dp,
+    lines: Int = Int.MAX_VALUE,
+    steps: Int = 2,
+    otherwise: TextStyle = style.copy(hyphens = Hyphens.Auto),
+): TextStyle = fitting(text, style, room, lines, steps) ?: otherwise
+
+/** With a line break behind as many words as fit into [first]. */
+@Composable
+fun String.brokenAfter(first: Dp, style: TextStyle): String {
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    return remember(this, first, style, measurer, density) {
+        val room = with(density) { first.toPx() }
+        val end = indices.lastOrNull { this[it] == ' ' && measurer.measure(substring(0, it), style, softWrap = false).size.width <= room }
+        if (end == null || end <= indexOf('\n')) this else replaceRange(end, end + 1, "\n")
+    }
+}
+
+/** As wide as its longest line, not as wide as it may be: a sign in front of it then stands right beside the words. */
+@Composable
+fun Modifier.snug(text: String, style: TextStyle, room: Dp): Modifier {
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val width = remember(text, style, room, measurer, density) {
+        with(density) {
+            val lines = measurer.measure(text, style, constraints = Constraints(maxWidth = room.roundToPx()))
+            (ceil((0 until lines.lineCount).maxOf { lines.getLineRight(it) - lines.getLineLeft(it) }) + 2).toDp()
+        }
+    }
+    return widthIn(max = width)
+}
