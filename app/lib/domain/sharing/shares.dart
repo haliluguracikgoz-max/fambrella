@@ -9,18 +9,27 @@ enum ShareMode { precise, approximate, off }
 /// How much somebody shows to one other person.
 @immutable
 class Share {
-  const Share({required this.mode, this.temporary, this.until});
+  const Share({
+    required this.mode,
+    this.isChosen = true,
+    this.temporary,
+    this.until,
+  });
 
   factory Share.fromJson(Json json) {
     final temp = json.objectOrNull('temp', (temp) => temp);
     return Share(
       mode: json.choice('mode', ShareMode.values, or: ShareMode.off),
+      isChosen: json.flag('chosen', or: true),
       temporary: temp?.choice('mode', ShareMode.values, or: ShareMode.off),
       until: temp?.time('until'),
     );
   }
 
   final ShareMode mode;
+
+  /// False as long as [mode] is only what one joined with, which nobody was told.
+  final bool isChosen;
 
   /// Instead of [mode] until [until].
   final ShareMode? temporary;
@@ -50,6 +59,14 @@ class MemberShare {
       (theirs) => theirs.choice('mode', ShareMode.values, or: ShareMode.off),
     ),
     visible: json.flag('visible'),
+  );
+
+  /// With what I have just decided.
+  MemberShare withMine(ShareMode mode) => MemberShare(
+    memberId: memberId,
+    mine: Share(mode: mode),
+    theirs: theirs,
+    visible: mode != ShareMode.off && theirs != ShareMode.off,
   );
 
   final String memberId;
