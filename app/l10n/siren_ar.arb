@@ -27,7 +27,7 @@
   "sirenLine": "{time} · «{message}»",
   "sirenSaidHere": "الردّ: «أنا هنا»",
   "sirenIsSilent": "لا يصدر الهاتف أي صوت",
-  "sirenDoesNotAllow": "الصفّارة غير مسموحة على هذا الهاتف",
+  "sirenDoesNotAllow": "الصفّارة غير مسموحة",
   "sirenRefusedBy": "الصفّارة غير مسموحة على هاتف {name}",
   "sirenTooOften": "5 صفّارات في الساعة على الأكثر",
   "sirenGaveNoAnswer": "لا ردّ",
