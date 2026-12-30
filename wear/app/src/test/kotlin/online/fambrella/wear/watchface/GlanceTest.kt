@@ -42,6 +42,7 @@ class GlanceTest {
         val help = glance(stateOf(Scene.HELP, "tr"), NOW, words)
         assertEquals("Nermin", help.short)
         assertEquals("Nermin yardım istiyor", help.long)
+        assertEquals("the ring is not full", 3 to 4, help.fine to help.known)
         assertEquals("Ayşe", glance(goneWithoutAWord("tr"), NOW, words).short)
     }
 

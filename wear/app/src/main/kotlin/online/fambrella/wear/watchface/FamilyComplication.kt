@@ -96,7 +96,8 @@ internal fun glance(state: WatchState, now: Long, words: Resources): Glance {
                 else -> words.headline(state, family::shortName)
             },
             spoken = headline,
-            fine = status.fine,
+            // The alert can be a second ahead of the family's data. A full ring would still say that all is well.
+            fine = minOf(status.fine, maxOf(0, status.known - 1)),
             known = status.known,
         )
     }
