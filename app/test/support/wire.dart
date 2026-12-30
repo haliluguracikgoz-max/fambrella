@@ -10,7 +10,7 @@ import 'fake_server.dart';
 /// Puts a [FakeServer] behind a real address on this computer, so that a test goes
 /// through everything the phone goes through: sockets, headers, files, broken lines.
 class Wire {
-  Wire._(this.server, this._http);
+  Wire._(this.server, this._http) : _port = _http.port;
 
   static Future<Wire> open(FakeServer server) async {
     // The test tools answer every call with 400 instead of letting it out.
@@ -23,7 +23,7 @@ class Wire {
 
   final FakeServer server;
   HttpServer _http;
-  late final int _port = _http.port;
+  final int _port;
   final _live = <WebSocket>[];
 
   /// The files that arrived, as they were on the phone.
@@ -71,16 +71,16 @@ class Wire {
       });
       await request.response.addStream(answer.stream);
       await request.response.close();
-    } on Object {
+    } on IOException {
       // Cut off in the middle.
-      await request.response.close().catchError((_) {});
     }
   }
 
   Object? _dataOf(ContentType? type, Uint8List bytes) {
     if (bytes.isEmpty) return null;
-    if (type?.mimeType == 'application/json')
+    if (type?.mimeType == 'application/json') {
       return jsonDecode(utf8.decode(bytes));
+    }
     if (type?.mimeType != 'multipart/form-data') {
       throw StateError('Nobody understands $type');
     }

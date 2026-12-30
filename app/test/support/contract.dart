@@ -278,6 +278,14 @@ class _Check {
     }
     final type = schema['type'];
     if (type == null) return problems;
+    if (type is List) {
+      if (type.contains('null') && value == null) return problems;
+      final others = type.where((one) => one != 'null').toList();
+      if (others.length != 1) {
+        throw UnsupportedError('contract.dart does not know the type $type');
+      }
+      return _check(value, {...schema, 'type': others.single}, at);
+    }
     final fits = switch (type) {
       'null' => value == null,
       'boolean' =>

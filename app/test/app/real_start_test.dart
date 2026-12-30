@@ -4,7 +4,6 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:clock/clock.dart';
-import 'package:device_info_plus/device_info_plus.dart';
 import 'package:fambrella/app/start.dart';
 import 'package:fambrella/core/api/api_client.dart';
 import 'package:fambrella/core/api/api_error.dart';
@@ -219,8 +218,9 @@ void main() {
     var isOld = true;
     server
       ..on('GET /me/devices', (request) {
-        if (request.token == 'access')
+        if (request.token == 'access') {
           throw const FakeError(401, 'unauthorized');
+        }
         return devicesJson();
       })
       ..on('POST /auth/refresh', (_) {
@@ -386,51 +386,51 @@ void _answerPhone() {
     buildNumber: '1',
     buildSignature: '',
   );
-  DeviceInfoPlugin.setMockInitialValues(
-    androidDeviceInfo: AndroidDeviceInfo.setMockInitialValues(
-      version: AndroidBuildVersion.setMockInitialValues(
-        codename: 'REL',
-        incremental: '1',
-        previewSdkInt: 0,
-        release: '16',
-        sdkInt: 36,
-      ),
-      manufacturer: 'Google',
-      model: 'Pixel 9',
-      board: '',
-      bootloader: '',
-      brand: '',
-      device: '',
-      display: '',
-      fingerprint: '',
-      hardware: '',
-      host: '',
-      id: '',
-      product: '',
-      name: '',
-      supported32BitAbis: const [],
-      supported64BitAbis: const [],
-      supportedAbis: const [],
-      tags: '',
-      time: 0,
-      type: '',
-      isPhysicalDevice: true,
-      freeDiskSize: 0,
-      totalDiskSize: 0,
-      systemFeatures: const [],
-      isLowRamDevice: false,
-      physicalRamSize: 0,
-      availableRamSize: 0,
-    ),
-  );
-  const zone = MethodChannel('flutter_timezone');
   final messenger =
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        ..setMockMethodCallHandler(
-          zone,
-          (_) async => {'identifier': 'Europe/Istanbul'},
-        );
-  addTearDown(() => messenger.setMockMethodCallHandler(zone, null));
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+  void answer(String channel, Json answer) {
+    final methods = MethodChannel(channel);
+    messenger.setMockMethodCallHandler(methods, (_) async => answer);
+    addTearDown(() => messenger.setMockMethodCallHandler(methods, null));
+  }
+
+  answer('flutter_timezone', {'identifier': 'Europe/Istanbul'});
+  answer('dev.fluttercommunity.plus/device_info', {
+    'version': {
+      'codename': 'REL',
+      'incremental': '1',
+      'release': '16',
+      'sdkInt': 36,
+    },
+    'manufacturer': 'Google',
+    'model': 'Pixel 9',
+    for (final name in [
+      'board',
+      'bootloader',
+      'brand',
+      'device',
+      'display',
+      'fingerprint',
+      'hardware',
+      'host',
+      'id',
+      'product',
+      'name',
+      'tags',
+      'type',
+    ])
+      name: '',
+    for (final number in [
+      'time',
+      'freeDiskSize',
+      'totalDiskSize',
+      'physicalRamSize',
+      'availableRamSize',
+    ])
+      number: 0,
+    'isPhysicalDevice': true,
+    'isLowRamDevice': false,
+  });
 }
 
 class _Folders extends PathProviderPlatform {
