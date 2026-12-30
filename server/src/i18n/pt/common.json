@@ -4,7 +4,7 @@
   "fileNotSupported": "Não conseguimos abrir este tipo de arquivo.",
   "nobodyChosen": "Escolha pelo menos uma pessoa ou um contato. Sem isso, um SOS silencioso não chega a ninguém.",
   "consentNeeded": "Para isso, precisamos primeiro da sua autorização.",
-  "suspended": "Limitamos sua conta depois de uma denúncia: sem mensagens, perguntas, sirenes nem convites. O SOS e toda a sua proteção continuam funcionando. Se for um engano, escreva para support@fambrella.online.",
+  "suspended": "Limitamos sua conta depois de uma denúncia: sem mensagens, perguntas, sirenes nem convites, e você não pode escrever nas listas nem no calendário. O SOS e toda a sua proteção continuam funcionando. Se for um engano, escreva para support@fambrella.online.",
   "removedTitle": "Você não está mais no grupo {family}",
   "deletedTitle": "O grupo {family} foi apagado",
   "sosReachesNobody": "{alone, select, yes {Seu SOS não chega mais a ninguém. Entre em uma família ou crie a sua para voltar a ter proteção.} other {Seu SOS não chega mais a ninguém nesta família.}}"

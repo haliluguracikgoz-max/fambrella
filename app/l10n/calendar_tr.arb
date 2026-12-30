@@ -11,6 +11,8 @@
   "calendarDayWith": "{day}, {n, plural, other{{n} randevu}}",
   "calendarBirthdayWords": "doğum günü|doğumgünü|yaş günü",
   "calendarWhoseBirthday": "Doğum günü olanı seç, diğerlerine hatırlatalım.",
+  "calendarNotReminded": "{name} hatırlatma alamaz",
+  "calendarManyNotReminded": "{names} hatırlatma alamaz: Fambrella telefonlarında kapalı.",
   "calendarPlace": "Yer",
   "calendarNote": "Not",
   "calendarLength": "Süre",

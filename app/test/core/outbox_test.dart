@@ -135,6 +135,7 @@ void main() {
     ('a restart of the server', FakeError(500, 'internal')),
     ('too many calls', FakeError(429, 'rate_limited')),
     ('an ended sign-in', FakeError(401, 'unauthorized')),
+    ('an ended licence', FakeError(402, 'licence_required')),
   ];
   for (final (what, problem) in problems) {
     test('survives $what', () {

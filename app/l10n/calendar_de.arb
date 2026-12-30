@@ -11,6 +11,8 @@
   "calendarDayWith": "{day}, {n, plural, one{{n} Termin} other{{n} Termine}}",
   "calendarBirthdayWords": "geburtstag|burzeltag",
   "calendarWhoseBirthday": "Wähle aus, wer Geburtstag hat, dann erinnern wir alle anderen.",
+  "calendarNotReminded": "{name} bekommt keine Erinnerung",
+  "calendarManyNotReminded": "{names} bekommen keine Erinnerung: Fambrella ist auf ihren Handys aus.",
   "calendarPlace": "Ort",
   "calendarNote": "Notiz",
   "calendarLength": "Dauer",

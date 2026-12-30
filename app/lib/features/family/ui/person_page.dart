@@ -129,7 +129,7 @@ class _AppOff extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     // It counts for everybody or for nobody, so the own licence knows it.
-    final hasAlarms = ref.watch(licenceProvider)?.hasAlarms ?? true;
+    final hasAlarms = ref.watch(licenceProvider)?.hasAlarmsWhenOff ?? true;
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 0, 20, FbSpace.x6),
       child: Column(
