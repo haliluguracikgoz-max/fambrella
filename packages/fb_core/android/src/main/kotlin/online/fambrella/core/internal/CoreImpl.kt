@@ -52,14 +52,16 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
     }
     override val envelopes = MutableSharedFlow<Envelope>()
     override fun handle(types: Set<String>, handler: EnvelopeHandler) = Unit
+    override fun handleCritical(handler: EnvelopeHandler) = Unit
     override val notifier = object : Notifier {
         override suspend fun show(envelope: Envelope) = false
-        override suspend fun builder(envelope: Envelope) = builder(FbChannel.Family)
-        override fun builder(channel: FbChannel, loud: Boolean) = NotificationCompat.Builder(app, channel.id)
+        override suspend fun builder(envelope: Envelope, ring: Ring?) = builder(FbChannel.Family)
+        override fun builder(channel: FbChannel, ring: Ring) = NotificationCompat.Builder(app, channel.id)
         override fun post(tag: String, notification: Notification) = false
         override fun cancel(tag: String) = Unit
-        override fun channelId(channel: FbChannel, loud: Boolean) = channel.id
-        override fun isOpen(channel: FbChannel) = true
+        override val over = MutableSharedFlow<String>()
+        override fun channelId(channel: FbChannel, ring: Ring) = channel.id
+        override fun isOpen(channel: FbChannel, ring: Ring) = true
     }
     override val reminders = object : Reminders {
         override val upcoming = MutableStateFlow<List<Reminder>>(emptyList())
@@ -93,5 +95,6 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
     override suspend fun act(token: String, input: String?, wait: Duration): Delivery = Delivery.Waiting
     override suspend fun sendOk(wait: Duration): Delivery = Delivery.Waiting
     override fun reportActivity(kind: ActivityKind, at: Instant) = Unit
+    override fun signOfLife(why: String) = Unit
     override fun onClear(block: suspend () -> Unit) = Unit
 }
