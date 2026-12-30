@@ -177,7 +177,7 @@ const states = (k) => {
 const watch = (k) => {
   const w = words(k.lang), pill = (cls, inside, style) => `<a class="wpill ${cls}" style="${style}">${inside}</a>`;
   const two = ['fr', 'es', 'pt'].includes(k.lang), face = (inside) => `<div class="wface">${inside}</div>`, sos = (style) => pill('red', `<b>SOS</b><span>${w('hold')}</span>`, style);
-  return `<div class="wrow">${face(`<p class="wtime num">11:56</p><p class="wtitle"${two ? ' style="top:30px;font-size:15px;line-height:19px"' : ''}>${w('off')}</p>${sos(`top:${two ? 74 : 70}px;height:52px`)}${pill('', w('onPhone'), `top:${two ? 132 : 128}px;height:52px`)}`)}
+  return `<div class="wrow">${face(`<p class="wtime num">11:56</p><p class="wtitle"${two ? ' style="top:30px;font-size:15px;line-height:19px;padding:0 40px"' : ''}>${w('off')}</p>${sos(`top:${two ? 74 : 70}px;height:52px`)}${pill('', w('onPhone'), `top:${two ? 132 : 128}px;height:52px`)}`)}
     ${face(`${sos('top:-14px;height:52px')}${pill('', w('onPhone'), 'top:46px;height:52px')}<p class="wtext" style="top:108px">${w('unseen')}</p>`)}
     ${face(`<p class="wtitle" style="top:26px;font-size:14px;display:flex;align-items:center;justify-content:center;gap:6px">${k.icon('umbrella', { size: 18 })}${w('offShort')}</p>${sos('top:54px;height:78px;left:14px;width:164px')}${pill('dark', w('onPhone'), 'top:138px;height:36px;left:33px;width:126px;font-size:13px')}`)}</div>`;
 };

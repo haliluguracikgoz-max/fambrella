@@ -18,13 +18,13 @@ const screen = (k, inner, { time = '19:02', light = false } = {}) => `${k.status
 
 // `out`: the session of this phone was closed from another device. Whoever starts here now may be somebody else, so it is this page and not the next one.
 const welcome = (k, { out = false } = {}) => {
-  const { t } = k;
-  return `${umbrella(k, { count: 3, lit: 2, edge: k.scale > 1.6 ? 132 : k.scale > 1.15 ? 288 : 392 })}${screen(k, `<div style="display:flex;padding:12px 20px 0"><a style="display:flex;align-items:center;gap:8px;min-height:48px;color:var(--on-canopy)" class="label" data-tap>${k.icon('globe', { size: 20 })}${t('Türkçe', 'English', 'العربية')}</a></div>
-    <div style="flex:1"></div>
-    <div style="padding:0 20px 20px">${k.logo('wordmark', 88)}</div>${out ? `<h1 class="title" style="padding:0 20px;text-wrap:balance">${t('Bu telefondaki oturum başka bir cihazdan kapatıldı', 'This phone was signed out from another device')}</h1>`
-    : `<h1 class="display" style="padding:0 20px">${t('Bütün aile tek şemsiyenin altında', 'The whole family under one umbrella', 'العائلة كلها تحت مظلّة واحدة')}</h1><p class="body soft" style="padding:8px 20px 0">${words(k.lang)('welcomeLine')}</p>`}
-    <div class="foot" style="padding-top:28px;gap:12px">${k.button(t('Başla', 'Start', 'البدء'))}
-    <p class="caption soft">${t('Başlayarak <a class="link">Kullanım Koşulları</a>’nı kabul edersin. Verilerini nasıl koruduğumuzu <a class="link">Gizlilik Politikası</a> anlatır.', 'By starting you accept the <a class="link">Terms of Use</a>. The <a class="link">Privacy Policy</a> explains how we protect your data.', 'بالبدء أنت توافق على <a class="link">شروط الاستخدام</a>. وتشرح <a class="link">سياسة الخصوصية</a> كيف نحمي بياناتك.')}</p></div>`, { light: true })}`;
+  const { t } = k, huge = k.scale > 1.6;
+  const legal = `<p class="caption soft"${huge ? ' style="padding:16px 20px 24px"' : ''}>${t('Başlayarak <a class="link">Kullanım Koşulları</a>’nı kabul edersin. Verilerini nasıl koruduğumuzu <a class="link">Gizlilik Politikası</a> anlatır.', 'By starting you accept the <a class="link">Terms of Use</a>. The <a class="link">Privacy Policy</a> explains how we protect your data.', 'بالبدء أنت توافق على <a class="link">شروط الاستخدام</a>. وتشرح <a class="link">سياسة الخصوصية</a> كيف نحمي بياناتك.')}</p>`;
+  const says = `<div style="padding:0 20px ${k.scale > 1.15 ? 12 : 20}px">${k.logo('wordmark', 88)}</div>${out ? `<h1 class="title" style="padding:0 20px;text-wrap:balance">${t('Bu telefondaki oturum başka bir cihazdan kapatıldı', 'This phone was signed out from another device')}</h1>`
+    : `<h1 class="${huge ? 'title' : 'display'}" style="padding:0 20px">${t('Bütün aile tek şemsiyenin altında', 'The whole family under one umbrella', 'العائلة كلها تحت مظلّة واحدة')}</h1><p class="body soft" style="padding:8px 20px 0">${words(k.lang)('welcomeLine')}</p>`}`;
+  return `${umbrella(k, { count: 3, lit: 2, edge: huge ? 132 : k.scale > 1.15 ? 256 : 392 })}${screen(k, `<div style="display:flex;padding:12px 20px 0"><a style="display:flex;align-items:center;gap:8px;min-height:48px;color:var(--on-canopy)" class="label" data-tap>${k.icon('globe', { size: 20 })}${t('Türkçe', 'English', 'العربية')}</a></div>
+    ${huge ? `<div class="scroll" style="margin-top:56px">${says}${legal}</div><div class="foot">${k.button(t('Başla', 'Start', 'البدء'))}</div>`
+    : `<div style="flex:1"></div>${says}<div class="foot" style="padding-top:28px;gap:12px">${k.button(t('Başla', 'Start', 'البدء'))}${legal}</div>`}`, { light: true })}`;
 };
 
 // `again`: the session ended by itself, the protection goes on.

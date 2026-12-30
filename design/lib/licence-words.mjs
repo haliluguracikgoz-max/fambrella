@@ -77,7 +77,7 @@ export const LICENCE = {
   hold: ['2 saniye basılı tut', 'Hold for 2 seconds', 'Appuyez 2 secondes', '2 Sekunden halten', 'Mantén 2 segundos', 'Segure por 2 segundos', 'ضغطة لمدة ثانيتين'],
   unseen: ['Ailen seni göremez', 'Your family can’t see you', 'Votre famille ne vous voit pas', 'Deine Familie sieht dich nicht', 'Tu familia no te ve', 'Sua família não vê você', 'لا تراك عائلتك'],
   again: ['Yeniden aç', 'Switch on', 'Réactiver', 'Einschalten', 'Activar', 'Ativar', 'تشغيل'],
-  onPhone: ['Telefonda aç', 'Open on phone', 'Ouvrir sur le téléphone', 'Am Handy öffnen', 'Abrir en el teléfono', 'Abrir no celular', 'فتح على الهاتف'],
+  onPhone: ['Telefonda aç', 'Open on phone', 'Sur le téléphone', 'Am Handy öffnen', 'Abrir en el teléfono', 'Abrir no celular', 'فتح على الهاتف'],
 };
 
 const DATES = {
