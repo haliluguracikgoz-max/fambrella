@@ -5,7 +5,7 @@ import { isCutOff } from '../../core/emergencies.ts';
 import type { LocPoint } from '../../core/shapes.ts';
 import { later, plus } from '../../core/time.ts';
 import { trips } from '../../db/schema/index.ts';
-import { firstStay, settle, settlesAt, sideOf, SILENCE, type Stay } from '../places/stay.ts';
+import { firstStay, settle, settlesAt, sideOf, type Stay } from '../places/stay.ts';
 import { finish } from './ending.ts';
 import { advance, estimate, type Course } from './eta.ts';
 import { tellFollowers } from './news.ts';
@@ -123,7 +123,7 @@ async function lookAhead(
     await ctx.jobs.schedule({
       key: `trip:${trip.id}:settle`,
       kind: 'trip.settle',
-      runAt: later(settlesAt(circleOf(trip), stay), plus(now, SILENCE)),
+      runAt: settlesAt(circleOf(trip), stay, now),
       payload: { tripId: trip.id },
     });
   }

@@ -35,7 +35,7 @@ class PlacesScreen extends ConsumerWidget {
         onRetry: ref.read(placesProvider.notifier).refresh,
         isEmpty: (places) => places.isEmpty,
         empty: FbEmpty(
-          icon: PlaceKind.other.icon,
+          picture: 'places',
           title: l10n.placesNone,
           body: l10n.placesNoneBody,
         ),

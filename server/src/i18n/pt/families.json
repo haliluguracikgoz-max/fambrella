@@ -28,5 +28,6 @@
   "roleOfInvite": "A função dessa pessoa faz parte do convite. Para mudar, cancele o convite e faça outro.",
   "onlyThemselves": "Só a própria pessoa, sendo adulta, pode escolher “Familiar de mais idade” ou “13–17 anos”.",
   "cannotOwn": "Você só pode passar a administração para quem já está na família como admin, pessoa adulta ou familiar de mais idade.",
-  "nameFirst": "Primeiro, escreva seu nome. É assim que sua família vai ver você."
+  "nameFirst": "Primeiro, escreva seu nome. É assim que sua família vai ver você.",
+  "adultsFound": "Só quem tem 18 anos ou mais pode criar uma família. Peça a uma pessoa adulta para criar e convidar você."
 }

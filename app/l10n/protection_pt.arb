@@ -22,8 +22,9 @@
   "protectionTryMessage": "Testar uma notificação",
   "protectionMessageComes": "Daqui a pouco chega uma notificação de teste",
   "protectionConnected": "Conectado à sua família",
-  "protectionConnectedNow": "Conectado agora",
+  "protectionConnectedNow": "Conectado",
   "protectionOthersFine": "{n, plural, one{O outro está em ordem} other{Os outros {n} estão em ordem}}",
+  "protectionInOrder": "Tudo certo",
   "protectionAllFine": "Todos os ajustes estão em ordem",
   "protectionLacks": "{what, select, battery{A conexão pode cair} batteryOften{A conexão cai com frequência} silentOverride{A sirene pode não tocar} fullScreen{O SOS não abre na tela de bloqueio} notifications{As notificações não chegam} location{Sua localização não é enviada} locationClosed{Sua localização não é enviada com o app fechado} theirLocation{A localização não chega} theirLocationClosed{A localização não chega com o app fechado} unused{Depois de meses sem uso, o celular suspende o app} exactAlarm{Os lembretes podem atrasar} other{Sem internet, o SOS não sai por SMS}}",
   "protectionBecause": "{what, select, battery{O celular pode parar o app para economizar bateria} other{Com o “Não perturbe” ativado}}",
@@ -54,5 +55,5 @@
   "protectionConnecting": "Conectando",
   "protectionLastDays": "A conexão nos últimos dias",
   "protectionOfAppOff": "O Fambrella está desativado no celular de {name}",
-  "protectionOfAppOffMeans": "A localização não chega, “Tudo bem?” não chega, e ninguém percebe se a pessoa ficar sem atividade"
+  "protectionOfAppOffMeans": "A localização e “Tudo bem?” não chegam, e ninguém percebe se a pessoa ficar sem atividade"
 }
