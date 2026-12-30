@@ -2,6 +2,7 @@ package online.fambrella.wear.ui
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
@@ -52,6 +53,7 @@ import online.fambrella.wear.core.Phone
 import online.fambrella.wear.core.WatchState
 import online.fambrella.wear.core.asker
 import online.fambrella.wear.core.familyStatus
+import online.fambrella.wear.core.isLow
 import online.fambrella.wear.core.knownUntil
 import online.fambrella.wear.core.staleSince
 import online.fambrella.wear.text.age
@@ -296,17 +298,15 @@ private fun MemberRow(
     val spoken = stringResource(R.string.spoken_open_person)
     // A name is never torn. Where one of its words is too long for the line, the face gives way.
     val name = member.name.breakable()
-    val roomy = fitting(name, type.label, buttonWidth() - 79.dp, steps = 6) != null
-    val face = if (roomy) 38.dp else 28.dp
-    val end = if (roomy) 16.dp else 8.dp
-    val room = buttonWidth() - face - end - 19.dp
+    val face = if (fitting(name, type.label, buttonWidth() - 71.dp, steps = 6) != null) 38.dp else 28.dp
+    val room = buttonWidth() - face - 27.dp
     Button(
         onClick = open,
         // Says what the row does. The doing is the button's.
         modifier = modifier.semantics { onClick(spoken, null) },
         colors = if (sos) Look.careful else Look.quiet,
         shape = RoundedCornerShape(28.dp),
-        contentPadding = PaddingValues(start = 9.dp, end = end, top = 8.dp, bottom = 8.dp),
+        contentPadding = PaddingValues(start = 9.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
         transformation = transformation,
     ) {
         Face(
@@ -318,7 +318,8 @@ private fun MemberRow(
             // A long name takes the whole line, and the battery goes below it.
             FlowRow(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically) {
                 Text(name, Modifier.padding(end = 6.dp), Ink.text, style = fitted(name, type.label, room - 6.dp, steps = 6))
-                Charge(member)
+                // One that is full enough is no news here. The page of the person always shows it.
+                if (member.battery?.isLow == true) Box(Modifier.padding(end = 8.dp)) { Charge(member) }
             }
             val trouble = res.trouble(member, state.family?.sos.orEmpty())
             val line = trouble ?: res.whereabouts(member, state.knownUntil(now))
@@ -335,7 +336,7 @@ private fun MemberRow(
 fun Charge(member: Member, sign: Boolean = false) {
     val battery = member.battery ?: return
     val res = LocalResources.current
-    val color = if (member.state == MemberState.LOW_BATTERY) Ink.warn else Ink.soft
+    val color = if (battery.isLow) Ink.warn else Ink.soft
     val spoken = res.spoken(battery)
     Row(Modifier.semantics(mergeDescendants = true) { contentDescription = spoken }, verticalAlignment = Alignment.CenterVertically) {
         if (sign && battery.charging) Icon(painterResource(R.drawable.ic_charging), null, Modifier.size(13.dp), tint = color)

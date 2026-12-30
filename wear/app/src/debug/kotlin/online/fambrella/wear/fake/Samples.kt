@@ -63,7 +63,7 @@ private val turkish = Words(
 )
 private val english = Words(
     "Ayşe", "Mehmet", "Zeynep", "Nermin", "Kemal", "Home", "Work", "School", "1.2 km from home",
-    "Mehmet is trying to reach you", "Where are you? I’m at the door.",
+    "Mehmet is calling for you", "Where are you? I’m at the door.",
     "Ayşe needs help", "Ayşe may have been in a crash", "Their phone felt a hard impact, and then nobody answered",
     "Don’t call, don’t text", "Ayşe is silently asking for help. Only the people on the list know about it. Tell nobody else.",
     "Ayşe is safe", "The SOS is over. They confirmed it themselves.",
@@ -184,12 +184,13 @@ class Samples(val lang: String, val now: Long, private val turn: String = "1") {
         id: String, name: String, color: Int, state: MemberState, place: String?, sinceMs: Long?, battery: Battery?, seenMs: Long = MINUTE,
     ) = Member(id, name, color, null, state, place, sinceMs?.let { (now - it).toIso() }, (now - seenMs).toIso(), battery, "+90555000000$color")
 
-    private val me = member("m-zeynep", words.zeynep, 1, MemberState.OK, words.home, HOUR, Battery(81))
+    // Each with the colour they have in the pictures of the phone app.
+    private val me = member("m-zeynep", words.zeynep, 4, MemberState.OK, words.home, HOUR, Battery(81))
     private val ayse = member("m-ayse", words.ayse, 2, MemberState.OK, words.home, 2 * HOUR + 4 * MINUTE, Battery(76))
     private val mehmet = member("m-mehmet", words.mehmet, 5, MemberState.OK, words.work, 4 * HOUR + 40 * MINUTE, Battery(58, charging = true))
-    private val can = member("m-can", "Can", 6, MemberState.OK, words.school, 35 * MINUTE, Battery(64))
-    private val nermin = member("m-nermin", words.nermin, 0, MemberState.OK, words.home, 73 * HOUR, Battery(92))
-    private val kemal = member("m-kemal", words.kemal, 3, MemberState.HIDDEN, null, null, null)
+    private val can = member("m-can", "Can", 7, MemberState.OK, words.school, 35 * MINUTE, Battery(64))
+    private val nermin = member("m-nermin", words.nermin, 1, MemberState.OK, words.home, 73 * HOUR, Battery(92))
+    private val kemal = member("m-kemal", words.kemal, 6, MemberState.HIDDEN, null, null, null)
 
     val fine = Summary(
         updatedAt = (now - 20_000).toIso(), lang = lang, emergencyNumber = "112", familyId = "f-1", familyName = "Yıldız",

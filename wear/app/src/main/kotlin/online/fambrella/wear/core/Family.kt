@@ -1,5 +1,6 @@
 package online.fambrella.wear.core
 
+import online.fambrella.watchlink.Battery
 import online.fambrella.watchlink.Member
 import online.fambrella.watchlink.MemberState
 import online.fambrella.watchlink.Summary
@@ -18,6 +19,9 @@ data class FamilyStatus(
     /** Nobody can say so while somebody has switched the protection off. */
     val allFine: Boolean get() = known > 0 && attention.isEmpty() && members.none { it.state == MemberState.PAUSED }
 }
+
+/** From here on it is worth a word, as on the phone. */
+val Battery.isLow: Boolean get() = pct <= 15
 
 private val trouble = listOf(MemberState.SOS, MemberState.UNREACHABLE, MemberState.OFF, MemberState.LOW_BATTERY)
 

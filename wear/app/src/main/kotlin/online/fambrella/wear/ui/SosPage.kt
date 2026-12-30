@@ -182,16 +182,16 @@ private fun TryingRing() {
 private fun PersonReached(person: SosPerson, state: WatchState, modifier: Modifier) {
     val member = state.family?.members?.find { it.memberId == person.memberId }
     Row(
-        modifier.padding(horizontal = 12.dp, vertical = 3.dp).semantics(mergeDescendants = true) {},
+        modifier.padding(12.dp, 3.dp, 4.dp, 3.dp).semantics(mergeDescendants = true) {},
         Arrangement.spacedBy(10.dp),
         Alignment.CenterVertically,
     ) {
         val name = person.name.breakable()
         // A long name needs the room more than the face does.
-        val face = if (fitting(name, type.label, buttonWidth() - 66.dp, steps = 6) != null) 32.dp else 24.dp
+        val face = if (fitting(name, type.label, buttonWidth() - 58.dp, steps = 6) != null) 32.dp else 24.dp
         Face(person.memberId, person.name, member?.colorIndex ?: 0, face)
         Column(Modifier.weight(1f)) {
-            val room = buttonWidth() - 34.dp - face
+            val room = buttonWidth() - 26.dp - face
             Text(name, color = Ink.text, style = fitted(name, type.label, room, steps = 6))
             Sign(sign(person.state), LocalResources.current.reach(person.state), color(person.state), room = room)
         }
