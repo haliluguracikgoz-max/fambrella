@@ -62,8 +62,8 @@ void main() {
     ) async {
       inviteSelin(app, me: 'mehmet');
       closeApp(app, me: 'mehmet');
-      await app.open(tester, path: Links.family);
-      await tester.settle();
+      await app.open(tester, path: Links.licence);
+      await goToFamily(tester, app);
       expect(app.path, Links.family);
       expect(find.text(app.l10n.familyInvite), findsNothing);
       for (final row in tester.widgetList<FbRow>(find.byType(FbRow))) {
@@ -83,8 +83,8 @@ void main() {
       app,
     ) async {
       closeApp(app);
-      await app.open(tester, path: Links.family);
-      await tester.settle();
+      await app.open(tester, path: Links.licence);
+      await goToFamily(tester, app);
       await more(tester, app);
       expect(find.text(app.l10n.familyDelete), findsOneWidget);
       await press(tester, app.l10n.familyHandOver);

@@ -10,6 +10,7 @@ void main() {
   shotGroup('family');
 
   Future<void> press(WidgetTester tester, String words) async {
+    await tester.ensureVisible(find.text(words).last);
     await tester.tap(find.text(words).last);
     await tester.settle();
   }
@@ -79,10 +80,13 @@ void main() {
     shotScreen(
       'family',
       'people closed',
-      Links.family,
+      Links.licence,
       looks: const [Look.tr],
       prepare: closeApp,
-      act: more,
+      act: (tester, app) async {
+        await goToFamily(tester, app);
+        await more(tester, app);
+      },
     );
   }
   shotScreen('family', 'invite who', Links.inviteSomebody);

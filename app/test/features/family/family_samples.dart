@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import '../../support/app.dart';
 
 /// An invitation as the server keeps it. [member] is the place that is kept for somebody
@@ -42,6 +44,12 @@ void closeApp(TestApp app, {String me = 'ayse'}) {
       'licence': ended,
     })
     ..answer('GET /me/licence', ended);
+}
+
+/// The way from the settings, the only one while the app is closed.
+Future<void> goToFamily(WidgetTester tester, TestApp app) async {
+  unawaited(app.router.push(Links.family));
+  await tester.settle();
 }
 
 const invitesPath = '$familyPath/invites';

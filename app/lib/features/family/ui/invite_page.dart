@@ -202,10 +202,10 @@ class _InvitePageState extends ConsumerState<InvitePage> with FbSending {
         title: l10n.familyWithdraw,
         isRed: true,
         act: () async {
-          final isGone = member == null
-              ? await withdrawInvite(context, ref, invite!)
-              : await removeMember(context, ref, member);
-          if (!isGone || !context.mounted) return;
+          final ending = member == null
+              ? withdrawInvite(context, ref, invite!)
+              : removeMember(context, ref, member);
+          if (!await ending || !mounted) return;
           ref.read(stageProvider) == AppStage.setup
               ? context.go(Links.start)
               : fbGoBack(context);
