@@ -7,6 +7,7 @@ import 'package:fambrella/features/simple/ui/big_meds.dart';
 import 'package:fambrella/features/simple/ui/big_switch.dart';
 import 'package:fambrella/features/simple/ui/suggestion_opener.dart';
 import 'package:fambrella/modules/modules.dart';
+import 'package:flutter/foundation.dart' show ValueKey;
 
 /// The big-button mode: another interface for the same family. `gate` keeps everybody
 /// who uses it on these pages and everybody else away from them.
