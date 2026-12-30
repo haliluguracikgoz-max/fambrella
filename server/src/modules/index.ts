@@ -3,6 +3,7 @@ import { auth } from './auth/index.ts';
 import { calendar } from './calendar/index.ts';
 import { chat } from './chat/index.ts';
 import { checkins } from './checkins/index.ts';
+import { dev } from './dev/index.ts';
 import { device } from './device/index.ts';
 import { families } from './families/index.ts';
 import { feed } from './feed/index.ts';
@@ -54,4 +55,5 @@ export const modules: FbModule[] = [
   calendar,
   lists,
   mood,
+  dev,
 ];

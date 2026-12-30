@@ -1,7 +1,6 @@
 import { eq } from 'drizzle-orm';
 import { describe, expect, test } from 'vitest';
 import { devices } from '../db/schema/index.ts';
-import { revokeDevices } from '../modules/auth/accounts.ts';
 import { createKit, type TestMember } from '../testing/kit.ts';
 import type { BusEvents } from './bus.ts';
 
@@ -42,7 +41,7 @@ describe('the main device', () => {
     await clock.advance('1m');
     const third = await kit.user('Can', { email: can.email });
     expect(await mainOf(can)).toBe(third.phone.deviceId);
-    await revokeDevices(ctx, [third.phone.deviceId, second.phone.deviceId, can.phone.deviceId]);
+    await ctx.accounts.endDevices([third.phone.deviceId, second.phone.deviceId, can.phone.deviceId]);
     expect(await mainOf(can)).toBe(tablet.phone.deviceId);
   });
 
@@ -73,7 +72,7 @@ describe('the main device', () => {
   test('of somebody who is signed in nowhere is missing: they are unreachable from that moment', async () => {
     const { ayse, can } = await home();
     kit.clear();
-    await revokeDevices(ctx, [can.phone.deviceId]);
+    await ctx.accounts.endDevices([can.phone.deviceId]);
     await kit.settle();
     expect(await stateSeenBy(ayse, can)).toMatchObject({ state: 'unreachable', lastSeenAt: null });
     expect(kit.events(ayse, 'presence.changed')).toMatchObject([

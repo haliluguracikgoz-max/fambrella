@@ -1,3 +1,4 @@
+import { sql } from 'drizzle-orm';
 import { boolean, index, integer, pgTable, primaryKey, text, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import { at, choice, id, oneOf } from '../columns.ts';
 import { media } from './media.ts';
@@ -34,6 +35,9 @@ export const users = pgTable(
   (t) => [
     uniqueIndex('users_email_key').on(t.email),
     index('users_photo_idx').on(t.photoId),
+    index('users_deleted_idx')
+      .on(t.id)
+      .where(sql`${t.deletedAt} is not null`),
     oneOf('users_lang_check', t.lang, LANGS),
   ],
 );

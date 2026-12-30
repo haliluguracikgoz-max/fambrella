@@ -172,6 +172,9 @@ final class MapAt extends MapCamera {
   /// marker that has to be in the middle.
   const MapAt.person(this.point, {this.zoom = 15}) : below = 33;
 
+  /// Without any position it is better to be far out than in a wrong city.
+  const MapAt.farOut() : point = const GeoPoint(41, 29), zoom = 4, below = 0;
+
   final GeoPoint point;
   final double zoom;
 

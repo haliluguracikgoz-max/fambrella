@@ -10,14 +10,6 @@ import { closeReport, decide, dueAt, openReports, readFile, readReport } from '.
 const SUPPORT = 'support@example.com';
 const kit = await createKit({ env: { MAIL_REPLY_TO: SUPPORT } });
 
-const suspended = new Set<string>();
-Object.assign(kit.ctx, {
-  accounts: {
-    suspend: async (userId: string) => void suspended.add(userId),
-    restore: async (userId: string) => void suspended.delete(userId),
-  },
-});
-
 const about = (kind: 'message' | 'photo' | 'member', targetId: string, more: object = {}) => ({
   id: randomUUID(),
   kind,
@@ -223,17 +215,17 @@ describe('for whoever reads them', () => {
 
     expect(await closeReport(kit.ctx, harmless)).toBe(true);
     expect(await closeReport(kit.ctx, harmless)).toBe(false);
-    expect(suspended).toEqual(new Set());
+    expect((await kemal.me()).suspended).toBe(false);
     await decide(kit.ctx, serious, 'suspend');
     await kit.settle();
 
-    expect(suspended).toEqual(new Set([kemal.userId]));
+    expect((await kemal.me()).suspended).toBe(true);
     expect(await read(harmless)).toMatchObject({ outcome: 'nothing', others: 1 });
     expect(await read(serious)).toMatchObject({ outcome: 'suspended', closedAt: kit.clock.now() });
 
     await decide(kit.ctx, serious, 'restore');
     await kit.settle();
-    expect(suspended).toEqual(new Set());
+    expect((await kemal.me()).suspended).toBe(false);
     expect(await read(serious)).toMatchObject({ outcome: 'nothing' });
   });
 

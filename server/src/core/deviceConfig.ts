@@ -303,7 +303,8 @@ export function createDeviceConfig(ctx: Ctx): DeviceConfigService {
         .select({ version: users.configVersion, displayName: users.displayName })
         .from(users)
         .where(eq(users.id, device.userId));
-      const members = await ctx.access.memberships(device.userId);
+      // Whoever has a phone that was signed out must not read any more from it than its SOS needs.
+      const members = device.isEnding ? [] : await ctx.access.memberships(device.userId);
       const familyIds = members.map((member) => member.familyId);
       const names = new Map(
         familyIds.length === 0

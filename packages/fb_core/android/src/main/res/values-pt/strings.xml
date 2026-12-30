@@ -39,8 +39,10 @@
     <string name="fb_core_service_offline_text">No momento, a sirene e os SOS não chegam a este celular.</string>
     <string name="fb_core_stopped">Este celular não está conectado à sua família</string>
     <string name="fb_core_stopped_text">O Android encerrou a conexão. Toque para conectar de novo.</string>
-    <string name="fb_core_revoked">Sua sessão foi encerrada neste celular</string>
-    <string name="fb_core_revoked_text">Sua família não consegue mais avisar você por aqui. Abra o aplicativo e entre de novo.</string>
+    <string name="fb_core_ended">A proteção está desativada. Ativar de novo?</string>
+    <string name="fb_core_ended_start">Ativar</string>
+    <string name="fb_core_revoked">O Fambrella não protege mais este celular</string>
+    <string name="fb_core_revoked_text">A sessão foi encerrada em outro lugar. Toque para entrar de novo.</string>
 
     <!-- After a button in a notification was pressed -->
     <string name="fb_core_action_sending">Enviando</string>
