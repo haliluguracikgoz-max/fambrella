@@ -30,6 +30,17 @@ internal object Links {
         return uri.rawQuery?.let { "$screen?$it" } ?: screen
     }
 
+    /**
+     * The page behind a path, to compare it with another one. A page about something with an id is the same however it
+     * was opened. One without, like `/today`, looks different in every family, so that belongs to it.
+     */
+    fun page(path: String): String {
+        val page = path.substringBefore('?')
+        if (page.any(Char::isDigit)) return page
+        val family = path.substringAfter('?', "").split('&').firstOrNull { it.startsWith("family=") } ?: return page
+        return "$page?$family"
+    }
+
     private const val HOME = "/home"
     private const val MAX = 2000
 }

@@ -19,7 +19,7 @@ import online.fambrella.core.internal.store.Prefs
 
 /**
  * The notification channels as the settings of Android show them. The person can change every one of them, and what
- * the app chose first stays: another sound needs another id, hence the [REVISION].
+ * the app chose first stays: another sound or importance needs another id, hence the [Line.revision].
  */
 internal class Channels(private val context: Context, private val prefs: Prefs) {
     private val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
@@ -40,6 +40,8 @@ internal class Channels(private val context: Context, private val prefs: Prefs) 
         @StringRes val label: Int,
         @StringRes val text: Int,
         val tone: Tone = Tone.Default,
+        /** Goes up when the sound or the importance changes; the old channel is deleted then. */
+        val revision: Int = 1,
     ) {
         // Everything that fills the screen. fb_alert plays the sound, so that nobody can switch it off by accident.
         Card(Group.Urgent, HIGH, R.string.fb_core_channel_card, R.string.fb_core_channel_card_text, Tone.None),
@@ -53,8 +55,11 @@ internal class Channels(private val context: Context, private val prefs: Prefs) 
         Lists(Group.Daily, MIDDLE, R.string.fb_core_channel_lists, R.string.fb_core_channel_lists_text, Tone.Soft),
         Mood(Group.Daily, MIDDLE, HealthTexts.mood, HealthTexts.moodText, Tone.Soft),
         Family(Group.Daily, MIDDLE, R.string.fb_core_channel_family, R.string.fb_core_channel_family_text, Tone.Soft),
-        Service(Group.App, LOW, R.string.fb_core_channel_service, R.string.fb_core_channel_service_text, Tone.None),
-        Health(Group.App, LOW, HealthTexts.card, HealthTexts.cardText, Tone.None),
+
+        // The lock screen leaves out what is less important. There everybody shall see that the location is shared, and
+        // reach the health card in an emergency. Both are without a sound.
+        Service(Group.App, MIDDLE, R.string.fb_core_channel_service, R.string.fb_core_channel_service_text, Tone.None, revision = 2),
+        Health(Group.App, MIDDLE, HealthTexts.card, HealthTexts.cardText, Tone.None, revision = 2),
         ;
 
         val urgent get() = group == Group.Urgent
@@ -77,7 +82,9 @@ internal class Channels(private val context: Context, private val prefs: Prefs) 
         // Channels of earlier versions of this app would only confuse in the settings.
         val current = lines.map(::idOf).toSet()
         val ours = Group.entries.map { it.id }.toSet()
-        manager.notificationChannels.filter { it.id !in current && it.group in ours }.forEach { manager.deleteNotificationChannel(it.id) }
+        manager.notificationChannels.filter { it.id !in current && it.group in ours }
+            // Android refuses that while a service still shows something in it.
+            .forEach { runCatching { manager.deleteNotificationChannel(it.id) } }
     }
 
     /**
@@ -99,7 +106,7 @@ internal class Channels(private val context: Context, private val prefs: Prefs) 
         if (manager.getNotificationChannel(idOf(Line.Service)) == null) create(texts)
     }
 
-    private fun idOf(line: Line): String = "${line.name.lowercase()}.${if (line.passes) prefs.urgentChannels else REVISION}"
+    private fun idOf(line: Line): String = "${line.name.lowercase()}.${if (line.passes) prefs.urgentChannels else line.revision}"
 
     /** The id Android knows a channel by. */
     fun id(channel: FbChannel, ring: Ring): String = idOf(line(channel, ring))
@@ -170,11 +177,8 @@ internal class Channels(private val context: Context, private val prefs: Prefs) 
         .authority(context.packageName).appendPath("raw").appendPath(context.resources.getResourceEntryName(id)).build()
 
     private companion object {
-        /** Goes up when a sound changes; the old channels are deleted then. */
-        const val REVISION = 1
         const val HIGH = NotificationManager.IMPORTANCE_HIGH
         const val MIDDLE = NotificationManager.IMPORTANCE_DEFAULT
-        const val LOW = NotificationManager.IMPORTANCE_LOW
         val alarm: AudioAttributes = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM)
             .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
         val ordinary: AudioAttributes = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION)

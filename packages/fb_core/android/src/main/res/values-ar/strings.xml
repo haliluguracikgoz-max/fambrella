@@ -29,6 +29,8 @@
     <string name="fb_core_service_connected">على اتصال بعائلتك</string>
     <string name="fb_core_service_connected_text">تصل صفّارة الإنذار ونداءات الاستغاثة إلى هذا الهاتف.</string>
     <string name="fb_core_service_connecting">جارٍ الاتصال بالخادم</string>
+    <string name="fb_core_service_leaving">تم تسجيل الخروج</string>
+    <string name="fb_core_service_off">Fambrella متوقّف على هذا الهاتف</string>
     <string name="fb_core_service_offline">ليس على اتصال بعائلتك الآن</string>
     <string name="fb_core_service_offline_text">لا تصل صفّارة الإنذار ولا نداءات الاستغاثة إلى هذا الهاتف الآن.</string>
     <string name="fb_core_stopped">هذا الهاتف ليس على اتصال بعائلتك</string>

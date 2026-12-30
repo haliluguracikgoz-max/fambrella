@@ -54,6 +54,9 @@ internal class LinkMachine(private val tuner: KeepaliveTuner, private val chance
     private var up: Line? = null
     private var trying: Line? = null
     private var attempt = 0
+
+    /** Connections in a row over this network that stood for less than a minute. */
+    private var brief = 0
     private var replacedCount = 0
     private var refusedCount = 0
     private var retryAt: Long? = null
@@ -122,6 +125,7 @@ internal class LinkMachine(private val tuner: KeepaliveTuner, private val chance
         add(Do.Note("network", network.kind.id))
         // The old connection stays until the new one stands, so that there is no gap.
         attempt = 0
+        brief = 0
         trying?.let { close(it, "other network") }
         trying = null
         if (reason != LinkReason.Refused) open(now)
@@ -296,8 +300,14 @@ internal class LinkMachine(private val tuner: KeepaliveTuner, private val chance
         val line = up ?: return
         up = null
         add(Do.Note("dropped", "$why, after ${(now - line.since) / 1000} s"))
-        // Only a connection that lasted proves that the way is free; otherwise two servers could keep us busy forever.
-        if (now - line.since >= STABLE_MS) attempt = 0
+        if (now - line.since >= STABLE_MS) {
+            attempt = 0
+            brief = 0
+        } else if (++brief <= BRIEF_LINES) {
+            // The server can be reached, only the way there is bad. A siren must not wait for minutes because of that,
+            // least of all behind the long pauses of an outage. But a way that never lasts must not empty the battery.
+            attempt = attempt.coerceAtMost(BRIEF_ATTEMPT)
+        }
         if (trying != null) return
         reason = LinkReason.Unreachable
         retryLater(now)
@@ -337,6 +347,10 @@ internal class LinkMachine(private val tuner: KeepaliveTuner, private val chance
         private const val PROBE_AFTER_MS = 45_000L
         private const val NUDGE_GAP_MS = 3_000L
         private const val STABLE_MS = 60_000L
+        private const val BRIEF_LINES = 20
+
+        /** The place of 10 s among the pauses. */
+        private const val BRIEF_ATTEMPT = 3
         private const val RESTART_SPREAD_MS = 20_000
         private const val REPLACED_MS = 60_000L
         private const val SLOWEST_MS = 15 * 60_000L

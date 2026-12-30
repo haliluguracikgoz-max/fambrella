@@ -235,7 +235,7 @@ class LinkMachineTest {
         link.onNetwork(0, wifi)
         var id = link.onWanted(true, 0).opened()
         var now = 0L
-        val pauses = List(5) {
+        val pauses = List(27) {
             link.onWelcome(id, 240, now)
             link.onClosed(id, "reset", now + 1_000)
             val at = link.wake()!!.at
@@ -244,7 +244,23 @@ class LinkMachineTest {
             id = link.onTime(now).opened()
             pause / 1000
         }
-        assertEquals(listOf(1L, 2, 5, 10, 30), pauses)
+        assertEquals(listOf(1L, 2, 5) + List(17) { 10L } + listOf(30L, 60) + List(5) { 120L }, pauses)
+    }
+
+    @Test
+    fun `a line that breaks at once after a long outage is back soon`() {
+        link.onAwake(false, 0)
+        link.onNetwork(0, wifi)
+        var id = link.onWanted(true, 0).opened()
+        var now = 0L
+        repeat(12) {
+            link.onClosed(id, "refused", now)
+            now = link.wake()!!.at
+            id = link.onTime(now).opened()
+        }
+        link.onWelcome(id, 240, now)
+        link.onClosed(id, "reset", now + 8_000)
+        assertEquals(10_000, link.wake()!!.at - now - 8_000)
     }
 
     @Test

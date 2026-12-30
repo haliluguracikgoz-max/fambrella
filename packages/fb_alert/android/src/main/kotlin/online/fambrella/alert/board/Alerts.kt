@@ -36,6 +36,9 @@ internal interface AlertWorld {
     /** Waits until it can really be heard. False when that is impossible or takes too long. */
     suspend fun isHeard(): Boolean
 
+    /** Waits until it can be heard after all, for as long as that takes. */
+    suspend fun awaitHeard()
+
     /**
      * Puts up the notification, with [call] so that the card fills the screen of a phone nobody is using. Asks
      * [current] at the last moment, because it may have changed again by then. False when Android does not let us.
@@ -113,10 +116,18 @@ internal class Alerts(private val world: AlertWorld, private val scope: Coroutin
                 val shown = scope.launch { attempt { show(now, call = true) } }
                 val heard = attempt { world.isHeard() } == true
                 report(envelope, if (heard) ReceiptState.Ringing else ReceiptState.Failed)
+                if (!heard) scope.launch { attempt { reportLate(envelope, now) } }
                 shown.join()
                 heard || attempt { show(now, call = true) } == true
             }
         }
+    }
+
+    /** The phone was slow, or somebody ends the total silence while it rings: then this phone is reached after all. */
+    private suspend fun reportLate(envelope: Envelope, alert: Alert) {
+        withTimeoutOrNull(alert.ringLeftMs(world.now())) { world.awaitHeard() } ?: return
+        val now = state.value[alert.key]
+        if (now?.phase == Phase.Ringing && now.message?.id == envelope.id) report(envelope, ReceiptState.Ringing)
     }
 
     /** `sos.update`: whoever is in danger is somewhere else now. */
