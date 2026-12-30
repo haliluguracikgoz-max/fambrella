@@ -1,0 +1,1 @@
+Fambrella, uygulama kapalıyken veya kullanılmıyorken de konum verilerini toplar. Bunu şu özellikler için yapar: canlı konum, varış ve ayrılış bildirimleri, yolculuk, güvenlik sayacı, SOS, kaza algılama ve konum geçmişi.

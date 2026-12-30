@@ -1,0 +1,1 @@
+Fambrella erhebt Standortdaten auch dann, wenn die App geschlossen ist oder nicht benutzt wird. Das ist für diese Funktionen nötig: Live-Standort, Meldungen bei Ankunft und Aufbruch, begleitete Wege, Sicherheits-Timer, SOS, Unfallerkennung und Standortverlauf.
