@@ -66,7 +66,8 @@
             android:name="online.fambrella.core.internal.service.FbSystemReceiver"
             android:directBootAware="true"
             android:exported="false">
-            <intent-filter>
+            <!-- After a restart Android starts one app after the other. Nobody can be reached before it is our turn. -->
+            <intent-filter android:priority="999">
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
                 <action android:name="android.intent.action.QUICKBOOT_POWERON" />
