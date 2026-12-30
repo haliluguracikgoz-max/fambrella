@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:fambrella/app/app_controller.dart';
 import 'package:fambrella/app/link_opener.dart';
@@ -135,6 +136,22 @@ void main() {
       expect(parse('fambrella://i/K7M4QX?next=/settings'), '/i/K7M4QX');
       expect(parse('fambrella://sos/1#/settings'), '/sos/1');
     });
+
+    test('knows the family a link belongs to', () {
+      expect(parse('fambrella://checkins/1?family=2'), '/checkins/1');
+      expect(Links.familyIn('fambrella://checkins/1?family=2'), '2');
+      expect(Links.familyIn('/today?x=1&family=a-b_c&y'), 'a-b_c');
+      for (final text in [
+        '/checkins/1',
+        '/checkins/1?family=',
+        '/checkins/1?family=2%2F..%2F3',
+        '/checkins/1?myfamily=2',
+        '/checkins/1?family=%FF',
+        '::',
+      ]) {
+        expect(Links.familyIn(text), isNull, reason: text);
+      }
+    });
   });
 
   group('a link from outside', () {
@@ -171,6 +188,53 @@ void main() {
       app.router.pop();
       await tester.pumpAndSettle();
       expect(app.path, Links.home);
+    });
+  });
+
+  group('a link of another family', () {
+    Future<void> openWithTwo(WidgetTester tester, TestApp app) async {
+      final both = [
+        membershipJson(),
+        {
+          ...membershipJson(),
+          'family': {'id': 'other', 'name': 'Demir', 'plan': 'free'},
+        },
+      ];
+      app.server.answer('GET /me', {'user': userJson(), 'memberships': both});
+      await app.settings.set('user.memberships', jsonEncode(listToJson(both)));
+      await app.open(tester);
+      unawaited(app.router.push(Links.member('mehmet')));
+      await tester.pumpAndSettle();
+      expect(app.path, Links.member('mehmet'));
+    }
+
+    testApp('shows that family', (tester, app) async {
+      await openWithTwo(tester, app);
+      final mine = app.read(activeFamilyProvider);
+      app.read(linkOpenerProvider).open('fambrella://sharing?family=other');
+      await tester.pumpAndSettle();
+      expect(app.read(activeFamilyProvider), 'other');
+      expect(app.path, Links.sharing);
+      app.router.pop();
+      await tester.pumpAndSettle();
+      expect(app.path, Links.home, reason: 'no page of the first family');
+
+      app.read(linkOpenerProvider).open('fambrella://today?family=$mine');
+      await tester.pumpAndSettle();
+      expect(app.read(activeFamilyProvider), mine);
+      expect(app.path, Links.today);
+    });
+
+    testApp('one is not in changes nothing', (tester, app) async {
+      await openWithTwo(tester, app);
+      final mine = app.read(activeFamilyProvider);
+      app.read(linkOpenerProvider).open('fambrella://sharing?family=strangers');
+      await tester.pumpAndSettle();
+      expect(app.read(activeFamilyProvider), mine);
+      expect(app.path, Links.sharing);
+      app.router.pop();
+      await tester.pumpAndSettle();
+      expect(app.path, Links.member('mehmet'));
     });
   });
 

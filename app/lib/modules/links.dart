@@ -112,4 +112,10 @@ abstract final class Links {
         : path;
     return isKnown(clean) ? clean : null;
   }
+
+  /// The family a notification comes from: `fambrella://checkins/1?family=2`. Null when
+  /// the link does not say.
+  static String? familyIn(String text) =>
+      _family.firstMatch(Uri.tryParse(text.trim())?.query ?? '')?.group(1);
+  static final _family = RegExp(r'(?:^|&)family=([\w-]{1,64})(?:&|$)');
 }
