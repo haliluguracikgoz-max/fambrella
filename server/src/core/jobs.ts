@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { randomUUID } from 'node:crypto';
-import { and, asc, eq, gt, isNull, like, lte, notInArray, or, sql } from 'drizzle-orm';
+import { and, asc, eq, gt, inArray, isNull, like, lte, notInArray, or, sql } from 'drizzle-orm';
 import { jobs as table } from '../db/schema/index.ts';
 import type { Database } from './db.ts';
 import type { Logger } from './log.ts';
@@ -81,17 +81,22 @@ export function createJobs(ctx: { database: Database; clock: Clock; log: Logger 
     const now = ctx.clock.now();
     const free = or(isNull(table.claimedUntil), lte(table.claimedUntil, now));
     const notHere = running.size > 0 ? notInArray(table.key, [...running.keys()]) : undefined;
-    const due = db
-      .select({ key: table.key })
-      .from(table)
-      .where(and(isNull(table.failedAt), lte(table.runAt, now), free, notHere))
-      .orderBy(asc(table.runAt), asc(table.key))
-      .limit(limit)
-      .for('update', { skipLocked: true });
+    // In a `with`, which PostgreSQL works out once because of its lock. A plain subquery it may ask again for every row
+    // of the table, and as those already taken are skipped, that takes more than `limit`.
+    const due = db.$with('due').as(
+      db
+        .select({ key: table.key })
+        .from(table)
+        .where(and(isNull(table.failedAt), lte(table.runAt, now), free, notHere))
+        .orderBy(asc(table.runAt), asc(table.key))
+        .limit(limit)
+        .for('update', { skipLocked: true }),
+    );
     const rows = await db
+      .with(due)
       .update(table)
       .set({ claim: randomUUID(), claimedUntil: plus(now, LEASE), attempts: sql`${table.attempts} + 1` })
-      .where(sql`${table.key} in (${due})`)
+      .where(inArray(table.key, db.select({ key: due.key }).from(due)))
       .returning();
     return rows.sort((a, b) => a.runAt.getTime() - b.runAt.getTime());
   };
