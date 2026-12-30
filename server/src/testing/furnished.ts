@@ -89,7 +89,7 @@ export async function furnish(kit: Kit, mark: string): Promise<Furnished> {
   const add = async (who: TestMember, path: string, body: Json): Promise<string> =>
     (await who.post(path, { id: randomUUID(), ...body })).id;
 
-  for (const one of Object.values(people)) await one.user.patch('/me', { name: one.name });
+  for (const one of Object.values(people)) await one.user.patch('/me', { displayName: one.name });
   for (const one of [zeynep, nermin]) {
     await one.user.put('/me/consents/health', { version: '1', given: true });
   }

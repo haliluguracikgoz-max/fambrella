@@ -170,7 +170,8 @@ export const CALLS: Call[] = [
   home('POST /reports', towardsHer, {
     body: ({ person }, fresh) => ({ id: fresh.report, kind: 'member', targetId: person, reason: 'other' }),
   }),
-  home('POST /reports', ['ayse'], {
+  // Zeynep has written it herself.
+  home('POST /reports', ['ayse', 'zeynep'], {
     body: ({ message }, fresh) => ({ id: fresh.report, kind: 'message', targetId: message, reason: 'other' }),
   }),
   home('GET /invites', admins, { knows: everybody }),
@@ -324,9 +325,9 @@ export const CALLS: Call[] = [
 
 /** They end what the others need, so whoever tries them does it with a family of its own. */
 export const ENDINGS: Call[] = [
+  home('DELETE /members/:mid', admins, { knows: everybody }),
   // The owner has to hand over first.
   home('POST /leave', ['mehmet', ...PEOPLE]),
-  home('DELETE /members/:mid', admins, { knows: everybody }),
   home('DELETE /', admins, { knows: everybody }),
   call('DELETE /me', everybody, { body: () => ({ confirm: true }) }),
 ];

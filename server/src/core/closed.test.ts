@@ -61,6 +61,19 @@ async function traces({ things, people }: Furnished): Promise<string[]> {
   return found.toSorted();
 }
 
+/**
+ * Nothing of this family has gone or changed since then, and nothing new is about it. Somebody else may have used an id
+ * of ours for something of their own; that is in no way ours.
+ */
+async function expectUntouched(family: Furnished, before: string[]): Promise<void> {
+  const now = await traces(family);
+  expect(before.filter((row) => !now.includes(row))).toEqual([]);
+  const { things, people } = family;
+  const ids = [things.family, ...Object.values(people).flatMap((one) => [one.id, one.userId])];
+  const added = now.filter((row) => !before.includes(row));
+  expect(added.filter((row) => ids.some((id) => row.includes(id)))).toEqual([]);
+}
+
 /** What the phones, open apps and mailboxes of this family were told. */
 const heard = ({ people }: Furnished) =>
   Object.values(people).flatMap((who) => [
@@ -128,7 +141,7 @@ test('without a right key nothing opens', async () => {
     if (status !== 401) wrong.push(`${call.route} with the key of the other door: ${status}`);
   }
   expect(wrong).toEqual([]);
-  expect(await traces(ours)).toEqual(before);
+  await expectUntouched(ours, before);
 });
 
 /**
@@ -172,7 +185,7 @@ test('somebody of another family gets the same answer as for what exists nowhere
   }
   await kit.settle();
   expect(wrong).toEqual([]);
-  expect(await traces(ours)).toEqual(before);
+  await expectUntouched(ours, before);
   expect(heard(ours)).toEqual([]);
 });
 
@@ -196,7 +209,8 @@ const READERS: Record<string, readonly Person[]> = {
   contact: ['zeynep'],
   talk: ['ayse', 'zeynep'],
   recording: ['ayse', 'zeynep'],
-  invite: ['ayse'],
+  // The place that waits for somebody. How to get in is only for admins, see below.
+  invite: PEOPLE,
   quick: ['zeynep'],
   // Only we read it.
   report: [],
@@ -256,6 +270,7 @@ test('in the family everybody reads what is for them, and nothing else', async (
         `${other}, read by ${name}`,
       ).toEqual([]);
     }
+    expect({ name, readsCode: all.includes(ours.things.code) }).toEqual({ name, readsCode: name === 'ayse' });
   }
 });
 
@@ -300,17 +315,21 @@ test('in the family everybody else is refused, and what they cannot see does not
       else if (call.knows.includes(name)) {
         if (real.status !== 403) wrong.push(`${what} and not 403`);
       } else if (!TELLS_IDS.includes(call.route)) {
-        const none = Object.fromEntries(hidden.map((kind) => [kind, nothing()[kind]]));
-        const missing = await ask(key, call, { ...ours.things, ...none });
-        if (withoutIds(real) !== withoutIds(missing)) {
-          wrong.push(`${what} and not ${withoutIds(missing).slice(0, 200)}`);
+        // Perhaps they see one of these things, and only the other does not exist for them.
+        const missing: string[] = [];
+        for (const kinds of [hidden, ...hidden.map((kind) => [kind])]) {
+          const none = Object.fromEntries(kinds.map((kind) => [kind, nothing()[kind]]));
+          missing.push(withoutIds(await ask(key, call, { ...ours.things, ...none })));
+        }
+        if (!missing.includes(withoutIds(real))) {
+          wrong.push(`${what} and not ${missing.map((one) => one.slice(0, 200)).join(' or ')}`);
         }
       }
     }
   }
   await kit.settle();
   expect(wrong).toEqual([]);
-  expect(await traces(ours)).toEqual(before);
+  await expectUntouched(ours, before);
   expect(heard(ours)).toEqual([]);
 });
 
@@ -359,7 +378,7 @@ test('over the live connections a stranger hears nothing and changes nothing', a
     });
     nobody.closed();
   }
-  expect(await traces(ours)).toEqual(before);
+  await expectUntouched(ours, before);
   expect(heard(ours)).toEqual([]);
 
   // What happens in the family now is no news for somebody who only knows its ids.
@@ -392,8 +411,9 @@ test('whoever has left, was removed or is signed out finds nothing any more', as
   for (const who of [mehmet, selin]) {
     expect([...who.phone.received, ...kit.events(who)].map(({ type }) => type)).toEqual([]);
     const seen = await everythingFor(who, ours);
-    // Their own copy of what they were told stays with them.
-    expect({ who: who.name, words: wordsIn(seen, ours) }).toEqual({ who: who.name, words: {} });
+    // The file with everything about them says in which families they were.
+    const words = { family: ['GET /v1/me/export'] };
+    expect({ who: who.name, words: wordsIn(seen, ours) }).toEqual({ who: who.name, words });
     for (const call of calls.filter(({ route }) => route.includes('/:fid'))) {
       const key = await keyOf(who, call);
       const real = withoutIds(await ask(key, call, ours.things));
