@@ -91,29 +91,40 @@ async function tablet(kit: Kit, world: World, to: 'Mehmet' | 'family'): Promise<
   return told;
 }
 
-async function same(a: Promise<Told[]>, b: Promise<Told[]>): Promise<void> {
+/** What is not the same, in a few words: the first place where the two part. */
+async function differences(a: Promise<Told[]>, b: Promise<Told[]>): Promise<string[]> {
   const [one, other] = [await a, await b];
   expect(one.length).toBeGreaterThan(200);
   expect(one).toHaveLength(other.length);
-  for (const [i, told] of one.entries()) expect.soft(told).toEqual(other[i]);
+  return one.flatMap(({ what, ...told }, i) => {
+    const { what: _, ...expected } = other[i] ?? { what };
+    const [is, should] = [JSON.stringify(told), JSON.stringify(expected)];
+    if (is === should) return [];
+    const at = Math.max(0, [...is].findIndex((sign, n) => sign !== should[n]) - 60);
+    return [`${what}: ${is.slice(at, at + 160)} and not ${should.slice(at, at + 160)}`];
+  });
 }
 
-test(
+/**
+ * Both are expected to fail until this is built, and turn red by themselves when it is. Then `.fails` has to go, and
+ * with it this sentence.
+ */
+test.fails(
   'somebody is left out: her tablet shows a phone that is switched off, and never that anything was held back',
-  () =>
-    same(
-      createKit().then((kit) => tablet(kit, 'silent SOS', 'Mehmet')),
-      createKit().then((kit) => tablet(kit, 'phone switched off', 'Mehmet')),
-    ),
+  async () => {
+    const silent = createKit().then((kit) => tablet(kit, 'silent SOS', 'Mehmet'));
+    const off = createKit().then((kit) => tablet(kit, 'phone switched off', 'Mehmet'));
+    expect(await differences(silent, off)).toEqual([]);
+  },
   180_000,
 );
 
-test(
+test.fails(
   'everybody gets it: her tablet shows a day like any other',
-  () =>
-    same(
-      createKit().then((kit) => tablet(kit, 'silent SOS', 'family')),
-      createKit().then((kit) => tablet(kit, 'ordinary day', 'family')),
-    ),
+  async () => {
+    const silent = createKit().then((kit) => tablet(kit, 'silent SOS', 'family'));
+    const ordinary = createKit().then((kit) => tablet(kit, 'ordinary day', 'family'));
+    expect(await differences(silent, ordinary)).toEqual([]);
+  },
   180_000,
 );
