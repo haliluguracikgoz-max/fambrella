@@ -1,18 +1,24 @@
 import { randomUUID } from 'node:crypto';
 import { eq } from 'drizzle-orm';
-import type { Role } from '../db/schema/index.ts';
+import type { Role, ShareMode } from '../db/schema/index.ts';
 import { members } from '../db/schema/index.ts';
 import { join } from '../modules/families/membership.ts';
 import { createClient } from './client.ts';
 import type { Kit, TestMember } from './kit.ts';
 
 /** Somebody who joins a family that has been there for a while. With `kit.family` everybody is there from the start. */
-export async function joinLater(kit: Kit, host: TestMember, name: string, role: Role): Promise<TestMember> {
+export async function joinLater(
+  kit: Kit,
+  host: TestMember,
+  name: string,
+  role: Role,
+  mode: ShareMode = 'precise',
+): Promise<TestMember> {
   const { ctx } = kit;
   const { familyId } = host;
   const user = await kit.user(name);
   const seat = { familyId, userId: user.id, displayName: name, role };
-  const { id } = await join(ctx, { ...seat, mode: 'precise' });
+  const { id } = await join(ctx, { ...seat, mode });
   await kit.settle();
   const me = () => ctx.access.membership(user.id, familyId);
   const settle = () => kit.settle();
