@@ -246,6 +246,23 @@ const crossings = async (since = 0) => (await calls('/device/geofence', since)).
 const position = (since, isRight = () => true, ms = 60_000) =>
   until(async () => (await arrived(since)).find((p) => p.recorded >= since - 1500 && isRight(p)), ms, 500);
 
+/** Somebody else looks for the phone, and then calls for help. Both have to arrive at once. */
+async function alarmed(when) {
+  for (const [what, name, id, end] of [['a siren', 'siren.start', 'sirenId', 'siren.stop'], ['an SOS of somebody else', 'sos.start', 'sosId', 'sos.end']]) {
+    const sent = Date.now();
+    const { id: envelope, data } = (await mock('send', { template: name })) ?? {};
+    const told = await until(async () => (await mock('state'))?.sent.find((e) => e.id === envelope && 'delivered' in e.ms), 60_000, 200);
+    result(`${when}, ${what} arrives after`, told && told.ms.delivered / 1000, 10, ' s');
+    const rings = data && await until(async () => (await alerts()).includes(data[id]), 20_000, 500);
+    result('… and is shown after', rings && (Date.now() - sent) / 1000, 20, ' s');
+    await mock('send', { template: end, [id]: data?.[id] });
+    await sleep(4000);
+  }
+}
+
+/** Everything the harness shows, as Android keeps it. */
+const alerts = async () => (await sh('dumpsys notification --noredact')).split('NotificationRecord(').slice(1).filter((r) => r.includes(`pkg=${APP}`)).join('');
+
 /** Waits until the phone is seen on its way, and says how long that took. */
 async function seeMoving(what, since, most, ms = (most + 30) * 1000) {
   const seen = await position(since, (p) => p.motion !== 'still', ms);
@@ -514,36 +531,65 @@ const steps = {
     await screenOff();
   },
 
-  /** The phone restarts, and nobody opens the app. */
+  /**
+   * The phone restarts at night, with a code, and nobody opens the app. Until somebody types the code, the storage of
+   * most apps is closed and Google Play services do not work, so Android itself has to find the position.
+   */
   async reboot() {
+    say(await sh(`locksettings set-disabled false; locksettings set-pin ${PIN}`));
+    await sleep(3000);
     await adb(['reboot']);
     await sleep(5000);
     await adb(['wait-for-device']);
     await until(async () => (await sh('getprop sys.boot_completed')) === '1', 240_000, 1000);
     const started = Date.now();
     await sh('dumpsys battery unplug');
-    result('restarted: the server hears from it', await connected(started - 60_000));
+    const isShut = async () => /RUNNING_LOCKED/.test(await sh('dumpsys user'));
+    result('restarted, and nobody has typed the code', await isShut());
+    const link = await connected(started - 60_000);
+    result('… connected after', link && (Date.parse(link.openedAt) - started) / 1000, 90, ' s');
+    const first = await position(started, () => true, 120_000);
+    result('… a position after', first && (first.came - started) / 1000, 120, ' s');
+    if (first) say(`it is ${metres(first.spot, HOME).toFixed(0)} m off, ${first.motion}, ${first.source}`);
     result('… the notification says that location is shared', await until(async () => /konum/i.test(await shown()), 60_000, 1000));
-    result('… Google watches the places again', await until(async () => (await noted(0, /^watches/)).length, 90_000, 1000));
-    await picture('restarted');
+    await alarmed('… before the code');
     await settle();
-    const since = Date.now();
-    leave([HOME[0] + 0.0035, HOME[1]], WALK);
-    await seeMoving('… somebody walks away with it', since, 150);
+    let since = Date.now();
+    await leave([HOME[0] + 0.004, HOME[1]], CAR);
+    await seeMoving('… somebody drives away with it', since, 60);
+    since = Date.now();
+    await tell('sos', 'silent');
+    result('… an own SOS: the first position after', await position(since, (p) => p.source === 'sos', 40_000).then((p) => p && (p.came - since) / 1000), 15, ' s');
+    await tell('sos-end');
+    result('… and still nobody has typed the code', await isShut());
     await showNotes(0);
-    await putHome();
+
+    since = Date.now();
+    await sh(`input keyevent WAKEUP; sleep 1; wm dismiss-keyguard; sleep 3; input text ${PIN}; sleep 1; input keyevent ENTER`);
+    result('unlocked for the first time', await until(async () => !(await isShut()), 30_000, 1000));
+    result('… Google watches the places after', await until(async () => (await noted(since, /^watches 2 places/))[0], 90_000, 1000).then((n) => n && (n[0] - since) / 1000), 90, ' s');
+    await screenOff();
+    await arrive(HOME, CAR);
+    result('… coming home is told', await until(async () => (await crossings(since)).find((c) => c.placeId === 'p-home'), 90_000, 1000));
+    await showNotes(since);
+    say(await sh(`locksettings clear --old ${PIN}`));
   },
 
-  /** Deep sleep: at rest nothing happens, and leaving is still noticed. */
+  /** Deep sleep: at rest nothing happens, alarms of others arrive, and leaving is still noticed. */
   async doze() {
-    say(await sh('input keyevent SLEEP; dumpsys deviceidle enable all; dumpsys deviceidle force-idle'));
-    await sleep(60_000);
-    result('the phone sleeps deeply', /^IDLE/.test(await sh('dumpsys deviceidle get deep')));
     await settle();
-    result('… and goes on sleeping', /^IDLE/.test(await sh('dumpsys deviceidle get deep')));
+    say(await sh('input keyevent SLEEP; dumpsys deviceidle enable all; dumpsys deviceidle force-idle'));
+    const sleeps = async () => /^IDLE/.test(await sh('dumpsys deviceidle get deep'));
+    await sleep(60_000);
+    result('the phone sleeps deeply', await sleeps());
+    await alarmed('… while it sleeps');
+    await screenOff();
+    await sleep(5000);
+    result('… and goes on sleeping', await sleeps());
     const since = Date.now();
     leave([HOME[0] + 0.02, HOME[1]], CAR);
-    await seeMoving('… somebody drives away with it', since, 330);
+    const seen = await seeMoving('… somebody drives away with it', since, 60, 330_000);
+    if (!seen) say(`the satellites: ${(await sh('dumpsys location')).split('\n').filter((l) => /idle|allowed=|ProviderRequest/i.test(l)).slice(0, 6).join(' ').replace(/\s+/g, ' ')}`);
     await showNotes(since);
     await sh('dumpsys deviceidle unforce; dumpsys battery unplug');
     await putHome();
