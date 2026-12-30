@@ -49,7 +49,7 @@
   "simpleHelp": "Yardım iste",
   "simpleHelpRunning": "Yardım isteniyor",
   "simpleHelpAsk": "Yardım istiyor musun?",
-  "simpleHelpAskLine": "Ailene hemen haber verilir ve nerede olduğunu görürler. {number} aranmaz.",
+  "simpleHelpAskLine": "Ailene hemen haber verilir ve nerede olduğunu görürler.\n{number} aranmaz.",
   "simpleLeaveAsk": "Büyük butonlardan çıkılsın mı?",
   "simpleLeaveLine": "Uygulamanın her zamanki görünümü açılır.",
   "simpleLeaveNo": "Hayır, kalsın",

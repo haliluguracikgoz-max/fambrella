@@ -74,6 +74,12 @@ class _WritingState extends State<_Writing> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final c = context.colors;
+    // As every field of the app, only larger.
+    OutlineInputBorder border(Color color, double width) => OutlineInputBorder(
+      borderRadius: FbRadius.cardAll,
+      borderSide: BorderSide(color: color, width: width),
+    );
     return BigPage(
       actions: [
         ValueListenableBuilder(
@@ -99,9 +105,14 @@ class _WritingState extends State<_Writing> {
         textAlignVertical: TextAlignVertical.top,
         textCapitalization: TextCapitalization.sentences,
         style: context.type.title.copyWith(fontWeight: FontWeight.w400),
+        cursorColor: c.rain,
         decoration: InputDecoration(
           hintText: l10n.chatHint,
           counterText: '',
+          filled: true,
+          fillColor: c.card,
+          enabledBorder: border(c.line, 1),
+          focusedBorder: border(c.rain, 2),
           contentPadding: const EdgeInsets.all(FbSpace.x4),
         ),
       ),

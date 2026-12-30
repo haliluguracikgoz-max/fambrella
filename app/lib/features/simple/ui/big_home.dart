@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fambrella/domain/chat/chat.dart';
 import 'package:fambrella/domain/meds/meds.dart';
 import 'package:fambrella/features/simple/data/big_calls.dart';
 import 'package:fambrella/features/simple/data/big_mode.dart';
@@ -63,6 +64,9 @@ class _BigHomeState extends ConsumerState<BigHome> {
         ? ref.watch(familyMedsProvider).valueOrNull?.value.mine
         : null;
     final mine = meds != null && MedsTile.isFor(meds) ? meds : null;
+    final medsAreLit = mine != null && MedsTile.isLit(mine);
+    final hasNews = ref.watch(unreadProvider) > 0;
+    const chat = 2;
     return Scaffold(
       backgroundColor: context.colors.ground,
       body: SafeArea(
@@ -81,19 +85,27 @@ class _BigHomeState extends ConsumerState<BigHome> {
               child: Padding(
                 padding: FbSpace.page.copyWith(bottom: bigLowerEdge(context)),
                 child: FbLiveBuilder(
-                  builder: (context) => BigTiles([
-                    const OkTile(),
-                    BigTile(
-                      icon: FbIcons.phone,
-                      label: l10n.simpleCall,
-                      // They take the room of the word in large text.
-                      trail: context.textScale < 1.2 ? const _Faces() : null,
-                      onTap: () => unawaited(context.push(SimpleLinks.call)),
-                    ),
-                    ChatTile(isLit: mine == null || !MedsTile.isLit(mine)),
-                    if (mine != null) MedsTile(mine),
-                    const HelpTile(),
-                  ], keepsLast: true),
+                  builder: (context) => BigTiles(
+                    [
+                      const OkTile(),
+                      BigTile(
+                        icon: FbIcons.phone,
+                        label: l10n.simpleCall,
+                        // They take the room of the word in large text.
+                        trail: context.textScale < 1.2 ? const _Faces() : null,
+                        onTap: () => unawaited(context.push(SimpleLinks.call)),
+                      ),
+                      ChatTile(isLit: !medsAreLit),
+                      if (mine != null) MedsTile(mine),
+                      const HelpTile(),
+                    ],
+                    lit: medsAreLit
+                        ? chat + 1
+                        : hasNews
+                        ? chat
+                        : null,
+                    keepsLast: true,
+                  ),
                 ),
               ),
             ),

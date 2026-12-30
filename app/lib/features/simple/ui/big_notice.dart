@@ -1,4 +1,5 @@
 import 'package:fambrella/features/simple/ui/big_page.dart';
+import 'package:fambrella/features/simple/ui/big_scroll.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 
@@ -31,32 +32,34 @@ class BigNotice extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Expanded(
-            child: Center(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(FbSpace.margin),
-                child: Column(
-                  children: [
-                    if (above case final above? when context.textScale < 1.5)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 28),
-                        child: ExcludeSemantics(child: above),
-                      ),
-                    FbTitle(title, centered: true),
-                    if (line case final line?)
-                      Padding(
-                        padding: const EdgeInsets.only(top: FbSpace.x2),
-                        child: FbWholeWords(
-                          balanced: true,
-                          child: Text(
-                            line,
-                            textAlign: TextAlign.center,
-                            style: context.type.heading
-                                .copyWith(fontWeight: FontWeight.w400)
-                                .tinted(context.colors.inkSoft),
+            child: Padding(
+              padding: const EdgeInsets.all(FbSpace.margin),
+              child: Center(
+                child: BigScroll(
+                  child: Column(
+                    children: [
+                      if (above case final above? when context.textScale < 1.5)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 28),
+                          child: ExcludeSemantics(child: above),
+                        ),
+                      FbTitle(title, centered: true),
+                      if (line case final line?)
+                        Padding(
+                          padding: const EdgeInsets.only(top: FbSpace.x2),
+                          child: FbWholeWords(
+                            balanced: true,
+                            child: Text(
+                              line,
+                              textAlign: TextAlign.center,
+                              style: context.type.heading
+                                  .copyWith(fontWeight: FontWeight.w400)
+                                  .tinted(context.colors.inkSoft),
+                            ),
                           ),
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),

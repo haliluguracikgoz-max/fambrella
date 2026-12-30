@@ -97,9 +97,9 @@
     "description": "On the red button while the person's own SOS is running."
   },
   "simpleHelpAsk": "Do you need help?",
-  "simpleHelpAskLine": "Your family is told at once and sees where you are. This does not call {number}.",
+  "simpleHelpAskLine": "Your family is told at once and sees where you are.\nThis does not call {number}.",
   "@simpleHelpAskLine": {
-    "description": "{number} is the emergency number of the country, for example 112. It must be plain that nobody calls it."
+    "description": "{number} is the emergency number of the country, for example 112. It must be plain that nobody calls it, so that sentence has a line of its own."
   },
   "simpleLeaveAsk": "Leave the big buttons?",
   "simpleLeaveLine": "The app goes back to its usual look.",

@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
 import '../../support/app.dart';
+import '../meds/meds_samples.dart' show MedsServer, medJson;
 import 'simple_samples.dart';
 
 void main() {
@@ -416,6 +417,34 @@ void main() {
       expect(find.text('Yardım istiyor musun?'), findsOneWidget);
     });
 
+    testApp(
+      'a dose that waits below the edge lights the way to it',
+      me: 'nermin',
+      look: Look.trHuge,
+      (tester, app) async {
+        bigButtons(app);
+        MedsServer(app, [
+          medJson('drops', of: 'nermin', name: 'Göz damlası', times: ['09:30']),
+        ]);
+        await open(tester, app);
+        Color? way(String words) => tester
+            .widget<FbTap>(
+              find.ancestor(of: find.text(words), matching: find.byType(FbTap)),
+            )
+            .color;
+        final sun = tester.element(find.text('İyiyim')).colors.sun;
+        expect(find.text('09:30').hitTestable(), findsNothing);
+        expect(way('Devamı'), sun);
+        await tester.tap(find.text('Devamı'));
+        await tester.settle();
+        expect(find.text('09:30').hitTestable(), findsOneWidget);
+        expect(way('Başa dön'), isNot(sun));
+        await tester.tap(find.text('Başa dön'));
+        await tester.settle();
+        expect(find.text('İyiyim').hitTestable(), findsOneWidget);
+      },
+    );
+
     for (final size in const [Size(360, 640), Size(360, 800)]) {
       testApp(
         'in the largest text on $size every tile can be reached, and the red '
@@ -436,8 +465,20 @@ void main() {
           await tester.settle();
           expect(tester.getRect(help), before);
           // What leads on has a place of its own and covers no word.
-          final way = tester.getRect(find.byIcon(FbIcons.arrowDown));
-          expect(way.bottom, lessThan(before.top));
+          final way = find
+              .byWidgetPredicate(
+                (widget) =>
+                    widget is Icon &&
+                    const [
+                      FbIcons.arrowDown,
+                      FbIcons.arrowUp,
+                    ].contains(widget.icon),
+              )
+              .hitTestable();
+          for (final one in way.evaluate()) {
+            final place = tester.getRect(find.byWidget(one.widget));
+            expect(place.bottom, lessThan(before.top));
+          }
           await tester.tap(find.text('Ara'));
           await tester.settle();
           expect(app.path, '/simple/call');

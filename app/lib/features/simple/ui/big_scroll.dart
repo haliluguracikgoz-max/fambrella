@@ -31,12 +31,16 @@ class BigScroll extends StatelessWidget {
 class BigTiles extends StatelessWidget {
   const BigTiles(
     this.tiles, {
+    this.lit,
     this.keepsLast = false,
     this.highest = double.infinity,
     super.key,
   });
 
   final List<Widget> tiles;
+
+  /// Which one is lit. As long as it is below the edge, the way to it is.
+  final int? lit;
 
   /// The last one never scrolls away: it is the way to help.
   final bool keepsLast;
@@ -47,6 +51,7 @@ class BigTiles extends StatelessWidget {
   @override
   Widget build(BuildContext context) => _Scroll(
     shares: true,
+    lit: lit,
     keepsLast: keepsLast,
     highest: highest,
     children: tiles,
@@ -59,6 +64,7 @@ class _Scroll extends StatefulWidget {
     required this.shares,
     required this.keepsLast,
     required this.highest,
+    this.lit,
     this.controller,
   });
 
@@ -66,6 +72,7 @@ class _Scroll extends StatefulWidget {
   final bool shares;
   final bool keepsLast;
   final double highest;
+  final int? lit;
   final ScrollController? controller;
 
   @override
@@ -76,11 +83,24 @@ class _ScrollState extends State<_Scroll> {
   final _own = ScrollController();
   final _content = GlobalKey();
   bool _isAtEnd = false;
+  bool _leadsToLit = false;
 
   /// Counts the steps, so that a trembling second tap touches nothing of what has come.
   int _steps = 0;
 
   ScrollController get _scroll => widget.controller ?? _own;
+
+  _RenderBig get _big =>
+      _content.currentContext!.findRenderObject()! as _RenderBig;
+
+  @override
+  void didUpdateWidget(_Scroll old) {
+    super.didUpdateWidget(old);
+    if (old.lit == widget.lit) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _look(_scroll.position);
+    });
+  }
 
   @override
   void dispose() {
@@ -90,20 +110,20 @@ class _ScrollState extends State<_Scroll> {
 
   bool _look(ScrollMetrics metrics) {
     final isAtEnd = metrics.extentAfter <= 1;
-    if (isAtEnd != _isAtEnd) setState(() => _isAtEnd = isAtEnd);
+    final lit = widget.lit;
+    final leadsToLit = lit != null && _big.hides(lit, metrics.pixels);
+    if (isAtEnd != _isAtEnd || leadsToLit != _leadsToLit) {
+      setState(() {
+        _isAtEnd = isAtEnd;
+        _leadsToLit = leadsToLit;
+      });
+    }
     return false;
   }
 
   void _go() {
     final position = _scroll.position;
-    final content = _content.currentContext!.findRenderObject()! as _RenderBig;
-    // The last line seen stays on the page.
-    final to = _isAtEnd
-        ? 0.0
-        : math.min(
-            position.pixels + content.free * 0.75,
-            position.maxScrollExtent,
-          );
+    final to = _isAtEnd ? 0.0 : math.min(_big.next, position.maxScrollExtent);
     setState(() => _steps++);
     if (context.reduceMotion) return position.jumpTo(to);
     unawaited(
@@ -137,7 +157,11 @@ class _ScrollState extends State<_Scroll> {
                       BigSteady.after(_steps, key: child.key, child: child),
                   BigSteady.after(
                     _steps,
-                    child: _Way(isAtEnd: _isAtEnd, onTap: _go),
+                    child: _Way(
+                      isAtEnd: _isAtEnd,
+                      isLit: _leadsToLit,
+                      onTap: _go,
+                    ),
                   ),
                 ],
               ),
@@ -149,9 +173,10 @@ class _ScrollState extends State<_Scroll> {
 
 /// "Devamı", or back to the top.
 class _Way extends StatelessWidget {
-  const _Way({required this.isAtEnd, required this.onTap});
+  const _Way({required this.isAtEnd, required this.isLit, required this.onTap});
 
   final bool isAtEnd;
+  final bool isLit;
   final VoidCallback onTap;
 
   static const _round = BorderRadius.all(Radius.circular(FbSize.button));
@@ -160,14 +185,15 @@ class _Way extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final l10n = context.l10n;
+    final ink = isLit ? c.onSun : c.ink;
     return Center(
       heightFactor: 1,
       child: Semantics(
         button: true,
         child: FbTap(
           onTap: onTap,
-          color: c.card,
-          side: BorderSide(color: c.line),
+          color: isLit ? c.sun : c.card,
+          side: isLit ? BorderSide.none : BorderSide(color: c.line),
           borderRadius: _round,
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: FbSize.button),
@@ -180,11 +206,12 @@ class _Way extends StatelessWidget {
                   Icon(
                     isAtEnd ? FbIcons.arrowUp : FbIcons.arrowDown,
                     size: 24 * math.min(context.textScale, 1.5),
+                    color: ink,
                   ),
                   Flexible(
                     child: Text(
                       isAtEnd ? l10n.simpleTop : l10n.simpleMore,
-                      style: context.type.heading,
+                      style: context.type.heading.tinted(ink),
                     ),
                   ),
                 ],
@@ -264,8 +291,24 @@ class _RenderBig extends RenderBox
   double _end = 0;
   final _clip = LayerHandle<ClipRectLayer>();
 
-  /// How much of the moving part is seen at once.
-  double get free => _end - _scrolled;
+  /// Whether most of one of them is still behind the lower edge.
+  bool hides(int index, double scrolled) {
+    if (!_isLong) return false;
+    final child = getChildrenAsList()[index];
+    final middle = _placeOf(child).offset.dy + child.size.height / 2;
+    return middle > scrolled + _end - _scrolled;
+  }
+
+  /// Where the page begins after a step: with the first tile that is not whole yet.
+  /// Within one long thing the last lines seen stay on the page.
+  double get next {
+    for (final child in getChildrenAsList()) {
+      final top = _placeOf(child).offset.dy;
+      final isWhole = top + child.size.height <= _end + 0.5;
+      if (!_stays(child) && !isWhole && top > _scrolled + 1) return top;
+    }
+    return _scrolled + (_end - _scrolled) * 0.75;
+  }
 
   @override
   void attach(PipelineOwner owner) {
@@ -476,7 +519,7 @@ class _RenderBig extends RenderBox
       descendant.getTransformTo(this),
       rect ?? descendant.paintBounds,
     );
-    final stays = _widget.height - free;
+    final stays = _widget.height - (_end - _scrolled);
     super.showOnScreen(
       descendant: this,
       rect: place.topLeft & Size(place.width, place.height + stays),

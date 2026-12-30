@@ -59,7 +59,10 @@ void main() {
 
   shot(
     'home gone on',
-    looks: const [Look.trHuge, Look.arHuge],
+    looks: [
+      Look.trHuge.copyWith(size: const Size(360, 640)),
+      Look.arHuge.copyWith(size: const Size(360, 640)),
+    ],
     act: (tester, app) => goOn(tester, app, 1),
   );
   shot(
