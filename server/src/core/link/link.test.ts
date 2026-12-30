@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { createKit, type TestMember } from '../../testing/kit.ts';
 import { plus, type Duration } from '../time.ts';
 import type { EnvelopeDraft } from './envelopes.ts';
@@ -26,6 +26,21 @@ describe('delivery', () => {
     expect(names(ayse)).toEqual(['now']);
     await kit.settle();
     expect(await ctx.link.waiting({ id: ayse.phone.deviceId, userId: ayse.userId }, 10)).toEqual([]);
+  });
+
+  test('before everything else that follows the same transaction', async () => {
+    const ayse = await alone();
+    let goOn = () => {};
+    const slow = new Promise<void>((resolve) => {
+      goOn = resolve;
+    });
+    const all = ctx.db.transaction(async () => {
+      await ctx.afterCommit(() => slow);
+      await send(ayse, 'help', { priority: 'critical' });
+    });
+    await vi.waitFor(() => expect(names(ayse)).toEqual(['help']), 5000);
+    goOn();
+    await all;
   });
 
   test('waits for a phone that is away: emergencies first, then by time, and nothing twice', async () => {
