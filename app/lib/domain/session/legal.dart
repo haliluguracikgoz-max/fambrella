@@ -6,7 +6,8 @@ import 'package:url_launcher/url_launcher.dart';
 /// Pages of our website that the app has to link to.
 enum LegalPage {
   terms('/terms'),
-  privacy('/privacy');
+  privacy('/privacy'),
+  help('/help');
 
   const LegalPage(this.path);
 

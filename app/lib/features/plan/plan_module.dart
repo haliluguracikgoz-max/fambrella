@@ -8,8 +8,8 @@ final planModule = FeatureModule(
   menu: [
     MenuEntry(
       group: MenuGroup.app,
-      order: 10,
-      icon: FbIcons.star,
+      order: 20,
+      icon: FbIcons.sparkle,
       label: (l) => l.planTitle,
       path: '/plan',
     ),

@@ -1,12 +1,65 @@
 {
   "@@locale": "en",
   "settingsTitle": "Settings",
+  "settingsNotify": "Notifications",
   "settingsLanguage": "Language",
   "settingsTheme": "Appearance",
-  "settingsThemeSystem": "Same as phone",
+  "settingsThemeSystem": "Same as the phone",
+  "@settingsThemeSystem": {
+    "description": "Light or dark, whatever the phone is set to"
+  },
   "settingsThemeLight": "Light",
   "settingsThemeDark": "Dark",
-  "settingsAccount": "Account",
+  "settingsDevices": "Devices",
+  "@settingsDevices": {
+    "description": "Phones and tablets this person is signed in on"
+  },
+  "settingsAbout": "About",
+  "settingsHelp": "Help",
+
+  "settingsNameTitle": "What does your family call you?",
+  "settingsNameAdd": "Add your name",
+  "settingsNameChange": "Change your name",
   "settingsSignOutTitle": "Sign out on this phone?",
-  "settingsSignOutBody": "This phone will stop sharing its location and won’t receive alerts."
+  "settingsSignOutBody": "SOS, sirens, location and reminders stop on this phone.",
+  "settingsSignOutUnsent": "{n, plural, one{{n} change that hasn’t been sent yet will be lost.} other{{n} changes that haven’t been sent yet will be lost.}}",
+
+  "settingsNotifyTitle": "What do you want to hear about?",
+  "settingsNotifyAlways": "SOS, sirens, “How are you?”, timers and new sign-ins always come.",
+  "settingsNotifyArrivals": "Arrivals, departures, trips",
+  "settingsNotifyBattery": "Battery and connection",
+  "settingsNotifyChat": "Messages",
+  "settingsNotifyMeds": "Medicines",
+  "settingsNotifyMedsDetail": "Your own reminders always come",
+  "settingsNotifyCalendar": "Calendar",
+  "settingsNotifyLists": "Lists",
+  "settingsNotifyMoods": "Mood",
+  "settingsNotifyFamily": "Family news",
+  "settingsNotifyFamilyDetail": "Joining, leaving, “I’m OK”",
+  "settingsNotifyBlocked": "This phone isn’t showing notifications",
+  "settingsNotifyAllow": "Allow notifications",
+  "settingsNotifyOnly": "For this family only: {family}",
+  "@settingsNotifyOnly": {
+    "description": "Below the switches, for somebody in several families. {family} is its name"
+  },
+
+  "settingsHelpTitle": "How can we help?",
+  "settingsHelpAnswers": "Common questions",
+  "settingsHelpWrite": "Write to us",
+  "settingsHelpSubject": "About Fambrella",
+  "@settingsHelpSubject": {
+    "description": "Subject of the e-mail to our support"
+  },
+  "settingsHelpNoMail": "There’s no e-mail app on this phone. We’ve copied the address.",
+  "settingsHelpUrgent": "In an emergency, don’t write to us. Call {number}",
+  "@settingsHelpUrgent": {
+    "description": "{number} is the emergency number of the country, 112 or 911"
+  },
+
+  "settingsVersion": "Version {version}",
+  "settingsTerms": "Terms of Use",
+  "settingsPolicy": "Privacy Policy",
+  "settingsMapData": "Map data",
+  "settingsMapDataBy": "© OpenStreetMap contributors",
+  "settingsLicences": "Open-source licences"
 }

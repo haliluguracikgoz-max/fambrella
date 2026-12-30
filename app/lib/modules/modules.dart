@@ -12,6 +12,7 @@ export 'package:fambrella/modules/emergency.dart';
 export 'package:fambrella/modules/feature_module.dart';
 export 'package:fambrella/modules/health_consent.dart';
 export 'package:fambrella/modules/home_banners.dart';
+export 'package:fambrella/modules/language_sheet.dart';
 export 'package:fambrella/modules/links.dart';
 export 'package:fambrella/modules/person_parts.dart';
 export 'package:fambrella/modules/stage.dart';

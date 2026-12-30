@@ -1,57 +1,66 @@
+import 'dart:async';
+
 import 'package:fambrella/core/l10n/language_controller.dart';
 import 'package:fambrella/core/theme/theme_controller.dart';
-import 'package:fambrella/features/auth/ui/language_sheet.dart';
+import 'package:fambrella/features/settings/data/app_version.dart';
+import 'package:fambrella/features/settings/data/settings_pages.dart';
+import 'package:fambrella/features/settings/ui/theme_sheet.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 
+/// Myself first, then how this phone behaves, then my data and the app itself. Also for
+/// somebody without a family.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final mode = ref.watch(themeModeProvider);
+    final hasFamily = ref.watch(activeFamilyProvider) != null;
+    final devices = ref.watch(devicesProvider);
+    final known = devices.hasError ? null : devices.valueOrNull?.value;
     return FbPage(
       title: l10n.settingsTitle,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: FbSpace.group,
+        spacing: FbSpace.x6,
         children: [
+          const _Me(),
           FbGroup(
             children: [
+              if (hasFamily)
+                FbRow(
+                  icon: FbIcons.bell,
+                  title: l10n.settingsNotify,
+                  onTap: () => context.push(SettingsPages.notifications),
+                ),
               FbRow(
-                icon: FbIcons.translate,
+                icon: FbIcons.globe,
                 title: l10n.settingsLanguage,
                 value: ref.watch(languageProvider).nativeName,
-                onTap: () => showLanguageSheet(context),
+                onTap: () => unawaited(chooseLanguage(context)),
+              ),
+              FbRow(
+                icon: FbIcons.moon,
+                title: l10n.settingsTheme,
+                value: ref.watch(themeModeProvider).words(l10n),
+                onTap: () => unawaited(chooseTheme(context)),
+              ),
+              FbRow(
+                icon: FbIcons.deviceMobile,
+                title: l10n.settingsDevices,
+                value: known == null ? null : '${known.length}',
+                onTap: () => context.push(Links.devices),
               ),
             ],
           ),
           FbGroup(
-            title: l10n.settingsTheme,
-            children: [
-              for (final (option, name) in [
-                (ThemeMode.system, l10n.settingsThemeSystem),
-                (ThemeMode.light, l10n.settingsThemeLight),
-                (ThemeMode.dark, l10n.settingsThemeDark),
-              ])
-                FbChoiceRow(
-                  title: name,
-                  selected: mode == option,
-                  onTap: () =>
-                      ref.read(themeModeProvider.notifier).choose(option),
-                ),
-            ],
-          ),
-          FbGroup(
-            title: l10n.settingsAccount,
-            footer: ref.watch(userProvider)?.email,
             children: [
               FbRow(
-                icon: FbIcons.signOut,
-                title: l10n.coreSignOut,
-                chevron: false,
-                onTap: () => _signOut(context, ref),
+                icon: FbIcons.info,
+                title: l10n.settingsAbout,
+                value: ref.watch(appVersionProvider),
+                onTap: () => context.push(SettingsPages.about),
               ),
             ],
           ),
@@ -59,16 +68,25 @@ class SettingsScreen extends ConsumerWidget {
       ),
     );
   }
+}
 
-  Future<void> _signOut(BuildContext context, WidgetRef ref) async {
-    final l10n = context.l10n;
-    final session = ref.read(sessionProvider.notifier);
-    final sure = await confirmFb(
-      context,
-      title: l10n.settingsSignOutTitle,
-      message: l10n.settingsSignOutBody,
-      action: l10n.coreSignOut,
+class _Me extends ConsumerWidget {
+  const _Me();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final user = ref.watch(userProvider);
+    if (user == null) return const SizedBox.shrink();
+    final address = context.format.isolate(user.email);
+    return FbRow(
+      leading: FbAvatar(
+        name: user.displayName ?? user.email,
+        colorIndex: ref.watch(meProvider)?.colorIndex ?? 0,
+        photoUrl: user.photoUrl,
+      ),
+      title: user.displayName ?? address,
+      subtitle: user.displayName == null ? null : address,
+      onTap: () => context.push(SettingsPages.me),
     );
-    if (sure) await session.signOut();
   }
 }

@@ -106,6 +106,7 @@ class MenuEntry {
     required this.label,
     required this.path,
     this.value,
+    this.warns,
     this.isVisible,
   });
 
@@ -119,8 +120,11 @@ class MenuEntry {
   /// Where it leads.
   final String path;
 
-  /// A short state at the end of the row: "2 yer".
+  /// Only when it answers something: "Seni 4 kişi görüyor", "2 ayar eksik".
   final String? Function(BuildContext context, WidgetRef ref)? value;
+
+  /// Whether [value] is something to put right.
+  final bool Function(WidgetRef ref)? warns;
   final bool Function(WidgetRef ref)? isVisible;
 }
 
