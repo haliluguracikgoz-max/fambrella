@@ -2,7 +2,7 @@
 // Checks a merged Android manifest against docs/NATIVE.md: what Google Play would refuse must not come in, neither
 // from us nor from a library.
 //
-//   node packages/harness/check-manifest.mjs [manifest or build folder] [FB_HEALTH=false] [FB_PLUS=false]
+//   node packages/harness/check-manifest.mjs [manifest or build folder] [FB_HEALTH=false] [FB_BILLING=false]
 //        [FB_SEND_SMS=false] [FB_SPECIAL_USE=false]
 //
 // Without a path it looks at the release build of the app. The manifest alone is quick to make:
@@ -85,7 +85,7 @@ function check(xml) {
   wrong(own.length !== 1, `${own.length} activities answer fambrella://`);
   const claims = [...(one?.inside ?? '').matchAll(/android:path(Prefix)?\s*=\s*"([^"]*)"/g)].map((m) => ({ all: !!m[1], path: m[2] }));
   const opens = (path) => claims.some((c) => (c.all ? path.startsWith(c.path) : path === c.path));
-  const gone = [...(off('FB_HEALTH') ? ['/meds/', '/mood', '/consent/health'] : []), ...(off('FB_PLUS') ? ['/plan'] : [])];
+  const gone = [...(off('FB_HEALTH') ? ['/meds/', '/mood', '/consent/health'] : []), ...(off('FB_BILLING') ? ['/licence'] : [])];
   for (const path of pages()) {
     const left = gone.some((g) => path.startsWith(g));
     wrong(opens(path) === left, left ? `a link to ${path}, which this build does not have` : `a link to ${path} stays in the browser`);

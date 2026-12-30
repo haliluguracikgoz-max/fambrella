@@ -8,6 +8,9 @@ import type { Logger } from './log.ts';
 export type Db = PgDatabase<NodePgQueryResultHKT, typeof schema>;
 type Transaction = Parameters<Parameters<Db['transaction']>[0]>[0];
 
+type Answer = Promise<pg.QueryArrayResult>;
+type Ask = (question: pg.QueryArrayConfig, values?: unknown[]) => Answer;
+
 /** What a transaction still has to do once it is safely stored: tell phones, screens and other modules. */
 type Effect = () => unknown;
 
@@ -27,6 +30,11 @@ export interface Database {
   db: Db;
   /** Runs now, or right after the surrounding transaction is stored. Dropped if it is rolled back. */
   afterCommit: (effect: Effect) => Promise<void>;
+  /**
+   * For work that puts something together from many places and only reads: what several of them ask is asked once, and
+   * all see the same answer. If something is written in there after all, everything is asked again.
+   */
+  reading: <T>(work: () => Promise<T>) => Promise<T>;
   close(): Promise<void>;
 }
 
@@ -53,6 +61,21 @@ export function openDatabase(url: string, log: Logger, options: { maxConnections
     idle_in_transaction_session_timeout: 60_000,
   });
   pool.on('error', (error) => log.warn({ err: error }, 'an idle database connection was lost'));
+  const readers = new AsyncLocalStorage<{ answers: Map<string, Answer> | null }>();
+  const ask = pool.query.bind(pool) as Ask;
+  const askOnce: Ask = async (question, values) => {
+    const answers = readers.getStore()?.answers;
+    if (!answers) return ask(question, values);
+    // Drizzle makes new objects from every answer in this form, so nobody can change what somebody else gets.
+    if (question.rowMode !== 'array' || !question.text.startsWith('select')) {
+      return ask(question, values).finally(() => answers.clear());
+    }
+    const key = `${question.text} ${JSON.stringify(values)}`;
+    const answer = answers.get(key) ?? ask(question, values);
+    answers.set(key, answer);
+    return answer;
+  };
+  pool.query = askOnce as typeof pool.query;
   const root: Db = drizzle(pool, { schema });
   const scopes = new AsyncLocalStorage<Scope>();
 
@@ -107,6 +130,7 @@ export function openDatabase(url: string, log: Logger, options: { maxConnections
     const { result, effects } = await insist(() =>
       attempt((inside) => root.transaction(inside, config), work),
     );
+    readers.getStore()?.answers?.clear();
     for (const effect of effects) await run(effect);
     return result;
   };
@@ -126,6 +150,16 @@ export function openDatabase(url: string, log: Logger, options: { maxConnections
       const scope = current();
       if (scope) scope.effects.push(effect);
       else await run(effect);
+    },
+    async reading(work) {
+      if (readers.getStore()?.answers) return work();
+      const reader = { answers: new Map<string, Answer>() as Map<string, Answer> | null };
+      try {
+        return await readers.run(reader, work);
+      } finally {
+        // What was only started in there and goes on must not live with old answers.
+        reader.answers = null;
+      }
     },
     close: () => pool.end(),
   };

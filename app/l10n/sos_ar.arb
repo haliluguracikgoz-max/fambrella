@@ -2,7 +2,6 @@
   "@@locale": "ar",
   "sosTitle": "الطوارئ",
   "sosSilent": "استغاثة صامتة",
-  "sosHoldBody": "يصل موقعك إلى عائلتك",
   "sosHoldLonger": "اضغط مدة أطول قليلًا",
   "sosCall": "مكالمة طوارئ"
 }
