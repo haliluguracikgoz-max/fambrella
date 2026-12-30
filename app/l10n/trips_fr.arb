@@ -30,7 +30,7 @@
   "tripsExpected": "Vous deviez arriver vers {time}",
   "tripsOk": "Je vais bien",
   "tripsHelp": "J’ai besoin d’aide",
-  "tripsThereAround": "{kind, select, home{{name} à la maison vers {time}} school{{name} à l’école vers {time}} work{{name} au travail vers {time}} other{{name} est en route}}",
+  "tripsThereAround": "{kind, select, home{{name} rentre vers {time}} school{{name} arrive à l’école vers {time}} work{{name} arrive au travail vers {time}} other{{name} est en route}}",
   "tripsOnTheWay": "{name} est en route",
   "tripsUnreachable": "{name} est en route, injoignable",
   "tripsManyOnTheWay": "{n} personnes sont en route",

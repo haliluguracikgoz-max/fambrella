@@ -52,7 +52,7 @@
   "familyWithdrawBody": "Le lien et le code ne fonctionneront plus.",
   "familyWithdrawPlaceBody": "Le lien et le code ne fonctionneront plus, et la place gardée sera supprimée.",
   "familyHasJoined": "{name} a rejoint la famille",
-  "familyNowMany": "{n, plural, other{Vous êtes {n} maintenant.}}",
+  "familyNowMany": "{n, plural, other{Vous êtes maintenant {n}.}}",
   "familyPhoneAdd": "Ajouter un numéro",
   "familyPhoneChange": "Modifier le numéro",
   "familyClose": "{whose, select, mine{Vos proches de confiance} other{Proches de confiance}}",

@@ -21,7 +21,7 @@
   "protectionTrySiren": "Essayer la sirène",
   "protectionTryMessage": "Essayer une notification",
   "protectionMessageComes": "Une notification d’essai arrive dans un instant",
-  "protectionConnected": "En lien avec votre famille",
+  "protectionConnected": "En lien avec la famille",
   "protectionConnectedNow": "Connexion active",
   "protectionOthersFine": "{n, plural, one{L’autre réglage est en ordre} other{{n} autres réglages en ordre}}",
   "protectionAllFine": "Tous les réglages sont en ordre",
