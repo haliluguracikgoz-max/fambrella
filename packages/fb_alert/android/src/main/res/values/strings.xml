@@ -83,6 +83,10 @@
     <string name="fb_alert_signed_out">Sign in first</string>
     <string name="fb_alert_nobody_told">Nobody was told</string>
     <string name="fb_alert_nobody_told_line">Nobody is signed in on this phone</string>
+    <string name="fb_alert_off_title">Fambrella is off on this phone</string>
+    <string name="fb_alert_off_line">SOS does not work. In an emergency, call %1$s</string>
+    <string name="fb_alert_off_again">Switch on</string>
+    <string name="fb_alert_off_word">Off</string>
 
     <!-- What a face says, for screen readers -->
     <string name="fb_alert_state_sending">Sending</string>

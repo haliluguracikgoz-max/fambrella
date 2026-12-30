@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:fambrella/core/api/json.dart';
 import 'package:fambrella/core/ui/fb_avatar.dart';
 import 'package:fambrella/domain/places/place_kind.dart';
@@ -182,6 +183,16 @@ class Member {
     PresenceState.unreachable => FbPersonState.noSignal,
     PresenceState.lowBattery => FbPersonState.lowBattery,
     PresenceState.ok || null => FbPersonState.ok,
+  };
+
+  /// The phone has told something about itself within the last half hour.
+  bool get isHeardOf => switch (presence) {
+    Presence(
+      state: PresenceState.ok || PresenceState.lowBattery || PresenceState.sos,
+      :final lastSeenAt?,
+    ) =>
+      clock.now().difference(lastSeenAt) < const Duration(minutes: 30),
+    _ => false,
   };
 
   Member withPresence(Presence? presence) => Member(

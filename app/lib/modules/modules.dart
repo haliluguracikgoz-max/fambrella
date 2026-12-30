@@ -38,5 +38,6 @@ export 'package:fambrella/modules/siren_choice.dart';
 export 'package:fambrella/modules/sos_ring.dart';
 export 'package:fambrella/modules/stage.dart';
 export 'package:fambrella/modules/subscription.dart';
+export 'package:fambrella/modules/sun_card.dart';
 export 'package:flutter_riverpod/flutter_riverpod.dart';
 export 'package:go_router/go_router.dart';

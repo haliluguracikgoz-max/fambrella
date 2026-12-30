@@ -450,11 +450,7 @@ void main() {
 
     Future<void> openMe(WidgetTester tester, TestApp app) async {
       only(app);
-      await app.open(
-        tester,
-        path: Links.member('ayse'),
-        leadsTo: Links.home,
-      );
+      await app.open(tester, path: Links.member('ayse'), leadsTo: Links.home);
       await tester.settle();
     }
 

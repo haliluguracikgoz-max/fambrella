@@ -85,6 +85,10 @@
     <string name="fb_alert_signed_out">Primeiro, entre na sua conta</string>
     <string name="fb_alert_nobody_told">Ninguém foi avisado</string>
     <string name="fb_alert_nobody_told_line">Nenhuma conta conectada neste celular</string>
+    <string name="fb_alert_off_title">O Fambrella está desativado neste celular</string>
+    <string name="fb_alert_off_line">O SOS não funciona. Em uma emergência, ligue para o %1$s</string>
+    <string name="fb_alert_off_again">Ativar</string>
+    <string name="fb_alert_off_word">Desativado</string>
 
     <!-- What a face says, for screen readers -->
     <string name="fb_alert_state_sending">Enviando</string>

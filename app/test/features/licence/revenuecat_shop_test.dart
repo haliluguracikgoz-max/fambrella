@@ -139,6 +139,9 @@ void main() {
         Checkout.elsewhere,
       ),
       (PurchasesErrorCode.purchaseBelongsToOtherUser, Checkout.elsewhere),
+      (PurchasesErrorCode.storeProblemError, Checkout.failed),
+      (PurchasesErrorCode.purchaseInvalidError, Checkout.failed),
+      (PurchasesErrorCode.testStoreSimulatedPurchaseError, Checkout.failed),
     ]) {
       test('${code.name} means ${checkout.name}', () async {
         plugin.refusals['purchasePackage'] = code;
@@ -160,8 +163,8 @@ void main() {
       (PurchasesErrorCode.networkError, ShopProblem.offline),
       (PurchasesErrorCode.offlineConnectionError, ShopProblem.offline),
       (PurchasesErrorCode.purchaseNotAllowedError, ShopProblem.noStore),
-      (PurchasesErrorCode.storeProblemError, ShopProblem.silent),
-      (PurchasesErrorCode.testStoreSimulatedPurchaseError, ShopProblem.silent),
+      // The money may be gone, so nobody says "no".
+      (PurchasesErrorCode.unknownBackendError, ShopProblem.silent),
     ]) {
       test('${code.name} is a problem of the kind ${problem.name}', () async {
         plugin.refusals['purchasePackage'] = code;

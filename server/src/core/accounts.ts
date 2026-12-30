@@ -199,6 +199,8 @@ export function createAccounts(ctx: Ctx): Accounts {
   };
   const erase = async (userId: string): Promise<void> => {
     await ctx.privacy.delete(userId);
+    const theirs = await ctx.db.select({ id: devices.id }).from(devices).where(eq(devices.userId, userId));
+    for (const { id } of theirs) await ctx.jobs.cancel(`device:${id}`);
     await ctx.media.forget({ ownerId: userId });
     await ctx.db.delete(users).where(eq(users.id, userId));
   };
