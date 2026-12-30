@@ -1,0 +1,19 @@
+{
+  "@@locale": "ar",
+  "historyTitle": "سجلّ المواقع",
+  "historyPlaces": "{day, select, today{{n, plural, zero{لا أماكن في يوم {name}} one{{name} في مكان واحد اليوم} two{{name} في مكانين اليوم} few{{name} في {n} أماكن اليوم} many{{name} في {n} مكانًا اليوم} other{{name} في {n} مكان اليوم}}} yesterday{{n, plural, zero{لا أماكن في يوم {name}} one{{name} في مكان واحد أمس} two{{name} في مكانين أمس} few{{name} في {n} أماكن أمس} many{{name} في {n} مكانًا أمس} other{{name} في {n} مكان أمس}}} other{{n, plural, zero{لا أماكن في يوم {name}} one{{name} في مكان واحد} two{{name} في مكانين} few{{name} في {n} أماكن} many{{name} في {n} مكانًا} other{{name} في {n} مكان}}}}",
+  "historyMyPlaces": "{day, select, today{{n, plural, zero{لا أماكن في يومك} one{كنت في مكان واحد اليوم} two{كنت في مكانين اليوم} few{كنت في {n} أماكن اليوم} many{كنت في {n} مكانًا اليوم} other{كنت في {n} مكان اليوم}}} yesterday{{n, plural, zero{لا أماكن في يومك} one{كنت في مكان واحد أمس} two{كنت في مكانين أمس} few{كنت في {n} أماكن أمس} many{كنت في {n} مكانًا أمس} other{كنت في {n} مكان أمس}}} other{{n, plural, zero{لا أماكن في يومك} one{كنت في مكان واحد} two{كنت في مكانين} few{كنت في {n} أماكن} many{كنت في {n} مكانًا} other{كنت في {n} مكان}}}}",
+  "historyAlways": "{day, select, today{{place, select, home{{name} في البيت طوال اليوم} school{{name} في المدرسة طوال اليوم} other{{name} في العمل طوال اليوم}}} yesterday{{place, select, home{{name} في البيت طوال يوم أمس} school{{name} في المدرسة طوال يوم أمس} other{{name} في العمل طوال يوم أمس}}} other{{place, select, home{{name} في البيت طوال ذلك اليوم} school{{name} في المدرسة طوال ذلك اليوم} other{{name} في العمل طوال ذلك اليوم}}}}",
+  "historyMeAlways": "{day, select, today{{place, select, home{كنت في البيت طوال اليوم} school{كنت في المدرسة طوال اليوم} other{كنت في العمل طوال اليوم}}} yesterday{{place, select, home{كنت في البيت طوال يوم أمس} school{كنت في المدرسة طوال يوم أمس} other{كنت في العمل طوال يوم أمس}}} other{{place, select, home{كنت في البيت طوال ذلك اليوم} school{كنت في المدرسة طوال ذلك اليوم} other{كنت في العمل طوال ذلك اليوم}}}}",
+  "historyMoving": "{day, select, today{{name} في الطريق اليوم} yesterday{{name} في الطريق أمس} other{{name} في الطريق}}",
+  "historyMeMoving": "{day, select, today{كنت في الطريق اليوم} yesterday{كنت في الطريق أمس} other{كنت في الطريق}}",
+  "historyNight": "ليلًا",
+  "historyOnFoot": "مشيًا، {distance}",
+  "historyByVehicle": "بوسيلة نقل، {distance}",
+  "historyNoRecord": "لا توجد بيانات",
+  "historyUnnamed": "مكان بلا اسم",
+  "historyPlus": "30 يومًا مع Plus",
+  "historyEmpty": "لا شيء محفوظ من هذا اليوم",
+  "historyEmptyToday": "لا شيء اليوم حتى الآن",
+  "historyEmptyBody": "كان الهاتف مغلقًا، أو كانت مشاركة الموقع متوقفة."
+}

@@ -2,16 +2,16 @@
 <resources>
     <!-- Groups and channels in the notification settings of Android -->
     <string name="fb_core_group_urgent">عاجل</string>
-    <string name="fb_core_group_daily">يومي</string>
+    <string name="fb_core_group_daily">الحياة اليومية</string>
     <string name="fb_core_group_app">التطبيق</string>
     <string name="fb_core_channel_card">تنبيهات الطوارئ</string>
     <string name="fb_core_channel_card_text">نداء الاستغاثة وصفّارة الإنذار وكل تنبيه آخر يملأ الشاشة. يشغّل التطبيق الصوت بنفسه، حتى في الوضع الصامت.</string>
-    <string name="fb_core_channel_alarm">تنبيهات الطوارئ (احتياطي)</string>
+    <string name="fb_core_channel_alarm">تنبيهات الطوارئ (احتياطية)</string>
     <string name="fb_core_channel_alarm_text">يرنّ تلقائيًا إذا تعذّر فتح التنبيه بملء الشاشة.</string>
     <string name="fb_core_channel_checkin">كيف حالك؟</string>
     <string name="fb_core_channel_checkin_text">عندما يسألك أحد إن كنت بخير.</string>
-    <string name="fb_core_channel_safety">الأمان</string>
-    <string name="fb_core_channel_safety_text">مؤقّت الأمان وانعدام الحركة وانخفاض البطارية والهواتف التي يتعذّر الوصول إليها ومستجدّات نداء الاستغاثة.</string>
+    <string name="fb_core_channel_safety">السلامة</string>
+    <string name="fb_core_channel_safety_text">مؤقّت الأمان، وعدم الحركة، وضعف البطارية، والهاتف الذي لا يستجيب، وأخبار نداء الاستغاثة.</string>
     <string name="fb_core_channel_arrivals">الوصول والمغادرة</string>
     <string name="fb_core_channel_arrivals_text">عندما يصل من اخترتهم إلى مكان أو يغادرونه.</string>
     <string name="fb_core_channel_chat">الرسائل</string>
@@ -19,24 +19,24 @@
     <string name="fb_core_channel_calendar">التقويم</string>
     <string name="fb_core_channel_calendar_text">تذكيرات المواعيد والمناسبات.</string>
     <string name="fb_core_channel_lists">القوائم</string>
-    <string name="fb_core_channel_lists_text">المهام الموكلة إليك والتغييرات في القوائم.</string>
+    <string name="fb_core_channel_lists_text">المهام المطلوبة منك، وما تغيّر في القوائم.</string>
     <string name="fb_core_channel_family">العائلة</string>
-    <string name="fb_core_channel_family_text">المنضمّون والمغادرون وأخبار أخرى.</string>
-    <string name="fb_core_channel_service">الاتصال</string>
-    <string name="fb_core_channel_service_text">إشعار دائم يبيّن ما إذا كان هذا الهاتف متصلًا بعائلتك.</string>
+    <string name="fb_core_channel_family_text">من ينضمّ إلى العائلة ومن يغادرها، وأخبار أخرى.</string>
+    <string name="fb_core_channel_service">الاتصال بالعائلة</string>
+    <string name="fb_core_channel_service_text">إشعار دائم يُظهر إن كان هذا الهاتف متصلًا بعائلتك.</string>
 
     <!-- The one permanent notification -->
     <string name="fb_core_service_connected">متصل بعائلتك</string>
     <string name="fb_core_service_connected_text">تصل صفّارة الإنذار ونداءات الاستغاثة إلى هذا الهاتف.</string>
     <string name="fb_core_service_connecting">جارٍ الاتصال</string>
     <string name="fb_core_service_offline">لا يوجد اتصال</string>
-    <string name="fb_core_service_offline_text">لا يمكن أن تصل صفّارة الإنذار ونداءات الاستغاثة إلى هذا الهاتف الآن.</string>
+    <string name="fb_core_service_offline_text">لا تصل صفّارة الإنذار ولا نداءات الاستغاثة إلى هذا الهاتف الآن.</string>
     <string name="fb_core_stopped">هذا الهاتف غير متصل بعائلتك</string>
     <string name="fb_core_stopped_text">أوقف نظام Android الاتصال. اضغط لإعادة الاتصال.</string>
     <string name="fb_core_ended">الحماية متوقفة. هل نعيد تشغيلها؟</string>
     <string name="fb_core_ended_start">إعادة التشغيل</string>
     <string name="fb_core_revoked">لم يعد Fambrella يحمي هذا الهاتف</string>
-    <string name="fb_core_revoked_text">أُنهيت جلستك من مكان آخر. اضغط لتسجيل الدخول من جديد.</string>
+    <string name="fb_core_revoked_text">تم تسجيل خروجك عن بُعد. اضغط لتسجيل الدخول من جديد.</string>
 
     <!-- After a button in a notification was pressed -->
     <string name="fb_core_action_sending">جارٍ الإرسال</string>
@@ -44,8 +44,8 @@
     <string name="fb_core_action_waiting">لم يُرسل بعد</string>
     <string name="fb_core_action_waiting_text">لا يوجد إنترنت. سيتم الإرسال تلقائيًا عند عودة الاتصال.</string>
     <string name="fb_core_action_failed">تعذّر الإرسال</string>
-    <string name="fb_core_action_failed_text">افتح التطبيق وحاول مرة أخرى.</string>
+    <string name="fb_core_action_failed_text">افتح التطبيق وأعد المحاولة.</string>
     <string name="fb_core_reply_hint">كتابة ردّ</string>
     <string name="fb_core_me">أنت</string>
-    <string name="fb_core_locked_text">افتح قفل هاتفك للاطلاع عليه.</string>
+    <string name="fb_core_locked_text">افتح قفل هاتفك لرؤيته.</string>
 </resources>
