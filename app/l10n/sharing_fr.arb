@@ -35,10 +35,10 @@
   "sharingEndsAt": "Fin : {time}",
   "sharingUntilWhen": "Jusqu’à quand ?",
   "sharingDo": "{mode, select, precise{Partager ma position exacte} approximate{Partager ma position approximative} offForAll{Masquer ma position pour tous} other{Masquer ma position}}",
-  "sharingDoHours": "{mode, select, precise{Partager ma position} approximate{Partager la zone} offForAll{Masquer pour tous} other{Masquer ma position}} pendant {n, plural, one{{n} heure} other{{n} heures}}",
-  "sharingDoEvening": "{mode, select, precise{Partager ma position} approximate{Partager la zone} offForAll{Masquer pour tous} other{Masquer ma position}} jusqu’à ce soir",
-  "sharingDoMorning": "{mode, select, precise{Partager ma position} approximate{Partager la zone} offForAll{Masquer pour tous} other{Masquer ma position}} jusqu’au matin",
-  "sharingDoUntil": "{mode, select, precise{Partager ma position} approximate{Partager la zone} offForAll{Masquer pour tous} other{Masquer ma position}}, fin : {time}",
+  "sharingDoHours": "{mode, select, precise{Partager ma position} approximate{Partager ma zone} offForAll{Masquer pour tous} other{Masquer ma position}} pendant {n, plural, one{{n} heure} other{{n} heures}}",
+  "sharingDoEvening": "{mode, select, precise{Partager ma position} approximate{Partager ma zone} offForAll{Masquer pour tous} other{Masquer ma position}} jusqu’à ce soir",
+  "sharingDoMorning": "{mode, select, precise{Partager ma position} approximate{Partager ma zone} offForAll{Masquer pour tous} other{Masquer ma position}} jusqu’au matin",
+  "sharingDoUntil": "{mode, select, precise{Partager ma position} approximate{Partager ma zone} offForAll{Masquer pour tous} other{Masquer ma position}}, fin : {time}",
   "sharingAdminsHear": "Nous préviendrons les admins",
   "sharingNotSaved": "Rien n’a changé. {why}"
 }
