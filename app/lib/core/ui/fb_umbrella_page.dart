@@ -2,11 +2,11 @@ import 'dart:math' as math;
 
 import 'package:fambrella/core/l10n/l10n.dart';
 import 'package:fambrella/core/theme/fb_theme.dart';
-import 'package:fambrella/core/ui/fb_balanced.dart';
 import 'package:fambrella/core/ui/fb_icon_button.dart';
 import 'package:fambrella/core/ui/fb_icons.dart';
 import 'package:fambrella/core/ui/fb_page.dart';
 import 'package:fambrella/core/ui/fb_umbrella.dart';
+import 'package:fambrella/core/ui/fb_whole_words.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -302,7 +302,8 @@ class FbStepTitle extends StatelessWidget {
     final t = context.type;
     final under = subtitle == null
         ? below
-        : FbBalanced(
+        : FbWholeWords(
+            balanced: true,
             child: Text(
               subtitle!,
               style: t.body.tinted(context.colors.inkSoft),
@@ -313,12 +314,7 @@ class FbStepTitle extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Semantics(
-            header: true,
-            child: FbBalanced(
-              child: Text(title, style: isLarge ? t.display : t.title),
-            ),
-          ),
+          FbTitle(title, style: isLarge ? t.display : t.title),
           if (under != null) ...[const SizedBox(height: 4), under],
         ],
       ),

@@ -75,6 +75,11 @@ export class World {
     return iso(this.now() - ms(ago));
   }
 
+  /** `later('10 min')` is ten minutes from now. */
+  later(duration) {
+    return iso(this.now() + ms(duration));
+  }
+
   today(days = 0) {
     return addDays(dayOf(this.now(), this.zone), days);
   }

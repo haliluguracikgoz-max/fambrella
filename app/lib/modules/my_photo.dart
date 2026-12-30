@@ -171,12 +171,7 @@ class _PlacePhotoPageState extends ConsumerState<PlacePhotoPage> {
             ),
             Padding(
               padding: FbSpace.page,
-              child: Semantics(
-                header: true,
-                child: FbBalanced(
-                  child: Text(l10n.corePhotoPlace, style: t.title),
-                ),
-              ),
+              child: FbTitle(l10n.corePhotoPlace),
             ),
             const SizedBox(height: FbSpace.x2),
             Padding(

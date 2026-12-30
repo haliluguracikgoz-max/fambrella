@@ -22,6 +22,8 @@ void main() {
       ('/plan', FbBuild.plus),
     ]) {
       app.router.go(path);
+      // The first frame still shows the page before.
+      await tester.pump();
       await tester.pump(const Duration(seconds: 1));
       final page = find.byType(GonePage);
       expect(page, isThere ? findsNothing : findsOneWidget, reason: path);
