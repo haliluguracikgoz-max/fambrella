@@ -14,7 +14,7 @@
   "healthAgree": "Ich stimme zu",
   "healthReadable": "Auf dem Sperrbildschirm lesbar",
   "healthReadableWhy": "Wer dir hilft, braucht dafür keinen Code",
-  "healthPrivate": "Nur für dich, Admins und Betreuungspersonen",
+  "healthPrivate": "Nur für dich, Admins und Betreuungspersonen sichtbar",
   "healthNobodySees": "Für niemanden sichtbar",
   "healthOnlyThey": "Das kann nur {name} ändern",
   "healthYears": "{n, plural, one{{n} Jahr alt} other{{n} Jahre alt}}",

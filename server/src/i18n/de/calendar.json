@@ -1,1 +1,23 @@
-{}
+{
+  "today": "Heute",
+  "tomorrow": "Morgen",
+  "day": "{day}",
+  "todayAt": "Heute um {time} Uhr",
+  "tomorrowAt": "Morgen um {time} Uhr",
+  "dayAt": "{at} Uhr",
+  "everyDay": "jeden Tag",
+  "everyWeek": "jede Woche",
+  "everyMonth": "jeden Monat",
+  "everyYear": "jedes Jahr",
+  "forElder": "{names}: {title}",
+  "movedTitle": "{title}: neue Zeit",
+  "newPlaceTitle": "{title}: neuer Ort",
+  "removedTitle": "{title}: abgesagt",
+  "notYours": "Du bist nicht mehr dabei",
+  "addedBy": "eingetragen von {name}",
+  "changedBy": "geändert von {name}",
+  "removedBy": "gelöscht von {name}",
+  "mayNotEdit": "Ändern können das nur Admins, Betreuungspersonen und alle, die dabei sind oder es eingetragen haben.",
+  "endBeforeStart": "Das Ende kann nicht vor dem Anfang liegen.",
+  "nothingLeft": "Die Wiederholung würde enden, bevor sie anfängt."
+}

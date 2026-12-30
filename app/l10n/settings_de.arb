@@ -1,0 +1,12 @@
+{
+  "@@locale": "de",
+  "settingsTitle": "Einstellungen",
+  "settingsLanguage": "Sprache",
+  "settingsTheme": "Darstellung",
+  "settingsThemeSystem": "Wie das Handy",
+  "settingsThemeLight": "Hell",
+  "settingsThemeDark": "Dunkel",
+  "settingsAccount": "Konto",
+  "settingsSignOutTitle": "Auf diesem Handy abmelden?",
+  "settingsSignOutBody": "Dieses Handy teilt dann keinen Standort mehr und bekommt keine Alarme."
+}
