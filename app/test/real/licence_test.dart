@@ -60,8 +60,9 @@ class _Store implements Shop {
   @override
   Future<Checkout> buy(String licenceId, Product product) async {
     boughtFor.add(licenceId);
-    if (tellsRevenueCat)
+    if (tellsRevenueCat) {
       await _cat('/buy?id=$licenceId&product=${product.name}');
+    }
     return Checkout.paid;
   }
 

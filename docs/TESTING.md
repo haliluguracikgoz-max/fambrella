@@ -7,6 +7,7 @@
 | | On GitHub | Here |
 |---|---|---|
 | Every feature | `bash tool/check.sh family` | `bash tool/heavy.sh node node tool/sim/accept.mjs 5 9` (only these chapters) |
+| The licence in the app | part of `family` | `bash tool/heavy.sh flutter node tool/sim/licence.mjs` |
 | Many families at once | `bash tool/check.sh load` | not here, it needs the whole PC |
 | The virtual phones themselves | part of `server` | `node --test tool/sim/test/` |
 | A family that lives | | `node tool/sim/family.mjs` |
@@ -21,7 +22,7 @@ Each test in `tool/sim/accept/` quotes the sentence of [FEATURES.md](FEATURES.md
 The table at the end counts:
 
 - **proven**: seen from the outside.
-- **on a phone**: a promise that only a real phone can keep, for example that a siren is audible. The reason stands beside it. Nobody has proven these here.
+- **on a phone**: a promise that cannot be seen from outside, mostly because only a real phone can keep it, for example that a siren is audible. A few are about the store, our backups or our mail. The reason stands beside each. Nobody has proven these here.
 - **not built**: the server does not know the call yet.
 - **failed**: with the difference and the last things the phones did. `tool/check.sh` names the file with the whole log.
 - **untested**: nobody has written a test.
@@ -31,6 +32,10 @@ Chapters 1 to 23 are the features, 0 is signing in, 24 what concerns all of them
 Every test has people and a family of its own, and moves the clock of its server: hours pass in seconds. Whatever a test is about, it also fails when a phone was refused something it did by itself, got a notification with a hole in its text, was woken by something that is no emergency, or when a name, a position, a text or a token stands in the server's log.
 
 Two comparisons are worth knowing, because they find what nobody thought of. `accept/compare.mjs` lets two families live through the same and lists every difference one member could see: so somebody who is left out of a silent SOS cannot tell it from a phone that is switched off. And 26 sends every call twice.
+
+## The licence in the app
+
+`tool/sim/licence.mjs` starts the server and beside it a small RevenueCat, which answers in their format and sends signed hooks. Then the data layer of the app itself, `app/test/real/licence_test.dart`, signs in on several phones with one e-mail, buys, runs out, deletes the account and comes back. Without that server the test skips itself, so it stays in the suite of the app. It needs `npm ci` in `server/`, Flutter in the PATH and no key. It does not cover the pages, the native part, the real RevenueCat or Google. `SIM_APP=<folder>` takes the app of another checkout.
 
 ## The family that lives
 
