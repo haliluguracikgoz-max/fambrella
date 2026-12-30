@@ -67,6 +67,7 @@ Json licenceJson({
   String? store,
   String? kind,
   bool alarms = true,
+  bool alarmsWhenOff = true,
 }) => {
   'licenceId': licenceId,
   'state': state,
@@ -75,6 +76,7 @@ Json licenceJson({
   'store': store,
   'kind': kind,
   'alarms': alarms,
+  'alarmsWhenOff': alarmsWhenOff,
 };
 
 /// Paid until the end of next year.

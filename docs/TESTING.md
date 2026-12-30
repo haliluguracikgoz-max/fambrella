@@ -7,6 +7,7 @@
 | | On GitHub | Here |
 |---|---|---|
 | Every feature | `bash tool/check.sh family` | `bash tool/heavy.sh node node tool/sim/accept.mjs 5 9` (only these chapters) |
+| The licence in the app | part of `family` | `bash tool/heavy.sh flutter node tool/sim/licence.mjs` |
 | Many families at once | `bash tool/check.sh load` | not here, it needs the whole PC |
 | The virtual phones themselves | part of `server` | `node --test tool/sim/test/` |
 | A family that lives | | `node tool/sim/family.mjs` |
@@ -21,7 +22,7 @@ Each test in `tool/sim/accept/` quotes the sentence of [FEATURES.md](FEATURES.md
 The table at the end counts:
 
 - **proven**: seen from the outside.
-- **on a phone**: a promise that only a real phone can keep, for example that a siren is audible. The reason stands beside it. Nobody has proven these here.
+- **on a phone**: a promise that cannot be seen from outside, mostly because only a real phone can keep it, for example that a siren is audible. A few are about the store, our backups or our mail. The reason stands beside each. Nobody has proven these here.
 - **not built**: the server does not know the call yet.
 - **failed**: with the difference and the last things the phones did. `tool/check.sh` names the file with the whole log.
 - **untested**: nobody has written a test.
@@ -31,6 +32,10 @@ Chapters 1 to 23 are the features, 0 is signing in, 24 what concerns all of them
 Every test has people and a family of its own, and moves the clock of its server: hours pass in seconds. Whatever a test is about, it also fails when a phone was refused something it did by itself, got a notification with a hole in its text, was woken by something that is no emergency, or when a name, a position, a text or a token stands in the server's log.
 
 Two comparisons are worth knowing, because they find what nobody thought of. `accept/compare.mjs` lets two families live through the same and lists every difference one member could see: so somebody who is left out of a silent SOS cannot tell it from a phone that is switched off. And 26 sends every call twice.
+
+## The licence in the app
+
+`tool/sim/licence.mjs` starts the server and beside it a small RevenueCat, which answers in their format and sends signed hooks. Then the data layer of the app itself, `app/test/real/licence_test.dart`, signs in on several phones with one e-mail, buys, runs out, deletes the account and comes back. Without that server the test skips itself, so it stays in the suite of the app. It needs `npm ci` in `server/`, Flutter in the PATH and no key. It does not cover the pages, the native part, the real RevenueCat or Google. `SIM_APP=<folder>` takes the app of another checkout.
 
 ## The family that lives
 
@@ -46,20 +51,28 @@ Two comparisons are worth knowing, because they find what nobody thought of. `ac
 
 200 families with five members, all on their way at once, as often as real phones report. One GitHub machine carries the database, the server and all phones on 4 processors, so these numbers compare one version with another and do not promise anything about Railway.
 
-| 30 December 2026, b86648b | half under | 95 % under |
+| 30 December 2026, ed78730d | half under | 95 % under |
 |---|---|---|
-| a position | 274 ms | 1201 ms |
-| the configuration of a phone | 692 ms | 1174 ms |
-| opening the app | 36 ms | 901 ms |
-| a message on the other phone | 37 ms | 345 ms |
-| a siren on the other phone | 52 ms | 372 ms |
-| an SOS on the other phone | 299 ms | 2528 ms |
+| a position | 36 ms | 531 ms |
+| the configuration of a phone | 411 ms | 711 ms |
+| opening the app | 24 ms | 207 ms |
+| a message on the other phone | 23 ms | 200 ms |
+| a siren on the other phone | 21 ms | 180 ms |
+| an SOS on the other phone | 87 ms | 270 ms |
 
-83 calls a second, 0.76 processors, 432 MB, 2 of 20 database connections, no deadlock. After a restart of 3 seconds all 1000 phones were back within 17.
+76 calls a second, 0.67 processors, 450 MB, 4 of 20 database connections, no deadlock. After a restart of 2 seconds all 1000 phones were back within 17. In the second half of the job 5,000 phones only hold their connection: 22 KB each, and all are back 20 seconds after a restart.
 
-**The one processor that Node can use gives way first**, far before the database: at four times as many calls (2d88256, 127 a second) half of the positions waited 5 seconds. On the same version the figures were better than above at the usual pace, 31 ms for half of the positions. Between the two lie one run each, on different machines, and even a call that does nothing took twice as long in the later one. So nobody should read a trend into it before both have run several times.
+**The one processor that Node can use gives way first**, far before the database: at twice as many calls (106 a second) it is busy to 96 %, and 5 % of the positions wait longer than 2.3 seconds.
 
-Look at the row "a call that does nothing" first when two runs differ: it shows how fast the machine was.
+**Look at a call that does nothing before you compare two runs.** It shows how fast the machine was, and everything else follows it:
+
+| | 2d88256 | b86648b | 4b79e7d7 | ed78730d |
+|---|---|---|---|---|
+| a call that does nothing, 95 % under | 27 ms | 54 ms | 67 ms | 17 ms |
+| a position, half under | 31 ms | 274 ms | 422 ms | 36 ms |
+| processors the server used | 0.59 | 0.76 | 0.86 | 0.67 |
+
+The third looked twelve times slower than the last, and the code that takes positions was the same in both.
 
 ## Contract questions
 
