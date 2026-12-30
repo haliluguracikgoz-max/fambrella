@@ -271,9 +271,9 @@ void main() {
       app.server.answer('GET /me', {'user': userJson(), 'memberships': both});
       await app.settings.set('user.memberships', jsonEncode(listToJson(both)));
       await app.open(tester);
-      unawaited(app.router.push(Links.member('mehmet')));
+      unawaited(app.router.push(Links.person('mehmet')));
       await tester.pumpAndSettle();
-      expect(app.path, Links.member('mehmet'));
+      expect(app.path, Links.person('mehmet'));
     }
 
     testApp('shows that family', (tester, app) async {
@@ -310,7 +310,7 @@ void main() {
       expect(app.path, Links.sharing);
       app.router.pop();
       await tester.pumpAndSettle();
-      expect(app.path, Links.member('mehmet'));
+      expect(app.path, Links.person('mehmet'));
     });
   });
 
