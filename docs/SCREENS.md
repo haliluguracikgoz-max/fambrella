@@ -155,7 +155,9 @@ Seven days free with everything, then one yearly subscription for one account (`
 - **At 200 %** thing, price and button stay at the lower edge, the small print scrolls with the page. The canopy is 148 then.
 - **Links** in one line: Geri yükle, Koşullar, Gizlilik (`caption` 600, 48 high, equal spaces).
 - **While it loads** a bar of 56 x 16 stands where the price will be and the button is pale. No store or no connection: "Fiyat şu an alınamıyor" instead of the price, the button reads "Tekrar dene". Closing the store's own sheet is no error, nothing is said.
-- **`licence/pending`**: a slow payment. Only "Ödemen bekleniyor", what will happen by itself, and the two points; no price and no button, because there is nothing to do.
+- **`licence/pending`, `licence/pending-trial`**: a slow payment. "Ödemen bekleniyor", what will happen by itself, afterwards also the two points; no price. One quiet button at the lower edge, "Başka türlü öde", because nobody tells us when somebody gives up paying in cash, and without it they would look at this page for days. During the free days the umbrella stays open and the page keeps its X.
+- **`licence/paid`**: paid, and our server has not heard of it yet: the same page with "Ödemen alındı", "Fambrella birazdan ya da internet gelince kendiliğinden açılır." and the quiet button "Tekrar dene".
+- **No Google Play on the phone**: a sentence in the place of thing, price and button: "Bu telefonda Google Play yok. Başka bir telefonda aynı e-postayla abone olursan burada da geçerli olur." Nothing to restore and a store that does not answer are toasts.
 - **`licence/other-account`**: the store account pays for another e-mail. A sheet names the two ways, sign in with that one or change the account in the store.
 - **`licence/active`**: opened from Ayarlar, an ordinary page: "Aboneliğin açık", when it renews and for how much, the address, "Aboneliği yönet" (opens the store). Not renewed: "30 Aralık 2027 günü biter, yenilenmez".
 - **The row in Ayarlar** is the first of the last three, `creditCard`, with the state as its value: "Ücretsiz, son gün 5 Ocak", later "30 Aralık 2027 günü yenilenir".
