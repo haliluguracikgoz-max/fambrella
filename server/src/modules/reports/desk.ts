@@ -83,8 +83,22 @@ export async function closeReport({ db, clock }: Desk, id: string): Promise<bool
  */
 export const decide = ({ jobs, clock }: Desk, id: string, what: 'suspend' | 'restore'): Promise<void> =>
   jobs.schedule({
-    key: `report:${id}:decide`,
+    key: decisionOn(id),
     kind: `reports.${what}`,
     runAt: clock.now(),
     payload: { reportId: id },
   });
+
+/**
+ * Takes a suspension back. One that the server has not come to yet does not happen any more. False when the account is
+ * not suspended because of this report, so that nothing is left to do.
+ */
+export async function takeBack(desk: Desk, id: string): Promise<boolean> {
+  await desk.jobs.cancel(decisionOn(id));
+  const report = await readReport(desk, id);
+  if (report?.outcome !== 'suspended' || !report.userId) return false;
+  await decide(desk, id, 'restore');
+  return true;
+}
+
+const decisionOn = (id: string) => `report:${id}:decide`;

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:clock/clock.dart';
@@ -78,6 +79,45 @@ void main() {
     ask402(app);
     time.elapse(second * 30);
     expect(now(app), LicenceState.ended);
+  });
+
+  testData('open again: the phone itself hears of it, and only once', (
+    time,
+    app,
+  ) {
+    int synced() => app.phone.core.calls.where((c) => c == 'syncNow').length;
+    void take(Json licence) {
+      unawaited(
+        app.read(licenceProvider.notifier).take(Licence.fromJson(licence)),
+      );
+      time.elapse(second);
+    }
+
+    know(app, ended);
+    app.container.listen(licenceProvider, (_, _) {});
+    take(ended);
+    expect(synced(), 0);
+    // The answer to the purchase, and the same over the live connection.
+    take(paidLicenceJson());
+    take(paidLicenceJson());
+    expect(synced(), 1);
+    take({...paidLicenceJson(), 'renews': false});
+    expect(synced(), 1);
+    take(ended);
+    take(paidYearJson());
+    expect(synced(), 2);
+  });
+
+  testData('nothing is opened when it was never closed', (time, app) {
+    know(app, licenceJson());
+    app.container.listen(licenceProvider, (_, _) {});
+    unawaited(
+      app
+          .read(licenceProvider.notifier)
+          .take(Licence.fromJson(paidLicenceJson())),
+    );
+    time.elapse(second);
+    expect(app.phone.core.calls, isNot(contains('syncNow')));
   });
 
   testData('a word this version does not know locks nobody out', (time, app) {

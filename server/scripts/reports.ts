@@ -14,6 +14,7 @@ import {
   openReports,
   readFile,
   readReport,
+  takeBack,
   type OpenedReport,
 } from '../src/modules/reports/desk.ts';
 
@@ -126,9 +127,9 @@ async function suspend(id: string, yes: boolean): Promise<void> {
 }
 
 async function restore(id: string): Promise<void> {
-  const { outcome, userId, content } = await opened(id);
-  if (outcome !== 'suspended' || !userId) return say('No account was suspended because of this report.');
-  await decide(desk, id, 'restore');
+  const { content } = await opened(id);
+  if (!(await takeBack(desk, id)))
+    return say('No account is suspended because of this report, and none is going to be.');
   say((await isDone(id, 'nothing')) ? `${content.about} can write, ask, ring and invite again.` : LATER);
 }
 
