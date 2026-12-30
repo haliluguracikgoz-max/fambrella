@@ -68,7 +68,8 @@ function register(ctx: Ctx): void {
           radiusM: table.radiusM,
         })
         .from(table)
-        .where(inArray(table.createdBy, ids)),
+        .where(inArray(table.createdBy, ids))
+        .orderBy(table.createdAt, table.name),
       visits: await ctx.db
         .select({ place: table.name, from: placeVisits.enteredAt, to: placeVisits.leftAt })
         .from(placeVisits)

@@ -80,6 +80,7 @@ async function observe(ctx: Ctx, member: Member, look: (scene: Scene) => Promise
       await tell(ctx, member, turns, {
         believer,
         isMeant: (id) => (believer ? id === believer.id : !believers.has(id)),
+        isInDoubt: (place) => Boolean(stayIn(picture, place)?.outsideAt),
       });
     }
     await throwAway(ctx, member, { truth, beliefs }, here);
@@ -92,30 +93,36 @@ async function observe(ctx: Ctx, member: Member, look: (scene: Scene) => Promise
 
 /** Everything the phone has recorded since we looked last. */
 export const lookAtPositions = (ctx: Ctx, member: Member): Promise<void> =>
-  observe(ctx, member, async ({ places: here, seenAt, isLost, trail, stayAt, note }) => {
-    // Without an end: the clock of the phone may run ahead.
-    const fixes = isLost ? [] : await trail(justAfter(seenAt));
-    const [first] = fixes;
-    const last = fixes.at(-1);
-    if (!first || !last) return;
-    let before: LocPoint[] | undefined;
-    for (const [i, fix] of fixes.entries()) {
-      for (const place of here) {
-        if (fix.at < placedAt(place)) continue;
-        const stay = stayAt(place);
-        let earlierOnes: LocPoint[] = [];
-        if (isComing(place, stay, fix)) {
-          before ??= await trail(plus(first.at, `-${MEMORY}`), first.at);
-          earlierOnes = [...before, ...fixes.slice(0, i)];
-        }
-        note(place, follow(place, stay, fix, earlierOnes), fix.at);
+  observe(ctx, member, (scene) => catchUp(ctx, member, scene));
+
+async function catchUp(
+  ctx: Ctx,
+  member: Member,
+  { places: here, seenAt, isLost, trail, stayAt, note }: Scene,
+): Promise<void> {
+  // Without an end: the clock of the phone may run ahead.
+  const fixes = isLost ? [] : await trail(justAfter(seenAt));
+  const [first] = fixes;
+  const last = fixes.at(-1);
+  if (!first || !last) return;
+  let before: LocPoint[] | undefined;
+  for (const [i, fix] of fixes.entries()) {
+    for (const place of here) {
+      if (fix.at < placedAt(place)) continue;
+      const stay = stayAt(place);
+      let earlierOnes: LocPoint[] = [];
+      if (isComing(place, stay, fix)) {
+        before ??= await trail(plus(first.at, `-${MEMORY}`), first.at);
+        earlierOnes = [...before, ...fixes.slice(0, i)];
       }
+      note(place, follow(place, stay, fix, earlierOnes), fix.at);
     }
-    await ctx.db
-      .update(placeProgress)
-      .set({ seenAt: sql`greatest(${placeProgress.seenAt}, ${last.at})` })
-      .where(eq(placeProgress.memberId, member.id));
-  });
+  }
+  await ctx.db
+    .update(placeProgress)
+    .set({ seenAt: sql`greatest(${placeProgress.seenAt}, ${last.at})` })
+    .where(eq(placeProgress.memberId, member.id));
+}
 
 /** The phone's own system saw the member cross the edge of a place, perhaps a while ago. */
 export async function lookAtCrossing(ctx: Ctx, crossing: BusEvents['device.geofence']): Promise<void> {
@@ -123,7 +130,11 @@ export async function lookAtCrossing(ctx: Ctx, crossing: BusEvents['device.geofe
   const [place] = await ctx.db.select().from(places).where(eq(places.id, placeId));
   const member = (await ctx.access.memberships(userId)).find((one) => one.familyId === place?.familyId);
   if (!place || !member || at < placedAt(place)) return;
-  await observe(ctx, member, async ({ isLost, holds, trail, stayAt, note }) => {
+  await observe(ctx, member, async (scene) => {
+    const { isLost, holds, trail, stayAt, note } = scene;
+    // The phone sends its position at the same moment, and it may be stored without anybody having looked at it. What
+    // came before the crossing has to be known first.
+    await catchUp(ctx, member, scene);
     if (isLost || !holds(at)) return;
     // They have been seen elsewhere since: then it is too late to come in.
     if (kind === 'enter' && lastAway(place, await trail(justAfter(at)))) return;
