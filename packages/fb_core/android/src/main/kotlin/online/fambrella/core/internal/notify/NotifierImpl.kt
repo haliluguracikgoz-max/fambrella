@@ -249,12 +249,13 @@ internal class NotifierImpl(
      */
     private fun neutral(e: Envelope, notify: Notify, how: Ring): NotificationCompat.Builder {
         val words = e.data.obj("neutral")
-        fun said() = builder(notify.channel, how).setColor(INK)
+        val isHeard = InboxRules.soundsLikeMessage(e)
+        fun said() = (if (isHeard) builder(FbChannel.Chat) else builder(notify.channel, how)).setColor(INK)
             .setContentTitle(words?.text("title")?.ifBlank { null } ?: context.applicationInfo.loadLabel(context.packageManager))
             .setContentText(words?.text("body"))
         return said().setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setPublicVersion(said().build())
             .setContentIntent(host.open(notify.link ?: "/home", e.tag)).setAutoCancel(true)
-            .setSilent(true).setLocalOnly(true)
+            .setSilent(!isHeard).setLocalOnly(true)
             .addExtras(about(e, notify).apply { putBoolean(EXTRA_NEUTRAL, true) })
     }
 

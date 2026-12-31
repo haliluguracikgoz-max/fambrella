@@ -19,6 +19,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
 import online.fambrella.core.Envelope
+import online.fambrella.core.FbChannel
 import online.fambrella.core.Ring
 import online.fambrella.core.internal.notify.Channels
 import online.fambrella.core.internal.notify.FacesImpl
@@ -53,9 +54,9 @@ class NeutralTest {
 
     @After fun end() = scope.cancel()
 
-    private fun sos(quiet: Boolean, more: String = "") = Envelope.parse(
+    private fun sos(quiet: Boolean, more: String = "", sound: String = "none") = Envelope.parse(
         """{"id":"e","type":"sos.start","priority":"critical","familyId":"f-1","notify":{"channel":"sos","title":"Arama, mesaj atma",
-        "body":"Zeynep sessiz SOS gönderdi.","tag":"sos:s","link":"/sos/s","face":{"name":"Zeynep","color":4},
+        "body":"Zeynep sessiz SOS gönderdi.","tag":"sos:s","sound":"$sound","link":"/sos/s","face":{"name":"Zeynep","color":4},
         "actions":[{"id":"show","label":"Konumu göster","kind":"link","link":"/sos/s"}]},
         "data":{"sosId":"s","name":"Zeynep","kind":"silent","place":"Okul","quiet":$quiet$more}}""",
     )!!
@@ -87,6 +88,22 @@ class NeutralTest {
     fun `it says the neutral words of the server when there are some`() = runBlocking {
         notifier.show(sos(quiet = true, more = ""","neutral":{"title":"Bir haber var","body":"Açmak için dokun"}"""))
         for (n in listOf(lies("sos:s"), lies("sos:s").publicVersion)) assertEquals("Bir haber var" to "Açmak için dokun", n.title() to n.text())
+    }
+
+    @Test
+    fun `when nobody has looked for minutes it sounds as any message does here, and says no more than before`() = runBlocking {
+        val words = ""","neutral":{"title":"Fambrella","body":"Sana bir mesaj var"}"""
+        val still = notifier.builder(sos(quiet = true, more = words), Ring.Card).build()
+        assertEquals(notifier.channelId(FbChannel.Sos, Ring.Card), still.channelId)
+        assertEquals(Notification.GROUP_ALERT_SUMMARY, still.groupAlertBehavior)
+        val heard = notifier.builder(sos(quiet = true, more = words, sound = "default"), Ring.Card).build()
+        assertEquals(notifier.channelId(FbChannel.Chat), heard.channelId)
+        assertEquals(Notification.GROUP_ALERT_ALL, heard.groupAlertBehavior)
+        for (n in listOf(heard, heard.publicVersion)) assertEquals("Fambrella" to "Sana bir mesaj var", n.title() to n.text())
+        assertTrue(NotificationCompat.getLocalOnly(heard))
+        assertNull(heard.fullScreenIntent)
+        // Only this one: any other goes the way it always went.
+        assertEquals(notifier.channelId(FbChannel.Sos, Ring.Card), notifier.builder(sos(quiet = false, sound = "default"), Ring.Card).build().channelId)
     }
 
     @Test

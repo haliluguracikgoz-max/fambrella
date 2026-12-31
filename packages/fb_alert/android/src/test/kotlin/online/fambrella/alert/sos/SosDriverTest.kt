@@ -472,6 +472,105 @@ class SosDriverTest {
         assertEquals(listOf("180s SMS Silent to Zeynep"), w.texts())
     }
 
+    private fun near(id: String, quiet: String, reached: String = "[]") =
+        parseJsonObject("""{"sosId":"$id","reached":$reached,"seen":[],"coming":[],"complete":true,"quiet":$quiet,"unreached":[]}""")!!
+
+    @Test fun `whoever is told without a sound gets no SMS either, and nothing when it is over`() = story { w ->
+        w.known = w.point()
+        // Zeynep stands on the list as a contact, too, with her number written in another way.
+        w.setup = w.setup.copy(silentRecipients = listOf(SmsRecipient("Teyzem", "0555 000 00 02"), SmsRecipient("Kemal", "+90 555 000 00 06")))
+        val id = w.driver.start(SosKind.Silent, null, null, null)
+        pass(11)
+        w.driver.reached(near(id, """["m2"]"""))
+        pass(8)
+        assertEquals(emptyList(), w.texts())
+        pass(600)
+        assertEquals(listOf("20s SMS Silent to Kemal"), w.texts())
+        val dart = SosView.json(w.driver.current.value!!, w.setup, true)
+        assertEquals(listOf("m2"), dart.texts("near"))
+        assertEquals(emptyList(), dart.texts("reached"))
+        assertEquals(listOf("Kemal"), dart.objects("sms").map { it.text("name") }, "nobody who will get no message stands there")
+        w.driver.end(id, SosEnd.Safe)
+        pass(60)
+        assertEquals(listOf("20s SMS Silent to Kemal", "619s SMS Clear to Kemal"), w.texts())
+    }
+
+    @Test fun `also when phones rang elsewhere and nobody has looked, and after a restart without internet`() = story { w ->
+        w.known = w.point()
+        val id = w.driver.start(SosKind.Silent, null, null, null)
+        pass(11)
+        w.driver.reached(near(id, """["m2"]""", reached = """["m1"]"""))
+        pass(4)
+        w.scope.cancel()
+        val next = FakeWorld(testScheduler, process())
+        next.disk = w.disk
+        next.boot = 2
+        next.bootedAt = testScheduler.currentTime
+        next.known = next.point()
+        next.online = false
+        start(next)
+        pass(900)
+        assertEquals(emptyList(), next.texts())
+    }
+
+    @Test fun `whoever has gone away meanwhile may get it`() = story { w ->
+        w.known = w.point()
+        val id = w.driver.start(SosKind.Silent, null, null, null)
+        pass(11)
+        w.driver.reached(near(id, """["m2"]"""))
+        pass(49)
+        assertEquals(emptyList(), w.texts())
+        w.driver.reached(near(id, "[]"))
+        pass(1)
+        assertEquals(listOf("60s SMS Silent to Zeynep"), w.texts())
+    }
+
+    @Test fun `an SMS that waited for a signal is dropped when the server says that its phone must not ring`() = story { w ->
+        w.known = w.point()
+        w.online = false
+        w.radioOff = true
+        val id = w.driver.start(SosKind.Silent, null, null, null)
+        pass(30)
+        w.driver.reached(near(id, """["m2"]"""))
+        w.radioOff = false
+        w.driver.radioBack()
+        pass(600)
+        assertEquals(emptyList(), w.texts())
+    }
+
+    @Test fun `without a report everybody on the list gets it, close by or not`() = story { w ->
+        w.known = w.point()
+        w.online = false
+        w.driver.start(SosKind.Silent, null, null, null)
+        pass(600)
+        assertEquals(listOf("8s SMS Silent to Zeynep"), w.texts())
+    }
+
+    @Test fun `made loud, it is said to everybody`() = story { w ->
+        w.known = w.point()
+        val id = w.driver.start(SosKind.Silent, null, null, null)
+        pass(11)
+        w.driver.reached(near(id, """["m2"]"""))
+        pass(30)
+        w.online = false
+        w.driver.start(SosKind.Sos, null, null, null)
+        pass(30)
+        assertEquals(1, w.log("SMS Loud to Zeynep").size)
+    }
+
+    @Test fun `signed out in the middle of it, its phone still does not ring`() = story { w ->
+        w.known = w.point()
+        w.setup = w.setup.copy(silentRecipients = w.setup.silentRecipients + SmsRecipient("Kemal", "+90 555 000 00 06"))
+        val id = w.driver.start(SosKind.Silent, null, null, null)
+        pass(12)
+        w.driver.reached(near(id, """["m2"]""", reached = """["m1"]"""))
+        w.scope.launch { w.driver.clear() }
+        runCurrent()
+        w.setup = SosSetup(myName = "Kemal")
+        pass(900)
+        assertEquals(listOf("Kemal"), w.texts().map { it.substringAfterLast(' ') })
+    }
+
     @Test fun `a silent SOS never opens the SMS app`() = story { w ->
         w.known = w.point()
         w.online = false
