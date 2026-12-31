@@ -64,7 +64,7 @@ Future<void> showFamilyMenu(
         icon: FbIcons.signOut,
         title: l10n.familyLeave,
         isRed: true,
-        act: () => leaveFamily(context, ref),
+        act: () => leaveFamily(context, ref, family),
       ),
   ]);
 }

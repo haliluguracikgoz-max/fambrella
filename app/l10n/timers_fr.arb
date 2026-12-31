@@ -34,5 +34,8 @@
   "timersCall": "Appeler",
   "timersShowOnMap": "Voir sur la carte",
   "timersIsOk": "{name} va bien",
-  "timersQuote": "« {note} »"
+  "timersQuote": "« {note} »",
+  "timersEndsToo": "Votre minuteur de sécurité s’arrête aussi, et personne ne sera prévenu.",
+  "timersEndsPoint": "Votre minuteur de sécurité s’arrête aussi, et personne ne sera prévenu",
+  "timersStrip": "Minuteur de sécurité · {time}"
 }

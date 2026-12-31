@@ -152,7 +152,7 @@ For the grandmother of 75, the child of 13 and the parent in a hurry. "du" for e
 |---|---|---|
 | close contact | Vertrauensperson, always in full | Nahestehende, Kontakt: a consent has to say exactly who is told |
 | "How are you?"; "Are you OK?", when there is reason to worry; the daily mood | Alles gut?; Geht’s dir gut?; Wie ist deine Stimmung? | Wie geht’s dir heute? for the mood: sounds like the question about safety; Laune: makes a sad day small |
-| somebody is told | bekommt Bescheid; wir geben deiner Familie Bescheid | wird benachrichtigt, informieren |
+| somebody is told; a phone has it, and nobody may have looked yet | bekommt Bescheid, hat Bescheid bekommen; "Bei deiner Familie angekommen" | wird benachrichtigt, informieren; "weiß Bescheid": says that they have read it |
 | phone, phone number | Handy, Telefonnummer | Telefon, Smartphone |
 | messages page, conversation, one message | Chats, Chat, Nachricht | Nachrichten for all three |
 | what fills the screen and rings | Alarm | Warnung; Meldung: that is a report |
@@ -167,23 +167,25 @@ For the grandmother of 75, the child of 13 and the parent in a hurry. "du" for e
 | somebody leaves a place | ist aufgebrochen | hat verlassen |
 | somebody leaves the family | hat sich aus der Familie abgemeldet; the button is "Familie verlassen", as in every group | hat die Familie verlassen: a drama at home; ist nicht mehr dabei: sounds like a death |
 | roles, the same for women and men | Hauptadmin, Admin, Erwachsen, Älteres Familienmitglied, 13–17 Jahre, Betreuungsperson, Unterstützung | Familienleitung: says who is in charge of the real family; Inhaber, Senior, Kind, Pfleger, Helfer |
-| missed, skipped, taken late | nicht genommen, as long as nobody is sure "wohl nicht genommen"; ausgelassen; später genommen | vergessen, versäumt: a reproach |
+| missed, skipped, taken late | wohl nicht genommen, wohl 2-mal nicht genommen: we never know it for sure; ausgelassen; später genommen | verpasst, vergessen, versäumt: a reproach |
+| marked (a dose), not marked, already marked | als genommen eingetragen, nicht eingetragen, schon eingetragen; "Eingetragen von Ayşe" | markiert, abgehakt |
 | stop a medicine, start it again | absetzen, wieder ansetzen; when somebody else did it, "aus dem Plan genommen" | beenden, fortsetzen; "Can hat dein Medikament abgesetzt": sounds like a doctor's order |
 | the page of the protection status | Schutz; in a sentence about oneself "Dein Schutz ist aus" | Schutzstatus: a word of asylum law; "Dein Schutz" as the name of the page: the row also stands on the page of somebody else |
 | inactivity | wenn sich lange nichts rührt | Inaktivität, inaktiv |
 | an entry removed from the calendar | nicht mehr im Kalender | abgesagt: only the entry is gone, and somebody might not go to the doctor |
 | the time of a timer is up | Dein Timer ist abgelaufen | Die Zeit ist um: gloomy on a lock screen |
-| report (to us, in the chat) | Melden; "an das Team von Fambrella" | an uns: in a family chat "uns" is the family |
+| report (to us, in the chat); what is promised | Melden; "an das Team von Fambrella"; "Von wem es kommt, sagen wir niemandem" | an uns: in a family chat "uns" is the family; "davon erfährt niemand": the person learns of it when we suspend the account |
+| a message its author took back; one that we took away | gelöscht; entfernt | gesperrt, zensiert |
 | condition, on the health card and in the consent | Erkrankung | Krankheit |
 | "Help" in the settings | Hilfe und Kontakt | Hilfe: somebody in danger would open it |
-| no end (sharing, a medicine, a repetition) | Unbegrenzt | |
+| no end (a medicine, a repetition); sharing, below "Bis wann?" | Unbegrenzt; Bis ich es ändere | |
 | a button, above all a large one | Knopf, Knöpfe | Button, Schaltfläche; Taste: belongs to a keyboard |
 | comes, goes (a place) | kommt, geht | trifft ein, entfernt sich |
 | hand the family over, pass a role on | die Familie übergeben, eine Rolle weitergeben | übertragen |
 | the free days | kostenlose Tage; Kostenlos bis {date} | Probezeit: the first months of a job |
 | withdraw a consent | die Einwilligung widerrufen | zurücknehmen |
 | whoever comes to help | Helfende | Helfer; Ersthelfer: we do not know who comes |
-| a question ("How are you?") is over: by itself, taken back, after 12 hours | hat sich von selbst erledigt; zurücknehmen, zurückgenommen; ist abgelaufen | geschlossen: a question has no door |
+| a question ("How are you?") is over: by itself, taken back, after 12 hours | hat sich von selbst erledigt; zurücknehmen, zurückgenommen; ist abgelaufen, läuft von selbst ab | geschlossen: a question has no door |
 | {names} with the reader among them | Du und Mehmet habt Bescheid bekommen; as an object after a colon: "bekommt ihr zuerst Bescheid: du und Mehmet" | haben: the reader is one of them |
 | who hears first about somebody | Ist etwas mit {name}, bekommst du zuerst Bescheid | Bei {name}: sounds like a visit |
 | nothing comes from a phone any more | Von {name} kommen gerade keine Meldungen | Alarme gestoppt |
@@ -191,7 +193,9 @@ For the grandmother of 75, the child of 13 and the parent in a hurry. "du" for e
 | the connection dropped | abgebrochen, bricht ab; Längste Unterbrechung | verloren, abgerissen |
 | the phone puts the app to sleep | legt die App schlafen; App wach halten | Standby, Ruhezustand |
 | try something out: a siren, a notification; an SOS | testen; üben | ausprobieren, Probealarm |
-| start an SOS | SOS starten, ein SOS startet | auslösen: that is the siren |
+| start an SOS; try the crash alert | SOS starten, ein SOS startet; Unfallalarm testen | auslösen: that is the siren |
+| a phone counts as used | benutzt; entsperrt oder beim Gehen dabeigehabt | bewegt: being driven about does not count |
+| set off, before "vor 12 Min." | aufgebrochen vor 12 Min. | losgefahren: nobody knows whether they drive |
 | impact | ein starker, mittlerer, leichter Aufprall | Crash, Schlag |
 
 - Nobody knows whether Can is he or she. "Hat den Standort ausgeschaltet", not "seinen"; "die Person", "das neue Mitglied"; never brackets, stars or colons inside a word. A name has no ending: "der Standort von {name}".

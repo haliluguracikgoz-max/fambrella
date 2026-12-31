@@ -107,13 +107,11 @@ describe('a silent SOS', () => {
       nextStepAt: at('09:10'),
     });
     await kit.clock.advance('4m');
-    const why = 'Telefonu kapalı ya da internetsiz olabilir.';
-    expect(reads(kemal)).toEqual([
-      `Nermin: telefonuna ulaşılamıyor | “Nasılsın?” sorusuna 10 dakikadır yanıt yok. ${why}`,
-    ]);
+    const why = 'yanıt yok, telefonu kapalı ya da internetsiz olabilir. Soruldu: 12:00.';
+    expect(reads(kemal)).toEqual([`Nermin: telefonuna ulaşılamıyor | “Nasılsın?” sorusuna ${why}`]);
     await kit.clock.advance('10m');
     expect(reads(kemal).slice(1)).toEqual([
-      `Nermin: telefonuna hâlâ ulaşılamıyor | “Nasılsın?” sorusuna 20 dakikadır yanıt yok. ${why}`,
+      `Nermin: telefonuna hâlâ ulaşılamıyor | “Nasılsın?” sorusuna ${why}`,
     ]);
     expect(await kemal.get(`/checkins/${id}`)).toMatchObject({ state: 'open', step: 4 });
     expect([ayse, mehmet].flatMap((one) => kit.pushes(one))).toEqual([]);
@@ -253,7 +251,7 @@ describe('a late trip', () => {
     await kit.clock.advance('10m');
     // Who follows the trip stays between the traveller and them.
     expect(reads(ayse)).toEqual([
-      'Zeynep hâlâ yanıt vermiyor | “İyi misin?” sorusuna 20 dakikadır yanıt yok.',
+      'Zeynep hâlâ yanıt vermiyor | “İyi misin?” sorusuna yanıt yok. Soruldu: 12:00.',
     ]);
     expect(await ayse.get(`/checkins/${question.id}`)).toMatchObject({ firstIds: [] });
   });

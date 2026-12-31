@@ -1,17 +1,16 @@
 import { and, desc, eq, inArray, lt, sql } from 'drizzle-orm';
 import {
   alarms as table,
-  CIRCLES,
   devices,
   envelopes,
   reached,
   type Circle,
   type DuringSilentSos,
 } from '../db/schema/index.ts';
-import type { Member } from './access.ts';
+import { isCarer, type Member } from './access.ts';
 import type { Ctx } from './ctx.ts';
 import type { Notification, NotificationType } from './notify.ts';
-import { plus } from './time.ts';
+import { plus, type Duration } from './time.ts';
 
 export type { Circle, DuringSilentSos };
 
@@ -72,9 +71,11 @@ declare module './bus.ts' {
 export interface Alarms {
   /**
    * Who was really reached by the notification with this tag: their main device made itself heard, or they answered on
-   * any device. Known only for notifications of priority `high` and `critical`, for 30 days.
+   * any device. Known for 30 days.
    */
   reached(tag: string, memberIds: string[]): Promise<Set<string>>;
+  /** They are told something new with a tag they have had before, so from here on only this counts. */
+  countAnew(tag: string, memberIds: string[]): Promise<void>;
   /** Whom the alarm with this tag was told to. */
   told(tag: string): Promise<Set<string>>;
   /**
@@ -90,12 +91,21 @@ export interface Alarms {
   handle<K extends AlarmKind>(
     kind: K,
     tell: (payload: AlarmPayloads[K], round: AlarmRound) => Promise<AlarmText | null>,
+    options?: {
+      /** Who is told, one after the other. When left out the people in `first`, the close contacts, the family. */
+      circles?: readonly Circle[];
+      /**
+       * Whom to look for when the person has been taken out of the family, by member id. Null: they are still in it, so
+       * whoever is close to them and in the family at that moment.
+       */
+      peopleThen?: (payload: AlarmPayloads[K]) => Promise<PeopleThen | null>;
+    },
   ): void;
   /**
-   * Tells the first of three circles that has anybody in it: the people in `first`, the close contacts, the family. 20
-   * seconds later, if nobody was reached, the next one as well, and so on. Nobody is told twice, and the person never.
-   * The same kind and key again does nothing. Whose app is off because their licence has ended is told only with the
-   * family: nobody has to wait for them, and nobody is left alone because of them.
+   * Tells the first of its circles that has anybody in it. 20 seconds later (after the admins and caregivers 5 minutes),
+   * if nobody was reached, the next one as well, and so on. Nobody is told twice, and the person never. The same kind
+   * and key again does nothing. Whose app is off because their licence has ended is told only with the family: nobody
+   * has to wait for them, and nobody is left alone because of them. Returns who was told at once.
    *
    * `duringSilentSos`: while the person is in a silent SOS, `known` tells only those who know of it. With `leftOut`,
    * and for an alarm that was raised before the SOS, it goes on as if there were none for those who were left out;
@@ -109,9 +119,16 @@ export interface Alarms {
     about: Member;
     first?: string[];
     duringSilentSos?: DuringSilentSos;
-  }): Promise<void>;
+  }): Promise<string[]>;
   /** It is over: nobody else is told. */
   stop(kind: AlarmKind, key: string): Promise<void>;
+}
+
+/** The people around somebody at the moment in which they were taken out of the family. */
+export interface PeopleThen {
+  close: string[];
+  /** All of them, the close contacts too. */
+  family: string[];
 }
 
 /** What a receipt says about being reached. */
@@ -125,7 +142,11 @@ export interface Reaching {
   at: Date;
 }
 
-const NEXT_AFTER = '20s';
+const USUAL_CIRCLES = ['first', 'close', 'family'] as const;
+/** So long a phone has to make itself heard before the next circle is told. */
+export const NEXT_AFTER: Duration = '20s';
+/** After this one comes everybody, children too, so it gets more time. */
+export const AFTER_CARERS: Duration = '5m';
 
 export async function countAsReached(ctx: Ctx, reaching: Reaching): Promise<void> {
   const { tag, memberId, at } = reaching;
@@ -140,15 +161,27 @@ export async function countAsReached(ctx: Ctx, reaching: Reaching): Promise<void
 }
 
 export function createAlarms(ctx: Ctx): Alarms {
-  type Tell = (payload: never, round: AlarmRound) => Promise<AlarmText | null>;
-  const handlers = new Map<string, Tell>();
+  interface Handler {
+    tell: (payload: never, round: AlarmRound) => Promise<AlarmText | null>;
+    circles: readonly Circle[];
+    peopleThen?: ((payload: never) => Promise<PeopleThen | null>) | undefined;
+  }
+  const handlers = new Map<string, Handler>();
   const jobKey = (kind: string, key: string) => `alarm:${kind}:${key}`;
   const isThis = (kind: string, key: string) => and(eq(table.kind, kind), eq(table.key, key));
 
-  const peopleOf = async (circle: Circle, person: Member, firstIds: string[] | null): Promise<Member[]> => {
-    if (circle === 'close') return ctx.access.alarmContacts(person);
-    const family = await ctx.access.family(person.familyId);
-    return circle === 'family' ? family : family.filter((member) => firstIds?.includes(member.id));
+  const peopleOf = async (
+    circle: Circle,
+    person: Member,
+    firstIds: string[] | null,
+    then: PeopleThen | null,
+  ): Promise<Member[]> => {
+    const everybody = then ? await ctx.access.everybody(person.familyId) : [];
+    const these = (ids: string[]) => everybody.filter((member) => ids.includes(member.id));
+    if (circle === 'close') return then ? these(then.close) : ctx.access.alarmContacts(person);
+    const family = then ? these(then.family) : await ctx.access.family(person.familyId);
+    if (circle === 'family') return family;
+    return family.filter((member) => (circle === 'carers' ? isCarer(member) : firstIds?.includes(member.id)));
   };
 
   /** Whether one of these phones would be heard now. For people who are not told, so that it can only be asked. */
@@ -157,26 +190,31 @@ export function createAlarms(ctx: Ctx): Alarms {
     return false;
   };
 
-  /** Tells the next circle that has anybody, unless somebody was reached. Safe to run late and to run again. */
-  const goOn = async (kind: string, key: string): Promise<void> => {
+  /**
+   * Tells the next circle that has anybody, unless somebody was reached. Safe to run late and to run again. Returns who
+   * was told.
+   */
+  const goOn = async (kind: string, key: string): Promise<string[]> => {
     const [alarm] = await ctx.db.select().from(table).where(isThis(kind, key)).for('update');
-    if (!alarm || alarm.stoppedAt) return;
+    if (!alarm || alarm.stoppedAt) return [];
     const { familyId, memberId, toldIds, tag } = alarm;
     const everybody = await ctx.access.everybody(familyId);
     const person = everybody.find((member) => member.id === memberId);
-    const tell = handlers.get(kind);
-    if (!person || !tell) throw new Error(`An alarm of kind ${kind} cannot be told`);
+    const handler = handlers.get(kind);
+    if (!person || !handler) throw new Error(`An alarm of kind ${kind} cannot be told`);
 
     const knowers = await ctx.emergencies.knowers(person.userId);
     const asIfNothing = knowers !== null && alarm.duringSilentSos === 'leftOut';
     const isSpared = ({ id }: Member) => asIfNothing && knowers.has(id);
-    if (tag && (await alarms.reached(tag, toldIds)).size > 0) return;
+    if (tag && (await alarms.reached(tag, toldIds)).size > 0) return [];
     // What they had been told before the SOS was taken from their phones when it began.
-    if (await wouldHear(everybody.filter((one) => toldIds.includes(one.id) && isSpared(one)))) return;
+    if (await wouldHear(everybody.filter((one) => toldIds.includes(one.id) && isSpared(one)))) return [];
 
-    const done = alarm.circle ? CIRCLES.indexOf(alarm.circle) + 1 : 0;
-    for (const circle of CIRCLES.slice(done)) {
-      const people = (await peopleOf(circle, person, alarm.firstIds)).filter(
+    const { tell, circles, peopleThen } = handler;
+    const then = (await peopleThen?.(alarm.payload as never)) ?? null;
+    const done = alarm.circle ? circles.indexOf(alarm.circle) + 1 : 0;
+    for (const circle of circles.slice(done)) {
+      const people = (await peopleOf(circle, person, alarm.firstIds, then)).filter(
         (one) =>
           one.id !== person.id &&
           !toldIds.includes(one.id) &&
@@ -186,23 +224,25 @@ export function createAlarms(ctx: Ctx): Alarms {
       const spared = people.filter(isSpared);
       if (receivers.length + spared.length === 0) continue;
       const text = await tell(alarm.payload as never, { person, receivers, spared, circle });
-      if (!text) return;
+      if (!text) return [];
       const ids = receivers.map((receiver) => receiver.id);
+      await alarms.countAnew(text.tag, ids);
       await ctx.db
         .update(table)
         .set({ circle, toldIds: [...toldIds, ...ids], tag: text.tag })
         .where(isThis(kind, key));
       await ctx.notify({ ...text, familyId, to: ids, about: person.id, evenFrozen: asIfNothing });
-      if (circle === 'family' || (await wouldHear(spared))) return;
-      const runAt = plus(ctx.clock.now(), NEXT_AFTER);
+      if (circle === 'family' || (await wouldHear(spared))) return ids;
+      const runAt = plus(ctx.clock.now(), circle === 'carers' ? AFTER_CARERS : NEXT_AFTER);
       await ctx.jobs.schedule({
         key: jobKey(kind, key),
         kind: 'alarm.circle',
         runAt,
         payload: { kind, key },
       });
-      return;
+      return ids;
     }
+    return [];
   };
 
   const alarms: Alarms = {
@@ -213,6 +253,11 @@ export function createAlarms(ctx: Ctx): Alarms {
         .from(reached)
         .where(and(eq(reached.tag, tag), inArray(reached.memberId, memberIds)));
       return new Set(rows.map((row) => row.id));
+    },
+
+    async countAnew(tag, memberIds) {
+      if (memberIds.length === 0) return;
+      await ctx.db.delete(reached).where(and(eq(reached.tag, tag), inArray(reached.memberId, memberIds)));
     },
 
     async told(tag) {
@@ -241,9 +286,9 @@ export function createAlarms(ctx: Ctx): Alarms {
         await ctx.link.withdraw([id], tag, { exceptDevice: except });
       }),
 
-    handle(kind, tell) {
+    handle(kind, tell, { circles = USUAL_CIRCLES, peopleThen } = {}) {
       if (handlers.has(kind)) throw new Error(`Alarms of kind ${kind} already have a handler`);
-      handlers.set(kind, tell);
+      handlers.set(kind, { tell, circles, peopleThen });
     },
 
     raise: ({ kind, key, payload, about, first, duringSilentSos = 'known' }) =>
@@ -263,7 +308,7 @@ export function createAlarms(ctx: Ctx): Alarms {
             createdAt: ctx.clock.now(),
           })
           .onConflictDoNothing();
-        if (rowCount) await goOn(kind, key);
+        return rowCount ? goOn(kind, key) : [];
       }),
 
     stop: (kind, key) =>
@@ -273,7 +318,9 @@ export function createAlarms(ctx: Ctx): Alarms {
       }),
   };
 
-  ctx.jobs.handle('alarm.circle', ({ kind, key }) => goOn(kind, key));
+  ctx.jobs.handle('alarm.circle', async ({ kind, key }) => {
+    await goOn(kind, key);
+  });
   // Kept for a while after the end, so that a module that raises it again after a failure disturbs nobody.
   ctx.cleanup.add('alarms', async (now) => {
     await ctx.db.delete(table).where(lt(table.createdAt, plus(now, '-2d')));

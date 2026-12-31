@@ -27,10 +27,29 @@ declare module './notify.ts' {
 
 /** How somebody leaves a family. */
 export interface Departure {
-  /** Somebody else has decided it. */
+  /** Somebody else has decided it: they were removed, or somebody else deletes the family. */
   removed: boolean;
   /** The account or the whole family is being deleted. */
   gone: boolean;
+  /** It is the account, so there is nobody who could still be told anything. */
+  account: boolean;
+  /** Everybody who was in the family until now, also whoever leaves together with them. */
+  family: Member[];
+}
+
+/**
+ * Something that protects a person and goes on after somebody else has taken them out of the family, until it is over.
+ * An SOS does so without being named here.
+ */
+export interface Outliving {
+  /** With this its buttons begin, for example `timer.`. They work as long as it runs. */
+  prefix: string;
+  /** Who has left but still belongs to what runs for this person: they themselves, and whoever is to help them. */
+  departed(userId: string): Promise<{ subjects: Member[]; viewers: Member[] }>;
+  /** The memberships this person has left, in which it still runs for them, or they were called to help somebody. */
+  stillIn(userId: string): Promise<Member[]>;
+  /** Whether it runs for anybody in this family. A deleted family stays until it is over. */
+  runsIn(familyId: string): Promise<boolean>;
 }
 
 /**
@@ -38,8 +57,8 @@ export interface Departure {
  * it does no harm.
  *
  * None of it may silence an SOS, because the danger can be a member of the family, or somebody who holds another device
- * of the person. What an open SOS still needs goes on until it is over, and no answer says so. See "The end" in
- * `docs/api/core.md`.
+ * of the person. What an open SOS still needs goes on until it is over, and no answer says so. The same is true of what
+ * modules name with `outlives`. See "The end" in `docs/api/core.md`.
  */
 export interface Accounts {
   /**
@@ -56,8 +75,11 @@ export interface Accounts {
    * told is for the module `families`.
    */
   leave(member: Member, how: Pick<Departure, 'removed'>): Promise<void>;
-  /** Everybody leaves and gets that last notification. Then everything goes, or once no SOS is open in it any more. */
-  deleteFamily(familyId: string): Promise<void>;
+  /**
+   * Everybody leaves and gets that last notification. Then everything goes, or once nothing that protects somebody runs
+   * in it any more. `by`: whose decision it is, everybody else is removed by it.
+   */
+  deleteFamily(familyId: string, by?: string): Promise<void>;
   /**
    * Everything about this person goes, also a family nobody else is in, or once their own SOS is over. The address is
    * free at once. Whether they still own a family with others is for the caller to check.
@@ -79,8 +101,13 @@ export interface Accounts {
    * still to be found then.
    */
   onLeave(fn: (member: Member, how: Departure) => Promise<void>): void;
-  /** This SOS is over, or reports from another device: soon ends what has only waited for that. */
-  finishAfter(sosId: string): Promise<void>;
+  /** Names what goes on for somebody who was removed. */
+  outlives(what: Outliving): void;
+  /** `Outliving`, of everything that was named. With `action` only what has this button. */
+  departed(userId: string): Promise<{ subjects: Member[]; viewers: Member[] }>;
+  stillIn(userId: string, action?: string): Promise<Member[]>;
+  /** This SOS or this timer is over, or the SOS reports from another device: soon ends what has only waited for that. */
+  finishAfter(id: string): Promise<void>;
 }
 
 /** So that the phone still hears the answer to the call with which it ended the SOS. */
@@ -89,6 +116,7 @@ const LAST_WORD_TTL = '30d';
 
 export function createAccounts(ctx: Ctx): Accounts {
   const leaving: ((member: Member, how: Departure) => Promise<void>)[] = [];
+  const outliving: Outliving[] = [];
 
   const openSos = (needs: SQL) =>
     ctx.db
@@ -139,8 +167,19 @@ export function createAccounts(ctx: Ctx): Accounts {
       await ctx.link.revoke(idsOf(signedIn.filter((device) => !goesOn(device))));
     });
 
-  /** These members of one family leave together. Returns those who had not left already. */
-  const depart = async (who: Member[], how: Departure): Promise<Member[]> => {
+  /** Whether a deleted family still has to stay. */
+  const isNeeded = async (familyId: string): Promise<boolean> => {
+    const [open] = await openSos(eq(emergencies.familyId, familyId)).limit(1);
+    if (open) return true;
+    for (const what of outliving) if (await what.runsIn(familyId)) return true;
+    return false;
+  };
+
+  /** These members of one family leave together, each in their own way. Returns those who had not left already. */
+  const depart = async (
+    who: Member[],
+    howOf: (member: Member) => Omit<Departure, 'family'>,
+  ): Promise<Member[]> => {
     const [first] = who;
     if (!first) return [];
     const { familyId } = first;
@@ -162,7 +201,7 @@ export function createAccounts(ctx: Ctx): Accounts {
       await ctx.markers.set('left', id);
     }
     await ctx.link.forget({ memberIds: ids });
-    for (const member of left) for (const fn of leaving) await fn(member, how);
+    for (const member of left) for (const fn of leaving) await fn(member, { ...howOf(member), family });
     await ctx.db
       .delete(closeContacts)
       .where(or(inArray(closeContacts.memberId, ids), inArray(closeContacts.contactId, ids)));
@@ -171,8 +210,9 @@ export function createAccounts(ctx: Ctx): Accounts {
       family.map((member) => member.id),
       { type: 'family.changed', familyId, data: {} },
     );
-    for (const { id, userId } of left) {
-      await ctx.bus.emit('member.left', { familyId, memberId: id, userId, gone: how.gone });
+    for (const member of left) {
+      const { id: memberId, userId } = member;
+      await ctx.bus.emit('member.left', { familyId, memberId, userId, gone: howOf(member).gone });
     }
     return left;
   };
@@ -208,16 +248,19 @@ export function createAccounts(ctx: Ctx): Accounts {
     await ctx.db.delete(users).where(eq(users.id, userId));
   };
 
-  const closeFamily = async (familyId: string, everybody: Member[]): Promise<void> => {
-    await depart(everybody, { removed: false, gone: true });
-    const [open] = await openSos(eq(emergencies.familyId, familyId)).limit(1);
-    if (!open) return eraseFamily(familyId);
+  const closeFamily = async (
+    familyId: string,
+    everybody: Member[],
+    howOf: (member: Member) => Pick<Departure, 'removed' | 'account'>,
+  ): Promise<void> => {
+    await depart(everybody, (member) => ({ ...howOf(member), gone: true }));
+    if (!(await isNeeded(familyId))) return eraseFamily(familyId);
     await ctx.db.delete(invites).where(eq(invites.familyId, familyId));
     await ctx.db.delete(members).where(and(eq(members.familyId, familyId), eq(members.status, 'invited')));
     await ctx.db.update(families).set({ deletedAt: ctx.clock.now() }).where(eq(families.id, familyId));
   };
 
-  /** Ends whatever only waited for an SOS that is over now. */
+  /** Ends whatever only waited for an SOS or a timer that is over now. */
   const finish = (): Promise<void> =>
     ctx.db.transaction(async (tx) => {
       const phones = await tx
@@ -225,11 +268,8 @@ export function createAccounts(ctx: Ctx): Accounts {
         .from(devices)
         .where(and(isNotNull(devices.endingAt), notExists(openSos(eq(emergencies.deviceId, devices.id)))));
       await endDevices(phones.map((phone) => phone.id));
-      const closed = await tx
-        .select({ id: families.id })
-        .from(families)
-        .where(and(isNotNull(families.deletedAt), notExists(openSos(eq(emergencies.familyId, families.id)))));
-      for (const { id } of closed) await eraseFamily(id);
+      const closed = await tx.select({ id: families.id }).from(families).where(isNotNull(families.deletedAt));
+      for (const { id } of closed) if (!(await isNeeded(id))) await eraseFamily(id);
       const people = await tx
         .select({ id: users.id })
         .from(users)
@@ -244,12 +284,12 @@ export function createAccounts(ctx: Ctx): Accounts {
 
     leave: (member, { removed }) =>
       ctx.db.transaction(async (tx) => {
-        const left = await depart([member], { removed, gone: false });
+        const left = await depart([member], () => ({ removed, gone: false, account: false }));
         const [family] = await tx.select().from(families).where(eq(families.id, member.familyId));
         if (removed && family) for (const { userId } of left) await lastWord(userId, family, true);
       }),
 
-    deleteFamily: (familyId) =>
+    deleteFamily: (familyId, by) =>
       ctx.db.transaction(async (tx) => {
         const [family] = await tx
           .select()
@@ -258,7 +298,7 @@ export function createAccounts(ctx: Ctx): Accounts {
           .for('update');
         if (!family) return;
         const everybody = await ctx.access.family(familyId);
-        await closeFamily(familyId, everybody);
+        await closeFamily(familyId, everybody, ({ userId }) => ({ removed: userId !== by, account: false }));
         for (const { userId } of everybody) await lastWord(userId, family, false);
       }),
 
@@ -270,8 +310,9 @@ export function createAccounts(ctx: Ctx): Accounts {
         await ctx.markers.set('deleted', userId);
         for (const member of await ctx.access.memberships(userId)) {
           const family = await ctx.access.family(member.familyId);
-          if (family.length === 1) await closeFamily(member.familyId, family);
-          else await depart([member], { removed: false, gone: true });
+          const how = { removed: false, account: true };
+          if (family.length === 1) await closeFamily(member.familyId, family, () => how);
+          else await depart([member], () => ({ ...how, gone: true }));
         }
         const signedIn = await tx.select({ id: devices.id }).from(devices).where(eq(devices.userId, userId));
         await endDevices(signedIn.map((device) => device.id));
@@ -307,10 +348,28 @@ export function createAccounts(ctx: Ctx): Accounts {
       }),
 
     onLeave: (fn) => void leaving.push(fn),
+    outlives: (what) => void outliving.push(what),
 
-    finishAfter: (sosId) =>
+    async departed(userId) {
+      const all = [];
+      for (const what of outliving) all.push(await what.departed(userId));
+      return {
+        subjects: all.flatMap(({ subjects }) => subjects),
+        viewers: all.flatMap(({ viewers }) => viewers),
+      };
+    },
+    async stillIn(userId, action) {
+      const found: Member[] = [];
+      for (const what of outliving) {
+        if (action === undefined || action.startsWith(what.prefix))
+          found.push(...(await what.stillIn(userId)));
+      }
+      return found;
+    },
+
+    finishAfter: (id) =>
       ctx.jobs.schedule({
-        key: `accounts:finish:${sosId}`,
+        key: `accounts:finish:${id}`,
         kind: 'accounts.finish',
         runAt: plus(ctx.clock.now(), FINISH_AFTER),
         payload: {},

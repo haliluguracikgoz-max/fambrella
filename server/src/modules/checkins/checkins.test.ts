@@ -407,7 +407,7 @@ describe('nobody answers', () => {
     expect(kit.pushes(nermin)).toMatchObject([
       {
         title: 'İyi misin?',
-        body: 'Ayşe 5 dakikadır yanıt bekliyor',
+        body: 'Ayşe yanıtını bekliyor. Soruldu: 12:00.',
         priority: 'critical',
         data: { level: 2 },
         notify: { tag: `checkin:${id}` },
@@ -416,7 +416,7 @@ describe('nobody answers', () => {
     expect([ayse, kemal, mehmet, can].flatMap((other) => kit.pushes(other))).toEqual([]);
 
     await kit.clock.advance('5m');
-    const text = 'Nermin yanıt vermiyor | “Nasılsın?” sorusuna 10 dakikadır yanıt yok.';
+    const text = 'Nermin yanıt vermiyor | “Nasılsın?” sorusuna yanıt yok. Soruldu: 12:00.';
     expect(reads(kemal)).toEqual([text]);
     expect(last(kemal)).toMatchObject({
       type: 'checkin.unanswered',
@@ -442,7 +442,7 @@ describe('nobody answers', () => {
 
     kit.clear();
     await kit.clock.advance('10m');
-    const still = 'Nermin hâlâ yanıt vermiyor | “Nasılsın?” sorusuna 20 dakikadır yanıt yok.';
+    const still = 'Nermin hâlâ yanıt vermiyor | “Nasılsın?” sorusuna yanıt yok. Soruldu: 12:00.';
     for (const other of [ayse, kemal, mehmet, can]) expect(reads(other)).toEqual([still]);
     // Only for the close contact it rings like an alarm.
     expect(last(kemal).priority).toBe('critical');
@@ -487,7 +487,7 @@ describe('nobody answers', () => {
     await kit.clock.advance('20s');
 
     const wider =
-      'Nermin yanıt vermiyor | “Nasılsın?” sorusuna 10 dakikadır yanıt yok, henüz kimseye de ulaşamadık.';
+      'Nermin yanıt vermiyor | “Nasılsın?” sorusuna yanıt yok, henüz kimseye de ulaşamadık. Soruldu: 12:00.';
     expect(reads(mehmet)).toEqual([wider]);
     expect(reads(can)).toEqual([wider]);
     const { told } = (await open(ayse))[0];
@@ -504,15 +504,15 @@ describe('nobody answers', () => {
     expect(await ask(ayse, nermin)).toMatchObject({ reachable: false, shownAt: null });
     await kit.clock.advance('20m');
 
-    const why = 'Telefonu kapalı ya da internetsiz olabilir.';
+    const why = 'yanıt yok, telefonu kapalı ya da internetsiz olabilir. Soruldu: 12:03.';
     expect(reads(kemal)).toEqual([
-      `Nermin: telefonuna ulaşılamıyor | “Nasılsın?” sorusuna 10 dakikadır yanıt yok. ${why}`,
-      `Nermin: telefonuna hâlâ ulaşılamıyor | “Nasılsın?” sorusuna 20 dakikadır yanıt yok. ${why}`,
+      `Nermin: telefonuna ulaşılamıyor | “Nasılsın?” sorusuna ${why}`,
+      `Nermin: telefonuna hâlâ ulaşılamıyor | “Nasılsın?” sorusuna ${why}`,
     ]);
     expect(await feed(mehmet, 'checkin')).toMatchObject([{ data: { reachable: false } }]);
     // The question waits for her, once and with the newest words.
     await nermin.phone.online();
-    expect(reads(nermin)).toEqual(['İyi misin? | Ayşe 5 dakikadır yanıt bekliyor']);
+    expect(reads(nermin)).toEqual(['İyi misin? | Ayşe yanıtını bekliyor. Soruldu: 12:03.']);
   });
 
   test('only the main device says whether they can be reached', async () => {
@@ -550,6 +550,51 @@ describe('nobody answers', () => {
     expect([...kit.pushes(ayse), ...kit.pushes(kemal)]).toEqual([]);
     expect(await open(ayse)).toEqual([]);
   });
+
+  for (const goes of ['leaves', 'is removed', 'deletes the account'] as const) {
+    test(`when somebody ${goes}, whoever had been told reads that it is over without an answer`, async () => {
+      const { ayse, mehmet, nermin, kemal } = await home();
+      const { id } = await ask(mehmet, nermin);
+      await kit.clock.advance('10m');
+      expect(kit.pushes(kemal, 'checkin.unanswered')).toHaveLength(1);
+      await kemal.phone.offline();
+      kit.clear();
+
+      if (goes === 'deletes the account') await kit.ctx.accounts.delete(nermin.userId);
+      else await kit.ctx.accounts.leave(await nermin.me(), { removed: goes === 'is removed' });
+      await kit.settle();
+
+      if (goes !== 'deletes the account') {
+        const gone = expect.objectContaining({ type: 'cancel', data: { tag: `checkin:${id}` } });
+        expect(nermin.phone.received).toContainEqual(gone);
+      }
+      expect(await open(mehmet)).toEqual([]);
+      await kemal.phone.online();
+      for (const one of [mehmet, kemal]) {
+        expect(reads(one, 'checkin.over')).toEqual([
+          'Nermin artık ailede değil | “Nasılsın?” sorusu yanıtsız kapandı.',
+        ]);
+        expect(last(one, 'checkin.over')).toMatchObject({
+          priority: 'high',
+          notify: { tag: `checkin:${id}:news` },
+        });
+      }
+      kit.clear();
+      await kit.clock.advance('1h');
+      expect([ayse, mehmet, kemal].flatMap((one) => reads(one))).toEqual([]);
+    });
+  }
+
+  test('whoever had been told and leaves reads no longer that somebody does not answer', async () => {
+    const { mehmet, nermin, kemal } = await home();
+    const { id } = await ask(mehmet, nermin);
+    await kit.clock.advance('10m');
+    kit.clear();
+    await leave(kemal);
+    const gone = expect.objectContaining({ type: 'cancel', data: { tag: `checkin:${id}:news` } });
+    expect(kemal.phone.received).toContainEqual(gone);
+    expect(await open(mehmet)).toHaveLength(1);
+  });
 });
 
 describe('whoever asked leaves the family', () => {
@@ -574,7 +619,7 @@ describe('whoever asked leaves the family', () => {
     await leave(mehmet);
     await kit.clock.advance('5m');
 
-    expect(last(nermin).body).toBe('Ayşe 5 dakikadır yanıt bekliyor');
+    expect(last(nermin).body).toBe('Ayşe yanıtını bekliyor. Soruldu: 12:00.');
     expect(await open(ayse)).toMatchObject([{ fromIds: [ayse.id] }]);
   });
 
@@ -590,13 +635,13 @@ describe('whoever asked leaves the family', () => {
     await kit.clock.advance('10m');
     expect(reads(ayse)).toEqual([
       'Mehmet aileden ayrıldı | Artık birbirinizin konumunu görmüyorsunuz.',
-      'Nermin hâlâ yanıt vermiyor | “İyi misin?” sorusuna 20 dakikadır yanıt yok.',
+      'Nermin hâlâ yanıt vermiyor | “İyi misin?” sorusuna yanıt yok. Soruldu: 12:00.',
     ]);
   });
 });
 
 describe('"Nasılsın?" is no siren by the back door', () => {
-  const again = { priority: 'high', data: { level: 1 }, body: 'Mehmet 5 dakikadır yanıt bekliyor' };
+  const again = { priority: 'high', data: { level: 1 }, body: 'Mehmet yanıtını bekliyor. Soruldu: 12:00.' };
 
   test('it rings only when somebody asks who may sound one', async () => {
     const { nermin, kemal, mehmet } = await home();
