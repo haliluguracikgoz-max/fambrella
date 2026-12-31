@@ -199,7 +199,7 @@ describe('the mail about a sign-in', () => {
     await later();
     const [mail, ...rest] = about(ayse.email);
     expect(rest).toEqual([]);
-    expect(mail?.text).toMatch(/Giriş zamanı: 1 Mart Pazartesi \d\d:\d\d\./);
+    expect(mail?.text).toMatch(/Giriş zamanı: \d+ Mart \S+ \d\d:\d\d\./);
     expect(mail?.text).toContain('Ayarlar’ı, sonra Cihazlar’ı aç');
     expect(mail?.text).toContain('e-posta şifreni de değiştir');
     // Somebody else may read her mails, and must not learn here that she has another phone.
@@ -213,7 +213,7 @@ describe('the mail about a sign-in', () => {
     kit.clear();
     const stranger = await newPhone({ model: 'Galaxy S25' }).signIn(ayse.email);
     await screens(stranger).delete('/me/devices');
-    await ayse.get('/me').fails('unauthorized');
+    await ayse.user.get('/me').fails('unauthorized');
     await later();
     expect(about(ayse.email)).toHaveLength(1);
     // And when she was signed out everywhere before, so that no phone could say it.

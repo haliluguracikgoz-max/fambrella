@@ -23,7 +23,10 @@ async function live(kit: Kit, isSilent: boolean): Promise<Told[]> {
   const told: Told[] = [];
   const note = (what: string, answer: string) => {
     const heard = [
-      ...ayse.phone.received.map(({ type, notify, data, at }) => ({ type, notify, data, at })),
+      // Which phone rings first when she calls for help herself is different every time. The last word counts.
+      ...ayse.phone.received
+        .filter(({ type, data }) => type !== 'sos.reach' || data['complete'] === true)
+        .map(({ type, notify, data, at }) => ({ type, notify, data, at })),
       ...kit.events(ayse).map(({ type, data, at }) => ({ type, data, at })),
       ...kit.mails(ayse.email).map(({ subject, text }) => ({ subject, text })),
     ];
@@ -59,7 +62,7 @@ async function live(kit: Kit, isSilent: boolean): Promise<Told[]> {
       metres += 50;
       if (isSilent && zeynep.screen.connected) {
         await zeynep.phone.at(north(metres));
-        await zeynep.phone.beat({ battery: { pct: 12, charging: false } });
+        await zeynep.phone.beat();
         await zeynep.screen.say({ type: 'typing', conversationId: family.things.talk });
       }
       await kit.clock.advance('11s');

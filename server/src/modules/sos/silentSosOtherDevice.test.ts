@@ -100,7 +100,7 @@ async function differences(a: Promise<Told[]>, b: Promise<Told[]>): Promise<stri
     const { what: _, ...expected } = other[i] ?? { what };
     const [is, should] = [JSON.stringify(told), JSON.stringify(expected)];
     if (is === should) return [];
-    const at = Math.max(0, [...is].findIndex((sign, n) => sign !== should[n]) - 60);
+    const at = Math.max(0, is.split('').findIndex((sign, n) => sign !== should[n]) - 60);
     return [`${what}: ${is.slice(at, at + 160)} and not ${should.slice(at, at + 160)}`];
   });
 }
