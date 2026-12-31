@@ -104,7 +104,7 @@
     <string name="sos_silent">SOS silencioso</string>
     <string name="sos_silent_body">Sin&#160;sonido, sin&#160;vibración, nada&#160;en la&#160;pantalla</string>
     <string name="sos_silent_tip">Atajo: con la aplicación abierta, mantén dos dedos en la pantalla 2&#160;segundos.</string>
-    <string name="sos_silent_end">Para ver quién lo sabe o terminar el SOS, abre Fambrella en tu teléfono y toca «SOS&#160;silencioso».</string>
+    <string name="sos_silent_end">Para ver quién lo recibió o terminar el SOS, abre Fambrella en tu teléfono y toca «SOS&#160;silencioso».</string>
     <string name="call_emergency">Llamar al&#160;<xliff:g id="number" example="112">%1$s</xliff:g></string>
 
     <string name="sos_sending">Enviando el SOS</string>

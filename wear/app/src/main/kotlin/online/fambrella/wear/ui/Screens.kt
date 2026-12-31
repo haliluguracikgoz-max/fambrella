@@ -9,6 +9,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -126,7 +127,10 @@ fun Screens(app: WatchApp, outside: Outside, sosWanted: Int, passing: Boolean = 
                                 val openSos = { open(Way.SOS) }
                                 val openAllow = if (outside.notificationsAllowed) null else ({ open(Way.ALLOW) })
                                 if (state.off) {
-                                    OffPage(state, now, hold, on, openSos, outside::openAlert, callEmergency, openAllow)
+                                    // Another button in the first place: whoever has the page open sees it from the top again.
+                                    key(state.sosWorks) {
+                                        OffPage(state, now, hold, on, openSos, outside::openAlert, callEmergency, openAllow)
+                                    }
                                 } else if (state.family != null) {
                                     HomePage(
                                         state, now, hold, on,

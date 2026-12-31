@@ -95,7 +95,7 @@
     <string name="sos_silent">Stilles SOS</string>
     <string name="sos_silent_body">Kein\u00A0Ton, kein\u00A0Vibrieren, nichts\u00A0zu\u00A0sehen</string>
     <string name="sos_silent_tip">Schneller geht’s so: In der App zwei Finger 2\u00A0Sekunden lang auf den Bildschirm legen.</string>
-    <string name="sos_silent_end">Zum Beenden öffne Fambrella am Handy, dann „Stilles\u00A0SOS“. Dort siehst du auch, wer Bescheid weiß.</string>
+    <string name="sos_silent_end">Zum Beenden öffne Fambrella am Handy, dann „Stilles\u00A0SOS“. Dort siehst du auch, wen es erreicht hat.</string>
     <string name="call_emergency">Notruf\u00A0<xliff:g id="number" example="112">%1$s</xliff:g></string>
 
     <string name="sos_sending">SOS wird gesendet</string>
@@ -120,11 +120,11 @@
     <string name="sos_ending">SOS wird beendet</string>
     <string name="sos_ending_away">Deine Familie weiß das noch\u00A0nicht. Sie erfährt es, sobald dein Handy verbunden ist.</string>
 
-    <string name="done_ok">Deine Familie weiß Bescheid</string>
+    <string name="done_ok">Deine Familie hat\u00A0Bescheid bekommen</string>
     <string name="done_asked">Frage gesendet</string>
-    <string name="done_help">Deine Vertrauens\u00ADpersonen wissen Bescheid</string>
+    <string name="done_help">Deine Vertrauens\u00ADpersonen haben Bescheid bekommen</string>
     <string name="done_answered">Gesendet</string>
-    <string name="done_coming">Deine Familie weiß, dass du kommst</string>
+    <string name="done_coming">Wir haben deiner Familie gesagt, dass du kommst</string>
     <string name="done_opened">Am Handy geöffnet</string>
     <string name="done_call">Tippe jetzt am Handy auf Anrufen</string>
     <string name="done_sos_over">SOS beendet</string>

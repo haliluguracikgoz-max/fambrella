@@ -84,7 +84,7 @@ private val german = Words(
     "Ayşe", "Mehmet", "Zeynep", "Nermin", "Kemal", "Zuhause", "Arbeit", "Schule", "1,2\u00A0km von zu Hause",
     "Mehmet ruft nach dir", "Wo bist du? Ich stehe vor der Tür.",
     "Ayşe braucht Hilfe", "Ayşe hatte vielleicht einen Unfall", "Das Handy hat einen harten Stoß gespürt, danach kam keine Antwort",
-    "Nicht anrufen, nicht schreiben", "Ayşe bittet still um Hilfe. Nur ausgewählte Personen wissen davon. Sag es niemandem außer Polizei und Rettungsdienst.",
+    "Nicht anrufen, nicht schreiben", "Ayşe hat ein stilles SOS gestartet. Nur wer diese Nachricht bekommt, weiß davon. Sag es niemandem außer Polizei und Rettungsdienst.",
     "Ayşe ist in Sicherheit", "Das SOS ist beendet. Die Person selbst hat Entwarnung gegeben.",
     "Ayşe hat keine Entwarnung gegeben",
     "Das SOS hat sich nach 12 Stunden von selbst beendet. Wenn du noch nichts gehört hast, ruf jetzt an.",

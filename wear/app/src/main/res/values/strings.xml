@@ -119,7 +119,7 @@
     <string name="sos_silent_body">No\u00A0sound, no\u00A0vibration, nothing on\u00A0screen</string>
     <string name="sos_silent_tip">Shortcut: with the app open, hold two fingers on the screen for 2\u00A0seconds.</string>
     <!-- Once it is out, the watch shows nothing of it. "Silent SOS" is the item of that name in the phone app. -->
-    <string name="sos_silent_end">To see who knows and to end it, open Fambrella on your phone and tap Silent\u00A0SOS.</string>
+    <string name="sos_silent_end">To see who has got it and to end it, open Fambrella on your phone and tap Silent\u00A0SOS.</string>
     <!-- The emergency number of the country, 112 or 911 -->
     <string name="call_emergency">Emergency call\u00A0<xliff:g id="number" example="112">%1$s</xliff:g></string>
 
@@ -150,11 +150,11 @@
     <string name="sos_ending_away">Your family doesn’t\u00A0know yet. As soon as your phone connects, they’ll be told you’re safe.</string>
 
     <!-- A short word after something was done, for 2 seconds in the middle of the screen -->
-    <string name="done_ok">Your family knows you’re OK</string>
+    <string name="done_ok">We’ve told your family</string>
     <string name="done_asked">Question sent</string>
     <string name="done_help">Your close contacts have been told</string>
     <string name="done_answered">Sent</string>
-    <string name="done_coming">Your family knows you’re coming</string>
+    <string name="done_coming">We’ve told your family you’re coming</string>
     <string name="done_opened">Opened on your phone</string>
     <string name="done_call">Now press Call on your phone</string>
     <string name="done_sos_over">SOS over</string>

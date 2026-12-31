@@ -141,7 +141,7 @@ class AppTest {
         pass(1_000)
         assertEquals(listOf(WatchLink.ANSWER), sent)
         assertEquals("tok-ok", json(WatchLink.ANSWER, "token"))
-        rule.onNodeWithText("Ailen iyi olduğunu biliyor").assertIsDisplayed()
+        rule.onNodeWithText("Ailene haber verildi").assertIsDisplayed()
         pass(4_000)
         assertEquals(0, rule.onAllNodesWithText("Nasılsın?").fetchSemanticsNodes().size)
     }
@@ -392,7 +392,7 @@ class AppTest {
         rule.onNodeWithText("Gönderiliyor").assertIsDisplayed()
         assertFalse(page.closed())
         pass(800)
-        rule.onNodeWithText("Ailen iyi olduğunu biliyor").assertIsDisplayed()
+        rule.onNodeWithText("Ailene haber verildi").assertIsDisplayed()
         assertFalse(page.closed())
         pass(3_500)
         assertTrue(page.closed())
@@ -414,7 +414,7 @@ class AppTest {
         // The page beneath says it too.
         rule.onAllNodesWithText("Telefonun bağlı değil", substring = true).onLast().assertIsDisplayed()
         assertEquals(NoticeKind.NO_PHONE, app.core.state.value.notice?.kind)
-        assertEquals(0, rule.onAllNodesWithText("Ailen iyi olduğunu biliyor").fetchSemanticsNodes().size)
+        assertEquals(0, rule.onAllNodesWithText("Ailene haber verildi").fetchSemanticsNodes().size)
         pass(9_000)
         assertTrue(page.closed())
         play(Scene.FINE)
@@ -426,7 +426,7 @@ class AppTest {
     fun `what still waits on the phone is not called done`() = tap(Scene.OFFLINE) { page ->
         pass(1_000)
         rule.onNodeWithText("Telefonunun interneti yok.\nBağlanınca gönderilecek.").assertIsDisplayed()
-        assertEquals(0, rule.onAllNodesWithText("Ailen iyi olduğunu biliyor").fetchSemanticsNodes().size)
+        assertEquals(0, rule.onAllNodesWithText("Ailene haber verildi").fetchSemanticsNodes().size)
         pass(9_000)
         assertTrue(page.closed())
     }
@@ -536,6 +536,11 @@ class AppTest {
         assertEquals(listOf("tel:112"), dialled())
         scrollTo(noSos)
         assertEquals(emptyList<String>(), sent)
+        // Somebody can be reached again: the button is in its place, and the page begins at the top.
+        play(Scene.OFF)
+        pass(1_000)
+        rule.onNodeWithText("Fambrella kapalı").assertIsDisplayed()
+        rule.onNode(hasText("2 saniye basılı tut", substring = true)).assertIsDisplayed()
     }
 
     private val noSos = "SOS çalışmaz.\nAcil durumda 112 numarasını ara"

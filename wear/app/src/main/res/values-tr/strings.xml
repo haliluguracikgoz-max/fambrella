@@ -120,11 +120,11 @@
     <string name="sos_ending">SOS bitiriliyor</string>
     <string name="sos_ending_away">Ailen bittiğini henüz bilmiyor. Telefonun bağlanınca öğrenecek.</string>
 
-    <string name="done_ok">Ailen iyi olduğunu biliyor</string>
+    <string name="done_ok">Ailene haber verildi</string>
     <string name="done_asked">Soru gönderildi</string>
     <string name="done_help">Yakınlarına haber verildi</string>
     <string name="done_answered">Haber verildi</string>
-    <string name="done_coming">Ailen geldiğini biliyor</string>
+    <string name="done_coming">Ailene geldiğini haber verdik</string>
     <string name="done_opened">Telefonda açıldı</string>
     <string name="done_call">Telefonunda arama tuşuna bas</string>
     <string name="done_sos_over">SOS bitti</string>
