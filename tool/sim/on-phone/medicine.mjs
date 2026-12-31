@@ -154,8 +154,10 @@ try {
   await phone.picture('8-medicine');
   say(await phone.words());
 
-  // She had only forgotten to mark it. While that page is open the phone says nothing, because the page does.
+  // She had only forgotten to mark it. While that page is open the phone says nothing, because the page does:
+  // Android needs a second until it has gone.
   await phone.sh('input keyevent HOME');
+  await sleep(5000);
   await nermin.post(`/doses/${missed.id}`, { state: 'taken', at: missed.dueAt });
   // One message for several medicines: the server waits a minute.
   await world.pass('65 s');

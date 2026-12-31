@@ -88,6 +88,9 @@ There is no push service of anybody else: if the link is down, a siren does not 
 - **Ended or killed during an SOS:** then the list of active apps ends nothing, because whoever holds the phone may be the one the person is afraid of. The next process goes on with the SOS and asks nothing. What it shows first comes from what was kept (`Rest`, `LockScreen`, the last `Look`), never from a default, so the lock screen is not readable for a moment either; what an SOS changes there is written to the disk at once. `KilledTest` holds this, and the step `lockscreen` reads in Android's record of events who could read each single posting. After such an end only an alarm starts the process again. So during an SOS one is always set 90 seconds ahead (`Slot.Sos`) and moved on every 45; it is due only when nobody moves it any more. Seen on the virtual phone, with the protection stopped and a silent SOS running: killed twice (connected again after 2.6 and 6.0 s) and ended in the list once (after 23 s, by an alarm of the connection that happened to be due earlier); all 16 postings were `SECRET`, and the SOS went on.
 - Since Android 14 the ongoing notification can be swiped away while the phone is unlocked. It is posted again when what it says changes, not at once.
 - **On the lock screen** everybody can read the ongoing notification: it says that the location is shared and with how many people, never a name. So the line of a worker (`status`) must not contain one either. Its channel has the importance DEFAULT without a sound, because lock screens leave out quiet notifications. A silent SOS changes nothing there. If the notification was not there before it, because the protection was stopped, it is `VISIBILITY_SECRET` from its first moment and stays so until the person has opened the app after the SOS.
+- **What an onlooker can still see of a silent SOS.** Not everything can be hidden, and nobody may promise that it is.
+  - With the protection running: Android's own location sign in the status bar, and in the pulled-down status bar the sign that the phone is set to vibrate, if it was loud before. Both come with the SOS and go when it ends. The permanent notification stays the same one with the same words, on the lock screen too, and no icon of ours is added.
+  - With the protection stopped: both of these, and one more umbrella in the status bar, because Android lets no service run without a notification. Whoever pulls the notifications down finds it there with the words of a running protection. On the lock screen it does not appear.
 - **On the home screen and the wrist** somebody else can always be looking. `Discretion.of(core).look()` gives the widgets and the watch what may stand there. During a silent SOS and for three minutes after it that is what would stand there without it, also after a restart.
   - One's own: a stopped protection goes on looking stopped, and what is known of the family stays as old as it was. A question that comes meanwhile waits. The red button stays, also where `alarms` is false.
   - Somebody else's: whoever may know of it suddenly gets a place, a time and a battery that this person does not share otherwise. Their entry stays as it was, in the same order.
@@ -220,7 +223,20 @@ Restarted with a PIN and never opened, and then in deep sleep (`prove.mjs reboot
 | Somebody drives away | noticed after 35 s | noticed after 34 s |
 | An own silent SOS | first position after 4 s | |
 | Counts as "used the phone" | nothing, until the PIN is typed; that counts | |
-| Google's geofences | **none.** Arrivals and departures are only seen by moving positions. 24 s after the PIN they are watched again | they tell it as always |
+| Google's geofences | **none**, because Google Play services do not work then. Arrivals and departures come only from moving positions, and nothing of ours can change that. 24 s after the PIN they are watched again | they tell it as always |
+
+A phone that may not look, lying in the dark (`prove.mjs access sos`). Each time somebody then drove 450 metres with it, and it claimed no place and no crossing:
+
+| | The server knows after | The phone says |
+| --- | --- | --- |
+| Location switched off | less than a second | "Bu telefonda konum kapalı" |
+| Switched on again | less than a second, a position after 29 s | |
+| Allowed only while the app is open | 3 s, Android ends the process for it | "Konumun yalnızca uygulama açıkken paylaşılıyor"; with the app open there are positions |
+| Allowed only roughly | 3 s | "Yaklaşık konumun 3 kişiyle paylaşılıyor", a position said to be 2000 m wide (no drive here) |
+| Not allowed at all | 6 s | "Konum izni yok, nerede olduğunu kimse göremiyor" |
+| Allowed again | 2 s, a good position after 33 s, once the app was opened | |
+
+A silent SOS on a phone whose position nobody may see: first position after 4 s, then one every 5 s, none after it is over, and not one word of ours changes.
 
 ### Not proven yet: what only a real phone can show about location
 
