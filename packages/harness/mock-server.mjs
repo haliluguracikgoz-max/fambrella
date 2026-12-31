@@ -639,7 +639,7 @@ function start() {
         data: {
           sosId, name: 'Zeynep', phone: silent ? null : '+90 555 000 00 02', kind: o.kind ?? 'sos', quiet, point: point(), place: 'Okul', startedAt: iso(serverNow()), alertedAt: iso(serverNow()),
           comingToken: `coming-${sosId}`, seenToken: `seen-${sosId}`,
-          ...(neutral && { neutral: { title: 'Fambrella', body: 'Sana bir mesaj var' } }),
+          ...(neutral && { neutral: { title: 'Fambrella', body: 'Yeni bir mesajın var' } }),
         },
       };
     },

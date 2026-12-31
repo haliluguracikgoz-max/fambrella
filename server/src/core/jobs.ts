@@ -16,6 +16,7 @@ import {
   type SQL,
 } from 'drizzle-orm';
 import { jobs as table } from '../db/schema/index.ts';
+import { byItself } from './asking.ts';
 import type { Database } from './db.ts';
 import type { Logger } from './log.ts';
 import type { Neighbour } from './neighbour.ts';
@@ -145,7 +146,7 @@ export function createJobs(ctx: {
     const work = async () => {
       if (!handler) throw new Error(`No handler for jobs of kind ${job.kind}`);
       const own = { job, changedItself: false, isOver: false };
-      await inside.run(own, () => handler.run(job.payload as never));
+      await inside.run(own, () => byItself(() => handler.run(job.payload as never)));
       const { rowCount } = await db.delete(table).where(mine(job));
       own.isOver = true;
       if (!rowCount && !own.changedItself) throw new Superseded();

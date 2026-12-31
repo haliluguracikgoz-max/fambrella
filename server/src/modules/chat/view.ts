@@ -1,4 +1,4 @@
-import { and, asc, count, desc, eq, gt, gte, inArray, isNull, ne, or, type SQL } from 'drizzle-orm';
+import { and, asc, count, desc, eq, gt, gte, inArray, isNull, ne, or, sql, type SQL } from 'drizzle-orm';
 import type { Member } from '../../core/access.ts';
 import { namedId } from '../../core/crypto.ts';
 import type { Ctx } from '../../core/ctx.ts';
@@ -77,12 +77,14 @@ export async function peopleIn(ctx: Ctx, row: ConversationRow, viewerId: string)
         : and(eq(members.familyId, row.familyId), ne(members.status, 'invited')),
     )
     .orderBy(asc(members.joinedAt), asc(members.id));
+  const isHeldFrom = async (person: { id: string; userId: string }) =>
+    person.id === viewerId
+      ? ctx.emergencies.isAway(person.userId)
+      : (await ctx.emergencies.cutOff(person.userId)).has(viewerId);
   return Promise.all(
     rows.map(async ({ status, joinedAt, muted, heldAt, heldDeliveredUpTo, heldReadUpTo, ...person }) => {
-      const isHeld =
-        heldAt !== null &&
-        person.userId !== null &&
-        (await ctx.emergencies.cutOff(person.userId)).has(viewerId);
+      const { id, userId } = person;
+      const isHeld = heldAt !== null && userId !== null && (await isHeldFrom({ id, userId }));
       return {
         ...person,
         ...(isHeld && { deliveredUpTo: heldDeliveredUpTo, readUpTo: heldReadUpTo }),
@@ -152,11 +154,29 @@ export async function newest(ctx: Ctx, view: View, only?: SQL): Promise<MessageR
 export const isWritable = ({ row, people }: View) =>
   row.kind === 'family' || people.every((person) => person.active && person.blockedAt === null);
 
-/** How many messages each of these members has not read. Those without any are missing. */
+/** How many messages each of these members has not read, as all their devices may know. Those without any are missing. */
 export async function unread(
   ctx: Ctx,
   conversationId: string,
   memberIds: string[],
+): Promise<Map<string, number>> {
+  const held = sql<Date | null>`case when ${seats.heldAt} is null then ${seats.readUpTo} else ${seats.heldReadUpTo} end`;
+  return countUnread(ctx, conversationId, memberIds, held);
+}
+/** The same for one of them, as the device may know it that asks. */
+export async function unreadHere(ctx: Ctx, conversationId: string, me: View['mine']): Promise<number> {
+  const isAway = await ctx.emergencies.isAway(me.userId);
+  const found = isAway
+    ? await unread(ctx, conversationId, [me.id])
+    : await countUnread(ctx, conversationId, [me.id], seats.readUpTo);
+  return found.get(me.id) ?? 0;
+}
+
+async function countUnread(
+  ctx: Ctx,
+  conversationId: string,
+  memberIds: string[],
+  readUpTo: typeof seats.readUpTo | SQL<Date | null>,
 ): Promise<Map<string, number>> {
   if (memberIds.length === 0) return new Map();
   const rows = await ctx.db
@@ -170,7 +190,7 @@ export async function unread(
         ne(messages.fromId, members.id),
         isNull(messages.deletedAt),
         gte(messages.sentAt, members.joinedAt),
-        or(isNull(seats.readUpTo), gt(messages.sentAt, seats.readUpTo)),
+        or(isNull(readUpTo), gt(messages.sentAt, readUpTo)),
       ),
     )
     .where(inArray(members.id, memberIds))

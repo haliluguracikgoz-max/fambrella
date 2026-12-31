@@ -72,6 +72,12 @@ export class Person {
     return this.pickUp(device).signIn(this.email, this.code);
   }
 
+  /** Has to sign in again on the phone they have, and holds it in their hand from now on. */
+  async comeBack() {
+    await this.signIn();
+    this.handsets.unshift(this.handsets.pop());
+  }
+
   // the phone in the hand
   get app() {
     return this.handsets[0].app;

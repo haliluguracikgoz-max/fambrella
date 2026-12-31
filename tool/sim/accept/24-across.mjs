@@ -2,22 +2,18 @@ import assert from 'node:assert/strict';
 import { createHash, randomUUID } from 'node:crypto';
 import { feature } from '../lib/accept.mjs';
 import { file } from '../lib/app.mjs';
-import { AT, PIXEL, PLACES, ids, near, prescribe, recording, same, soon, sosOf, wordsOf, write } from './stage.mjs';
+import { AT, PIXEL, PLACES, everythingOf, ids, near, prescribe, recording, rest, same, soon, sosOf, wordsOf, write } from './stage.mjs';
 
 const FAMILY = { ayse: 'owner', mehmet: 'admin', zeynep: 'child', nermin: 'elder' }; // Ayşe is Zeynep's and Nermin's close contact
 
 const stateOf = async (viewer, person) => (await viewer.sees(person)).presence.state;
-/** Whatever this person can read about their family, except that somebody has left. */
-async function everythingOf(person, world) {
-  const days = `from=${world.today(-30)}&to=${world.today(30)}`;
-  const talks = await person.list('/conversations');
-  const paths = ['', '/locations', '/places', '/lists', `/events?${days}`, '/today', '/checkins?state=recent', '/sirens', '/trips', '/timers', `/moods?${days}`, ...talks.map(({ id }) => `/conversations/${id}/messages`)];
-  const answers = [talks, await person.list('/feed'), (await person.app.get('/notifications')).items].map((entries) => entries.filter(({ type }) => type !== 'member.left'));
-  for (const path of paths) answers.push(await person.get(path));
-  return [...answers, await person.app.get('/me/sos')];
+/** What the server keeps outside of the database for the day on which an old one is put back. */
+const markersOf = async (server, kind = '') => (await server.files()).filter(({ name }) => name.startsWith('markers/') && name.includes(`_${kind}`));
+/** An old database was put back, and we have run what README.md of the server says. */
+async function madeSafe(server, person) {
+  await server.script('restored', '--yes');
+  await soon(async () => assert.equal((await person.app.ask('GET', '/me')).status, 401), { within: '30 s' });
 }
-/** Days go by in which nobody uses their phone. Otherwise each of them is heard and lost again every 45 minutes. */
-const rest = (...people) => Promise.all(people.map(({ phone }) => phone.switchOff({ lastWords: false })));
 const kinds = async (person) => (await person.list('/feed')).map(({ type }) => type);
 
 export default feature(24, 'Across all features', ({ proves, onPhone }) => {
@@ -388,5 +384,130 @@ export default feature(24, 'Across all features', ({ proves, onPhone }) => {
 
   onPhone('The store and RevenueCat keep the purchase by their own rules; a subscription has to be cancelled in the store.', 'it is about the store: the page before the deletion says so');
   onPhone('Backups of the whole database, which nobody reads and which exist only for an accident: up to 30 days.', 'it is about Railway, where the server runs');
+
+  proves('If one is ever used, deleted accounts are deleted again before anybody can get in, nobody sees anybody until each person has chosen it anew, and everybody has to sign in again (`server/README.md`).', async ({ household, reports, server }) => {
+    const { ayse, mehmet, kemal } = await household({ ayse: 'owner', mehmet: 'adult', kemal: 'elder' }, { fresh: true });
+    await mehmet.phone.goTo(AT.work);
+    await soon(async () => near((await ayse.locates(mehmet)).point, AT.work));
+    await server.backup();
+    await kemal.app.delete('/me', { confirm: true });
+    await soon(async () => assert.equal((await markersOf(server, 'deleted')).length, 1));
+
+    reports('an old database was put back');
+    await server.putBack();
+    const isClosed = async () => {
+      for (const { app, phone } of [ayse, mehmet, kemal]) {
+        assert.deepEqual([(await app.ask('GET', '/me')).status, (await phone.ask('GET', '/device/config')).status], [503, 503]);
+      }
+      assert.equal((await kemal.app.ask('POST', '/auth/otp', { email: kemal.email, lang: 'tr' })).status, 503);
+    };
+    await isClosed();
+    assert.match(await server.script('restored'), /accounts deleted 1/);
+    await isClosed(); // without --yes nothing happens
+    await madeSafe(server, ayse);
+    for (const { phone } of [ayse, mehmet, kemal]) await soon(() => assert.equal(phone.signedOut, true), { within: '20 s' });
+
+    for (const person of [ayse, mehmet]) await person.comeBack();
+    assert.deepEqual((await ayse.get()).members.filter(({ status }) => status === 'active').map(({ displayName }) => displayName), ['Ayşe', 'Mehmet']);
+    await mehmet.phone.goTo(AT.work);
+    assert.deepEqual([await ayse.locates(mehmet), await mehmet.locates(ayse)], [undefined, undefined]);
+    await ayse.share(mehmet, 'precise');
+    assert.equal(await ayse.locates(mehmet), undefined, 'he has not chosen yet');
+    await mehmet.share(ayse, 'precise');
+    await mehmet.phone.goTo(AT.karakoy);
+    await soon(async () => near((await ayse.locates(mehmet)).point, AT.karakoy));
+
+    await kemal.comeBack();
+    const { memberships } = await kemal.app.get('/me');
+    assert.deepEqual(memberships, [], 'his account is a new one');
+  }, { within: '3 min', alone: { today: true } });
+
+  proves('**What makes sure of that**: that an account was deleted or suspended, a family left, a role changed, somebody left out of a silent SOS the consent for health data taken back, or a message or photo removed by us.', async ({ household, reports, server }) => {
+    const { ayse, mehmet, zeynep, can, nermin, elif } = await household(
+      { ayse: 'owner', mehmet: 'admin', zeynep: 'adult', can: 'adult', nermin: 'elder', elif: 'caregiver' }, { fresh: true },
+    );
+    await nermin.app.consent('health');
+    await prescribe(nermin, nermin);
+    await can.app.put('/me/photo', file(PIXEL));
+    const bad = await write(can, 'Çok kötü bir söz');
+    await server.backup();
+
+    await zeynep.put(`/members/${zeynep.id}/silent-sos`, { to: ids(mehmet, nermin), contacts: 'all' });
+    await nermin.app.consent('health', false);
+    await ayse.patch(`/members/${mehmet.id}`, { role: 'adult' });
+    await elif.post('/leave');
+    const report = async (kind, targetId) => {
+      const id = randomUUID();
+      await zeynep.post('/reports', { id, kind, targetId, reason: 'harassment' });
+      return id;
+    };
+    await server.script('reports', 'remove', await report('message', bad.id), '--yes');
+    await server.script('reports', 'remove', await report('photo', can.id), '--yes');
+    await server.script('reports', 'suspend', await report('member', can.id), '--yes');
+    for (const [kind, count] of [['leftOut', 1], ['noHealth', 1], ['role', 1], ['left_', 1], ['removed', 2], ['suspended', 1]]) {
+      await soon(async () => assert.ok((await markersOf(server, kind)).length >= count, `nothing outside of the database says "${kind}"`));
+    }
+
+    reports('an old database was put back');
+    await server.putBack();
+    await madeSafe(server, ayse);
+    for (const person of [ayse, mehmet, zeynep, can, nermin, elif]) await person.comeBack();
+    const { members } = await ayse.get();
+    const about = (person) => members.find(({ id }) => id === person.id);
+    assert.deepEqual([about(mehmet).role, about(elif), about(can).avatar.photoUrl], ['adult', undefined, null]);
+    assert.equal((await elif.app.ask('GET', `/families/${ayse.fid}`)).status, 404);
+    const message = (await ayse.list(`/conversations/${ayse.fid}/messages`)).find(({ id }) => id === bad.id);
+    assert.deepEqual([message.removed, message.body], [true, null]);
+    assert.equal(await can.tries('POST', `/conversations/${can.fid}/messages`, { id: randomUUID(), kind: 'text', body: 'Merhaba' }), 403);
+    assert.deepEqual(await nermin.list(`/meds?memberId=${nermin.id}`), []);
+    await zeynep.phone.configured(({ sos }) => sos, { what: 'who gets her SOS' });
+    await zeynep.phone.sos({ kind: 'silent' });
+    for (const { phone } of [mehmet, nermin]) await phone.envelopes.next('sos.start');
+    for (const { phone } of [ayse, can]) await phone.envelopes.none('sos.start');
+    await zeynep.phone.safe();
+  }, { within: '4 min', alone: { today: true } });
+
+  proves('Only the moment and random ids, which mean nothing without the database or a backup of it, in a place of its own: 35 days, longer than any backup.', async ({ household, server, world }) => {
+    const { ayse, mehmet, zeynep, nermin } = await household(FAMILY);
+    await nermin.app.consent('health', false);
+    await zeynep.put(`/members/${zeynep.id}/silent-sos`, { to: ids(mehmet), contacts: 'all' });
+    await ayse.patch(`/members/${mehmet.id}`, { role: 'adult' });
+    await nermin.post('/leave');
+    await mehmet.app.delete('/me', { confirm: true });
+    await soon(async () => assert.ok((await markersOf(server)).length >= 5));
+    for (const { name, size } of await markersOf(server)) {
+      assert.match(name, /^markers\/\d{13}_[a-zA-Z]+_[0-9a-f-]{36}(_([0-9a-f-]{36}|[a-z]+))?$/);
+      assert.equal(size, 0, `${name} says more than its name`);
+    }
+    await rest(ayse, zeynep);
+    await world.pass('34 d', { step: '34 d' });
+    assert.ok((await markersOf(server)).length >= 5);
+    await world.pass('2 d', { step: '1 d' });
+    await soon(async () => assert.deepEqual(await markersOf(server), []));
+  }, { within: '3 min', alone: true });
+
+  onPhone('**The log of the calls to our server**, which Railway keeps:', 'it is about Railway, where the server runs');
+  proves('IP address, path and kind of device, and nothing that says whose they are', async ({ household, world }) => {
+    const people = Object.values(await household(FAMILY));
+    const [ayse, mehmet, zeynep] = people;
+    await zeynep.app.consent('health');
+    await prescribe(zeynep, zeynep, { name: 'Ventolin' });
+    await ayse.make('/places', PLACES.school);
+    await zeynep.phone.goTo(AT.school);
+    await write(zeynep, 'Kapıdayım', { to: mehmet });
+    await zeynep.make('/trips', { dest: { name: 'Kütüphane', ...AT.library }, followerIds: ids(ayse) });
+    await zeynep.phone.sos();
+    await zeynep.phone.safe();
+    for (const person of people) await everythingOf(person, world);
+    const calls = people.flatMap(({ app, phone }) => [...app.seen.map(({ what }) => what), ...phone.calls.map(({ method, path }) => `${method} ${path}`)]);
+    assert.ok(calls.length > 100);
+    const words = [...people.flatMap(({ name, email, number, app, phone }) => [name, email, email.split('@')[0], number.slice(1), app.session.accessToken, app.session.refreshToken, phone.token]), 'Ventolin', 'Kapıdayım', 'Kütüphane'];
+    for (const call of new Set(calls)) {
+      const text = decodeURIComponent(call);
+      assert.ok(!words.some((word) => text.includes(word)), `${text} says whose it is`);
+      assert.doesNotMatch(text, /\d\.\d{3}/, 'a position');
+    }
+  });
+  onPhone(': up to 30 days.', 'Railway deletes it');
   onPhone('The mails we have sent, with the address, at Resend, which sends them for us: 30 days.', 'it is about Resend, which sends our mails');
 });

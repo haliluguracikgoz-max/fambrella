@@ -1276,6 +1276,12 @@ const steps = {
     await callFromCard('health-call-airplane', there);
     say(`in airplane mode a call shows: ${(await words()).slice(0, 300)}`);
 
+    // Somebody else finds the phone after that, or the same person needs the card once more.
+    // The dialler and its question lie above the card.
+    await sh('for i in 1 2 3 4; do input keyevent BACK; sleep 0.7; done');
+    await picture('health-once-more');
+    result('read and left: it can be read on the lock screen again, at once', await reads('Health card', 6000));
+
     // The phone has its SIM again, but still no internet.
     await internet(false);
     await airplane(false);
@@ -1297,11 +1303,12 @@ const steps = {
   async healthboot() {
     await mock('reset', {});
     await pin(true);
-    await sleep(3000);
+    const isThere = async () => (await notifications()).some((n) => n.tag === 'health');
+    result('the health card is there', !!(await until(isThere, 60_000, 1000)));
     await airplane(true);
     const started = await restart();
     result('restarted without internet, never unlocked', /RUNNING_LOCKED/.test(await sh('dumpsys user')));
-    result('the health card is there after', (await until(async () => (await notifications()).some((n) => n.tag === 'health'), 120_000, 1000)) ? Date.now() - started : null, 60_000);
+    result('the health card is there after', (await until(isThere, 120_000, 1000)) ? Date.now() - started : null, 60_000);
     // A phone that has just started has a lot to do.
     await sleep(30_000);
     await openHealthCard('healthboot');
@@ -1402,7 +1409,7 @@ const steps = {
     await sleep(2500);
     await picture('nearby-locked');
     result('… nothing of it on the lock screen', !(await told('lock screen')));
-    result('… but that there is something', (await words()).includes('Sana bir mesaj var'));
+    result('… but that there is something', (await words()).includes('Yeni bir mesajın var'));
     result('… touched: it asks for the lock and says nothing', (await tap(mine?.title ?? '?')) && !(await sleep(2500)) && !(await told('after the touch')));
     await picture('nearby-asks');
     await sh(`input text ${PIN}; input keyevent ENTER`);

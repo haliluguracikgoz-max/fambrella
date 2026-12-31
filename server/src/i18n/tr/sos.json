@@ -4,7 +4,7 @@
   "crashBody": "Telefonu sert bir darbe algıladı, sonra yanıt gelmedi",
   "silentTitle": "Arama, mesaj atma",
   "silentBody": "{name} sessiz SOS gönderdi. Bunu yalnızca bu bildirimi alanlar biliyor, acil yardım ekipleri dışında kimseye söyleme.",
-  "silentLateBody": "{name} sessiz SOS gönderdi, SOS {time} saatinde başladı. Bunu yalnızca bu bildirimi alanlar biliyor, acil yardım ekipleri dışında kimseye söyleme.",
+  "silentLateBody": "{name} sessiz SOS gönderdi, saat {time}. Bunu yalnızca bu bildirimi alanlar biliyor, acil yardım ekipleri dışında kimseye söyleme.",
   "noPosition": "Konumu henüz bilinmiyor",
   "onTheMap": "Konumu haritada",
   "atPlace": "{place}",

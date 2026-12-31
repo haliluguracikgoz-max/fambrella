@@ -143,6 +143,7 @@ internal abstract class FullScreen : Activity() {
     override fun onStop() {
         if (part.front === this) part.front = null
         super.onStop()
+        part.healthNotice.uncovered()
     }
 
     @Deprecated("Only called before Android 13")

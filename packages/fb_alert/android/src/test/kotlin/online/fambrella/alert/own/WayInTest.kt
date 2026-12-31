@@ -275,7 +275,7 @@ class WayInTest {
         assertFalse(vibrator.isVibrating)
         part.alerts.over("siren:$siren1")
         shadowOf(power).turnScreenOn(false)
-        val near = call(""""type":"sos.start","data":{"sosId":"%s","kind":"silent","name":"Zeynep","quiet":true,"neutral":{"title":"Fambrella","body":"Sana bir mesaj var"}}""", loudest = false)
+        val near = call(""""type":"sos.start","data":{"sosId":"%s","kind":"silent","name":"Zeynep","quiet":true,"neutral":{"title":"Fambrella","body":"Yeni bir mesajın var"}}""", loudest = false)
         pass(1500)
         val there = assertNotNull(note(near))
         assertNull(there.fullScreenIntent)

@@ -87,6 +87,25 @@ export async function sosOf({ app }, id) {
 /** Every SOS that is running now and that this person knows of. */
 export const running = async ({ app }) => (await app.get('/me/sos')).items;
 
+/** Whatever this person can read about their family, except that somebody has left. */
+export async function everythingOf(person, world) {
+  const days = `from=${world.today(-30)}&to=${world.today(30)}`;
+  const talks = await person.list('/conversations');
+  const paths = ['', '/locations', '/places', '/lists', `/events?${days}`, '/today', '/checkins?state=recent', '/sirens', '/trips', '/timers', `/moods?${days}`, ...talks.map(({ id }) => `/conversations/${id}/messages`)];
+  const answers = [talks, await person.list('/feed'), (await person.app.get('/notifications')).items].map((entries) => entries.filter(({ type }) => type !== 'member.left'));
+  for (const path of paths) answers.push(await person.get(path));
+  return [...answers, await person.app.get('/me/sos')];
+}
+
+/** Days go by in which nobody uses their phone. Otherwise each of them is heard and lost again every 45 minutes. */
+export const rest = (...people) => Promise.all(people.map(({ phone }) => phone.switchOff({ lastWords: false })));
+
+/** Their time is over, and their phone knows it. */
+export async function runsOut({ dev }, ...people) {
+  for (const { email } of people) await dev.licence(email, 'ended');
+  for (const { phone } of people) await phone.configured(({ off }) => off === true, { what: 'that it is off' });
+}
+
 export const ids = (...people) => people.map(({ id }) => id);
 
 /** The same things in any order. */

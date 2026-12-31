@@ -68,7 +68,7 @@ async function tellWaiting(
   const to = await listeners(ctx, me, waitingIds(ended));
   await tellEnd(ctx, ended, me, to, { isAddition });
   // The line in the feed is one for all, also for those who know of an SOS that has begun since.
-  if (isAddition && (await ctx.emergencies.running(me.userId))) return;
+  if (isAddition && (await ctx.emergencies.runningHere(me.userId))) return;
   const { id: checkinId, familyId, helps, answerNote: note } = ended;
   await ctx.feed.add({
     type: 'checkin.ok',
@@ -107,7 +107,7 @@ export async function answerHelp(
   }
   await ctx.alarms.answered(me, tags.ask(question.id));
   // The SOS is the louder one, and the phone may have started it because our answer to this very press got lost.
-  if (await ctx.emergencies.running(me.userId)) return;
+  if (await ctx.emergencies.runningHere(me.userId)) return;
   if (sosId && (await ctx.emergencies.since(me, sosId))) return;
   // Pressed on the phone and on the watch.
   if (isCallForHelp(question) && endedAt && Math.abs(Number(endedAt) - Number(at)) < SAME_PRESS_MS) return;
@@ -253,7 +253,7 @@ export async function noticed(ctx: Ctx, userId: string, at: Date): Promise<void>
     for (const question of questions) {
       if (at <= (question.quietSince ?? question.askedAt)) continue;
       // Whoever is left out of a silent SOS learns nothing from this phone.
-      if ((await ctx.emergencies.running(userId))?.kind === 'silent') return;
+      if ((await ctx.emergencies.runningHere(userId))?.kind === 'silent') return;
       if (question.askers.length > 0) {
         await tx.update(checkins).set({ cause: null }).where(eq(checkins.id, question.id));
         changed(ctx, { ...question, cause: null });

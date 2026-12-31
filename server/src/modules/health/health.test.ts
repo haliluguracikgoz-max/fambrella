@@ -80,12 +80,12 @@ describe('the health card', () => {
     }
     for (const person of [mehmet, can]) expect(kit.events(person, 'health.changed')).toEqual([]);
 
-    // The phone of somebody who hides seems to be gone, and so nothing can have come from it.
+    // The card shows the change to everybody who may read it. A page that did not hear of it would tell them of the
+    // silent SOS.
     const over = await silentSos(kit, nermin, [ayse]);
     kit.clear();
     await write(nermin, nermin, { ...FACTS, notes: null });
-    expect(kit.events(ayse, 'health.changed')).toHaveLength(1);
-    expect(kit.events(elif, 'health.changed')).toEqual([]);
+    for (const person of [ayse, elif]) expect(kit.events(person, 'health.changed')).toHaveLength(1);
     await over();
   });
 
