@@ -5,6 +5,7 @@ import online.fambrella.core.Envelope
 import online.fambrella.core.Notify
 import online.fambrella.core.Priority
 import online.fambrella.core.bool
+import online.fambrella.core.internal.remind.ReminderPlan
 import online.fambrella.core.obj
 import online.fambrella.core.text
 
@@ -43,6 +44,14 @@ internal object InboxRules {
         // Tags look like "siren:<id>", so they name the same subject as the id in the data.
         return tag?.substringAfterLast(':') ?: envelope.id
     }
+
+    /**
+     * True for what is over once the person has seen the page it is about. An emergency is not, nor is a reminder:
+     * the phone may lie on the table with the app open while a medicine is due. And whoever tries whether
+     * notifications come asks for one on the very page it leads to.
+     */
+    fun isNews(envelope: Envelope): Boolean =
+        envelope.priority != Priority.Critical && ReminderPlan.idOf(envelope) == null && envelope.type != "safety.test"
 
     /**
      * True when something comes without a sound, a vibration or light, because the person in danger must not be given
