@@ -92,14 +92,14 @@ class NeutralTest {
 
     @Test
     fun `when nobody has looked for minutes it sounds as any message does here, and says no more than before`() = runBlocking {
-        val words = ""","neutral":{"title":"Fambrella","body":"Sana bir mesaj var"}"""
+        val words = ""","neutral":{"title":"Fambrella","body":"Yeni bir mesajın var"}"""
         val still = notifier.builder(sos(quiet = true, more = words), Ring.Card).build()
         assertEquals(notifier.channelId(FbChannel.Sos, Ring.Card), still.channelId)
         assertEquals(Notification.GROUP_ALERT_SUMMARY, still.groupAlertBehavior)
         val heard = notifier.builder(sos(quiet = true, more = words, sound = "default"), Ring.Card).build()
         assertEquals(notifier.channelId(FbChannel.Chat), heard.channelId)
         assertEquals(Notification.GROUP_ALERT_ALL, heard.groupAlertBehavior)
-        for (n in listOf(heard, heard.publicVersion)) assertEquals("Fambrella" to "Sana bir mesaj var", n.title() to n.text())
+        for (n in listOf(heard, heard.publicVersion)) assertEquals("Fambrella" to "Yeni bir mesajın var", n.title() to n.text())
         assertTrue(NotificationCompat.getLocalOnly(heard))
         assertNull(heard.fullScreenIntent)
         // Only this one: any other goes the way it always went.
