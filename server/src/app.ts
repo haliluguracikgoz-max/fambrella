@@ -76,7 +76,12 @@ export async function buildApp(server: Server, modules: FbModule[] = allModules)
   app.setErrorHandler<FastifyError | AppError>((error, req, reply) => {
     const problem = toAppError(error);
     const { code, details, status } = problem;
-    if (code === 'internal') ctx.log.error({ err: error, route: req.routeOptions.url }, 'a request failed');
+    if (code === 'internal') {
+      const about = { err: error, route: req.routeOptions.url };
+      // A phone that lost its network in the middle of a photo is no mistake of ours, and nobody reads the answer.
+      if (req.raw.readableAborted) ctx.log.info(about, 'a request broke off');
+      else ctx.log.error(about, 'a request failed');
+    }
     const reader =
       (req.reader as typeof req.reader | undefined) ?? langFromHeader(req.headers['accept-language']);
     const { key, params } = problem.text ?? { key: `errors.${code}` as const };
