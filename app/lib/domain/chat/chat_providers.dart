@@ -53,7 +53,8 @@ class ConversationsNotifier
       merge: (_, answer) => answer,
       show: (next) => state = next,
     );
-    if (_shown != null && _shown != _answer.path) state = const AsyncLoading();
+    if (_shown != null && _shown != _answer.path)
+      state = const StartsEmpty<Cached<List<Conversation>>>();
     _shown = _answer.path;
     final events = ref.watch(liveProvider).events.listen((event) {
       switch (event.type) {
@@ -197,7 +198,8 @@ class TimelineNotifier
       merge: (known, page) => known == null ? page : known.withNewest(page),
       show: (next) => state = next,
     );
-    if (_shown != null && _shown != _answer.path) state = const AsyncLoading();
+    if (_shown != null && _shown != _answer.path)
+      state = const StartsEmpty<Cached<Timeline>>();
     _shown = _answer.path;
     final events = ref.watch(liveProvider).events.listen((event) {
       switch (event.type) {

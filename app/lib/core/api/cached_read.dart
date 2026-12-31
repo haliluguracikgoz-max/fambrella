@@ -140,6 +140,19 @@ abstract interface class CachedAccess<T> {
   Future<void> change(T Function(T current) next, Future<void> Function() send);
 }
 
+/// Waiting, with nothing of what was shown before. A plain [AsyncLoading] keeps the old
+/// value, and with it the page of another family or of another person.
+class StartsEmpty<T> extends AsyncLoading<T> {
+  const StartsEmpty();
+
+  @override
+  // ignore: invalid_use_of_internal_member, Riverpod has no other way to let go.
+  AsyncValue<T> copyWithPrevious(
+    AsyncValue<T> previous, {
+    bool isRefresh = true,
+  }) => this;
+}
+
 class CachedNotifier<T> extends AutoDisposeAsyncNotifier<Cached<T>>
     implements CachedAccess<T> {
   CachedNotifier._(this._plan);
@@ -152,7 +165,8 @@ class CachedNotifier<T> extends AutoDisposeAsyncNotifier<Cached<T>>
   Future<Cached<T>> build() {
     _reader = _Reader(ref, _plan, () => state, (value) => state = value);
     // Another family or another person: start empty instead of showing the old data.
-    if (_shown != null && _shown != _reader.key) state = const AsyncLoading();
+    if (_shown != null && _shown != _reader.key)
+      state = StartsEmpty<Cached<T>>();
     _shown = _reader.key;
     return _reader.load();
   }
@@ -184,7 +198,8 @@ class CachedNotifierBy<T, A>
       () => state,
       (value) => state = value,
     );
-    if (_shown != null && _shown != _reader.key) state = const AsyncLoading();
+    if (_shown != null && _shown != _reader.key)
+      state = StartsEmpty<Cached<T>>();
     _shown = _reader.key;
     return _reader.load();
   }

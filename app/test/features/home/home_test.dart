@@ -493,7 +493,10 @@ void main() {
       app,
     ) async {
       await open(tester, app, lit: 'stranger');
-      expect(find.text('Bu kişi artık Fambrella ailende değil'), findsOneWidget);
+      expect(
+        find.text('Bu kişi artık Fambrella ailende değil'),
+        findsOneWidget,
+      );
       expect(app.read(litMemberProvider), isNull);
       await tester.pumpAndSettle(const Duration(seconds: 6));
     });
