@@ -24,10 +24,13 @@ export async function freePort() {
   return port;
 }
 
-/** Windows knows no polite way to end a program from outside, it would be gone at once. So the server gets a message. */
+/**
+ * Windows knows no polite way to end a program from outside, it would be gone at once. So the server gets a message.
+ * While it is still starting nobody listens to the signal, and it simply ends.
+ */
 const POLITE = process.platform === 'win32' ? ['--import', `data:text/javascript,process.once('message', (signal) => {
   process.disconnect();
-  process.emit(signal);
+  if (!process.emit(signal)) process.exit();
 })`] : [];
 
 const answers = async (api) => (await fetch(`${api}/health`, { signal: AbortSignal.timeout(1000) }).catch(() => null))?.ok;
@@ -102,7 +105,9 @@ export async function startServer({ purpose, fresh = false, port, env = {} }) {
     if (!child || child.exitCode !== null || child.signalCode) return;
     if (child.connected) child.send('SIGTERM');
     else child.kill('SIGTERM');
+    const patience = setTimeout(() => child.kill('SIGKILL'), ms('30 s'));
     await once(child, 'exit');
+    clearTimeout(patience);
   };
 
   const start = async () => {
@@ -118,12 +123,12 @@ export async function startServer({ purpose, fresh = false, port, env = {} }) {
         log.push(...lines.filter(Boolean));
       });
     }
-    const end = Date.now() + ms('90 s'); // on a PC where others test too it takes a while
+    const end = Date.now() + ms('3 min'); // on a PC where others test too it takes a while
     while (!(await answers(api))) {
       if (mine.exitCode !== null) throw new Error(`The server did not start:\n${log.slice(-15).join('\n')}`);
       if (Date.now() > end) {
         await stop();
-        throw new Error(`The server did not answer within 90 s:\n${log.slice(-15).join('\n')}`);
+        throw new Error(`The server did not answer within 3 min:\n${log.slice(-15).join('\n')}`);
       }
       await sleep(100);
     }

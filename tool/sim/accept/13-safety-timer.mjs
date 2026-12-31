@@ -214,8 +214,14 @@ export default feature(13, 'Safety timer', ({ proves, onPhone }) => {
     await can.make('/timers', { minutes: 15, note: null, alertIds: ids(kemal) });
     await can.app.delete(`/families/${can.fid}`);
     await hearsOfTimer(can);
+
+    // Whoever deletes the account is signed out. The page before it is the only one that can say so.
+    const { elif, nermin } = await stage.household({ nermin: 'owner', elif: 'adult' });
+    await elif.make('/timers', { minutes: 15, note: null, alertIds: ids(nermin) });
+    assert.equal((await elif.app.ask('DELETE', '/me', { confirm: true })).status, 204);
+
     await runsOutFor(stage.world);
-    for (const { phone } of [mehmet, kemal]) await phone.alarms.none('timer.alert');
+    for (const { phone } of [mehmet, kemal, nermin]) await phone.alarms.none('timer.alert');
   });
   onPhone('The page says so before, and the phone at once afterwards.', 'the pages for leaving, for deleting the account and for deleting the family');
 

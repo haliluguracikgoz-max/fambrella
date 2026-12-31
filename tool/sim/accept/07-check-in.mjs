@@ -207,7 +207,10 @@ export default feature(7, '"Nasılsın?" and "İyiyim"', ({ proves }) => {
     const told = await ayse.hears('checkin', 'Nermin');
     assert.notEqual(told.priority, 'critical');
     assert.match(wordsOf(told), /yanıt/);
-    assert.equal((await kept(zeynep, id)).state, 'cancelled');
+    for (const person of [ayse, zeynep]) {
+      for (const state of ['open', 'recent']) assert.ok(!(await person.list(`/checkins?state=${state}`)).some((one) => one.id === id), state);
+      assert.equal(await person.tries('GET', `/checkins/${id}`), 404);
+    }
     for (const { phone } of [ayse, zeynep]) phone.envelopes.clear();
     await world.pass('15 min', { step: '5 min' });
     for (const person of [ayse, mehmet, zeynep]) await person.hearsNothing('checkin', 'Nermin');

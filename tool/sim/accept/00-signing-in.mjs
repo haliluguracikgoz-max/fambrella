@@ -151,7 +151,7 @@ export default feature(0, 'Signing in, and several devices', ({ proves, onPhone,
     await nermin.phone.batteryAt(80, { charging: true });
     await nermin.phone.batteryAt(11);
     await ayse.hears('safety', 'Nermin', 'pil');
-    await mehmet.hearsNothing('safety', 'pil');
+    await mehmet.phone.envelopes.none('safety.battery');
   }, { within: '3 min' });
 
   onPhone('*Critical*: sound and full-screen even when the phone is silent or on Do Not Disturb.', 'the sound and the full screen');
