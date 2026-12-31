@@ -802,6 +802,7 @@ One row per list: icon, name, the first three things that are open, how many at 
 
 ### `chat/record`: while the finger is down
 The talk fades to 32 %, the microphone grows to 84 and is **the one lit thing**. Time as `heading`, the waveform of the real voice next to it, below it "Vazgeçmek için kaydır" with an arrow to the start side. Let go: sent. Slide up to the lock (a white disc of 44, 12 above): hands free, the lock becomes a stop, "Gönder" and "Sil" appear. At 1:50 the time turns to `warn`, at 2:00 it sends itself. Too short (below 1 s): "Konuşurken basılı tut". Playing: 1x, 1.5x, 2x by tapping the length.
+- **Cut off** (a call, another app, the page left): it is not sent and not lost. "Kayıt burada kesildi" with "Gönder" and "Sil" stands in the place of the field, also after Android has closed the app, for seven days.
 - **Microphone refused**: a sheet "Sesli mesaj için mikrofon gerekir", "Ayarı aç" leads to Android's page of the app and "Kapat" back to the field. Whoever comes back with the permission reads that it can be held now.
 
 ### `chat/first`

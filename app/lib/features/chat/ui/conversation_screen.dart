@@ -280,7 +280,7 @@ class _InTheMiddle extends StatelessWidget {
             minHeight: space.maxHeight,
             minWidth: double.infinity,
           ),
-          child: Center(child: child),
+          child: child,
         ),
       ),
     ),
@@ -303,37 +303,35 @@ class _Beginning extends ConsumerWidget {
         : ref.watch(meProvider)?.role == Role.child
         ? l10n.chatSafety
         : null;
-    final below = words == null
-        ? null
-        : ConstrainedBox(
-            constraints: BoxConstraints(
-              maxWidth: MediaQuery.textScalerOf(context).scale(280),
+    if (talk.isFamily) {
+      return FbTitleAbove(
+        // The name in the bar is not one.
+        isThere: false,
+        child: FbEmpty(
+          picture: 'chat',
+          title: isAlone ? l10n.chatAlone : l10n.chatFirst,
+          body: words,
+        ),
+      );
+    }
+    if (words == null) return const SizedBox.shrink();
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: MediaQuery.textScalerOf(context).scale(280),
+          ),
+          child: FbWholeWords(
+            balanced: true,
+            child: Text(
+              words,
+              textAlign: TextAlign.center,
+              style: context.type.body.tinted(context.colors.inkSoft),
             ),
-            child: FbWholeWords(
-              balanced: true,
-              child: Text(
-                words,
-                textAlign: TextAlign.center,
-                style: context.type.body.tinted(context.colors.inkSoft),
-              ),
-            ),
-          );
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
-      child: talk.isFamily
-          ? Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const FbPicture('chat', height: 176),
-                const SizedBox(height: 20),
-                FbTitle(
-                  isAlone ? l10n.chatAlone : l10n.chatFirst,
-                  centered: true,
-                ),
-                if (below != null) ...[const SizedBox(height: 8), below],
-              ],
-            )
-          : below,
+          ),
+        ),
+      ),
     );
   }
 }

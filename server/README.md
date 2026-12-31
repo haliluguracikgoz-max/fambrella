@@ -131,6 +131,8 @@ Of the variables in `.env.example` those marked with `*` are needed, and these a
 | `CLIENT_IP_HEADER`                    | `x-real-ip`  | everybody shares one limit, because all calls seem to come from the proxy                |
 | `RAILWAY_DEPLOYMENT_DRAINING_SECONDS` | `15`         | the old version is killed at once. It takes up to 13 seconds to finish what it has begun |
 
+When the database is away the server goes on: `/health` says no, phones and screens that ask get a 500, and it works again a moment after the database does. It also starts without one and waits for it. An error nobody expected ends one request, one connection or one job, and stands in the log with its reason. Only what nobody caught anywhere ends the server, because then nothing can be trusted any more; Railway starts it anew.
+
 Two are only for a test with people from outside, and the server says at every start when one of them is on: `LICENCE_OPEN_UNTIL` and `LICENCE_TEST_PURCHASES`, see "A longer test" in `docs/api/core.md`. Take both away on the day the app is published.
 
 One is enough for a long time. `bash tool/check.sh load` measures it on GitHub: 5,000 phones that only hold their connection need 17.5 KB each and 1.5 % of a processor, and all of them are back 20 seconds after a restart.

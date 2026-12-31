@@ -85,7 +85,6 @@ class OutboxItem {
     int? attempts,
     String? Function()? failed,
     DateTime? createdAt,
-    bool withoutFile = false,
   }) => OutboxItem(
     id: id,
     queue: queue,
@@ -93,7 +92,7 @@ class OutboxItem {
     path: path,
     createdAt: createdAt ?? this.createdAt,
     body: body ?? this.body,
-    file: withoutFile ? null : file,
+    file: file,
     attempts: attempts ?? this.attempts,
     failed: failed == null ? this.failed : failed(),
     lasts: lasts,
@@ -201,11 +200,18 @@ class Outbox extends ChangeNotifier {
     return item;
   }
 
-  /// Sends an item once more that was refused or is too late.
+  /// Sends an item once more that was refused or is too late. Its file as well: the
+  /// server lets go of one that nothing has come for.
   Future<void> retry(String id) async {
     final index = _items.indexWhere((item) => item.id == id);
     if (index < 0) return;
-    final item = _items[index].copyWith(
+    final old = _items[index];
+    final file = old.file;
+    final hasFile = file != null && File(file.path).existsSync();
+    final item = old.copyWith(
+      body: hasFile
+          ? _put(old.body ?? const {}, file.into.split('.'), null)
+          : null,
       attempts: 0,
       failed: () => null,
       createdAt: clock.now(),
@@ -283,14 +289,13 @@ class Outbox extends ChangeNotifier {
     var item = original;
     try {
       final file = item.file;
-      if (file != null) {
+      // A repetition does not upload the file again.
+      if (file != null && _at(item.body, file.into.split('.')) == null) {
         final answer = await _api.upload(file.uploadTo, File(file.path));
         final mediaId = (answer! as Json).str('mediaId');
         item = item.copyWith(
           body: _put(item.body ?? const {}, file.into.split('.'), mediaId),
-          withoutFile: true,
         );
-        // From here on a repetition does not upload the file again.
         await _update(item);
       }
       final answer = await _api.request(
@@ -360,7 +365,10 @@ class Outbox extends ChangeNotifier {
     return rest.isEmpty ? null : rest;
   }
 
-  static Json _put(Json body, List<String> path, Object value) {
+  static Object? _at(Object? body, List<String> path) =>
+      path.fold(body, (inside, key) => inside is Json ? inside[key] : null);
+
+  static Json _put(Json body, List<String> path, Object? value) {
     final key = path.first;
     if (path.length == 1) return {...body, key: value};
     final inner = body[key] is Json ? body[key] as Json : <String, dynamic>{};
