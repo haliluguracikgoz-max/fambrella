@@ -119,14 +119,11 @@ class _PageState extends ConsumerState<_Page> {
       if (talk == null || myId == null || talk.conversation.blocked) return;
       final messages =
           ref.read(timelineProvider(_id)).valueOrNull?.value.messages ?? [];
-      // After a silent SOS the server counts as new what was read meanwhile.
-      final isCounted = talk.conversation.unread > 0;
-      final last =
-          unreadIn(messages, myId: myId).lastOrNull ??
-          messages.lastWhereOrNull(
-            (message) =>
-                isCounted && message.fromId != myId && !message.isDeleted,
-          );
+      final last = newestToRead(
+        messages,
+        myId: myId,
+        unread: talk.conversation.unread,
+      );
       if (last != null) unawaited(ref.read(chatActionsProvider).read(last));
     });
   }

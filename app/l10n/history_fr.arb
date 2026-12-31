@@ -1,6 +1,5 @@
 {
   "@@locale": "fr",
-  "historyTitle": "Historique des positions",
   "historyPlaces": "{day, select, other{{n, plural, one{{name} : {n} endroit} other{{name} : {n} endroits}}}}",
   "historyMyPlaces": "{day, select, other{{n, plural, one{{n} endroit dans la journée} other{{n} endroits dans la journée}}}}",
   "historyAlways": "{day, select, today{{place, select, home{{name} n’a pas quitté la maison} school{{name} a passé la journée à l’école} other{{name} a passé la journée au travail}}} other{{place, select, home{{name} a passé la journée à la maison} school{{name} a passé la journée à l’école} other{{name} a passé la journée au travail}}}}",

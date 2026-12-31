@@ -411,6 +411,41 @@ void main() {
     expect(app.server.called(read).single.body, {'messageId': 'e2'});
   });
 
+  testApp('whoever writes has read what stands above, and no more than that', (
+    tester,
+    app,
+  ) async {
+    teachChat(
+      app,
+      messages: {familyId: _evening(2, read: false)},
+      conversations: [conversationJson(familyId, unread: 2)],
+    );
+    final path = conversation(familyId);
+    await _open(tester, app, familyId);
+    // Sooner than the page itself says that it was seen, and without internet.
+    app.setOnline(false);
+    await tester.enterText(find.byType(TextField), 'Geliyorum');
+    await tester.pump();
+    await tester.tap(find.bySemanticsLabel(app.l10n.chatSend));
+    await tester.pump();
+    expect(app.read(unreadProvider), 0);
+    // Written meanwhile by somebody else: this phone has not seen it.
+    app.server.answer(
+      'GET $path/messages',
+      messagesJson([
+        ..._evening(2, read: false),
+        messageJson('late', from: 'can', at: at(9, 41), body: 'Acele et'),
+      ]),
+    );
+    app.setOnline(true);
+    await tester.pump(const Duration(seconds: 3));
+    await tester.settle();
+    expect(app.server.called('POST $path/messages'), hasLength(1));
+    expect(app.server.called('POST $path/read').first.body, {
+      'messageId': 'e1',
+    });
+  });
+
   testApp('nothing is marked as read behind another page', (tester, app) async {
     teachChat(app, messages: {familyId: _evening(2)});
     await _open(tester, app, familyId);
