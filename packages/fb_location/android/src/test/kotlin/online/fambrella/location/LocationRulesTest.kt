@@ -81,6 +81,19 @@ class LocationRulesTest {
     }
 
     @Test
+    fun `every permission and the switch for location are worth telling, and nothing else is`() {
+        val settings = listOf(
+            shared.copy(mayExactly = false),
+            shared.copy(mayRoughly = false),
+            shared.copy(mayAlways = false),
+            shared.copy(isLocationOn = false),
+        )
+        assertTrue(settings.all { it.allowed != shared.allowed })
+        val others = shared.copy(viewers = 1, isLive = true, isAppVisible = true, isRunning = true, hasGoogle = false)
+        assertEquals(shared.allowed, others.allowed)
+    }
+
+    @Test
     fun `what has begun while the app was open goes on after it`() {
         val open = shared.copy(mayAlways = false, isAppVisible = true)
         assertTrue(open.isWanted)
