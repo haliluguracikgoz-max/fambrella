@@ -3,7 +3,6 @@
   "fileTooLarge": "Bu dosya çok büyük. Daha küçük bir dosya seç.",
   "fileNotSupported": "Bu dosya türünü açamıyoruz.",
   "nobodyChosen": "En az bir kişi seç. Yoksa sessiz SOS kimseye ulaşmaz.",
-  "@silentLater": "Answer on a phone that was signed in on less than seven days ago, instead of who gets a silent SOS. The same for everybody, whether they have chosen somebody or not. {time}: a day and a time.",
   "silentLater": "Bu telefona yeni giriş yapıldı. Bu liste burada {time} itibarıyla açılır.",
   "consentNeeded": "Bunun için önce onay vermen gerekiyor.",
   "suspended": "Bir bildirim yüzünden hesabını kısıtladık: mesaj, soru, siren ve davet kapalı, listelere ve takvime yazamazsın. SOS ve korumanın geri kalanı çalışmaya devam ediyor. Bir yanlışlık varsa support@fambrella.online adresine yaz.",

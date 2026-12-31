@@ -117,6 +117,7 @@ extension Emergencies on TestApp {
     unawaited(settings.set('user.licence', jsonEncode(licence)));
     server
       ..answer('GET /me', {
+        'silentSosFrom': null,
         'user': userJson(),
         'memberships': [membershipJson()],
         'licence': licence,

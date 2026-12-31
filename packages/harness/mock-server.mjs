@@ -645,7 +645,7 @@ function start() {
     'sos.reach': (o) => ({
       ...base('sos.reach', 'high', o),
       data: {
-        sosId: o.sosId ?? state.sos?.id ?? '?', reached: ['m-mehmet', 'm-zeynep'], seen: ['m-zeynep'], coming: [], comingAt: {}, complete: true,
+        sosId: o.sosId ?? state.sos?.id ?? '?', reached: ['m-mehmet', 'm-zeynep'], seen: ['m-zeynep'], coming: [], comingAt: {}, complete: true, quiet: [],
         unreached: [{ memberId: 'm-nermin', name: 'Nermin', phone: '+90 555 000 00 04' }],
       },
     }),

@@ -247,6 +247,8 @@ void main() {
       await tester.tap(find.text('Bitir'));
       await tester.settle();
       expect(app.phone.alert.calls, ['confirmOwner', 'endSos sos-1 safe']);
+      // The list behind it goes on saying who has answered.
+      await tester.pump(const Duration(seconds: 2));
     });
 
     testApp('without internet it names everybody who may not know', (

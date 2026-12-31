@@ -197,6 +197,7 @@ void main() {
     looks: few,
     prepare: (app) {
       app.server.answer('GET /me', {
+        'silentSosFrom': null,
         'user': userJson(),
         'memberships': [membershipJson()],
         'licence': licenceJson(state: 'active', alarmsWhenOff: false),
