@@ -127,6 +127,7 @@ class Member {
     this.photoUrl,
     this.simpleMode = false,
     this.closeContactIds = const [],
+    this.alarmContactIds = const [],
     this.joinedAt,
     this.presence,
   });
@@ -145,6 +146,10 @@ class Member {
         ?.strOrNull('photoUrl'),
     simpleMode: json.flag('simpleMode'),
     closeContactIds: json.strings('closeContactIds'),
+    // An answer that was kept from before has only the first list.
+    alarmContactIds: json.strings(
+      json['alarmContactIds'] == null ? 'closeContactIds' : 'alarmContactIds',
+    ),
     joinedAt: json.timeOrNull('joinedAt'),
     presence: json.objectOrNull('presence', Presence.fromJson),
   );
@@ -164,7 +169,11 @@ class Member {
   final String? photoUrl;
   final bool simpleMode;
 
+  /// See `FamilyState.closeContactsOf`.
   final List<String> closeContactIds;
+
+  /// See `FamilyState.alarmContactsOf`.
+  final List<String> alarmContactIds;
   final DateTime? joinedAt;
   final Presence? presence;
 
@@ -215,6 +224,7 @@ class Member {
     photoUrl: photoUrl,
     simpleMode: simpleMode,
     closeContactIds: closeContactIds,
+    alarmContactIds: alarmContactIds,
     joinedAt: joinedAt,
     presence: presence,
   );

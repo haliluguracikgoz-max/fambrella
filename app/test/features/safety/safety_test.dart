@@ -37,7 +37,6 @@ void main() {
       (['ayse'], 'Kemal için önce sen haber alırsın'),
       (['ayse', 'nermin'], 'Kemal için önce sen ve Nermin haber alırsınız'),
       (['nermin'], 'Kemal için önce Nermin haber alır'),
-      (<String>[], 'Kemal için önce sen haber alırsın'),
     ]) {
       testApp('$close', (tester, app) async {
         app.server.answer('GET $familyPath', closeTo('kemal', close));

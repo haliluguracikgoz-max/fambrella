@@ -84,6 +84,15 @@ export const Dose = z.object({
 });
 export type Dose = z.output<typeof Dose>;
 
+/** What became of an answer. `at` and `by` are those of the answer that counts. */
+export const AnsweredDose = Dose.extend({
+  counted: z.boolean(),
+  /** Only when it has not, and `message` says it in the reader's language. */
+  reason: z.enum(['alreadyTaken', 'alreadySkipped']).optional(),
+  message: z.string().optional(),
+});
+export type AnsweredDose = z.output<typeof AnsweredDose>;
+
 /**
  * Both days included, on the clock of the person whose doses they are. Without them the last seven days and the next
  * seven, so that the answer a phone has kept still has the right day in it when there is no internet.

@@ -220,6 +220,11 @@
     "204": null
    }
   },
+  "DELETE /me/devices": {
+   "answers": {
+    "204": null
+   }
+  },
   "DELETE /me/devices/:id": {
    "path": {
     "type": "object",
@@ -11283,7 +11288,7 @@
        {
         "type": "integer",
         "minimum": -9007199254740991,
-        "maximum": 9007199254740991
+        "maximum": 2147483647
        },
        {
         "type": "null"

@@ -13,8 +13,8 @@ Base path `/v1`. JSON in camelCase. Times are ISO 8601 in UTC (`2026-12-30T09:00
 
 | Call | Body | Answer |
 |---|---|---|
-| `POST /auth/otp` | `{email, lang}` | 204 always; `rate_limited` within 60 s |
-| `POST /auth/verify` | `{email, code, device: DeviceInfo, terms: '<version>'}` | `AuthResult`. `code_invalid` has `details.triesLeft`; after the fifth wrong try the code is dead, also the right one answers `code_expired` |
+| `POST /auth/otp` | `{email, lang}` | 204 always; `rate_limited` within 60 s, and after 10 codes in 24 hours for one caller and address (30 for all callers together) |
+| `POST /auth/verify` | `{email, code, device: DeviceInfo, terms: '<version>'}` | `AuthResult`. `code_invalid` has `details.triesLeft`; after the fifth wrong try of a caller the code is dead for them, also the right one answers `code_expired`; after 15 wrong tries of all callers it is dead for everybody. So nobody can keep somebody else from signing in whose address they know |
 | `POST /auth/refresh` | `{refreshToken}` | `{accessToken, accessExpiresAt, refreshToken}` |
 | `POST /auth/logout` | `{refreshToken}` | 204, also revokes the device token |
 | `POST /auth/delete` | `{email, code, families?: 'delete'}` | deletes the account without the app, for the website, after `POST /auth/otp`. 204 also when there is no such account; 409 as in `DELETE /me`, then the code stays valid and `families: 'delete'` takes the families along |
@@ -42,7 +42,7 @@ Avatar      = { photoUrl: string|null }
 
 - `PATCH /me` answers like `GET /me` and changes only what was sent. A new name also goes to every family that still used the old one; a family that calls the person something else keeps its name. A new number counts in all families, also where another one was set before: the newest word is that of the person.
 - `PUT /me/photo` (JPEG, PNG or WebP, 5 MB at most) and `PUT /me/consents/:kind` answer like `GET /me` too, `DELETE /me/photo` 204. The place where a photo was taken is removed from it, and the one before is gone at once. `terms` can only be accepted, `given: false` answers 400: without them there is no account, so whoever no longer agrees deletes it.
-- `Device = { id, kind, platform, model, appVersion, signedInAt, lastSeenAt, current: boolean, main: boolean }`; `GET /me/devices` → `{ items: Device[] }`, the main one first, `PATCH` → `Device`. The *main* device is the phone signed in on last, a tablet only without a phone, or the one chosen with `PATCH` until the next sign-in. Every sign-in on another device is told at once to all devices that were signed in already: model, time, whether it is the main one now, a button that signs it out again, and the link `/devices`. When somebody chooses another main device, the person's other devices are told as well, because the one in the hand may be somebody else's. `DELETE` answers 204 also for a device that is signed out already.
+- `Device = { id, kind, platform, model, appVersion, signedInAt, lastSeenAt, current: boolean, main: boolean }`; `GET /me/devices` → `{ items: Device[] }`, the main one first, `PATCH` → `Device`. The *main* device is the phone signed in on last, a tablet only without a phone, or the one chosen with `PATCH` until the next sign-in. Every sign-in on another device is told at once to all devices that were signed in already: model, time, whether it is the main one now, a button that signs it out again, and the link `/devices`. **It is also told by e-mail**, whenever somebody signs in on a device where they were not signed in and the account is not new: also when no other device is signed in, because whoever got in with a stolen code may have signed them all out first. The mail says when it was and how to sign that device out. It names neither the device nor where the position comes from, because somebody else may read these mails, and it carries no link and no key. Codes for signing in go first: when half of what we may send in a day is used, this mail waits, up to three days. When somebody chooses another main device, the person's other devices are told as well, because the one in the hand may be somebody else's. `DELETE /me/devices` signs out everywhere but on the device that asks; `DELETE /me/devices/:id` one of them. Both answer 204 also when there is nothing left to sign out.
 - `DELETE /me` answers 409 with `details.families: [{ id, name }]` while the person owns a family with other members: hand it over or delete it first. The body is `{ confirm: true }`. A family without anybody else goes with the account. While an SOS of the person is open the answer is 204 as always, and the data goes when it is over. What stays, why and for how long stands in `docs/FEATURES.md` under "Across all features". A second `DELETE /me` answers 401, because the account is gone. What others were told about the person goes too, except that they left and what ends something on another phone (`sos.end`, `siren.stop`, `cancel`, `live.end`).
 - `GET /me/export` answers a JSON file (`fambrella-<day>.json`, 10 times an hour): the person, their devices, families, and what each module holds about them. It leaves out tokens, codes, the addresses of invited people and everything about a silent SOS; a sentence that is the same for everybody says so.
 - A licence outlives the account, see "Licence".
@@ -80,7 +80,7 @@ Licence = {
 
 | Open | Calls |
 |---|---|
-| always | `GET/PATCH/DELETE /me`, `/me/licence`, `/me/licence/refresh`, `/me/export`, `PUT /me/consents/:kind`, `GET /me/devices`, `DELETE /me/devices/:id`; `GET` and `DELETE /families/:fid`, `leave`, `owner`, `GET/PUT …/shares`, `PUT …/shares/:memberId`, because nobody has to pay for no longer being seen; for the phone `config`, `heartbeat`, `receipts`, `envelopes`, `actions` and the link; signing in and out, `POST /auth/delete` |
+| always | `GET/PATCH/DELETE /me`, `/me/licence`, `/me/licence/refresh`, `/me/export`, `PUT /me/consents/:kind`, `GET /me/devices`, `DELETE /me/devices`, `DELETE /me/devices/:id`; `GET` and `DELETE /families/:fid`, `leave`, `owner`, `GET/PUT …/shares`, `PUT …/shares/:memberId`, because nobody has to pay for no longer being seen; for the phone `config`, `heartbeat`, `receipts`, `envelopes`, `actions` and the link; signing in and out, `POST /auth/delete` |
 | an emergency | `POST /device/sos`, its end, `POST /device/locations`, `/me/sos`, `/me/sos/:id`, `/me/timers`, `/me/timers/:id` and its end, `…/sos/:id/respond`, `…/sos/:id/end`, who gets a silent SOS (`GET/PUT …/members/:mid/silent-sos`, `GET …/members/:mid/emergency-contacts`), `GET …/sirens`, `…/sirens/:id/stop`, `GET …/checkins/:id`, `…/checkins/:id/settle`, `GET …/timers/:id` |
 | what had begun before, until it is over | the lists of questions, timers and trips, answering and taking back a question, `ok`, extending, finishing and cancelling a timer, a trip with its way and its end; for the phone `ok`, `geofence`, `activity`, `pause`, `power-off` |
 
@@ -133,7 +133,9 @@ FamilyState = { family: { id, name }, me: memberId, members: Member[] }
 Member = {
   id, userId: string|null, status: 'active'|'invited', displayName, relation: string|null, role: Role, colorIndex: 0..7,
   phone: string|null,                 // the number set in this family, otherwise the person's own
-  avatar: Avatar, simpleMode: boolean, closeContactIds: string[], joinedAt,
+  avatar: Avatar, simpleMode: boolean, joinedAt,
+  closeContactIds: string[],          // the chosen ones, otherwise the owner, for the owner the first adult: health, medicines, `siren.allow: 'close'`
+  alarmContactIds: string[],          // who hears an alarm, `battery.low`, `phone.off` and unreachable first: the same, or whoever stands in
   presence: Presence | null           // null for invited members, and for everybody else when the caller's licence has ended
 }
 Role = 'owner'|'admin'|'adult'|'elder'|'child'|'caregiver'

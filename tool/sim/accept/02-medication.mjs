@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { feature } from '../lib/accept.mjs';
-import { addDays, iso, weekday } from '../lib/time.mjs';
+import { addDays, iso, timeOf, weekday } from '../lib/time.mjs';
 import { clock, everythingOf, prescribe, runsOut, soon, wordsOf } from './stage.mjs';
 
 /** Nermin has agreed that we store her medicines, and Ayşe hears first when something is wrong with her. */
@@ -245,5 +245,65 @@ export default feature(2, 'Medication', ({ proves, onPhone }) => {
     await soon(async () => {
       for (const { name, state } of await dosesOf(nermin, world.today())) assert.equal(state, name);
     });
+  });
+
+  proves('On a journey every dose moves to its time on the new clock.', async (stage) => {
+    const { world } = stage;
+    const { nermin } = await withNermin(stage);
+    await world.until('10:00');
+    await prescribe(nermin, nermin, { times: ['21:00'] });
+    nermin.phone.timezone = 'Europe/London';
+    await world.pass('16 min');
+    await soon(async () => {
+      const [dose] = await dosesOf(nermin, world.today());
+      assert.equal(dose.time, '21:00');
+      assert.equal(timeOf(Date.parse(dose.dueAt), 'Europe/London'), '21:00');
+    });
+  });
+
+  proves('One that would come sooner than half its usual distance after the one before falls away, and the week says why.', async (stage) => {
+    const { world } = stage;
+    const { nermin } = await withNermin(stage);
+    await world.until('08:30');
+    nermin.phone.timezone = 'America/Phoenix';
+    await world.pass('16 min');
+    await soon(async () => assert.equal((await nermin.app.get('/me')).user.timezone, 'America/Phoenix'));
+    await prescribe(nermin, nermin, { times: ['09:00', '21:00'] });
+    // Ten hours behind Istanbul: nine in the evening there is seven in the morning here.
+    await world.until('07:01');
+    const evening = await soon(async () => {
+      const dose = (await dosesOf(nermin, world.today(-1))).find(({ time }) => time === '21:00');
+      assert.equal(dose.state, 'due');
+      return dose;
+    });
+    await answer(nermin, evening, 'taken', world.now());
+    // At home it is seven, and at nine the next tablet would be due.
+    nermin.phone.timezone = world.zone;
+    await world.pass('16 min');
+    await soon(async () => {
+      const [morning, night] = await dosesOf(nermin, world.today());
+      assert.deepEqual([morning.time, morning.state, morning.at], ['09:00', 'skipped', null]);
+      assert.deepEqual([night.time, night.state], ['21:00', 'upcoming']);
+    });
+    nermin.phone.rang.clear();
+    await world.until('09:10');
+    await nermin.phone.rang.none('dose', { during: 0 });
+  });
+
+  proves('Whoever presses **Aldım** for a dose that a relative or another phone has marked as taken before reads by whom and when, so that nobody takes it twice.', async (stage) => {
+    const { world } = stage;
+    const { ayse, nermin } = await withNermin(stage);
+    await world.until('08:30');
+    await prescribe(nermin, nermin, { stock: { left: 30, perDose: 1 } });
+    await world.until('09:01');
+    const ringing = await nermin.phone.rang.next('dose');
+    const [dose] = await dosesOf(nermin, world.today());
+    await answer(ayse, dose, 'taken', world.now());
+    const said = await nermin.phone.press(ringing, 'Aldım');
+    assert.deepEqual([said.counted, said.reason, said.by], [false, 'alreadyTaken', ayse.id]);
+    assert.match(said.message, /Ayşe/);
+    assert.match(said.message, clock('09:0[0-9]'));
+    const [{ stock }] = await nermin.list(`/meds?memberId=${nermin.id}`);
+    assert.equal(stock.left, 29);
   });
 });

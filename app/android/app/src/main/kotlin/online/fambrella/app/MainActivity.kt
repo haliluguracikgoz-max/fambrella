@@ -1,5 +1,7 @@
 package online.fambrella.app
 
+import android.content.pm.ApplicationInfo
+import android.os.Bundle
 import android.view.KeyEvent
 import android.view.MotionEvent
 import io.flutter.embedding.android.FlutterActivity
@@ -10,6 +12,16 @@ import online.fambrella.core.FbPerson
 class MainActivity : FlutterActivity() {
     // Only a touch or a key says that a person is there. What a screen reader does comes from Dart.
     private val person by lazy { FbPerson(this) }
+
+    /**
+     * Every app on the phone may start this one, and Flutter takes orders from the intent: the page to begin with, the
+     * function to run, an engine that is not there, over which the whole process falls. Nobody we know sends any.
+     */
+    override fun onCreate(savedInstanceState: Bundle?) {
+        val isForDevelopers = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
+        if (!isForDevelopers) intent.replaceExtras(null as Bundle?)
+        super.onCreate(savedInstanceState)
+    }
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
         person.onTouch(event)

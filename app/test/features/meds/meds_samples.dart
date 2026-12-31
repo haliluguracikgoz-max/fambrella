@@ -83,7 +83,8 @@ Json heartPill() =>
 /// can go on from there.
 ///
 /// Doses went well, apart from what stands in [went]:
-/// `{'pressure': {'0 09:00': 'missed', '-1 21:00': 'late'}}`.
+/// `{'pressure': {'0 09:00': 'missed', '-1 21:00': 'late'}}`. What is 'fallen' came too
+/// soon after a journey.
 class MedsServer {
   MedsServer(
     this._app,
@@ -206,7 +207,7 @@ Json _dose(Json med, int ahead, String time, String? went) {
     'day': dayToJson(day),
     'time': time,
     'dueAt': timeToJson(dueAt),
-    'state': state,
+    'state': state == 'fallen' ? 'skipped' : state,
     'at': after == null ? null : timeToJson(dueAt.add(after)),
     'by': after == null ? null : med['memberId'],
   };

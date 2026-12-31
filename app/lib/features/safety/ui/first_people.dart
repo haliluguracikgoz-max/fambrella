@@ -8,7 +8,7 @@ import 'package:flutter/material.dart';
 @immutable
 class FirstPeople {
   factory FirstPeople(FamilyState family, Member member) {
-    final all = firstToHear(family, member);
+    final all = family.alarmContactsOf(member);
     return FirstPeople._(
       family,
       member,

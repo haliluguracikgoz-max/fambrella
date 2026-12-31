@@ -11,6 +11,8 @@
 | Many families at once | `bash tool/check.sh load` | not here, it needs the whole PC |
 | A new version starts | part of `family` | `bash tool/heavy.sh node node tool/sim/handover.mjs --every 1500` |
 | The virtual phones themselves | part of `server` | `node --test tool/sim/test/` |
+| The database breaks, a key is changed | part of `server` | `node --test tool/sim/test/broken.test.mjs` |
+| A backup is put back, with a family in it | part of `server` | needs Docker: `bash server/scripts/image.sh` |
 | A family that lives | | `node tool/sim/family.mjs` |
 | A server on the internet | | `REVIEW_CODE=... node tool/sim/far.mjs` |
 

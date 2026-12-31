@@ -11,11 +11,19 @@ import type { CodeRequest } from './shapes.ts';
 
 const LIFE = '10m';
 const PAUSE = '60s';
+/**
+ * Everybody can know an address, so whoever asks for codes or guesses first of all shuts out only themselves: somebody
+ * who has left a violent partner must be able to sign in on a new phone. All callers together come up against a second
+ * limit, or many of them could guess for long and fill the mailbox.
+ */
 const TRIES = 5;
-/** Otherwise anybody could fill somebody else's mailbox, and use up what we may send in a day. */
-const PER_ADDRESS = { max: 10, per: '24h' } as const;
-/** For the fixed codes, whose addresses anybody can know: a stranger who guesses must not shut out the testers. */
-const PER_CALLER = { max: TRIES, per: LIFE } as const;
+const TRIES_OF_ALL = 15;
+const CODES = { max: 10, per: '24h' } as const;
+const CODES_OF_ALL = { max: 30, per: '24h' } as const;
+/** For one code, which is over long before a try comes back. */
+const PER_CODE = { max: TRIES, per: '24h' } as const;
+/** For the fixed codes of the testers. */
+const PER_REVIEWER = { max: TRIES, per: LIFE } as const;
 
 const hash = (ctx: Ctx, ...parts: string[]) =>
   hmac(deriveKey(ctx.env.SECRET, 'sign-in code'), parts.join(' '));
@@ -25,7 +33,7 @@ export const reviewAccount = (ctx: Ctx, email: string): ReviewAccount | undefine
   ctx.env.REVIEW_ACCOUNTS.find((account) => account.email === email);
 
 /** Everything is the same for an address nobody has an account with, so no answer tells which one that is. */
-export async function sendCode(ctx: Ctx, { email, lang }: CodeRequest): Promise<void> {
+export async function sendCode(ctx: Ctx, { email, lang }: CodeRequest, caller: string): Promise<void> {
   const emailHash = hash(ctx, email);
   const code = randomCode('0123456789', 6);
   const id = await ctx.db.transaction(async (tx) => {
@@ -40,7 +48,8 @@ export async function sendCode(ctx: Ctx, { email, lang }: CodeRequest): Promise<
       .limit(1);
     const wait = last ? plus(last.at, PAUSE).getTime() - now.getTime() : 0;
     if (wait > 0) throw new AppError('rate_limited', { details: { retryAfterSec: Math.ceil(wait / 1000) } });
-    ctx.limits.take('auth.address', emailHash, PER_ADDRESS);
+    ctx.limits.take('auth.codes', `${emailHash} ${caller}`, CODES);
+    ctx.limits.take('auth.address', emailHash, CODES_OF_ALL);
     const [row] = await tx
       .insert(otpCodes)
       .values({ emailHash, codeHash: hash(ctx, email, code), createdAt: now, expiresAt: plus(now, LIFE) })
@@ -73,7 +82,8 @@ export async function sendCode(ctx: Ctx, { email, lang }: CodeRequest): Promise<
  * was. `usedAt` is set when this code has done its work before and the answer may have been lost; what that means is
  * for `work` to decide.
  *
- * Mails overtake each other, so every code of the last ten minutes counts, and a wrong try counts against all of them.
+ * Mails overtake each other, so every code of the last ten minutes counts, and a wrong try counts against all of them:
+ * for this caller, and more slowly for everybody.
  */
 export async function withCode<T>(
   ctx: Ctx,
@@ -83,9 +93,9 @@ export async function withCode<T>(
   const review = reviewAccount(ctx, email);
   if (review) {
     const key = `${email} ${caller}`;
-    ctx.limits.check('auth.review', key, PER_CALLER);
+    ctx.limits.check('auth.review', key, PER_REVIEWER);
     if (!safeEqual(review.code, code)) {
-      const triesLeft = ctx.limits.take('auth.review', key, PER_CALLER);
+      const triesLeft = ctx.limits.take('auth.review', key, PER_REVIEWER);
       throw new AppError('code_invalid', { details: { triesLeft } });
     }
     return ctx.db.transaction(() => work({ createdAt: ctx.clock.now(), usedAt: null }));
@@ -94,18 +104,20 @@ export async function withCode<T>(
   // The error is thrown outside, because the try has to be stored.
   const outcome = await ctx.db.transaction(async (tx): Promise<{ result: T } | { triesLeft: number }> => {
     const now = ctx.clock.now();
-    const alive = await tx
+    const rows = await tx
       .select()
       .from(otpCodes)
       .where(
         and(
           eq(otpCodes.emailHash, hash(ctx, email)),
           gt(otpCodes.expiresAt, now),
-          lt(otpCodes.attempts, TRIES),
+          lt(otpCodes.attempts, TRIES_OF_ALL),
         ),
       )
       .orderBy(desc(otpCodes.createdAt))
       .for('update');
+    const keyOf = ({ id }: OtpCode) => `${id} ${caller}`;
+    const alive = rows.filter((row) => ctx.limits.allows('auth.tries', keyOf(row), PER_CODE));
     const found = alive.find(({ codeHash }) => safeEqual(codeHash, typed));
     if (found) {
       if (!found.usedAt) await tx.update(otpCodes).set({ usedAt: now }).where(eq(otpCodes.id, found.id));
@@ -118,7 +130,9 @@ export async function withCode<T>(
       .update(otpCodes)
       .set({ attempts: sql`${otpCodes.attempts} + 1` })
       .where(inArray(otpCodes.id, ids));
-    return { triesLeft: TRIES - 1 - Math.min(...waiting.map(({ attempts }) => attempts)) };
+    const left = new Map(alive.map((row) => [row, ctx.limits.take('auth.tries', keyOf(row), PER_CODE)]));
+    const ofAll = ({ attempts }: OtpCode) => TRIES_OF_ALL - 1 - attempts;
+    return { triesLeft: Math.max(...waiting.map((row) => Math.min(left.get(row) ?? 0, ofAll(row)))) };
   });
   if ('result' in outcome) return outcome.result;
   throw new AppError('code_invalid', { details: outcome });
