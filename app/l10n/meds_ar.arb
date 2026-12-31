@@ -102,6 +102,8 @@
   "medsNow": "حان وقتها",
   "medsDoseOf": "{when}، {name}",
   "medsMarkedBy": "بحسب {name}",
+  "medsAlreadyMarked": "سُجّلت من قبل",
+  "medsFellAway": "لم نرسل تذكيرًا بهذه الجرعة بسبب فرق التوقيت، حتى لا تتقارب جرعتان أكثر من اللازم. عند الشك، اسأل طبيبًا أو صيدليًا.",
   "medsWhenTaken": "متى أُخذت؟",
   "medsEarlierWeek": "الأسبوع السابق",
   "medsLaterWeek": "الأسبوع التالي"
