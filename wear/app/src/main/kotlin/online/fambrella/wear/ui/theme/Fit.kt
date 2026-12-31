@@ -1,15 +1,19 @@
 package online.fambrella.wear.ui.theme
 
+import android.content.res.Configuration
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -72,22 +76,66 @@ fun fitting(
     return remember(text, style, room, lines, steps, first, measurer, density) {
         with(density) {
             val width = room.roundToPx()
-            // Words that belong together are tied by a no-break space and count as one.
-            val words = text.split(BREAKS).filter { it.length > 5 }
-            val full = style.fontSize.value
-            (0..steps).asSequence()
-                .map { (full - it).coerceAtLeast(minOf(full, SMALLEST.toSp().value)) }
-                .distinct()
-                .map { if (it == full) style else style.sized(it) }
-                .firstOrNull { size ->
-                    if (words.any { measurer.measure(it, size, softWrap = false).size.width > width }) return@firstOrNull false
-                    if (lines == Int.MAX_VALUE && first >= room) return@firstOrNull true
-                    val whole = measurer.measure(text, size, constraints = Constraints(maxWidth = width))
-                    whole.lineCount <= lines && whole.getLineRight(0) - whole.getLineLeft(0) <= first.toPx()
-                }
+            style.smaller(steps, this).firstOrNull { size ->
+                if (!measurer.keepsWords(text, size, width)) return@firstOrNull false
+                if (lines == Int.MAX_VALUE && first >= room) return@firstOrNull true
+                val whole = measurer.measure(text, size, constraints = Constraints(maxWidth = width))
+                whole.lineCount <= lines && whole.width(0) <= first.toPx()
+            }
         }
     }
 }
+
+/**
+ * [style], or up to [steps] sp smaller, so that the edge of the glass cuts no line of [text] and there are at most [lines],
+ * when it stands in the middle of the screen below something [above] high. The smallest of them where nothing helps.
+ */
+@Composable
+fun standing(text: String, style: TextStyle, above: Dp, lines: Int, steps: Int = 6): TextStyle {
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val glass = LocalConfiguration.current
+    val room = textWidth()
+    return remember(text, style, above, lines, steps, glass, room, measurer, density) {
+        with(density) {
+            val width = room.roundToPx()
+            val sizes = style.smaller(steps, this)
+            sizes.firstOrNull { size ->
+                if (!measurer.keepsWords(text, size, width)) return@firstOrNull false
+                val whole = measurer.measure(text, size, constraints = Constraints(maxWidth = width))
+                val top = (glass.screenHeightDp.dp.toPx() + above.toPx() - whole.size.height) / 2
+                val letter = size.fontSize.toPx()
+                whole.lineCount <= lines && (0 until whole.lineCount).all { line ->
+                    val base = top + whole.getLineBaseline(line)
+                    val free = minOf(glass.widthAt((base - letter * 0.8f).toDp()), glass.widthAt((base + letter * 0.2f).toDp()))
+                    whole.width(line).toDp() <= free
+                }
+            } ?: sizes.last()
+        }
+    }
+}
+
+/** How wide the glass is [y] below its upper end, a little away from the edge. */
+private fun Configuration.widthAt(y: Dp): Dp {
+    val margin = 3f
+    if (!isScreenRound) return if (y.value in margin..screenHeightDp - margin) (screenWidthDp - 2 * margin).dp else 0.dp
+    val inside = screenWidthDp / 2f - margin
+    val away = screenWidthDp / 2f - y.value
+    return (2 * sqrt((inside * inside - away * away).coerceAtLeast(0f))).dp
+}
+
+/** This style, and up to [steps] smaller ones. */
+private fun TextStyle.smaller(steps: Int, density: Density): List<TextStyle> {
+    val full = fontSize.value
+    val least = minOf(full, with(density) { SMALLEST.toSp().value })
+    return (0..steps).map { (full - it).coerceAtLeast(least) }.distinct().map { if (it == full) this else sized(it) }
+}
+
+/** Whether no word is wider than [width]. Words that belong together are tied by a no-break space and count as one. */
+private fun TextMeasurer.keepsWords(text: String, style: TextStyle, width: Int): Boolean =
+    text.split(BREAKS).filter { it.length > 5 }.all { measure(it, style, softWrap = false).size.width <= width }
+
+private fun TextLayoutResult.width(line: Int): Float = getLineRight(line) - getLineLeft(line)
 
 /** Lines come closer together as the letters get smaller. */
 private fun TextStyle.sized(size: Float): TextStyle = copy(fontSize = size.sp, lineHeight = (lineHeight.value * size / fontSize.value).sp)

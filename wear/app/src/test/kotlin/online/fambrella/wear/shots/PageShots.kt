@@ -9,6 +9,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.Snapshot
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsMatcher
@@ -82,7 +83,7 @@ class PageShots(private val glass: Glass) {
     /** [views]: how many screens of it to see, scrolling down in between. [alone]: it covers everything, also the clock. */
     private class Shot(val name: String, val views: Int = 1, val alone: Boolean = false, val page: @Composable () -> Unit)
 
-    /** What no text may do, in any language on any watch: lose its end, or break in the middle of a word. */
+    /** What no text may do, in any language on any watch: lose its end, break in the middle of a word, or reach under the edge of the glass. */
     private val faults = sortedSetOf<String>()
 
     @Test
@@ -99,8 +100,10 @@ class PageShots(private val glass: Glass) {
             }
         }
         val only = System.getProperty("shots.only")?.toRegex()
-        for (lang in glass.languages) {
+        for (lang in Glass.SMALL.languages) {
             for (shot in shots(lang)) {
+                // A few words over the whole screen, which cannot be scrolled: these have to fit everywhere.
+                if (lang !in glass.languages && !shot.alone) continue
                 if (only != null && !only.containsMatchIn(shot.name)) continue
                 rule.runOnUiThread {
                     shown = lang to shot
@@ -108,7 +111,7 @@ class PageShots(private val glass: Glass) {
                 }
                 rule.mainClock.advanceTimeBy(1_500)
                 capture(shot.name, 1, lang)
-                look(shot.name, lang)
+                look(shot.name, lang, shot.alone && glass.round)
                 for (view in 2..shot.views) {
                     rule.onAllNodes(hasScrollAction()).onFirst().performTouchInput {
                         swipe(center.copy(y = height * 0.85f), center.copy(y = height * 0.15f), durationMillis = 600)
@@ -122,7 +125,8 @@ class PageShots(private val glass: Glass) {
         assertEquals("", faults.joinToString("\n"))
     }
 
-    private fun look(page: String, lang: String) {
+    private fun look(page: String, lang: String, still: Boolean = false) {
+        val middle = rule.onRoot().fetchSemanticsNode().size.width / 2f
         val texts = rule.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult), useUnmergedTree = true)
         for (node in texts.fetchSemanticsNodes()) {
             val found = mutableListOf<TextLayoutResult>()
@@ -133,7 +137,17 @@ class PageShots(private val glass: Glass) {
             val torn = lines.zipWithNext().any { (line, next) -> line.last().isLetterOrDigit() && next.first().isLetterOrDigit() }
             val untied = lines.dropLast(1).any { it.endsWith('\u00A0') }
             val cut = layout.hasVisualOverflow || (0 until layout.lineCount).any(layout::isLineEllipsized)
-            if (torn || untied || cut) faults += "$lang-${glass.label} $page: ${lines.joinToString(" | ")}${if (cut) " …" else ""}"
+            val edge = still && !node.positionInRoot.let { layout.inside(it, middle) }
+            if (torn || untied || cut || edge) faults += "$lang-${glass.label} $page: ${lines.joinToString(" | ")}${if (cut) " …" else ""}${if (edge) " )" else ""}"
+        }
+    }
+
+    /** Whether every line at [place] lies within the round glass, from the top of its letters to where they stand. */
+    private fun TextLayoutResult.inside(place: Offset, radius: Float): Boolean = (0 until lineCount).all { line ->
+        val letter = with(layoutInput.density) { layoutInput.style.fontSize.toPx() }
+        val base = getLineBaseline(line)
+        listOf(getLineLeft(line), getLineRight(line)).all { x ->
+            listOf(base - letter * 0.7f, base).all { y -> (place + Offset(x - radius, y - radius)).getDistance() <= radius - 2 * layoutInput.density.density }
         }
     }
 
