@@ -282,6 +282,10 @@ Written for Recife and Porto Alegre, and every sentence is understood at once in
 | start (an SOS, a timer, a trip) | Iniciar | Ligar: that is a phone call; Sair, for a trip: also "sign out" |
 | try it | Treinar the SOS, where one practises something; Testar the siren, a notification, the accident alert, which only make a noise | one word for both |
 | a dose that nobody has confirmed | Dose das 09:00 sem confirmação | não foi tomada: nobody knows that, and a second pill would be dangerous |
+| mark a dose | marcar: "{name} já tinha marcado esta dose como tomada" | tomou, when only the mark is known |
+| the family has been told | Avisamos sua família; Já chegou à sua família | Sua família já sabe: a phone has it, perhaps nobody has looked |
+| set up a family | criar o grupo da família, criar outro grupo | criar uma família: having children; criar outra família: an affair |
+| battery restrictions of the phone | restrições de bateria | limite de bateria |
 | whom one may tell of a silent SOS | só à polícia ou à ambulância | serviços de emergência: one has to know at once who that is |
 | trip | trajeto; "Chegada não confirmada", when nobody saw the arrival | viagem: with suitcases |
 | around 10:10 | por volta das 10:10; "pelas 10:10" in a small button | umas 10:10; ca. |
