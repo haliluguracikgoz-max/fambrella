@@ -360,8 +360,8 @@ export function createAccounts(ctx: Ctx): Accounts {
     },
     async stillIn(userId, action) {
       const found: Member[] = [];
-      for (const { prefix, stillIn } of outliving) {
-        if (action === undefined || action.startsWith(prefix)) found.push(...(await stillIn(userId)));
+      for (const what of outliving) {
+        if (action === undefined || action.startsWith(what.prefix)) found.push(...(await what.stillIn(userId)));
       }
       return found;
     },
