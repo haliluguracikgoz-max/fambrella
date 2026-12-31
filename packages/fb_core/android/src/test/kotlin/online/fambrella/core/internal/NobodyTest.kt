@@ -5,7 +5,6 @@ import android.app.Application
 import android.os.Looper
 import android.os.PowerManager
 import android.view.KeyEvent
-import java.lang.reflect.Proxy
 import java.net.ServerSocket
 import java.net.Socket
 import java.net.SocketException
@@ -15,20 +14,13 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonObject
 import online.fambrella.core.ActivityKind
-import online.fambrella.core.AlertPort
 import online.fambrella.core.DeviceSession
 import online.fambrella.core.FbPerson
-import online.fambrella.core.OwnSos
-import online.fambrella.core.SosKind
-import online.fambrella.core.SosStage
 import online.fambrella.core.WithoutPerson
 import online.fambrella.core.parseJsonObject
 import online.fambrella.core.text
@@ -166,47 +158,4 @@ class NobodyTest {
         settle(10_000) { server.told("/device/heartbeat").size > before }
         assertEquals(touchedAt.toString(), server.told("/device/heartbeat").last().body?.text("lastActivityAt"))
     }
-
-    @Test fun `the app looks stopped for as long as a silent SOS interrupts that, and also when it is stopped meanwhile`() {
-        val alert = object : AlertPort by nothing() {
-            override val quiet = MutableStateFlow(false)
-            override val sos = MutableStateFlow<OwnSos?>(null)
-        }
-        core.ports.alert = alert
-        val seen = CopyOnWriteArrayList<Boolean>()
-        core.scope.launch { core.looksPaused.collect { seen += it } }
-        settle { seen.isNotEmpty() }
-        fun stop() = thread { runBlocking { core.pause() } }
-        /** The person calls for help, or it is over. Then everything runs, or stands still if that is wanted. */
-        fun calls(kind: SosKind?, still: Boolean) {
-            alert.quiet.value = kind == SosKind.Silent
-            alert.sos.value = kind?.let { OwnSos("s", it, core.now(), SosStage.Sent, emptyList()) }
-            settle(10_000) { core.paused.value == still }
-            assertEquals(still, core.paused.value, "$kind")
-            settle(300)
-        }
-
-        stop()
-        settle(20_000) { core.paused.value }
-        assertEquals(listOf(false, true), seen.toList())
-        calls(SosKind.Silent, still = false)
-        calls(null, still = true)
-        assertEquals(listOf(false, true), seen.toList(), "whoever looks at the app sees nothing of it")
-
-        core.resume()
-        settle(10_000) { !core.paused.value }
-        calls(SosKind.Silent, still = false)
-        stop()
-        settle(20_000) { seen.last() }
-        assertEquals(listOf(false, true, false, true), seen.toList(), "whoever stops it now sees it stop")
-        assertFalse(core.paused.value, "but the phone goes on reporting where the person is")
-        calls(null, still = true)
-        assertEquals(listOf(false, true, false, true), seen.toList())
-
-        calls(SosKind.Sos, still = false)
-        assertEquals(listOf(false, true, false, true, false), seen.toList(), "a loud one is for everybody to see")
-    }
-
-    private inline fun <reified T : Any> nothing(): T =
-        Proxy.newProxyInstance(T::class.java.classLoader, arrayOf(T::class.java)) { _, method, _ -> error("not here: ${method.name}") } as T
 }

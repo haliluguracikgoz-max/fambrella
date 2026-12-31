@@ -50,9 +50,8 @@ class FbCore {
   /// Starts the protection again.
   Future<void> resume() => _methods.invokeMethod<void>('resume');
 
-  /// Whether the protection is stopped, as whoever looks at the screen may see
-  /// it: false while an SOS runs, but a silent one changes nothing here. Starts
-  /// with the present state.
+  /// Whether the protection is stopped. False while an SOS runs. Starts with
+  /// the present state.
   Stream<bool> get paused => _withCurrent(
     'paused',
     (m) => m['paused'] == true,

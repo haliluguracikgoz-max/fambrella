@@ -1,7 +1,6 @@
 package online.fambrella.core.internal
 
 import kotlinx.coroutines.delay
-import online.fambrella.core.SosKind
 
 /**
  * Whether everything stands still on this phone, and why. A new process goes by it from its first moment, before it
@@ -21,19 +20,8 @@ internal interface Rest {
     var interrupted: Boolean
 }
 
-/** What would be without an SOS. */
-internal val Rest.isAskedToRest: Boolean get() = paused || ended || closed
-
 /** What the person wants, unless they are calling for help right now. */
-internal val Rest.standsStill: Boolean get() = isAskedToRest && !interrupted
-
-/**
- * What the pages of the app show. A silent SOS interrupts a stop, but whoever looks at the phone must not see the
- * protection go on by itself, nor that stopping it now changes nothing. [running] is the own SOS, null when there is
- * none; at the end of one that is so a moment before everything stands still again.
- */
-internal fun looksStopped(isAskedToRest: Boolean, standsStill: Boolean, running: SosKind?): Boolean =
-    standsStill || isAskedToRest && (running == null || running == SosKind.Silent)
+internal val Rest.standsStill: Boolean get() = (paused || ended || closed) && !interrupted
 
 /**
  * Somebody has ended the app in Android's list. During an SOS that changes nothing: whoever holds the phone may be the

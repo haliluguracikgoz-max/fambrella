@@ -162,7 +162,6 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
     private val ready = CompletableDeferred<Unit>()
     private val _session = MutableStateFlow<DeviceSession?>(null)
     private val _paused = MutableStateFlow(false)
-    private val _askedToRest = MutableStateFlow(false)
     private val _leaving = MutableStateFlow(false)
     private val _revoked = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
@@ -175,13 +174,6 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
     override val session: StateFlow<DeviceSession?> = _session.asStateFlow()
     override val paused: StateFlow<Boolean> = _paused.asStateFlow()
     override val leaving: StateFlow<Boolean> = _leaving.asStateFlow()
-
-    /** [paused] for the eyes of whoever looks at the app, see [looksStopped]. Nothing else may go by it. */
-    @OptIn(ExperimentalCoroutinesApi::class)
-    val looksPaused: Flow<Boolean>
-        get() = combine(_askedToRest, _paused, ports.alerts.flatMapLatest { it?.sos ?: flowOf(null) }) { asked, still, sos ->
-            looksStopped(asked, still, sos?.kind)
-        }.distinctUntilChanged()
 
     /** The server has signed this phone out. */
     val revoked: SharedFlow<Unit> = _revoked.asSharedFlow()
@@ -897,7 +889,6 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
     /** Stops or starts everything, whatever [standsStill] says now. */
     private fun followPause() {
         val still = standsStill
-        _askedToRest.value = prefs.isAskedToRest
         if (_paused.value == still) return
         _paused.value = still
         if (still) {
@@ -1101,7 +1092,6 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
         prefs.clearPersonal()
         _session.value = null
         _paused.value = false
-        _askedToRest.value = false
         _leaving.value = false
         standStill(LinkReason.SignedOut)
         secondNet.cancel()
@@ -1143,7 +1133,6 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
         diary.note("process", listOfNotNull(BuildConfig.BUILD_TYPE, phone.lastExit()?.let { "before: $it" }).joinToString())
         step { lookForHoles() }
         _paused.value = standsStill
-        _askedToRest.value = prefs.isAskedToRest
         _leaving.value = prefs.leaving
         step { _session.value = readSession() }
         step { keeper.load() }
