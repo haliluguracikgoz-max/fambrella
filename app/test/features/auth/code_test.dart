@@ -8,6 +8,7 @@ void main() {
 
   Future<void> askForCode(WidgetTester tester, TestApp app) async {
     await app.open(tester, path: Links.signIn);
+    await tester.settle();
     await tester.enterText(find.byType(FbTextField), 'ayse@example.com');
     await tester.tap(find.byType(FbButton).last);
     await tester.settle();
@@ -44,13 +45,13 @@ void main() {
         ),
       );
       await tester.pump(const Duration(seconds: 61));
-      await tester.tap(find.textContaining('Tekrar gönder'));
+      await tester.tapOnText(find.textRange.ofSubstring('Tekrar gönder'));
       await tester.settle();
       expect(find.textContaining('Yeniysen 12:41 itibarıyla'), findsOneWidget);
 
       app.server.answer(send, {'newcomersFrom': null});
       await tester.pump(const Duration(seconds: 61));
-      await tester.tap(find.textContaining('Tekrar gönder'));
+      await tester.tapOnText(find.textRange.ofSubstring('Tekrar gönder'));
       await tester.settle();
       expect(find.text(app.l10n.authCodeTitle), findsOneWidget);
     },
