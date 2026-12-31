@@ -854,7 +854,7 @@ class SosDriverTest {
         w.driver.end(id, SosEnd.Safe)
         pass(1)
         assertEquals(listOf("Kemal", "Mehmet", "Zeynep"), names().sorted())
-        assertTrue(w.driver.byHand.value.all { it.what == Sms.What.Clear })
+        assertTrue(w.driver.byHand.value.all { it.what == SosRecord.Sms.What.Clear })
         val first = w.driver.byHand.value.first()
         open()
         pass(1)
