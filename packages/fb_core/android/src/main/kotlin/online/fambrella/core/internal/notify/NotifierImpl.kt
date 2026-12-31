@@ -243,8 +243,9 @@ internal class NotifierImpl(
     }
 
     /**
-     * Whoever is the danger may stand next to this phone, see [InboxRules.isNeutral]. So it says neither who has called nor for what, not even in
-     * what it keeps to itself: Android's history of notifications shows that as well. The page behind it says all of it.
+     * Whoever is the danger may stand next to this phone, see [InboxRules.isNeutral]. So it says neither who has called
+     * nor for what, not even in what it keeps to itself: Android's history of notifications shows that as well. The page
+     * behind it says all of it.
      */
     private fun neutral(e: Envelope, notify: Notify, how: Ring): NotificationCompat.Builder {
         val words = e.data.obj("neutral")
