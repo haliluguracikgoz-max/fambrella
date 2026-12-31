@@ -1295,11 +1295,6 @@ const steps = {
     };
     await setRinger('NORMAL');
     await pin(true);
-    // Switched off, Android forgets the history.
-    const history = await sh('settings get secure notification_history_enabled');
-    await sh('settings put secure notification_history_enabled 0');
-    await sleep(1000);
-    await sh('settings put secure notification_history_enabled 1');
     // First what comes to the other devices of the person herself: as always, only that nobody notices it from afar.
     await lay();
     await send({ neutral: false });
@@ -1311,6 +1306,11 @@ const steps = {
     result('… and on the lock screen it looks as always', await told('quiet alone'));
     await takeBack();
 
+    // Switched off, Android forgets the history.
+    const history = await sh('settings get secure notification_history_enabled');
+    await sh('settings put secure notification_history_enabled 0');
+    await sleep(1000);
+    await sh('settings put secure notification_history_enabled 1');
     await lay();
     const { envelope: sos } = await send();
     result('a silent SOS next door: the phone stays dark', await isDark(6));
