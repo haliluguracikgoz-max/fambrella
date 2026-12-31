@@ -14,6 +14,14 @@ ctx.jobs.handle('test.step', async ({ name }) => {
   await work(name);
   done.push(name);
 });
+ctx.jobs.handle(
+  'test.watch',
+  async ({ name }) => {
+    await work(name);
+    done.push(name);
+  },
+  { endless: true },
+);
 const plan = (key: string, wait: Parameters<typeof plus>[1], name = key) =>
   ctx.jobs.schedule({ key, kind: 'test.step', runAt: plus(clock.now(), wait), payload: { name } });
 
@@ -114,6 +122,40 @@ describe('jobs', () => {
     const [row] = await ctx.db.select().from(table).where(eq(table.key, 'hopeless'));
     expect(row).toMatchObject({ attempts: 8, lastError: 'Error' });
     expect(row?.failedAt).not.toBeNull();
+  });
+
+  test('one that looks after somebody is never given up, and goes on once its mistake is repaired', async () => {
+    work = async () => {
+      throw new Error('a mistake of ours');
+    };
+    const job = (runAt: Date) =>
+      ({ key: 'watch', kind: 'test.watch', runAt, payload: { name: 'watch' } }) as const;
+    await ctx.jobs.schedule(job(clock.now()));
+    await clock.advance('30h');
+    expect(kit.errors().filter((error) => error.givenUp)).toEqual([]);
+
+    work = async () => {};
+    await clock.advance('15m');
+    expect(done).toEqual(['watch']);
+  });
+
+  test('`ensure` begins again what was given up', async () => {
+    work = async () => {
+      throw new Error('a mistake of ours');
+    };
+    await plan('hourly', '1m');
+    await clock.advance('30h');
+    kit.errors();
+
+    work = async () => {};
+    await ctx.jobs.ensure({
+      key: 'hourly',
+      kind: 'test.step',
+      runAt: clock.now(),
+      payload: { name: 'hourly' },
+    });
+    await kit.settle();
+    expect(done).toEqual(['hourly']);
   });
 
   test('a job belongs to the transaction it was planned in', async () => {

@@ -102,7 +102,7 @@ export function createPhones(ctx: Ctx): Phones {
     });
 
   // One job per phone that moves itself forward, instead of one write for every sign of life.
-  ctx.jobs.handle('device.silent', async ({ deviceId }) => {
+  const listen = async ({ deviceId }: { deviceId: string }) => {
     const [row] = await ctx.db
       .select({ userId: devices.userId, revokedAt: devices.revokedAt, state: deviceState })
       .from(deviceState)
@@ -126,7 +126,8 @@ export function createPhones(ctx: Ctx): Phones {
       seenBy: await seenBy(userId),
     });
     await ctx.presence.changed(userId);
-  });
+  };
+  ctx.jobs.handle('device.silent', listen, { endless: true });
 
   /** The main device first. One that only goes on until an SOS is over counts when there is no other. */
   const order = [
