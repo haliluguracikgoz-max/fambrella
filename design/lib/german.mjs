@@ -49,10 +49,10 @@ export const GERMAN = {
   'Time for your medicine': 'Zeit für dein Medikament', 'Last day Jan 3': 'Bis 3. Januar', 'Lasts 12 days': 'Reicht 12 Tage', 'Magnesium': 'Magnesium', 'All taken in the last 7 days': 'In den letzten 7 Tagen alles genommen', '13:00 taken, next at 21:00': '13:00 genommen, nächste um 21:00',
   'Fambrella is not a medical device; ask your doctor about decisions on your health.': 'Fambrella ist kein Medizinprodukt; sprich über deine Gesundheit mit deinem Arzt.',
   // protection and the timer
-  'Until then your family cannot always reach you': 'So erreicht dich deine Familie nicht immer', 'The connection keeps dropping': 'Die Verbindung bricht oft ab', 'Because of battery restrictions, 3 times yesterday': 'Wegen der Akku-Einschränkung, gestern 3-mal', 'The siren may stay silent': 'Die Sirene bleibt vielleicht stumm',
+  'Until then, your family cannot always reach you': 'So erreicht dich deine Familie nicht immer', 'The connection keeps dropping': 'Die Verbindung bricht oft ab', 'Because of battery restrictions, 3 times yesterday': 'Wegen der Akku-Einschränkung, gestern 3-mal', 'The siren may stay silent': 'Die Sirene bleibt vielleicht stumm',
   'While “Do Not Disturb” is on': 'Wenn „Bitte nicht stören“ an ist', 'Connected to your family now': 'Mit deiner Familie verbunden', 'The other 6 are fine': 'Die anderen 6 sind in Ordnung', 'Stop the protection': 'Schutz stoppen',
   '<b>Mehmet and Nermin</b> <span class="soft">are told unless you say “I’m OK” within</span> <b>30 minutes</b>': '<b>Mehmet und Nermin</b> <span class="soft">erfahren es, wenn du nicht in</span> <b>30 Minuten</b> <span class="soft">„Mir geht’s gut“ sagst</span>',
-  'Walking home': 'Auf dem Heimweg', 'If they are told they see this, where you are and the way you came. If they cannot be reached your family is told, but does not see where you are.': 'Dann sehen sie das hier, deinen Standort und deinen Weg. Sind sie nicht erreichbar, erfährt es deine Familie, sieht aber nicht, wo du bist.',
+  'Walking home': 'Auf dem Heimweg', 'If they’re told, they see this, where you are and the way you came. If they can’t be reached, your family is told, but doesn’t see where you are.': 'Dann sehen sie das hier, deinen Standort und deinen Weg. Sind sie nicht erreichbar, erfährt es deine Familie, sieht aber nicht, wo du bist.',
 };
 
 const wanted = new Set(), known = new Set(Object.values(GERMAN));

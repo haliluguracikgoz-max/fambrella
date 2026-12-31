@@ -19,7 +19,7 @@
   "sirenAgain": "It rings again in a moment if nobody answers",
   "sirenStop": "Stop",
   "sirenStopsItself": "There’s no internet, the siren will go quiet by itself",
-  "sirenAnswered": "{names} answered",
+  "sirenAnswered": "{n, plural, other{{names} answered}}",
   "sirenAllAnswered": "Everyone answered",
   "sirenNoAnswer": "No answer",
   "sirenDidNotRing": "The siren did not ring",

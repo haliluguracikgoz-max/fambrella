@@ -28,7 +28,7 @@ In search results people see the first three, so these three must tell the story
 | 5 | “Nasılsın?” “İyiyim.”<br>Tek dokunuş yeter | “How are you?”<br>One tap: “I’m OK” | « Ça va ? »<br>Répondez d’un geste | „Alles gut?“<br>Ein Fingertipp genügt | “Estoy bien”<br>con un solo toque | “Tudo bem?”<br>Um toque: “Estou bem” | «كيف حالك؟» بلمسة، و«أنا بخير» بلمسة |
 | 6 | “Vardım” yazmana<br>gerek kalmaz | “I’m here” without<br>having to write it | « J’y suis »<br>sans rien écrire | „Bin da“,<br>ganz ohne Tippen | “Ya estoy aquí”,<br>sin tener que escribirlo | “Cheguei”,<br>sem precisar escrever | «وصلتُ»<br>بلا رسالة ولا اتصال |
 | 7 | Ailenin kendi sohbeti | A chat just for your family | Une discussion<br>rien que pour la famille | Ein Chat<br>nur für deine Familie | Un chat solo para tu familia | Uma conversa só da família | محادثة لعائلتك وحدها |
-| 8 | İsteyene<br>birkaç büyük düğme | A few big buttons, if you prefer | De grands boutons, si vous préférez | Auf Wunsch<br>nur ein paar große Knöpfe | Pocos botones<br>y bien grandes, si quieres | Botões grandes, para quem preferir | بضعة أزرار كبيرة لمن يريد |
+| 8 | İsteyene<br>birkaç büyük buton | A few big buttons, if you prefer | De grands boutons, si vous préférez | Auf Wunsch<br>nur ein paar große Knöpfe | Pocos botones<br>y bien grandes, si quieres | Botões grandes, para quem preferir | بضعة أزرار كبيرة لمن يريد |
 
 A copy of `pictures.json`; `node store/tool/listing.mjs check` says when the two differ. At most 42 characters and two lines, no advertising words. All 56 have been set once with placeholder pictures: none needs a third line.
 

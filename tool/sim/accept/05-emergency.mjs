@@ -15,6 +15,8 @@ export default feature(5, 'Emergency button', ({ proves, onPhone }) => {
     await zeynep.phone.goTo(AT.school);
     await world.pass('3 min');
     await zeynep.phone.sos();
+    // She knows it nearly as soon as they do. Whoever is in danger must not read for ten seconds that nobody knows.
+    await zeynep.phone.envelopes.next(({ type, data }) => type === 'sos.reach' && data.reached.length > 0, { within: '3 s', what: 'that the first phone rings' });
     for (const { phone } of Object.values(others)) {
       const alert = await phone.alarms.next('sos.start');
       const { name, kind, quiet, point, place } = alert.data;

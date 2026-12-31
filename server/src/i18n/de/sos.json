@@ -6,6 +6,7 @@
   "silentBody": "{name} bittet still um Hilfe. Nur ausgewählte Personen wissen davon. Sag es niemandem außer Polizei und Rettungsdienst.",
   "silentLateBody": "{name} bittet still um Hilfe, das SOS begann um {time} Uhr. Nur ausgewählte Personen wissen davon. Sag es niemandem außer Polizei und Rettungsdienst.",
   "noPosition": "Standort noch unbekannt",
+  "onTheMap": "Standort auf der Karte",
   "atPlace": "{place}",
   "fromHome": "{distance} von zu Hause",
   "metres": "{n, number} m",

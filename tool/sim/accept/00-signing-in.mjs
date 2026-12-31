@@ -163,7 +163,7 @@ export default feature(0, 'Signing in, and several devices', ({ proves, onPhone,
     nermin.phone.ringer = 'total_silence';
     await ayse.phone.sos();
     const alert = await tablet.alarms.next('sos.start');
-    const { data } = await ayse.phone.envelopes.next('sos.reach', { within: '15 s' });
+    const { data } = await ayse.phone.envelopes.next(({ type, data }) => type === 'sos.reach' && data.complete, { within: '15 s', what: 'who was reached' });
     assert.deepEqual(data.reached, []);
     await tablet.press(alert, 'Geliyorum');
     // Everybody stands in one list only, the one that says most about them.
