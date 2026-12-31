@@ -1,6 +1,7 @@
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { randomUUID } from 'node:crypto';
-import { eq } from 'drizzle-orm';
-import { describe, expect, test } from 'vitest';
+import { eq, sql } from 'drizzle-orm';
+import { describe, expect, test, vi } from 'vitest';
 import { devices } from '../db/schema/index.ts';
 import { createKit, type TestMember } from '../testing/kit.ts';
 import type { BusEvents } from './bus.ts';
@@ -207,6 +208,32 @@ describe('a person who stops the protection', () => {
     expect(await stateSeenBy(ayse, can)).toMatchObject({ state: 'ok' });
     expect(eventsOf(can)).toEqual([]);
   });
+});
+
+test('a word of a phone whose account is being deleted at this moment is neither kept nor a mistake', async () => {
+  const { ayse, can } = await home();
+  const known = { id: can.phone.deviceId, userId: can.userId };
+  const words = [
+    () => ctx.phones.heard(known, { batteryPct: 40 }),
+    () => ctx.phones.poweredOff(known, clock.now()),
+    () => ctx.phones.pause(known, { at: clock.now(), paused: true }),
+  ];
+  const outside = AsyncLocalStorage.snapshot();
+  const waiting = sql`select from pg_stat_activity where datname = current_database() and wait_event_type = 'Lock'`;
+  let said: Promise<void>[] = [];
+  await ctx.db.transaction(async () => {
+    await ctx.accounts.delete(can.userId);
+    await outside(async () => {
+      said = words.map((say) => say());
+      await vi.waitUntil(async () => (await ctx.db.execute(waiting)).rowCount === words.length);
+    });
+  });
+  await Promise.all(said);
+
+  expect(await ctx.phones.state(known)).toBeNull();
+  expect(eventsOf(can)).not.toContain('device.paused');
+  expect(kit.errors()).toEqual([]);
+  expect(await ctx.access.family(ayse.familyId)).toHaveLength(1);
 });
 
 test('a time from the future counts as now', async () => {
