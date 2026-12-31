@@ -15,6 +15,8 @@
   "authDidYouMean": "Vouliez-vous dire <better>{address}</better> ?",
   "authSendCode": "Recevoir le code",
   "authCodeTitle": "Le code est dans vos e⁠-⁠mails",
+  "authCodeKnownTitle": "Si vous avez un compte, le code est dans vos e-mails",
+  "authCodeNewcomers": "Première fois ici ? Réessayez plus tard : {time}. Trop de codes ont été demandés aujourd’hui, nous ne pouvons pas créer de compte pour le moment.",
   "authCodeTo": "{email} · <change>Modifier</change>",
   "authCodeNext": "Nouveau code dans {time}",
   "authCodeLate": "Rien reçu ? Regardez aussi dans vos spams. <again>Renvoyer le code</again>",

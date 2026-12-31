@@ -15,6 +15,8 @@
   "authDidYouMean": "Meintest du <better>{address}</better>?",
   "authSendCode": "Code senden",
   "authCodeTitle": "Schau in deine E⁠-⁠Mails",
+  "authCodeKnownTitle": "Wenn du ein Konto hast, ist der Code in deinen E-Mails",
+  "authCodeNewcomers": "Neu hier? Versuch es ab {time} noch einmal. Heute wurden zu viele Codes angefordert, deshalb können wir gerade keine neuen Konten anlegen.",
   "authCodeTo": "{email} · <change>Ändern</change>",
   "authCodeNext": "Neuer Code in {time}",
   "authCodeLate": "Nichts da? Schau auch im Spam-Ordner nach. <again>Noch einmal senden</again>",

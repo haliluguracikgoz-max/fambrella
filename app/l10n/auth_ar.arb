@@ -15,6 +15,8 @@
   "authDidYouMean": "هل المقصود <better>{address}</better>؟",
   "authSendCode": "إرسال الرمز",
   "authCodeTitle": "الرمز في بريدك الإلكتروني",
+  "authCodeKnownTitle": "إذا كان لديك حساب، فالرمز في بريدك الإلكتروني",
+  "authCodeNewcomers": "هل أنت جديد هنا؟ حاول مرة أخرى لاحقًا: {time}. طُلبت رموز كثيرة جدًا اليوم، ولا يمكننا فتح حسابات جديدة الآن.",
   "authCodeTo": "{email} · <change>تغيير</change>",
   "authCodeNext": "رمز جديد بعد {time}",
   "authCodeLate": "لم يصل بعد؟ ربما هو في مجلّد الرسائل غير المرغوب فيها. <again>إعادة الإرسال</again>",

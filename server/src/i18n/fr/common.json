@@ -2,6 +2,7 @@
   "buttonExpired": "Ce bouton n’est plus valable. Ouvrez l’application pour continuer.",
   "fileTooLarge": "Ce fichier est trop volumineux. Choisissez-en un plus petit.",
   "fileNotSupported": "Nous ne pouvons pas ouvrir ce type de fichier.",
+  "sentALot": "Vous avez beaucoup envoyé ces dernières 24 heures. {kind, select, voice {Vous pourrez renvoyer des messages vocaux à partir de : {time}.} other {Vous pourrez ajouter une nouvelle photo à partir de : {time}.}}",
   "nobodyChosen": "Choisissez au moins une personne ou un contact. Sinon, un SOS silencieux ne préviendrait personne.",
   "silentLater": "La connexion sur ce téléphone est récente. Cette liste s’ouvrira ici le {time}.",
   "consentNeeded": "Il nous faut d’abord votre accord.",
