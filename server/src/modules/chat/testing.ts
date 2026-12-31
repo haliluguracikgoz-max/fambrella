@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { Role } from '../../db/schema/index.ts';
+import { LANGS, type Lang, type Role } from '../../db/schema/index.ts';
 import type { Client, Json } from '../../testing/client.ts';
 import type { Kit, TestMember, TestUser } from '../../testing/kit.ts';
 import { join } from '../families/membership.ts';
@@ -10,6 +10,12 @@ export const text = (body: string, id: string = randomUUID()) => ({ id, kind: 't
 
 export const say = (who: Client, conversationId: string, body: string): Promise<Json> =>
   Promise.resolve(who.post(`/conversations/${conversationId}/messages`, text(body)));
+
+/** One adult for each language, by its name. */
+export const readers = Object.fromEntries(LANGS.map((lang) => [lang, { role: 'adult', lang }])) as Record<
+  Lang,
+  { role: 'adult'; lang: Lang }
+>;
 
 /** What somebody reads on the screen, oldest first. */
 export async function read(who: Client, conversationId: string): Promise<(string | null)[]> {

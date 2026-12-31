@@ -1,5 +1,9 @@
+import 'dart:async';
+
 import 'package:clock/clock.dart';
+import 'package:collection/collection.dart';
 import 'package:fambrella/domain/chat/chat_providers.dart';
+import 'package:fambrella/domain/chat/lines.dart';
 import 'package:fambrella/domain/chat/recordings.dart';
 import 'package:fambrella/domain/chat/unsent.dart';
 import 'package:fambrella/domain/domain.dart';
@@ -42,6 +46,8 @@ class ChatActions {
   );
 
   Future<String> _send(String to, Json body, {OutboxFile? file}) async {
+    final above = _above(to);
+    if (above != null) unawaited(read(above));
     final item = await _outbox.add(
       queue: queueOf(to),
       method: 'POST',
@@ -52,6 +58,24 @@ class ChatActions {
       asksWhenLate: true,
     );
     return item.id;
+  }
+
+  /// Whoever writes has read what stands above it. Only this phone knows what that was: a
+  /// message may wait here for hours, and what the others wrote meanwhile is new.
+  ChatMessage? _above(String to) {
+    final timeline = timelineProvider(to);
+    final myId = _ref.read(meProvider)?.id;
+    if (myId == null || !_ref.exists(timeline)) return null;
+    final conversation = _ref
+        .read(conversationsProvider)
+        .valueOrNull
+        ?.value
+        .firstWhereOrNull((one) => one.id == to);
+    return newestToRead(
+      _ref.read(timeline).valueOrNull?.value.messages ?? const [],
+      myId: myId,
+      unread: conversation?.unread ?? 0,
+    );
   }
 
   Future<void> retry(UnsentMessage message) => _outbox.retry(message.id);
