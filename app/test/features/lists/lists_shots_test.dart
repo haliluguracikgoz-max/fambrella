@@ -199,7 +199,7 @@ void main() {
     prepare: teachLists,
     act: (tester, app) async {
       app.setOnline(false);
-      app.server.emit('list.changed');
+      app.server.emit('list.changed', {'listId': 'market'});
       await tester.pump(const Duration(seconds: 1));
     },
   );

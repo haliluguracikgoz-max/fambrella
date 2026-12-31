@@ -75,14 +75,14 @@ void main() {
       expect(await kept(app), contains('/conversations'));
 
       // Something was still on its way to them.
-      app.server.on('POST $familyPath/moods', (_) => throw const LostAnswer());
+      app.server.on('PUT $familyPath/mood', (_) => throw const LostAnswer());
       await app
           .read(outboxProvider)
           .add(
             queue: 'mood',
-            method: 'POST',
-            path: '$familyPath/moods',
-            body: const {'mood': 'good'},
+            method: 'PUT',
+            path: '$familyPath/mood',
+            body: const {'day': '2026-12-30', 'level': 4},
           );
       // Somebody there is in danger, and that they are coming has to arrive all the same.
       app.server.on(
@@ -147,9 +147,9 @@ void main() {
           .read(outboxProvider)
           .add(
             queue: 'mood',
-            method: 'POST',
-            path: '/families/$parents/moods',
-            body: const {'mood': 'good'},
+            method: 'PUT',
+            path: '/families/$parents/mood',
+            body: const {'day': '2026-12-30', 'level': 4},
             lasts: const Duration(days: 1),
           );
 
@@ -161,7 +161,7 @@ void main() {
       expect(find.textContaining('Nermin'), findsWidgets);
       expect(await kept(app), isEmpty);
       expect(
-        app.server.called('POST /families/$parents/moods').map((r) => r.body),
+        app.server.called('PUT /families/$parents/mood').map((r) => r.body),
         isNotEmpty,
         reason: 'what goes to the other family is not lost (${waits.id})',
       );

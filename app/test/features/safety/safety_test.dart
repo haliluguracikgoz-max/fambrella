@@ -220,7 +220,7 @@ void main() {
         'PUT $_kemal',
         (_) => throw const FakeError(
           400,
-          'invalid',
+          'invalid_request',
           message: 'Bu saatler çok kısa.',
         ),
       );
@@ -266,7 +266,7 @@ void main() {
     await tester.settle();
     app.server
       ..answer('GET $_kemal', safetyJson(hours: 8))
-      ..emit('safety.changed', {'memberId': 'kemal'});
+      ..emit('safety.changed', {'id': 'kemal', 'memberId': 'kemal'});
     await tester.settle();
     expect(find.text('Gündüz 8 saat hareketsiz kalırsa'), findsOneWidget);
   });
@@ -518,9 +518,7 @@ void main() {
       'GET $familyPath',
       familyJson(
         change: {
-          'kemal': {
-            'presence': {'state': 'paused'},
-          },
+          'kemal': {'presence': presenceJson('paused')},
         },
       ),
     );
@@ -536,9 +534,7 @@ void main() {
       'GET $familyPath',
       familyJson(
         change: {
-          'kemal': {
-            'presence': {'state': 'paused', 'off': true},
-          },
+          'kemal': {'presence': presenceJson('paused', off: true)},
         },
       ),
     );
@@ -568,9 +564,7 @@ void main() {
           'kemal': {
             'closeContactIds': ['mehmet', 'nermin'],
           },
-          'mehmet': {
-            'presence': {'state': 'paused', 'off': true},
-          },
+          'mehmet': {'presence': presenceJson('paused', off: true)},
         },
       ),
     );
@@ -596,9 +590,7 @@ void main() {
           'kemal': {
             'closeContactIds': ['mehmet'],
           },
-          'mehmet': {
-            'presence': {'state': 'paused', 'off': true},
-          },
+          'mehmet': {'presence': presenceJson('paused', off: true)},
         },
       ),
     );
@@ -623,9 +615,7 @@ void main() {
       familyJson(
         who: ['ayse', 'mehmet'],
         change: {
-          'mehmet': {
-            'presence': {'state': 'paused', 'off': true},
-          },
+          'mehmet': {'presence': presenceJson('paused', off: true)},
         },
       ),
     );
