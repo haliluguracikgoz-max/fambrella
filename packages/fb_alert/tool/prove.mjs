@@ -169,41 +169,61 @@ const isLocked = async () => /mInputRestricted=true|isKeyguardShowing=true|mKeyg
 
 const isAwake = async () => /mWakefulness=Awake/.test(await sh('dumpsys power'));
 
-/** Opens the health card on the locked, dark phone as a stranger would, reads it, and goes back to the lock. */
+/**
+ * Lights up the dark, locked phone and touches the notification of the health card, as a stranger would. Android puts the
+ * lock screen out after ten seconds, and looking for the place takes this computer longer than that, so [hit] is known.
+ */
+async function touchHealthCard(hit) {
+  await sh('input keyevent SLEEP');
+  await sleep(2000);
+  await sh(`input keyevent WAKEUP; sleep 1.5; input tap ${hit.x} ${hit.y}`);
+  await sleep(1500);
+}
+
+/** Reads the health card on the locked phone, and goes back to the lock. Returns where its notification lies. */
 async function openHealthCard(name) {
   await lay();
   await sh('input keyevent WAKEUP');
   await sleep(2500);
-  const card = (await notifications()).find((n) => n.tag === 'health');
-  result('the health card can be read on the lock screen', !!card && (await reads(card.title, 4000)));
   await picture(`${name}-notification`);
-  if (!card || !(await tap(card.title))) return;
-  result('… a touch opens it', await reads('A Rh+', 6000));
-  await sleep(700);
+  const card = (await notifications()).find((n) => n.tag === 'health');
+  const hit = card && (await find(card.title, 15_000));
+  result('the health card can be read on the lock screen', !!hit);
+  if (!hit) {
+    say(`there is: ${await words()}`);
+    return null;
+  }
+  await touchHealthCard(hit);
   await picture(`${name}-card`);
+  result('… a touch opens it', await reads('A Rh+', 15_000));
   const all = await words();
   for (const fact of ['Penisilin', 'Astım', 'Ventolin', 'Mehmet']) result(`… it says ${fact}`, all.includes(fact));
   result('… still locked', (await front()).includes('HealthActivity') && (await isLocked()));
   await sh('input keyevent BACK');
   await sleep(1200);
   result('… back: the lock screen, not the app', !(await front()).includes('fambrella') && (await isLocked()));
+  return hit;
 }
 
-/** Touches the contact on the card twice, as it asks for. */
-async function callFromCard(name) {
-  const card = (await notifications()).find((n) => n.tag === 'health');
-  if (!card || !(await tap(card.title))) return;
-  const who = await find('Mehmet');
-  if (!who) return;
+/** Whom the phone calls at the moment, as the network sees it. */
+const phoned = async () => (await adb(['emu', 'gsm', 'list'])).split('\n').find((l) => l.includes('5550000001'))?.trim();
+
+/** Touches the contact on the card twice, as it asks for, and returns the call. [hit]: where the notification lies. */
+async function callFromCard(name, hit) {
+  if (!hit) return null;
+  await touchHealthCard(hit);
+  const who = await find('Mehmet', 15_000);
+  if (!who) return null;
   await sh(`input tap ${who.x} ${who.y}`);
-  await sleep(700);
+  await sleep(500);
   await picture(`${name}-asks`);
-  result('a touch on somebody only asks', (await front()).includes('HealthActivity') && !(await adb(['emu', 'gsm', 'list'])).includes('5550000001'));
+  result('a touch on somebody only asks', (await front()).includes('HealthActivity') && !(await phoned()));
   // The question goes away after four seconds, and the picture may have taken them.
   await sleep(4000);
-  await sh(`input tap ${who.x} ${who.y}; sleep 0.5; input tap ${who.x} ${who.y}`);
-  await sleep(2500);
+  await sh(`input tap ${who.x} ${who.y}; sleep 0.7; input tap ${who.x} ${who.y}`);
+  const call = await until(phoned, 8000, 500);
   await picture(name);
+  return call;
 }
 
 /** The phone lies there: locked with a PIN, dark. */
@@ -1181,19 +1201,19 @@ const steps = {
   async health() {
     await pin(true);
     await airplane(true);
-    await openHealthCard('health');
-    // In airplane mode Android asks to switch it off before it calls anybody.
-    await callFromCard('health-call-airplane');
+    // Long enough for the permanent notification to say that there is no connection.
+    await sleep(45_000);
+    const there = await openHealthCard('health');
+    await callFromCard('health-call-airplane', there);
     say(`in airplane mode a call shows: ${(await words()).slice(0, 300)}`);
 
     // The phone has its SIM again, but still no internet.
     await internet(false);
     await airplane(false);
-    await sleep(6000);
-    await openHealthCard('health-offline');
-    await callFromCard('health-calls');
-    const call = await until(async () => (await adb(['emu', 'gsm', 'list'])).split('\n').find((l) => l.includes('5550000001')), 8000, 500);
-    result(`two touches on somebody call: ${call?.trim()}`, !!call);
+    await sleep(8000);
+    const offline = await openHealthCard('health-offline');
+    const call = await callFromCard('health-calls', offline);
+    result(`two touches on somebody call: ${call}`, !!call);
     result('… and the phone is still locked', await isLocked());
     await adb(['emu', 'gsm', 'cancel', '5550000001']);
     await sleep(3000);
@@ -1204,7 +1224,7 @@ const steps = {
     result('switched off in the app: it is gone', await until(async () => !(await notifications()).some((n) => n.tag === 'health'), 8000));
   },
 
-  /** The same after a restart, before anybody has unlocked the phone: the contacts and the app are still behind the lock. */
+  /** The same after a restart, before anybody has unlocked the phone: most of Android is still behind the lock. */
   async healthboot() {
     await mock('reset', {});
     await pin(true);
@@ -1213,13 +1233,15 @@ const steps = {
     const started = await restart();
     result('restarted without internet, never unlocked', /RUNNING_LOCKED/.test(await sh('dumpsys user')));
     result('the health card is there after', (await until(async () => (await notifications()).some((n) => n.tag === 'health'), 120_000, 1000)) ? Date.now() - started : null, 60_000);
+    // A phone that has just started has a lot to do.
+    await sleep(30_000);
     await openHealthCard('healthboot');
     await airplane(false);
     await sleep(8000);
-    await openHealthCard('healthboot-sim');
-    await callFromCard('healthboot-calls');
-    const call = await until(async () => (await adb(['emu', 'gsm', 'list'])).split('\n').find((l) => l.includes('5550000001')), 8000, 500);
-    result(`before the first unlock two touches call, too: ${call?.trim()}`, !!call);
+    const hit = await openHealthCard('healthboot-sim');
+    const call = await callFromCard('healthboot-calls', hit);
+    result(`before the first unlock two touches call, too: ${call}`, !!call);
+    result('… and nobody has unlocked it', /RUNNING_LOCKED/.test(await sh('dumpsys user')));
     await adb(['emu', 'gsm', 'cancel', '5550000001']);
     await sleep(2000);
     await unlock();
@@ -1293,7 +1315,8 @@ const steps = {
     result('… touched: it asks for the lock and says nothing', (await tap(mine?.title ?? '?')) && !(await sleep(2500)) && !(await told('after the touch')));
     await picture('nearby-asks');
     await sh(`input text ${PIN}; input keyevent ENTER`);
-    result('… unlocked: the whole page', !!(await reads('Arama, mesaj atma', 8000)) && !(await isLocked()));
+    result('… unlocked: the whole page', !!(await reads('Arama, mesaj atma', 15_000)) && !(await isLocked()));
+    say(`in front: ${await front()}`);
     await picture('nearby-page');
     await sh('input keyevent SLEEP');
     await sleep(2500);

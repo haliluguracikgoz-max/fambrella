@@ -149,7 +149,7 @@ internal class PhoneAlerts(
         // The person may have given this channel a sound of their own. Then it does not come down either.
         val channel = notes.getNotificationChannel(core.notifier.channelId(FbChannel.Sos, Ring.Card))
         val isStill = channel?.sound == null && channel?.shouldVibrate() != true
-        builder.setSilent(!(isNew && inUse && isStill && !alert.heldBack)).setOnlyAlertOnce(!isNew)
+        builder.setSilent(!(isNew && inUse && isStill && !alert.heldBack && !isCardOpen())).setOnlyAlertOnce(!isNew)
             .addExtras(Bundle().apply { putString(ROUND, round) })
         return core.notifier.post(alert.tag, builder.build())
     }
@@ -179,7 +179,7 @@ internal class PhoneAlerts(
         val builder = if (message == null) core.notifier.builder(FbChannel.Sos, Ring.Card) else core.notifier.builder(message, Ring.Card)
         // The words of the core are all that anybody may read there, also after an answer.
         if (alert.isQuiet) {
-            return builder.setContentIntent(AlertActivity.pending(app, alert.key)).setDeleteIntent(AlertReceiver.wiped(app, alert.key))
+            return builder.setContentIntent(AlertActivity.quiet(app, alert.key)).setDeleteIntent(AlertReceiver.wiped(app, alert.key))
                 .setAutoCancel(false).onWatch(discreet = true)
         }
         val card = Cards(core.localized(app)).of(alert, around())

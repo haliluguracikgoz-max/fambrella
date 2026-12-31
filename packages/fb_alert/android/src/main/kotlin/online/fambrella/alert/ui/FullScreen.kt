@@ -33,6 +33,9 @@ internal abstract class FullScreen : Activity() {
     /** Whether there is something to see. Before that the screen stays as it was, see [fill]. */
     protected var isFilled = false
 
+    /** Whether this page is only for whoever can unlock the phone. */
+    protected open val behindLock = false
+
     /** Whose touches are a sign that the person of this phone is there. */
     protected open val person: FbPerson? by lazy { FbPerson(this) }
 
@@ -56,7 +59,7 @@ internal abstract class FullScreen : Activity() {
         part = AlertPart.get(this)
         texts = part.core.localized(this)
         look = Look(texts)
-        aboveLock(true)
+        aboveLock(!behindLock)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         if (Build.VERSION.SDK_INT >= 33) onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, ::back)
     }
