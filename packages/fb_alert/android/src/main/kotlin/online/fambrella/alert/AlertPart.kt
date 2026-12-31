@@ -378,7 +378,9 @@ internal class AlertPart private constructor(val app: Context) : AlertPort {
 
     /** The person has ended it in the app. Whoever may have a message by hand is told by hand, and only our page offers that. */
     private fun offerToTell(record: SosRecord) {
-        if (record.id == offered || record.ending?.confirmed != true || driver.byHand.value.none { it.what == SosRecord.Sms.What.Clear }) return
+        val ending = record.ending?.takeIf { it.confirmed } ?: return
+        // Later whoever opens the app needs something else, perhaps the button.
+        if (record.id == offered || clock.now() - ending.since > OFFER_MS || driver.byHand.value.none { it.what == SosRecord.Sms.What.Clear }) return
         offered = record.id
         if (core.appVisible.value && front !is SosActivity) SosActivity.start(app, ended = record.id)
     }
@@ -495,6 +497,8 @@ internal class AlertPart private constructor(val app: Context) : AlertPort {
     }
 
     companion object {
+        /** So soon after its end an SOS is still what the person is busy with. */
+        private const val OFFER_MS = 10_000L
         private const val READY_MS = 3000L
         private const val ASK_MS = 2500L
         private const val AGAIN_MS = 5000L
