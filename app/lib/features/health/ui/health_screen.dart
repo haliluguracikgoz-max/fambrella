@@ -143,6 +143,8 @@ class _Readable extends ConsumerWidget {
           : FbBuild.health
           ? l10n.healthPrivate
           : l10n.healthNoHelp,
+      // Android writes out one thing on the lock screen, and that has to be the card.
+      note: isMe && card.isReadable ? l10n.healthReadableAlone : null,
       value: card.isReadable,
       onChanged: isMe
           ? (value) => unawaited(_set(context, ref, isReadable: value))
