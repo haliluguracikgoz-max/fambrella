@@ -63,7 +63,7 @@
   "chatVoiceOffline": "Zum Anhören brauchst du Internet",
   "chatVoiceFailed": "Diese Aufnahme lässt sich nicht abspielen",
   "chatNotifications": "Benachrichtigungen",
-  "chatNotificationsHint": "Ohne sie kommen Nachrichten still an",
+  "chatNotificationsHint": "Sonst kommen Nachrichten still an",
   "chatQuickReplies": "Schnellantworten",
   "chatQuickRepliesHint": "Im Chat sendest du sie mit einem Fingertipp. Zum Sortieren gedrückt halten und ziehen.",
   "chatQuickEdit": "Schnellantworten bearbeiten",
