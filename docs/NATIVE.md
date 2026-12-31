@@ -237,6 +237,7 @@ A phone that may not look, lying in the dark (`prove.mjs access sos`). Each time
 | Allowed only roughly | 3 s | "Yaklaşık konumun 3 kişiyle paylaşılıyor", a position said to be 2000 m wide (no drive here) |
 | Not allowed at all | 6 s | "Konum izni yok, nerede olduğunu kimse göremiyor" |
 | Allowed again | 2 s, a good position after 33 s, once the app was opened | |
+| Allowed again, and nobody opens the app (`givenback`) | 235 s, a position 3 s later. Android tells no app about it, so the phone looks whenever the server is heard, every 4 minutes on Wi-Fi | "Konumun 3 kişiyle paylaşılıyor" |
 
 A silent SOS on a phone whose position nobody may see: first position after 4 s, then one every 5 s, none after it is over, and not one word of ours changes. In the status bar the same two signs appear, for location and for vibrate.
 
