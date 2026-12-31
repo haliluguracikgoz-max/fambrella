@@ -1,7 +1,7 @@
 {
   "@@locale": "fr",
   "simpleMenu": "Mode simplifié",
-  "simpleMenuLine": "L’application se réduit à quelques grands boutons",
+  "simpleMenuLine": "L’application se réduit à quelques gros boutons",
   "simpleSettings": "Paramètres",
   "simpleOk": "Je vais bien",
   "simpleOkTelling": "Nous prévenons votre famille",
@@ -62,8 +62,8 @@
   "simpleIntroLine": "Il suffit d’appuyer sur un bouton. Si vous vous trompez, ce n’est pas grave : pour les choses importantes, nous demandons d’abord.",
   "simpleIntroStart": "Commencer",
   "simpleIntroBack": "Revenir à l’affichage habituel",
-  "simpleSuggestTitle": "Voulez⁠-⁠vous de grands boutons ?",
-  "simpleSuggestLine": "L’écran ne montre plus que quelques grands boutons. Vous pouvez revenir en arrière quand vous voulez.",
+  "simpleSuggestTitle": "Voulez⁠-⁠vous de gros boutons ?",
+  "simpleSuggestLine": "L’écran ne montre plus que quelques gros boutons. Vous pouvez revenir en arrière quand vous voulez.",
   "simpleSuggestYes": "Oui, volontiers",
   "simpleSuggestNo": "Non merci"
 }
