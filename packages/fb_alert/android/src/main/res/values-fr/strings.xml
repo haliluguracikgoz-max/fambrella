@@ -45,6 +45,12 @@
         <item quantity="other">Appuyez %1$d\u00A0secondes</item>
     </plurals>
     <string name="fb_alert_sos_goes_to">Votre famille reçoit votre position</string>
+    <plurals name="fb_alert_sos_goes_by_text">
+        <item quantity="one">Votre contact d’urgence reçoit un SMS</item>
+        <item quantity="many">%1$d\u00A0contacts d’urgence reçoivent un SMS</item>
+        <item quantity="other">%1$d\u00A0contacts d’urgence reçoivent un SMS</item>
+    </plurals>
+    <string name="fb_alert_sos_goes_by_hand">Nous préparons le SMS, vous l’envoyez</string>
     <string name="fb_alert_sos_longer">Appuyez un peu plus longtemps</string>
     <string name="fb_alert_sos_ask">Lancer un SOS\u00A0?</string>
     <string name="fb_alert_sos_own">Votre propre bouton SOS</string>
@@ -77,6 +83,8 @@
     <string name="fb_alert_sos_texted_person">%1$s\u00A0: SMS envoyé</string>
     <string name="fb_alert_sos_unreached_person">%1$s\u00A0: injoignable</string>
     <string name="fb_alert_sos_text_person">Envoyer un SMS à %1$s</string>
+    <string name="fb_alert_sos_text_again">Si le SMS n’est pas parti, rouvrez-le</string>
+    <string name="fb_alert_sos_tell_person">Prévenir %1$s</string>
     <string name="fb_alert_safe">Je suis en sécurité</string>
     <string name="fb_alert_hold">Appuyez longuement</string>
     <string name="fb_alert_mistake">J’ai appuyé par erreur</string>

@@ -44,6 +44,11 @@
         <item quantity="other">%1$d\u00A0Sekunden drücken</item>
     </plurals>
     <string name="fb_alert_sos_goes_to">Dein Standort geht an deine Familie</string>
+    <plurals name="fb_alert_sos_goes_by_text">
+        <item quantity="one">Dein Notfallkontakt bekommt eine SMS</item>
+        <item quantity="other">%1$d\u00A0Notfallkontakte bekommen eine SMS</item>
+    </plurals>
+    <string name="fb_alert_sos_goes_by_hand">Wir schreiben die SMS, du sendest sie</string>
     <string name="fb_alert_sos_longer">Noch etwas länger drücken</string>
     <string name="fb_alert_sos_ask">SOS starten?</string>
     <string name="fb_alert_sos_own">Dein eigener SOS-Knopf</string>
@@ -74,6 +79,8 @@
     <string name="fb_alert_sos_texted_person">%1$s: SMS gesendet</string>
     <string name="fb_alert_sos_unreached_person">%1$s: nicht erreicht</string>
     <string name="fb_alert_sos_text_person">SMS an %1$s senden</string>
+    <string name="fb_alert_sos_text_again">Falls nicht gesendet, SMS noch einmal öffnen</string>
+    <string name="fb_alert_sos_tell_person">%1$s Bescheid geben</string>
     <string name="fb_alert_safe">Ich bin in Sicherheit</string>
     <string name="fb_alert_hold">Gedrückt halten</string>
     <string name="fb_alert_mistake">Aus Versehen gedrückt</string>

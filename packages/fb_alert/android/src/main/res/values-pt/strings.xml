@@ -45,6 +45,12 @@
         <item quantity="other">Segure por %1$d\u00A0segundos</item>
     </plurals>
     <string name="fb_alert_sos_goes_to">Sua localização vai para a sua família</string>
+    <plurals name="fb_alert_sos_goes_by_text">
+        <item quantity="one">Seu contato de emergência recebe um SMS</item>
+        <item quantity="many">%1$d\u00A0contatos de emergência recebem um SMS</item>
+        <item quantity="other">%1$d\u00A0contatos de emergência recebem um SMS</item>
+    </plurals>
+    <string name="fb_alert_sos_goes_by_hand">Preparamos o SMS e você envia</string>
     <string name="fb_alert_sos_longer">Segure mais um pouco</string>
     <string name="fb_alert_sos_ask">Iniciar um SOS?</string>
     <string name="fb_alert_sos_own">Seu próprio botão SOS</string>
@@ -77,6 +83,8 @@
     <string name="fb_alert_sos_texted_person">%1$s: SMS enviado</string>
     <string name="fb_alert_sos_unreached_person">%1$s: sem contato</string>
     <string name="fb_alert_sos_text_person">Enviar SMS para %1$s</string>
+    <string name="fb_alert_sos_text_again">Se o SMS não foi enviado, abra de novo</string>
+    <string name="fb_alert_sos_tell_person">Avisar %1$s</string>
     <string name="fb_alert_safe">Estou em segurança</string>
     <string name="fb_alert_hold">Segure</string>
     <string name="fb_alert_mistake">Toquei sem querer</string>

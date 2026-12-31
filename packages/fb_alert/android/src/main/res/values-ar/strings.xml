@@ -48,6 +48,15 @@
         <item quantity="other">اضغط مطوّلًا لمدة %1$d\u00A0ثانية</item>
     </plurals>
     <string name="fb_alert_sos_goes_to">يصل موقعك إلى عائلتك</string>
+    <plurals name="fb_alert_sos_goes_by_text">
+        <item quantity="zero">تصل رسالة نصية إلى جهات اتصال الطوارئ</item>
+        <item quantity="one">تصل رسالة نصية إلى جهة اتصال الطوارئ</item>
+        <item quantity="two">تصل رسالة نصية إلى جهتي اتصال للطوارئ</item>
+        <item quantity="few">تصل رسالة نصية إلى %1$d\u00A0جهات اتصال للطوارئ</item>
+        <item quantity="many">تصل رسالة نصية إلى %1$d\u00A0جهة اتصال للطوارئ</item>
+        <item quantity="other">تصل رسالة نصية إلى %1$d\u00A0جهة اتصال للطوارئ</item>
+    </plurals>
+    <string name="fb_alert_sos_goes_by_hand">نكتب الرسالة النصية، والإرسال عليك</string>
     <string name="fb_alert_sos_longer">اضغط مدة أطول قليلًا</string>
     <string name="fb_alert_sos_ask">بدء نداء الاستغاثة؟</string>
     <string name="fb_alert_sos_own">زر SOS الخاص بك</string>
@@ -86,6 +95,8 @@
     <string name="fb_alert_sos_texted_person">أُرسلت رسالة نصية إلى %1$s</string>
     <string name="fb_alert_sos_unreached_person">لم يصل النداء إلى %1$s</string>
     <string name="fb_alert_sos_text_person">إرسال رسالة نصية إلى %1$s</string>
+    <string name="fb_alert_sos_text_again">إذا لم تُرسل الرسالة النصية، فافتحها مرة أخرى</string>
+    <string name="fb_alert_sos_tell_person">إخبار %1$s</string>
     <string name="fb_alert_safe">أنا بأمان</string>
     <string name="fb_alert_hold">ضغطة مطوّلة</string>
     <string name="fb_alert_mistake">ضغطت بالخطأ</string>

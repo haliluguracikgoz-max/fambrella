@@ -45,6 +45,12 @@
         <item quantity="other">Mantén el dedo %1$d\u00A0segundos</item>
     </plurals>
     <string name="fb_alert_sos_goes_to">Avisaremos a tu familia y verá dónde estás</string>
+    <plurals name="fb_alert_sos_goes_by_text">
+        <item quantity="one">Tu contacto de emergencia recibirá un SMS</item>
+        <item quantity="many">%1$d\u00A0contactos de emergencia recibirán un SMS</item>
+        <item quantity="other">%1$d\u00A0contactos de emergencia recibirán un SMS</item>
+    </plurals>
+    <string name="fb_alert_sos_goes_by_hand">Preparamos el SMS y tú lo envías</string>
     <string name="fb_alert_sos_longer">Mantén el dedo un poco más</string>
     <string name="fb_alert_sos_ask">¿Enviar un SOS?</string>
     <string name="fb_alert_sos_own">Tu propio botón SOS</string>
@@ -77,6 +83,8 @@
     <string name="fb_alert_sos_texted_person">%1$s: SMS enviado</string>
     <string name="fb_alert_sos_unreached_person">%1$s: no se pudo avisar</string>
     <string name="fb_alert_sos_text_person">Enviar SMS a %1$s</string>
+    <string name="fb_alert_sos_text_again">Si no se envió el SMS, ábrelo de nuevo</string>
+    <string name="fb_alert_sos_tell_person">Avisar a %1$s</string>
     <string name="fb_alert_safe">Estoy a salvo</string>
     <string name="fb_alert_hold">Mantén el dedo</string>
     <string name="fb_alert_mistake">Falsa alarma</string>
