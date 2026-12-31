@@ -640,7 +640,8 @@ export class Phone {
     const sos = this.emergency;
     if (!sos) return;
     const { reached = [], unreached = [], seen = [], coming = [], quiet = [], complete = true } = sos.reach ?? {};
-    const closeBy = sos.kind === 'silent' ? this.config.summary.members.filter(({ memberId }) => quiet.includes(memberId)) : [];
+    const family = this.config?.summary?.members ?? []; // nobody any more after the last family is gone, and it goes on
+    const closeBy = sos.kind === 'silent' ? family.filter(({ memberId }) => quiet.includes(memberId)) : [];
     const isFar = (number) => !closeBy.some(({ phone }) => phone === number);
     const knowing = [...reached, ...seen, ...coming];
     const goneBy = this.now() - Date.parse(sos.at);
@@ -648,7 +649,7 @@ export class Phone {
     if (goneBy < ms(this.smsAfter.notRinging)) return;
     if (!knowing.length) return void this.#textSos(sos, isFar);
     if (sos.kind === 'silent') return;
-    const known = this.config.summary.members.filter(({ memberId }) => knowing.includes(memberId));
+    const known = family.filter(({ memberId }) => knowing.includes(memberId));
     this.#textSos(sos, (number) => complete
       ? unreached.some(({ phone }) => phone === number)
       : !known.some(({ phone }) => phone === number)); // of the others nothing was said
