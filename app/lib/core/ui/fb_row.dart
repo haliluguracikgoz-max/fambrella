@@ -182,6 +182,7 @@ class FbSwitchRow extends StatelessWidget {
     this.icon,
     this.leading,
     this.subtitle,
+    this.note,
     this.titleColor,
     this.padding = FbSpace.page,
     super.key,
@@ -195,6 +196,9 @@ class FbSwitchRow extends StatelessWidget {
   final IconData? icon;
   final Widget? leading;
   final String? subtitle;
+
+  /// Below the [subtitle], what else changes with the switch.
+  final String? note;
   final Color? titleColor;
   final EdgeInsetsGeometry padding;
 
@@ -207,6 +211,7 @@ class FbSwitchRow extends StatelessWidget {
         title: title,
         titleColor: titleColor,
         subtitle: subtitle,
+        note: note,
         icon: icon,
         leading: leading,
         padding: padding,

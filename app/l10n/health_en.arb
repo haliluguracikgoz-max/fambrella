@@ -56,6 +56,10 @@
   "@healthReadableWhy": {
     "description": "While the switch is on."
   },
+  "healthReadableAlone": "While this is on, Fambrella’s connection notice isn’t shown there",
+  "@healthReadableAlone": {
+    "description": "Below healthReadableWhy, only while the switch is on. \"There\" is the lock screen in the title of the switch. The notice is the permanent notification (\"Connected to your family\", \"No connection\"). It stays in the status bar and in the list, and messages and alerts are still shown on the lock screen."
+  },
   "healthPrivate": "Only you, admins and caregivers see it",
   "@healthPrivate": {
     "description": "While the switch is off."
