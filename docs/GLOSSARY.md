@@ -130,6 +130,13 @@ For the girl of 13 as well as for the grandmother of 75. The app says "vous"; "t
 | no movement, inactivity | sans activité, une inactivité | sans mouvement |
 | a permission or setting that is missing | un réglage à faire | un paramètre manquant |
 | the tile in the quick settings | les réglages rapides | la tuile: that is the one on the watch |
+| a phone has the alert, nobody may have read it | votre famille a reçu votre SOS; nous avons prévenu votre famille | votre famille le sait, est au courant: more than we know |
+| somebody is moving, without a trip | se déplace; Vous vous déplacez | en route: only for a trip or for somebody coming to help |
+| the free days | les jours gratuits | l’essai, la période d’essai: "essai" is practising a siren |
+| a dose that is marked, or not | Déjà noté, Pas noté; when we only suspect it: peut-être manquée | oubliée |
+| an entry is gone from the calendar | retiré du calendrier | annulé: we do not know whether the appointment is off |
+| a report goes to us | à l’équipe de Fambrella | à nous, chez nous: inside a family chat that is the family |
+| a page of the app; the big buttons | la page; les gros boutons (the setting: Mode simplifié) | l’écran: that is the glass of the phone; les grands boutons |
 
 - Nobody knows whether Can is he or she, or who holds the phone. Verbs with "avoir" (a rejoint la famille), "sort de l’école", "vient de", nouns and words with one form (injoignable, en retard) fit everybody; "arrivé", "connecté", "seul" about a person do not. No brackets, slashes or middle dots.
 - A name never stands after "de", "que" or an article, because nobody can know whether it needs "d’": "{name} : téléphone éteint", not "le téléphone de {name}". After such a word the name of a family stands in « ».

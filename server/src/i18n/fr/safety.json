@@ -8,7 +8,7 @@
   "paused": "{name} : protection désactivée",
   "resumed": "{name} : protection réactivée",
   "pct": "Batterie {pct} %",
-  "pctAt": "Batterie à {pct} % à {time}.",
+  "pctAt": "Batterie : {pct} % à {time}.",
   "both": "{first} · {second}",
   "tellWhenBack": "Nous vous préviendrons dès qu’il sera rallumé.",
   "lastSign": "Dernier signal : {at}.",
