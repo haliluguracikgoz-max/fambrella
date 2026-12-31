@@ -139,7 +139,8 @@ class _BoxSheetState extends State<_BoxSheet> {
             trailing: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Text(
-                widget.amount.withCount(count ?? 1).word(context.format),
+                // Nothing entered yet: 5 takes the general plural in all seven languages.
+                widget.amount.withCount(count ?? 5).word(context.format),
                 style: context.type.body.tinted(context.colors.inkSoft),
               ),
             ),
