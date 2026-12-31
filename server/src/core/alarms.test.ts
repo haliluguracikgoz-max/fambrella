@@ -164,7 +164,14 @@ describe('admins and caregivers before everybody else', () => {
   /** Kemal's close contact is Zeynep. */
   const large = async () => {
     const family = await kit.family({
-      members: { ayse: 'owner', mehmet: 'admin', zeynep: 'adult', kemal: 'elder', elif: 'caregiver', can: 'child' },
+      members: {
+        ayse: 'owner',
+        mehmet: 'admin',
+        zeynep: 'adult',
+        kemal: 'elder',
+        elif: 'caregiver',
+        can: 'child',
+      },
     });
     const { kemal, zeynep } = family;
     await kit.ctx.db.insert(closeContacts).values({ memberId: kemal.id, contactId: zeynep.id, position: 1 });

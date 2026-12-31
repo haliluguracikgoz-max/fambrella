@@ -361,7 +361,8 @@ export function createAccounts(ctx: Ctx): Accounts {
     async stillIn(userId, action) {
       const found: Member[] = [];
       for (const what of outliving) {
-        if (action === undefined || action.startsWith(what.prefix)) found.push(...(await what.stillIn(userId)));
+        if (action === undefined || action.startsWith(what.prefix))
+          found.push(...(await what.stillIn(userId)));
       }
       return found;
     },
