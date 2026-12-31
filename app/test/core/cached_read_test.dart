@@ -28,6 +28,8 @@ const _call = 'GET $familyPath/names';
 const _blink = Duration(milliseconds: 300);
 
 void main() {
+  FakeServer.invented.addAll(['names', 'something.else']);
+
   List<String>? shown(
     ProviderSubscription<AsyncValue<Cached<List<String>>>> s,
   ) => s.read().valueOrNull?.value;

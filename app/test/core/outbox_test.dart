@@ -41,7 +41,7 @@ void main() {
   );
 
   setUp(() {
-    server = FakeServer();
+    server = FakeServer(contract: false);
     store = MemoryOutboxStore();
     arrived = [];
     server.on('POST /chat', (request) {
@@ -74,6 +74,37 @@ void main() {
       time.elapse(const Duration(seconds: 2));
       expect(arrived, ['1', '2', '3']);
       expect(outbox.items, isEmpty);
+    });
+  });
+
+  test('notes for this app stay on this phone, also after a restart', () {
+    fakeAsync((async) {
+      server
+        ..isOffline = true
+        ..on('DELETE /mood', (_) => null);
+      final outbox = start();
+      for (final (method, body) in const [
+        ('POST', {'id': 'one', '_of': 'ayse'}),
+        ('DELETE', {'_of': 'ayse'}),
+      ]) {
+        outbox.add(
+          queue: 'chat',
+          method: method,
+          path: method == 'POST' ? '/chat' : '/mood',
+          body: body,
+        );
+      }
+      async.elapse(const Duration(seconds: 1));
+      outbox.dispose();
+
+      server.isOffline = false;
+      final next = start()..load();
+      async.elapse(const Duration(seconds: 5));
+      expect(server.requests.map((request) => request.body), [
+        {'id': 'one'},
+        null,
+      ]);
+      next.dispose();
     });
   });
 

@@ -95,9 +95,7 @@ void main() {
       'GET $familyPath',
       familyJson(
         change: {
-          'ayse': {
-            'presence': {'state': 'ok', 'ringer': 'total_silence'},
-          },
+          'ayse': {'presence': presenceJson('ok', ringer: 'total_silence')},
         },
       ),
     ),
@@ -120,7 +118,8 @@ void main() {
   shot(
     'days-sent',
     looks: [Look.tr],
-    prepare: (app) => app.server.answer('POST /protection/test', null),
+    prepare: (app) =>
+        app.server.answer('POST $familyPath/protection/test', null),
     tap: [(l) => l.protectionConnectedNow, (l) => l.protectionTryMessage],
   );
   shot('stop', tap: [(l) => l.protectionStop]);

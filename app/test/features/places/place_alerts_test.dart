@@ -52,7 +52,7 @@ void main() {
           },
         ),
       )
-      ..answer(put, null);
+      ..on(put, (request) => request.body);
     open(app);
     time.elapse(second);
     final wishes = app.read(placeWishesProvider('school').notifier);
@@ -95,7 +95,7 @@ void main() {
     // The first one is still on its way, so nothing else is sent.
     expect(app.server.called(put), hasLength(1));
 
-    answers.single.complete(null);
+    answers.single.complete(listToJson(const []));
     time.elapse(second);
     final calls = app.server.called(put);
     expect(calls, hasLength(2));
@@ -116,7 +116,7 @@ void main() {
         },
       ),
     );
-    answers.last.complete(null);
+    answers.last.complete(listToJson(const []));
     time.elapse(second);
     expect(app.server.called(put), hasLength(2));
     expect(app.read(placeWishesProvider('school')), isNull);
@@ -161,7 +161,7 @@ void main() {
           },
         ),
       )
-      ..answer(put, null);
+      ..on(put, (request) => request.body);
     open(app);
     time.elapse(second);
     unawaited(
@@ -174,7 +174,7 @@ void main() {
   testData('leaving the page at once does not lose the tick', (time, app) {
     app.server
       ..knowsPlaces()
-      ..answer(put, null);
+      ..on(put, (request) => request.body);
     app.container
       ..listen(familyProvider, (_, _) {})
       ..listen(placeAlertsProvider, (_, _) {});

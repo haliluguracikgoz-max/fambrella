@@ -22,10 +22,12 @@ final weekMoodsProvider = cachedRead<List<Mood>>(
     _queue,
     (moods, item) => switch (item.method) {
       'DELETE' => moods.without(
-        item.body!.str('memberId'),
-        item.body!.day('day'),
+        item.body!.str('_memberId'),
+        item.body!.day('_day'),
       ),
-      _ => moods.withMood(Mood.fromJson(item.body!)),
+      _ => moods.withMood(
+        Mood.fromJson({...item.body!, 'memberId': item.body!['_memberId']}),
+      ),
     },
   ),
 );
@@ -78,7 +80,7 @@ Future<void> saveMood(Read read, int level, {String? note}) async {
     path: '${read(familyPathProvider)}/mood',
     // Whose it is the server knows already, `unsent` above does not.
     body: {
-      'memberId': me.id,
+      '_memberId': me.id,
       'day': day,
       'level': level,
       'note': note,
@@ -101,7 +103,7 @@ Future<void> removeMood(Read read) async {
     queue: _queue,
     method: 'DELETE',
     path: '${read(familyPathProvider)}/moods/$day',
-    body: {'memberId': me.id, 'day': day},
+    body: {'_memberId': me.id, '_day': day},
   );
 }
 
