@@ -43,7 +43,7 @@
     "link": "Leer la política de privacidad"
   },
   "sos": {
-    "title": "Si pasa algo, tu familia está contigo.",
+    "title": "Si pasa algo, cuentas con tu familia.",
     "text": "Mantén el dedo sobre el botón SOS durante 2 segundos. Los teléfonos de tu familia suenan, incluso en silencio. Hasta que el SOS termine, cada persona ve dónde estás, aunque no compartas tu ubicación con ella.",
     "figure": { "title": "Sofía necesita ayuda", "place": "Cerca de la plaza del Mercado, hace un momento", "coming": "Voy para allá", "call": "Llamar" },
     "items": [
