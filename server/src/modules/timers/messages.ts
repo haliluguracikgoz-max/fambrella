@@ -234,6 +234,8 @@ async function tellWho(ctx: Ctx, timer: Timer, title: Text, body: Text): Promise
     tag: tags.who(timer.id),
     link: `/timers/${timer.id}`,
     data: { timerId: timer.id },
+    // It holds the names of others, also of somebody whose account goes, and the page of the timer says the same.
+    listed: false,
   });
 }
 
