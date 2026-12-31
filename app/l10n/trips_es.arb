@@ -9,7 +9,7 @@
   "tripsWhenThere": "¿A qué hora llegas?",
   "tripsTooLong": "La llegada puede ser, como máximo, dentro de {hours, plural, one{{hours} hora} other{{hours} horas}}",
   "tripsWhoSees": "¿Quién puede verte?",
-  "tripsUntilThere": "Hasta que llegues; después termina solo",
+  "tripsUntilThere": "Hasta que llegues; después termina automáticamente",
   "tripsNobodyYet": "Invita a alguien a tu familia",
   "tripsNotVisible": "Nadie puede verte hasta que tu teléfono envíe su ubicación.",
   "tripsAlready": "Ya estás en camino",

@@ -85,7 +85,7 @@
   "onboardingAllow": "Permitir",
   "onboardingLacksNotifications": "Notificaciones",
   "onboardingLacksNotificationsMeans": "El SOS y la sirena no llegan a este teléfono",
-  "onboardingLacksBattery": "Restricción de batería",
+  "onboardingLacksBattery": "Restricciones de batería",
   "onboardingLacksBatteryMeans": "El SOS y la sirena pueden llegar tarde",
   "onboardingLacksLocation": "Ubicación",
   "onboardingLacksLocationMeans": "Tu familia no puede ver dónde estás",

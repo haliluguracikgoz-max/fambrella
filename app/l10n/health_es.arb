@@ -15,7 +15,7 @@
   "healthAsked": "Falta tu respuesta",
   "healthWaits": "{what, select, medicine{El medicamento espera tu respuesta} other{Tu ficha médica espera tu respuesta}}",
   "healthRefuse": "¿Borrar lo que se añadió?",
-  "healthRefuseMeans": "{name} sabrá que no aceptaste.",
+  "healthRefuseMeans": "Le diremos a {name} que no aceptaste.",
   "healthAgreedOn": "Diste tu consentimiento el {date}.",
   "healthBack": "Retirar el consentimiento",
   "healthBackAsk": "¿Borrar tus datos de salud?",

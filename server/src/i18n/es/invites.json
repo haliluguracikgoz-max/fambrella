@@ -1,7 +1,7 @@
 {
   "mailTitle": "{name} te invita a su familia",
   "mailPreview": "La invitación sirve durante 48 horas.",
-  "mailBody": "Con Fambrella, tu familia sabe que todo va bien y puede avisarse enseguida cuando hace falta. Abre la invitación, instala la aplicación y únete. Tú decides quién ve tu ubicación.",
+  "mailBody": "Con Fambrella, la familia ve de un vistazo si cada persona está bien y puede avisarse enseguida cuando hace falta. Abre la invitación, instala la aplicación y únete. Tú decides quién ve tu ubicación.",
   "mailCode": "Si la aplicación lo pide, tu código de invitación es {code}",
   "mailButton": "Abrir la invitación",
   "mailNote": "La invitación sirve para una sola persona. Si no conoces a quien te invita, puedes borrar este correo; nadie puede verte si no te unes.",
