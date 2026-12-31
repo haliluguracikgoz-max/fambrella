@@ -47,7 +47,7 @@
   "feedEventsAdded": "{n, plural, zero{لا مواعيد جديدة} one{موعد جديد في التقويم} two{موعدان جديدان في التقويم} few{{n} مواعيد جديدة في التقويم} many{{n} موعدًا جديدًا في التقويم} other{{n} موعد جديد في التقويم}}",
   "feedEventNewTime": "الموعد الجديد: {time}",
   "feedEventNewDay": "التاريخ الجديد: {day}",
-  "feedEventRemoved": "أُلغي",
+  "feedEventRemoved": "حُذف من التقويم",
   "feedJoined": "{n, plural, zero{لا أحد جديد في العائلة} one{فرد جديد في العائلة} two{فردان جديدان في العائلة} few{{n} أفراد جدد في العائلة} many{{n} فردًا جديدًا في العائلة} other{{n} فرد جديد في العائلة}}",
   "feedMemberLeft": "خروج من مجموعة العائلة",
   "feedMemberRemoved": "إزالة من مجموعة العائلة",

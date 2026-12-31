@@ -13,6 +13,7 @@
   "healthDisclaimer": "ليس Fambrella جهازًا طبيًا؛ استشر طبيبك في أمور صحتك.",
   "healthAgree": "أوافق",
   "healthAsked": "بانتظار ردّك",
+  "healthWaits": "{what, select, medicine{الدواء بانتظار ردّك} other{بطاقتك الصحية بانتظار ردّك}}",
   "healthRefuse": "حذف المعلومات المُدخلة؟",
   "healthRefuseMeans": "سيصل إلى {name} خبر بأنك لم توافق.",
   "healthAgreedOn": "وافقت في {date}.",
