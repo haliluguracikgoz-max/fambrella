@@ -3,7 +3,9 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:clock/clock.dart';
+import 'package:fambrella/core/api/cache_store.dart';
 import 'package:fambrella/core/native/native.dart';
+import 'package:fambrella/domain/chat/message.dart';
 import 'package:fambrella/domain/chat/recordings.dart';
 import 'package:fambrella/domain/chat/voice_devices.dart';
 import 'package:fambrella/domain/domain.dart';
@@ -97,6 +99,7 @@ class Recorder extends AutoDisposeFamilyNotifier<RecorderState, String> {
   static const bars = 48;
 
   late FbCore _phone;
+  late CacheStore _store;
   Microphone? _microphone;
   final _listening = <StreamSubscription<void>>[];
   Timer? _ticks;
@@ -119,6 +122,7 @@ class Recorder extends AutoDisposeFamilyNotifier<RecorderState, String> {
   @override
   RecorderState build(String arg) {
     _phone = ref.watch(fbCoreProvider);
+    _store = ref.watch(cacheStoreProvider);
     ref
       // Nobody hears what the person before them has left on this phone.
       ..watch(accountKeyProvider)
@@ -131,7 +135,46 @@ class Recorder extends AutoDisposeFamilyNotifier<RecorderState, String> {
         _microphone = null;
       });
     _isGone = false;
+    unawaited(_recall());
     return const RecorderState();
+  }
+
+  String get _key => 'chat/recording/$arg';
+
+  /// What waits to be sent is still there when Android has closed the app meanwhile, for
+  /// example during a call.
+  Future<void> _recall() async {
+    final turn = _turn;
+    final recordings = ref.read(recordingsProvider);
+    final saved = (await _store.read(_key))?.json;
+    if (saved is! Json) return;
+    final id = saved.str('id');
+    final file = await recordings.find(id);
+    if (file == null || turn != _turn || !state.isIdle) return;
+    final voice = VoiceNote.fromJson(saved);
+    restore(
+      Recording(
+        id: id,
+        path: file.path,
+        length: voice.length,
+        wave: voice.wave,
+      ),
+      stop: saved.flag('isCut') ? RecorderStop.interruption : null,
+    );
+  }
+
+  /// On a full phone it simply is not kept.
+  void _keep(Recording recording, RecorderStop? stop) {
+    final voice = VoiceNote(length: recording.length, wave: recording.wave);
+    unawaited(
+      quietly(
+        () => _store.write(_key, {
+          ...voice.toJson(),
+          'id': recording.id,
+          'isCut': stop == RecorderStop.interruption,
+        }, clock.now()),
+      ),
+    );
   }
 
   void _letGo() {
@@ -249,6 +292,7 @@ class Recorder extends AutoDisposeFamilyNotifier<RecorderState, String> {
         stop: stop,
         recording: recording,
       );
+      _keep(recording, stop);
     }
     await _busy;
   }
@@ -289,20 +333,23 @@ class Recorder extends AutoDisposeFamilyNotifier<RecorderState, String> {
     final turn = ++_turn;
     final recording = _close();
     state = const RecorderState();
+    if (recording != null) unawaited(quietly(() => _store.remove(_key)));
     await _busy;
     if (turn == _turn) _letGo();
     return recording;
   }
 
-  void restore(Recording recording) {
+  void restore(Recording recording, {RecorderStop? stop}) {
     if (!state.isIdle) return;
     _alive ??= ref.keepAlive();
     state = RecorderState(
       stage: RecorderStage.ready,
       length: recording.length,
       levels: recording.wave,
+      stop: stop,
       recording: recording,
     );
+    _keep(recording, stop);
   }
 
   /// A dark screen would hide the page, and with it the recording would end.

@@ -21,7 +21,10 @@ class Draft extends FamilyNotifier<String, String> {
   String build(String arg) {
     ref
       ..watch(accountKeyProvider)
-      ..onDispose(() => _saving?.cancel());
+      ..onDispose(() {
+        _saving?.cancel();
+        _saving = null;
+      });
     unawaited(_recall());
     return '';
   }
