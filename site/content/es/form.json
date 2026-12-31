@@ -4,14 +4,14 @@
   "back": "Cancelar",
   "code": {
     "title": "Escribe el código.",
-    "text": "Te enviamos un código de seis dígitos a {email}. Vale 10 minutos. Si no lo encuentras, mira también en la carpeta de spam.",
+    "text": "Te enviamos un código de seis dígitos a {email}. Sirve durante 10 minutos. Si no lo encuentras, mira también en la carpeta de spam.",
     "label": "Código que recibiste por correo",
     "warning": "Se eliminarán tu cuenta y tus datos. No podrás recuperarlos.",
     "delete": "Eliminar mi cuenta",
     "again": "Enviar otro código"
   },
   "families": {
-    "title": "También se elimina la familia de la que eres titular.",
+    "title": "Si eres responsable de una familia en Fambrella, también se elimina.",
     "text": "Si eliminas tu cuenta, cada familia de esta lista se elimina también para las demás personas, con todo lo que se compartió en ella. Si quieres que una familia continúe, pásala antes a otra persona adulta desde la aplicación.",
     "delete": "Eliminar cuenta y familia"
   },

@@ -5,7 +5,7 @@
   },
   "hero": {
     "title": "Toda la familia bajo un mismo paraguas.",
-    "text": "Sabes que los tuyos están bien. Y en una emergencia, la familia entera lo sabe al mismo tiempo.",
+    "text": "De un vistazo ves si cada persona está bien. En una emergencia, avisamos a toda la familia al mismo tiempo.",
     "pick": "Elige a alguien de la familia",
     "people": [
       { "name": "Carmen", "says": "{{#health}}{name} tomó la pastilla de las 8:30{{/health}}{{^health}}{name} añadió limones a la lista{{/health}}" },
@@ -61,8 +61,8 @@
     "figure": { "from": "Laura pregunta", "question": "¿Cómo estás?", "ok": "Estoy bien", "help": "Necesito ayuda" },
     "items": [
       { "title": "Si no hay respuesta", "text": "Primero se repite la pregunta. Después se avisa a las personas de confianza y, por último, a toda la familia." },
-      { "only": "health", "title": "Medicamentos", "text": "El teléfono te recuerda cada dosis a su hora, incluso sin internet. Si hay una dosis sin tomar o quedan pocas, avisamos a tus personas de confianza." },
-      { "title": "Inactividad", "text": "Actívala si quieres. Si durante el día un teléfono pasa horas sin uso ni movimiento, primero pregunta «¿Estás bien?». Si nadie responde, avisamos a las personas de confianza." },
+      { "only": "health", "title": "Medicamentos", "text": "El teléfono te recuerda cada dosis a su hora, incluso sin internet. Si una dosis queda sin confirmar o quedan pocas, avisamos a tus personas de confianza." },
+      { "title": "Inactividad", "text": "Actívala si quieres. Si durante el día pasan horas sin que nadie use tu teléfono ni camine con él, primero te preguntamos «¿Estás bien?». Si no respondes, avisamos a tus personas de confianza." },
       { "title": "{{#health}}Ficha médica{{/health}}{{^health}}Ficha de emergencia{{/health}}", "text": "{{#health}}Grupo sanguíneo, alergias{{/health}}{{^health}}Nombre{{/health}} y contactos de emergencia. Cada persona decide si aparece en la pantalla de bloqueo." },
       { "title": "Modo sencillo", "text": "Para quienes no se llevan bien con el teléfono: una sola pantalla con unos pocos botones grandes. Sin menús ni mapa." }
     ]
@@ -90,6 +90,6 @@
   },
   "end": {
     "title": "Aquí cabe toda tu familia.",
-    "text": "Una persona crea la familia e invita a las demás con un enlace o un código."
+    "text": "Una persona adulta crea la familia e invita a las demás con un enlace o un código."
   }
 }

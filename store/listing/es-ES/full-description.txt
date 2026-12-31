@@ -22,7 +22,7 @@ En una emergencia
 • Sirena: Hace sonar a todo volumen otro teléfono de la familia, aunque esté en silencio. Tú eliges quién puede usarla en el tuyo.
 
 “¿Cómo estás?” “Estoy bien”
-Un toque para preguntar y otro para responder. Si alguien no contesta, se avisa a sus personas de confianza y luego a toda la familia. Si quieres, Fambrella también pregunta cuando un teléfono pasa horas sin usarse ni moverse durante el día.
+Un toque para preguntar y otro para responder. Si alguien no contesta, se avisa a sus personas de confianza y luego a toda la familia. Si quieres, Fambrella también pregunta cuando durante el día pasan horas sin que nadie use un teléfono ni camine con él.
 
 En el día a día
 • Chat: En familia o entre dos. Texto, mensajes de voz y respuestas rápidas.
