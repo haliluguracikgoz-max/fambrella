@@ -39,7 +39,7 @@
   "medsWasTaken": "{name} alındı",
   "medsAllTaken": "Hepsi alındı",
   "medsWasSkipped": "{name} atlandı",
-  "medsWasPutOff": "{n, plural, other{{n} dakika sonra yeniden hatırlatacağız}}",
+  "medsWasPutOff": "{n, plural, other{{n} dakika sonra tekrar hatırlatacağız}}",
   "medsUndo": "Geri al",
   "medsSeveral": "{n, plural, other{{n} ilaç}}",
   "medsEmptyTitle": "Hangi ilaçları alıyorsun?",
