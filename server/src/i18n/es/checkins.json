@@ -44,7 +44,7 @@
   "notAnswered": "{name} aún no responde.",
   "notReached": "{name} aún no responde y su teléfono no tiene señal.",
   "notYourself": "Esta pregunta solo se la puedes hacer a otra persona.",
-  "tooOften": "Ya preguntaste tres veces a {name} en la última hora. Espera un poco o llama.",
+  "tooOften": "Ya le preguntaste tres veces a {name} en la última hora. Espera un poco o llama.",
   "needsHelp": "{name} necesita ayuda. En lugar de preguntar, abre el SOS.",
   "hides": "{name} pide ayuda en silencio. No llames a su teléfono, no escribas, no preguntes.",
   "tooOld": "Esta pregunta tiene más de un día.",
