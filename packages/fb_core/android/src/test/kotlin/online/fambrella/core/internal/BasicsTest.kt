@@ -388,6 +388,7 @@ class NoticeLookTest {
         assertEquals(look, Look.read(look.write()))
         assertEquals(Look(Mood.Offline), Look.read(Look(Mood.Offline).write()))
         assertEquals(Look(Mood.Connected, off = true), Look.read(Look(Mood.Connected, off = true).write()))
+        assertEquals(Look(Mood.Offline, healthCard = true), Look.read(Look(Mood.Offline, healthCard = true).write()))
         for (broken in listOf(null, "", "{", "[]", "{}", """{"mood":"Sunny"}""")) assertNull(Look.read(broken), broken)
     }
 
@@ -396,6 +397,8 @@ class NoticeLookTest {
         for (mood in listOf(Mood.Connected, Mood.Connecting, Mood.Offline)) {
             assertEquals(NotificationCompat.VISIBILITY_PUBLIC, ServiceNotice.visibility(Look(mood), keepsAway = false))
             assertEquals(NotificationCompat.VISIBILITY_SECRET, ServiceNotice.visibility(Look(mood), keepsAway = true))
+            // Android writes out one thing there, and that has to be the card with the blood group.
+            assertEquals(NotificationCompat.VISIBILITY_SECRET, ServiceNotice.visibility(Look(mood, healthCard = true), keepsAway = false))
         }
         assertEquals(NotificationCompat.VISIBILITY_SECRET, ServiceNotice.visibility(Look(Mood.Leaving), keepsAway = false))
     }

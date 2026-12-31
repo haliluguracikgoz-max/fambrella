@@ -48,14 +48,12 @@ internal class Dialler(private val context: Context) {
     private fun dial(from: Context, tel: Uri) = unlocked(from) { start(from, Intent(Intent.ACTION_DIAL, tel)) }
 
     /** Does something that is only seen on an unlocked phone; on a locked one the person is asked to unlock it first. */
-    fun unlocked(from: Context, otherwise: () -> Unit = {}, what: () -> Unit) {
+    fun unlocked(from: Context, what: () -> Unit) {
         if (from !is Activity || !isLocked()) return what()
         context.getSystemService(KeyguardManager::class.java).requestDismissKeyguard(
             from,
             object : KeyguardManager.KeyguardDismissCallback() {
                 override fun onDismissSucceeded() = what()
-                override fun onDismissCancelled() = otherwise()
-                override fun onDismissError() = otherwise()
             },
         )
     }

@@ -287,6 +287,8 @@ Written for Recife and Porto Alegre, and every sentence is understood at once in
 | sound the siren | Tocar a sirene; a sirene toca | Acionar, Disparar |
 | the role of somebody | função | papel: "mudou seu papel na família" is a family drama |
 | delete the family, hand it over, removed from it | apagar o grupo da família, passar a administração, não está mais no grupo | apagar a família: slang for killing; não faz mais parte da família: what one says when disowning somebody |
+| somebody left the family in Fambrella | {name} saiu do grupo da família, não está mais no grupo da família | saiu da família, não está mais na família: beside "não disse “Estou bem”" it sounds like a death or a separation |
+| a calendar entry somebody deleted | saiu do calendário, apagado por {name} | cancelado: we only know that the entry is gone, and somebody might not go to the doctor |
 | X sees you | vê onde você está, vê sua localização; "Visível para 5 pessoas" where the line is short | vê você: a question of eyesight |
 | we remind you | avisamos você, vamos avisar você | lembramos você: also "we remember you" |
 | a phone that cannot be reached | Sem contato com o celular de Ayşe | Ayşe: celular sem contato: a label, not a sentence |
@@ -295,6 +297,10 @@ Written for Recife and Porto Alegre, and every sentence is understood at once in
 | start (an SOS, a timer, a trip) | Iniciar | Ligar: that is a phone call; Sair, for a trip: also "sign out" |
 | try it | Treinar the SOS, where one practises something; Testar the siren, a notification, the accident alert, which only make a noise | one word for both |
 | a dose that nobody has confirmed | Dose das 09:00 sem confirmação | não foi tomada: nobody knows that, and a second pill would be dangerous |
+| mark a dose | marcar: "{name} já tinha marcado esta dose como tomada" | tomou, when only the mark is known |
+| the family has been told | Avisamos sua família; Já chegou à sua família | Sua família já sabe: a phone has it, perhaps nobody has looked |
+| set up a family | criar o grupo da família, criar outro grupo | criar uma família: having children; criar outra família: an affair |
+| battery restrictions of the phone | restrições de bateria | limite de bateria |
 | whom one may tell of a silent SOS | só à polícia ou à ambulância | serviços de emergência: one has to know at once who that is |
 | trip | trajeto; "Chegada não confirmada", when nobody saw the arrival | viagem: with suitcases |
 | around 10:10 | por volta das 10:10; "pelas 10:10" in a small button | umas 10:10; ca. |

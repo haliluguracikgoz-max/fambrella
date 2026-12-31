@@ -49,6 +49,12 @@ internal class ServiceNotice(
         val link: String? = null,
         /** Fambrella is off on this phone, see [online.fambrella.core.DeviceConfig.off]. */
         val off: Boolean = false,
+        /**
+         * The person has put the health card on the lock screen. Android writes out one thing there, and whatever has
+         * changed last goes before the card: without this, a phone that is found where there is no network says "No
+         * connection" to whoever looks for the blood group.
+         */
+        val healthCard: Boolean = false,
     ) {
         /** As text, for the next start. */
         fun write(): String = buildJsonObject {
@@ -56,6 +62,7 @@ internal class ServiceNotice(
             put("lines", JsonArray(lines.map(::JsonPrimitive)))
             put("link", link)
             put("off", off)
+            put("healthCard", healthCard)
         }.toString()
 
         companion object {
@@ -63,7 +70,7 @@ internal class ServiceNotice(
             fun read(text: String?): Look? {
                 val json = text?.let(::parseJsonObject) ?: return null
                 val mood = Mood.entries.firstOrNull { it.name == json.text("mood") } ?: return null
-                return Look(mood, json.texts("lines"), json.text("link"), json.bool("off") ?: false)
+                return Look(mood, json.texts("lines"), json.text("link"), json.bool("off") ?: false, json.bool("healthCard") ?: false)
             }
         }
     }
@@ -151,7 +158,8 @@ internal class ServiceNotice(
 
         /** Who may read it on the lock screen. It names nobody, see also [LockScreen]. */
         fun visibility(look: Look, keepsAway: Boolean): Int =
-            if (keepsAway || look.mood == Mood.Leaving || look.mood == Mood.Stopped) NotificationCompat.VISIBILITY_SECRET else NotificationCompat.VISIBILITY_PUBLIC
+            if (keepsAway || look.healthCard || look.mood == Mood.Leaving || look.mood == Mood.Stopped) NotificationCompat.VISIBILITY_SECRET
+            else NotificationCompat.VISIBILITY_PUBLIC
     }
 
     private fun page(now: Look): String = when {

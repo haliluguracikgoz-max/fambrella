@@ -184,7 +184,7 @@ internal class NotifierImpl(
     override suspend fun builder(envelope: Envelope, ring: Ring?): NotificationCompat.Builder {
         val how = ring ?: ringOf(envelope)
         val notify = envelope.notify ?: return builder(FbChannel.Family, how)
-        if (InboxRules.isQuiet(envelope)) return neutral(envelope, notify, how)
+        if (InboxRules.isNeutral(envelope)) return neutral(envelope, notify, how)
         val texts = host.texts()
         val face = notify.face?.let { faces.cached(it, FACE_PX) }
         return builder(notify.channel, how).apply {
@@ -208,7 +208,7 @@ internal class NotifierImpl(
             setContentIntent(host.open(notify.link ?: "/home", envelope.tag))
             setAutoCancel(!notify.ongoing)
             setOngoing(notify.ongoing)
-            if (notify.sound == Notify.Sound.None && how == Ring.Channel) setSilent(true)
+            if (notify.sound == Notify.Sound.None && how == Ring.Channel || InboxRules.isQuiet(envelope)) setSilent(true)
             for (action in notify.actions) addAction(button(action, envelope, texts))
             addExtras(about(envelope, notify))
             setGroup(if (notify.ongoing) null else Bundles.of(notify.channel, how, asks = notify.actions.any(::isAnswer)))
@@ -243,8 +243,9 @@ internal class NotifierImpl(
     }
 
     /**
-     * Whoever is the danger may stand next to this phone. So it says neither who has called nor for what, not even in
-     * what it keeps to itself: Android's history of notifications shows that as well. The page behind it says all of it.
+     * Whoever is the danger may stand next to this phone, see [InboxRules.isNeutral]. So it says neither who has called
+     * nor for what, not even in what it keeps to itself: Android's history of notifications shows that as well. The page
+     * behind it says all of it.
      */
     private fun neutral(e: Envelope, notify: Notify, how: Ring): NotificationCompat.Builder {
         val words = e.data.obj("neutral")

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Debug builds only: a pretended phone, so that every screen can be seen without the real one. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <application
+        android:name=".fake.FakeApp"
+        tools:replace="android:name">
+
+        <activity
+            android:name=".fake.FakeActivity"
+            android:exported="true"
+            android:label="Fake phone"
+            android:taskAffinity="online.fambrella.app.fake">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Only for adb: no app holds this permission. -->
+        <receiver
+            android:name=".fake.FakeOrder"
+            android:exported="true"
+            android:permission="android.permission.DUMP">
+            <intent-filter>
+                <action android:name="online.fambrella.wear.FAKE" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

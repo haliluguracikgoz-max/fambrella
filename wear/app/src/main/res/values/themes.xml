@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Everything visible is drawn with Compose (ui/theme). This is only what the system shows before and around it. -->
+<resources>
+    <style name="Fambrella" parent="@android:style/Theme.DeviceDefault">
+        <item name="android:windowBackground">@android:color/black</item>
+    </style>
+
+    <!-- While the app starts: its icon in 48 dp on black, as Wear OS asks for -->
+    <style name="Fambrella.Start" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@android:color/black</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/start_icon</item>
+        <item name="postSplashScreenTheme">@style/Fambrella</item>
+    </style>
+</resources>

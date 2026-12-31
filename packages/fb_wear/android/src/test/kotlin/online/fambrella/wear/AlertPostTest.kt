@@ -171,6 +171,25 @@ class AlertPostTest {
     }
 
     @Test
+    fun `an SOS that comes quietly never travels to the wrist, and a card from before goes without a word`() = runTest {
+        val post = post(core())
+        val quiet = envelope("e-7", "sos.start", "sos:s-9", data = """{ "sosId": "s-9", "quiet": true }""")
+        assertFalse(post.arrived(quiet))
+        assertFalse(post.arrived(envelope("e-8", "sos.end", "sos:s-9", priority = "high", data = """{ "quiet": true }""")))
+        advanceTimeBy(5_000)
+        assertEquals(emptyList(), watches.heard())
+
+        // Loud at first, for example while the helper was still far away.
+        post.arrived(sos)
+        assertEquals(listOf("w1 /alert"), watches.heard())
+        post.arrived(quiet)
+        advanceTimeBy(5_000)
+        assertEquals("""w1 /alert/end {"tag":"sos:s-9"}""", watches.sent.last())
+        // Whoever is no longer close by is alarmed as everybody else.
+        assertTrue(post.arrived(envelope("e-10", "sos.start", "sos:s-9", data = """{ "sosId": "s-9" }""")))
+    }
+
+    @Test
     fun `the news that an SOS is over takes the place of its card`() = runTest {
         val post = post(core())
         post.arrived(sos)
