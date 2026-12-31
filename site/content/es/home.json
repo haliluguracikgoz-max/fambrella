@@ -5,7 +5,7 @@
   },
   "hero": {
     "title": "Toda la familia bajo un mismo paraguas.",
-    "text": "De un vistazo ves si cada persona está bien. En una emergencia, avisamos a toda la familia al mismo tiempo.",
+    "text": "De un vistazo ves si cada persona está bien. En una emergencia, avisamos a toda la familia al mismo tiempo.",
     "pick": "Elige a alguien de la familia",
     "people": [
       { "name": "Carmen", "says": "{{#health}}{name} tomó la pastilla de las 8:30{{/health}}{{^health}}{name} añadió limones a la lista{{/health}}" },
