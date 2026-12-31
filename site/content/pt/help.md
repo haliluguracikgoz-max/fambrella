@@ -28,7 +28,7 @@ Se o seu celular estiver desligado ou sem internet, os alertas da família só c
 
 ### Por que a notificação do Fambrella fica sempre ali? {#notification}
 
-Ela mostra que seu celular está conectado à sua família e quantas pessoas podem ver sua localização. Fica sempre ali para que sua localização nunca seja compartilhada sem você perceber. Se você tirar a notificação da tela, o compartilhamento continua.
+Ela mostra que seu celular está conectado à sua família e quantas pessoas podem ver sua localização. Fica sempre ali para que sua localização não seja compartilhada sem você perceber. Se você tirar a notificação da tela, o compartilhamento continua.
 
 Se quiser parar por completo a localização e os alertas, desative a proteção no fim da tela **Status da proteção**. Sua família vê que ela está desativada. Se precisar, você ainda pode enviar um SOS.
 
@@ -36,7 +36,7 @@ Se quiser parar por completo a localização e os alertas, desative a proteção
 
 Se o recurso de inatividade estiver ativado e você passar horas do dia sem usar o celular, perguntamos se você está bem. Também perguntamos se, em um trajeto, já passou da hora em que você ia chegar. Toque em “Estou bem”, e a pergunta é encerrada. Sem resposta, perguntamos de novo, mais alto. Depois avisamos suas pessoas de confiança ou, em um trajeto, quem estiver acompanhando você. Por último, avisamos toda a família.
 
-Basta desbloquear o celular, andar com ele ou mexer no Fambrella. Andar de carro e falar ao telefone não contam. Se outra pessoa usar o celular, não temos como saber. Você escolhe o número de horas na aba **Menu**, em **Segurança**. Se alguém da sua família anda devagar ou com andador, basta desbloquear o celular uma vez antes que essas horas acabem.
+Para contar como uso, basta desbloquear o celular, andar com ele ou mexer no Fambrella. Andar de carro e falar ao telefone não contam. Se outra pessoa usar o celular, não temos como saber. Você escolhe o número de horas na aba **Menu**, em **Segurança**. Se alguém da sua família anda devagar ou com andador, basta desbloquear o celular uma vez antes que essas horas acabem.
 
 ## SOS e sirene {#sos}
 
