@@ -129,11 +129,11 @@
     <string name="sos_ending">Arrêt du SOS en cours</string>
     <string name="sos_ending_away">Votre famille ne le sait pas encore. Elle le saura dès que votre téléphone sera connecté.</string>
 
-    <string name="done_ok">Votre famille le\u00A0sait</string>
+    <string name="done_ok">Nous avons prévenu votre\u00A0famille</string>
     <string name="done_asked">Question envoyée</string>
-    <string name="done_help">Vos proches de confiance le savent</string>
+    <string name="done_help">Nous avons prévenu vos proches de\u00A0confiance</string>
     <string name="done_answered">C’est transmis</string>
-    <string name="done_coming">Votre famille sait que vous arrivez</string>
+    <string name="done_coming">Nous avons dit à votre famille que vous arrivez</string>
     <string name="done_opened">Ouvert sur votre téléphone</string>
     <string name="done_call">Lancez l’appel sur votre téléphone</string>
     <string name="done_sos_over">SOS terminé</string>
