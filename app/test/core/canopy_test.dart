@@ -59,6 +59,57 @@ void main() {
     });
   }
 
+  testWidgets('a name runs its own way, so it is cut at its own end', (
+    tester,
+  ) async {
+    const long = ['Büyükanneannem', 'عبدالرحمن'];
+    for (final look in const [Look.tr, Look.ar]) {
+      await pumpFb(
+        tester,
+        (_) => Column(
+          children: [
+            FbCanopy(
+              people: [
+                for (final (i, name) in long.indexed)
+                  FbCanopyPerson(id: name, name: name, colorIndex: i),
+              ],
+              selectedId: null,
+              onSelected: (_) {},
+            ),
+            SizedBox(
+              height: 260,
+              child: FbUmbrella(
+                lit: 0,
+                edge: 240,
+                places: [
+                  for (final name in long)
+                    FbUmbrellaPlace(
+                      id: name,
+                      name: name,
+                      face: (size) => SizedBox.square(dimension: size),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        look: look,
+      );
+      for (final (name, direction) in [
+        (long[0], TextDirection.ltr),
+        (long[1], TextDirection.rtl),
+      ]) {
+        final texts = tester.widgetList<RichText>(
+          find.descendant(of: find.text(name), matching: find.byType(RichText)),
+        );
+        expect(texts, hasLength(2), reason: '$name, $look');
+        for (final text in texts) {
+          expect(text.textDirection, direction, reason: '$name, $look');
+        }
+      }
+    }
+  });
+
   testWidgets('it takes 350 ms, and none with reduced motion', (tester) async {
     await pumpFb(tester, (_) => const _Home());
     home(tester).show(who: 'Can');
