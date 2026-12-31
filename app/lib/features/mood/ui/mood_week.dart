@@ -116,7 +116,7 @@ class _DayName extends StatelessWidget {
           child: FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
-              context.format.shortWeekday(day),
+              context.format.columnWeekday(day),
               textScaler: MediaQuery.textScalerOf(
                 context,
               ).clamp(maxScaleFactor: 1.15),

@@ -10,6 +10,8 @@
   "yourRole": "{role, select, admin {Vous avez maintenant le rôle Admin : vous pouvez inviter et retirer des personnes, et changer les rôles.} caregiver {Vous avez maintenant le rôle Aide à domicile : vous voyez les médicaments et la fiche médicale de chacun et gérez ses rappels.} other {Vous avez maintenant le rôle Adulte : personne d’autre ne peut changer vos paramètres de sécurité, vos proches de confiance ni votre numéro.}}",
   "handedOver": "{name} vous a confié la famille",
   "youOwn": "Vous êtes maintenant responsable de la famille. Personne d’autre ne peut la confier ni la supprimer.",
+  "ownerNow": "Vous êtes maintenant responsable de cette famille",
+  "ownerMay": "Personne d’autre que vous ne peut confier la famille à quelqu’un ou la supprimer.",
   "changedPhone": "{name} a modifié votre numéro de téléphone",
   "yourPhone": "Votre famille voit maintenant ce numéro : {phone}",
   "noPhone": "Votre famille n’a plus votre numéro. Sans Internet, un SOS ne peut pas vous parvenir par SMS.",

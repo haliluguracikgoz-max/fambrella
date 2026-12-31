@@ -35,7 +35,8 @@ declare module '../../core/ws.ts' {
 
 declare module '../../core/notify.ts' {
   interface NotificationTypes {
-    'chat.message': { conversationId: string; messageId: string };
+    /** `unread` says how many messages wait there, this one included. Left out when nothing is shown. */
+    'chat.message': { conversationId: string; messageId: string; unread?: number };
   }
 }
 

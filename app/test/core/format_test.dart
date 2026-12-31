@@ -35,6 +35,39 @@ void main() {
     });
   });
 
+  test('Arabic has a letter only for a column, elsewhere the whole day', () {
+    // Monday to Sunday.
+    final days = [for (var i = 28; i < 35; i++) DateTime(2026, 12, i)];
+    for (final language in FbLanguage.values) {
+      final format = FbFormat(language);
+      final (short, column) = (
+        days.map(format.shortWeekday).toList(),
+        days.map(format.columnWeekday).toList(),
+      );
+      expect(short.toSet(), hasLength(7), reason: language.code);
+      if (language == FbLanguage.ar) {
+        expect(short.take(2), ['الاثنين', 'الثلاثاء']);
+        expect(column, ['ن', 'ث', 'ر', 'خ', 'ج', 'س', 'ح']);
+      } else {
+        expect(column, short, reason: language.code);
+      }
+    }
+    expect(FbFormat(FbLanguage.tr).shortWeekday(days.first), 'Pzt');
+  });
+
+  test('a recording is as long as the server says it is', () {
+    final format = FbFormat(FbLanguage.tr);
+    String long(int ms) => format.recording(Duration(milliseconds: ms));
+    // The same numbers as `length` in server/src/modules/chat/phones.ts.
+    expect(long(9400), '0:09');
+    expect(long(9500), '0:10');
+    expect(long(200), '0:01');
+    expect(long(59600), '1:00');
+    expect(long(120000), '2:00');
+    // Only what runs out is rounded up.
+    expect(format.countdown(const Duration(milliseconds: 9400)), '0:10');
+  });
+
   test('around New Year nobody says the year of next week', () {
     withClock(Clock.fixed(DateTime(2026, 12, 30, 9, 41)), () {
       final format = FbFormat(FbLanguage.tr);

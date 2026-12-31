@@ -92,11 +92,14 @@ class FbRow extends StatelessWidget {
             ),
           ),
         ],
-        if (note case final note?)
+        if (note case final note?) ...[
+          // In the same color two sentences without a full stop would run into one.
+          if (subtitleColor == null) const SizedBox(height: FbSpace.x2),
           Text(
             format.standing(note),
             style: t.caption.tabular.tinted(c.inkSoft),
           ),
+        ],
       ],
     );
 
@@ -182,6 +185,7 @@ class FbSwitchRow extends StatelessWidget {
     this.icon,
     this.leading,
     this.subtitle,
+    this.note,
     this.titleColor,
     this.padding = FbSpace.page,
     super.key,
@@ -195,6 +199,9 @@ class FbSwitchRow extends StatelessWidget {
   final IconData? icon;
   final Widget? leading;
   final String? subtitle;
+
+  /// Below the [subtitle], what else changes with the switch.
+  final String? note;
   final Color? titleColor;
   final EdgeInsetsGeometry padding;
 
@@ -207,6 +214,7 @@ class FbSwitchRow extends StatelessWidget {
         title: title,
         titleColor: titleColor,
         subtitle: subtitle,
+        note: note,
         icon: icon,
         leading: leading,
         padding: padding,

@@ -15,7 +15,7 @@ class WeekdayNames extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = context.type.caption.tinted(context.colors.inkSoft);
-    final names = days.map(context.format.shortWeekday).toList();
+    final names = days.map(context.format.columnWeekday).toList();
     final letters = MaterialLocalizations.of(context).narrowWeekdays;
     final widest = _widestOf(context, names, style);
     return ExcludeSemantics(
