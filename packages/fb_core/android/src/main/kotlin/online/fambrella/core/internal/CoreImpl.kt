@@ -324,7 +324,8 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
     private val keeper: ConfigKeeper = ConfigKeeper(
         storage, scope, ::now, { transport.get("/device/config") },
         object : ConfigKeeper.Host, Notes by diary {
-            override suspend fun onNew(config: DeviceConfig) {
+            override suspend fun onNew(config: DeviceConfig, left: Set<String>) {
+                if (left.isNotEmpty()) scope.launch { notifier.removeFamilies(left) }
                 reminders.update(config.reminders)
                 if (prefs.closed == !config.alarms) return
                 prefs.closed = !config.alarms

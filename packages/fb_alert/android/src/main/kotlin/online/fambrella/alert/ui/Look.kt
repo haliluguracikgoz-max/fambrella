@@ -92,7 +92,7 @@ internal class Look(val context: Context) {
 
     fun dp(value: Float): Float = value * metrics.density
     fun px(value: Float): Int = (value * metrics.density).roundToInt()
-    private fun sp(value: Float): Float = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, value, metrics)
+    fun sp(value: Float): Float = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, value, metrics)
 
     /** A centred text. */
     fun text(role: Role, color: Int, text: CharSequence = ""): TextView = TextView(context).apply {

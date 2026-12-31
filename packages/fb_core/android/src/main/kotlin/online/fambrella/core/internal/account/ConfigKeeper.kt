@@ -34,8 +34,8 @@ internal class ConfigKeeper(
 ) {
     /** What the keeper needs from the core. */
     interface Host : Notes {
-        /** A new configuration is in force. */
-        suspend fun onNew(config: DeviceConfig)
+        /** A new configuration is in force. The person is no longer in the families [left]. */
+        suspend fun onNew(config: DeviceConfig, left: Set<String>)
     }
 
     private val turn = Mutex()
@@ -146,14 +146,17 @@ internal class ConfigKeeper(
     private suspend fun take(fresh: DeviceConfig): DeviceConfig {
         // Another one may have been announced while this one was on its way.
         if ((announced ?: 0) <= fresh.version) announced = null
-        val known = _config.value?.version == fresh.version
+        val before = _config.value
+        val known = before?.version == fresh.version
         guarded(::failed) { files.write(FILE, fresh.raw.toString().toByteArray()) }
         _config.value = fresh
         setLive(fresh.tracking.live)
         if (!known) host.note("configuration", "version ${fresh.version}")
-        guarded(::failed) { host.onNew(fresh) }
+        guarded(::failed) { host.onNew(fresh, families(before) - families(fresh)) }
         return fresh
     }
+
+    private fun families(config: DeviceConfig?): Set<String> = config?.owner?.families.orEmpty().map { it.familyId }.toSet()
 
     private fun failed(e: Throwable) = host.note("error", "configuration: ${e.javaClass.simpleName}")
 

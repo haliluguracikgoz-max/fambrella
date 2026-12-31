@@ -45,9 +45,11 @@
     <string name="fb_alert_sos_goes_to">Konumun ailene gider</string>
     <string name="fb_alert_sos_longer">Biraz daha uzun bas</string>
     <string name="fb_alert_sos_ask">SOS başlatılsın mı?</string>
+    <string name="fb_alert_sos_own">Kendi SOS butonun</string>
     <string name="fb_alert_sos_start">SOS başlat</string>
     <string name="fb_alert_sos_on">SOS açık</string>
     <string name="fb_alert_sos_sending">Gönderiliyor</string>
+    <string name="fb_alert_sos_one_rings">%1$s: telefonu çalıyor</string>
     <string name="fb_alert_sos_reached">Ailene ulaştı</string>
     <string name="fb_alert_sos_seen_one">%1$s gördü</string>
     <plurals name="fb_alert_sos_seen_many">
