@@ -905,7 +905,7 @@ const steps = {
     await picture('own-lock');
     await sh(`input text ${PIN}; input keyevent ENTER`);
     result('"Güvendeyim" with the PIN: the server hears it', (await heard('/end'))?.body.reason);
-    result('… and the page says so', await reads('Ailen güvende olduğunu biliyor', 6000));
+    result('… and the page says so', await reads('Ailene güvende olduğunu haber verdik', 6000));
     await picture('own-over');
     await sh('input keyevent BACK');
     await touchTile('SOS');
@@ -1255,24 +1255,64 @@ const steps = {
     await airplane(false);
     result('airplane mode off, still no internet: the page offers the finished message', await reads('SMS gönder: Mehmet', 25_000));
     await picture('byhand-offer');
-    await tap('SMS gönder: Mehmet');
-    await sleep(1500);
-    if (!(await isWriting())) await sh(`input text ${PIN}; input keyevent ENTER`);
-    result('… after the lock the SMS app opens', !!(await until(isWriting, 15_000, 500)));
-    await sleep(1500);
+
+    const write = async (label) => {
+      await tap(label);
+      await sleep(1500);
+      if (!(await isWriting()) && (await isLocked())) await sh(`input text ${PIN}; input keyevent ENTER`);
+      const isThere = !!(await until(isWriting, 15_000, 500));
+      await sleep(1500);
+      return isThere;
+    };
+    // The keyboard, the message and the list of the messages each take one.
+    const leave = async () => {
+      for (let i = 0; i < 5 && (await isWriting()); i++) {
+        await sh('input keyevent BACK');
+        await sleep(1200);
+      }
+    };
+    result('… after the lock the SMS app opens', await write('SMS gönder: Mehmet'));
     await picture('byhand-message');
     const all = await words();
     say(`there: ${all.slice(0, 400)}`);
     result('… with the words in it, ready to send', /SOS/.test(all));
-    // The keyboard, the message and the list of the messages each take one.
-    for (let i = 0; i < 5 && (await isWriting()); i++) {
-      await sh('input keyevent BACK');
-      await sleep(1200);
-    }
-    result('… back: the next person', await reads('SMS gönder: Zeynep', 10_000));
+    await leave();
+    result('not sent, and back: the next person', await reads('SMS gönder: Zeynep', 10_000));
+    result('… and nothing says that a message has gone', (await words()).includes('SMS hazır') && !/SMS gitti|gönderildi/.test(await words()));
     await picture('byhand-next');
+    result('the next one opens, too', await write('SMS gönder: Zeynep'));
+    await sh('input keyevent HOME');
+    await sleep(1500);
+    await open('harness');
+    result('not sent, and back by way of the app: our page comes in front', await until(async () => (await front()).includes('SosActivity'), 10_000));
+    result('… and begins anew with the first', await reads('SMS gönder: Mehmet', 5000));
+    result('… and says what to do', (await words()).includes('SMS gitmediyse yeniden aç'));
+    await picture('byhand-again');
+    result('opened once more', await write('SMS gönder: Mehmet'));
+    const send = (await screen()).find((n) => /^send/i.test(n.text));
+    if (send) await sh(`input tap ${send.x} ${send.y}`);
+    result(`… and sent this time, with "${send?.text}"`, !!send);
+    await sleep(2500);
+    await picture('byhand-sent');
+    await leave();
+    result('… back: we know nothing of it, and the way stays open', (await reads('SMS hazır', 10_000)) && (await words()).includes('SMS gönder: Zeynep'));
+
+    await hold('Güvendeyim', 2400);
+    await sleep(1500);
+    await sh(`input text ${PIN}; input keyevent ENTER`);
+    result('"Güvendeyim": both can be told as easily', (await reads('Haber ver: Mehmet', 10_000)) && (await words()).includes('Haber ver: Zeynep'));
+    result('… and nobody reads that the family knows', !(await words()).includes('Ailene'));
+    await picture('byhand-over');
+    result('… the finished message opens', await write('Haber ver: Mehmet'));
+    result('… and says that she is safe', /guvende|güvende/.test(await words()));
+    await picture('byhand-safe');
+    await leave();
+    result('… back: it can be opened again', await reads('Haber ver: Mehmet', 10_000));
+    await sh('input keyevent BACK');
     await internet(true);
-    await tell('sos-end');
+    await sleep(8000);
+    const claimed = (await calls('/device/sos')).flatMap((c) => c.body?.smsSentTo ?? []);
+    result(`the server was never told of a message: ${JSON.stringify(claimed)}`, claimed.length === 0);
     await sh(`pm grant ${APP} android.permission.SEND_SMS`);
   },
 
