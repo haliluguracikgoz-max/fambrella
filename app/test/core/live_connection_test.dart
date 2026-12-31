@@ -27,7 +27,7 @@ void main() {
   late bool isSomebodyHere;
 
   setUp(() {
-    server = FakeServer();
+    server = FakeServer(contract: false);
     asked = [];
     token = () async => 'token-${asked.length}';
     isSomebodyHere = true;

@@ -53,6 +53,7 @@ The repository is public while the app is being built.
 - One folder per feature in `server/src/modules/<feature>/`. Every request body, query and response is described with zod. Time comes from `ctx.clock`, never `Date.now()`, so tests can move the clock.
 - Every family route checks membership through the shared helpers. A user must never learn that a family they are not in exists: answer 404.
 - Tests use vitest against a real PostgreSQL. Cover the happy path, permissions and the timing rules of each feature.
+- `docs/api/contract.json` says what every call takes and answers, written from the zod schemas. After a change of a schema run `npm run contract` in `server/` and commit the file; a test fails while it is old. The tests of the app are held to it, so a change that the app does not know yet turns them red.
 
 ## App (Dart, Kotlin)
 

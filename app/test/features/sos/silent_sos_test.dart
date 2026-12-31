@@ -178,7 +178,7 @@ void main() {
         ..server.on(share, (_) {
           // The SOS must still be on, otherwise he would see her for a moment.
           expect(app.phone.alert.calls, ['confirmOwner']);
-          return null;
+          return shareWithJson('mehmet', mine: shareJson('off'));
         });
       await openEnd(tester, app);
       await tester.tap(find.text('Mehmet'));
