@@ -164,9 +164,13 @@ class AlertBoardTest {
 
     @Test fun `next to the danger it comes without a sound`() {
         val board = AlertBoard().arrived(sos(more = ""","quiet":true"""))
-        // Above the lock screen everybody can read.
-        assertNull(board.inPublic().top)
-        assertEquals("sos:o2", board.arrived(sos(id = "o2")).inPublic().top?.key)
+        // On the other devices of the person it is only quiet.
+        assertNotNull(board.inPublic().top)
+        // Above the lock screen everybody can read, and the danger may stand next to a helper who is close by.
+        val near = AlertBoard().arrived(sos(more = ""","quiet":true,"neutral":{"title":"Fambrella","body":"Yeni bir mesajın var"}"""))
+        assertNotNull(near.top)
+        assertNull(near.inPublic().top)
+        assertEquals("sos:o2", near.arrived(sos(id = "o2")).inPublic().top?.key)
         assertNull(board.sounding)
         assertNotNull(board.top)
     }

@@ -97,6 +97,8 @@ internal class PhoneAlerts(
      * whether it fills the screen or comes down from above. Nobody gets it above their own SOS.
      */
     override suspend fun show(alert: Alert, call: Boolean, current: () -> Boolean): Boolean {
+        // Something quiet never lights up a dark screen. There it only lies, and can be read as always.
+        if (call && alert.isQuiet && !(power.isInteractive && isCardStill())) return post(alert, call = false, current)
         if (call && core.appVisible.value && isFree()) {
             val shown = post(alert, call = false, current)
             awaitHand()
@@ -122,12 +124,12 @@ internal class PhoneAlerts(
         val builder = notification(alert)
         return synchronized(removed) {
             if (!current()) return true
-            if (alert.isQuiet) return lay(alert, builder)
+            if (alert.isNeutral) return lay(alert, builder)
             val manner = manner(alert, call)
             when (manner) {
                 Manner.Lies -> builder.setOnlyAlertOnce(true).setSilent(true)
-                Manner.Falls -> Unit
-                Manner.Fills -> builder.setFullScreenIntent(AlertActivity.pending(app), true)
+                Manner.Falls -> builder.setSilent(false)
+                Manner.Fills -> builder.setSilent(false).setFullScreenIntent(AlertActivity.pending(app), true)
             }
             // Android fills the screen only for a notification that is new: not for the next round of a siren, nor after
             // this process was killed and has left its notification behind.
@@ -146,12 +148,15 @@ internal class PhoneAlerts(
         val isNew = before?.notification?.extras?.getString(ROUND) != round
         if (isNew && before != null) hide(alert)
         val inUse = power.isInteractive && !keyguard.isKeyguardLocked
-        // The person may have given this channel a sound of their own. Then it does not come down either.
-        val channel = notes.getNotificationChannel(core.notifier.channelId(FbChannel.Sos, Ring.Card))
-        val isStill = channel?.sound == null && channel?.shouldVibrate() != true
-        builder.setSilent(!(isNew && inUse && isStill && !alert.heldBack)).setOnlyAlertOnce(!isNew)
+        builder.setSilent(!(isNew && inUse && isCardStill() && !alert.heldBack && !isCardOpen())).setOnlyAlertOnce(!isNew)
             .addExtras(Bundle().apply { putString(ROUND, round) })
         return core.notifier.post(alert.tag, builder.build())
+    }
+
+    /** Whether the channel of the cards makes no sound. The person may have given it one of their own. */
+    private fun isCardStill(): Boolean {
+        val channel = notes.getNotificationChannel(core.notifier.channelId(FbChannel.Sos, Ring.Card))
+        return channel?.sound == null && channel?.shouldVibrate() != true
     }
 
     private fun manner(alert: Alert, call: Boolean): Manner {
@@ -178,13 +183,13 @@ internal class PhoneAlerts(
         val message = alert.message
         val builder = if (message == null) core.notifier.builder(FbChannel.Sos, Ring.Card) else core.notifier.builder(message, Ring.Card)
         // The words of the core are all that anybody may read there, also after an answer.
-        if (alert.isQuiet) {
-            return builder.setContentIntent(AlertActivity.pending(app, alert.key)).setDeleteIntent(AlertReceiver.wiped(app, alert.key))
+        if (alert.isNeutral) {
+            return builder.setContentIntent(AlertActivity.neutral(app, alert.key)).setDeleteIntent(AlertReceiver.wiped(app, alert.key))
                 .setAutoCancel(false).onWatch(discreet = true)
         }
         val card = Cards(core.localized(app)).of(alert, around())
         // The server's own words, until this phone knows better: about its own countdown, an answer, a siren nobody heard.
-        val missed = alert.kind == Kind.Siren && alert.phase == Phase.Quiet
+        val missed = alert.isMissed(clock.now())
         if (message == null || alert.answer != null || missed) {
             builder.setContentTitle(card.title).setContentText(card.line).setStyle(NotificationCompat.BigTextStyle().bigText(card.line))
         }

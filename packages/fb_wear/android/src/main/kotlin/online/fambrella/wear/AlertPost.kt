@@ -159,7 +159,11 @@ internal class AlertPost(private val core: FbCoreApi, private val watches: Watch
         val LONGEST: Duration = Duration.ofHours(24)
 
         /** The same ones that the core marks, so that Android does not show their notifications on the watch as well. */
-        val Envelope.isForTheWatch get() = priority == Priority.Critical || type == "sos.end" || type == "checkin.ask"
+        val Envelope.isForTheWatch
+            get() = !isQuiet && (priority == Priority.Critical || type == "sos.end" || type == "checkin.ask")
+
+        /** Whoever is the danger may stand next to the wearer, so nothing of a silent SOS that comes quietly travels there. */
+        val Envelope.isQuiet get() = data.bool("quiet") == true
 
         val Card.endsAt: Instant get() = envelope.expiresAt ?: envelope.at?.plus(LONGEST) ?: Instant.MAX
 
