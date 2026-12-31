@@ -211,7 +211,7 @@ Without a licence and signed out, debug build, the same evening (`prove.mjs off 
 | An own SOS without a licence | first position after 1 s, none after it is over |
 | The licence is paid | a position after 0 to 2 s, Google watches the places again |
 | Signed out during an own SOS, loud or silent | first position after 2 to 4 s, then at least one every 6 s, none after it is over |
-| What a silent one shows then | "Signed out", nothing else of ours; Android's own location sign stands in the status bar |
+| What a silent one shows then | "Signed out", nothing else of ours; in the status bar stand Android's own location sign and the one for vibrate, because `fb_alert` turns the ringer down |
 
 Restarted with a PIN and never opened, and then in deep sleep (`prove.mjs reboot doze`). The deep sleep was switched on by command, and a lost Wi-Fi told the virtual phone that it leaves, because it has no motion sensor:
 
@@ -236,9 +236,11 @@ A phone that may not look, lying in the dark (`prove.mjs access sos`). Each time
 | Not allowed at all | 6 s | "Konum izni yok, nerede olduğunu kimse göremiyor" |
 | Allowed again | 2 s, a good position after 33 s, once the app was opened | |
 
-A silent SOS on a phone whose position nobody may see: first position after 4 s, then one every 5 s, none after it is over, and not one word of ours changes.
+A silent SOS on a phone whose position nobody may see: first position after 4 s, then one every 5 s, none after it is over, and not one word of ours changes. In the status bar the same two signs appear, for location and for vibrate.
 
-A battery at 14 % reaches the server after 1 s and is not told again at 13 %. With Android's battery saver on, somebody who walks away is noticed after 75 s, 105 metres from home (`prove.mjs battery saver`).
+A battery at 14 % reaches the server after 1 s and is not told again at 13 %. With Android's battery saver on, somebody who walks away is noticed after 75 s, 105 metres from home (`prove.mjs battery saver`). Somebody who switches the phone off is told to the server after 1 s (`goodbye`).
+
+On a phone without any lock screen the light alone is nobody. Somebody who goes on touching another app is a person after 121 s (`nolock`). Played steps count as somebody who walks with the phone and as a sign of the person (`carried`); what a real pocket feels like nobody knows yet.
 
 ### Not proven yet: what only a real phone can show about location
 
