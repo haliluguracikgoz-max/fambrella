@@ -15,20 +15,20 @@ Sharing goes both ways. For each person, you choose precise location, approximat
 
 In an emergency
 • SOS: Hold the button for 2 seconds. Your family’s phones ring, even on silent. The whole family then sees where you are, including people you’ve turned location off for.
-• SOS by SMS: With no internet, family members and emergency contacts with a saved phone number get your location by text message.
+• SOS by text message (SMS): With no internet, your location still goes to family members and emergency contacts with a saved phone number.
 • Silent SOS: Your phone makes no sound, and the screen shows no sign of it. You choose in advance who gets the SOS.
 • Safety timer: Walking home alone? Set the timer. If you don’t tap “I’m OK” in time, the people you chose are alerted.
 • Crash detection: Turn it on if you like. If you don’t respond within 30 seconds of a hard impact in the car, your family gets an SOS. It can miss a crash or be wrong.
 • Siren: Makes a family member’s phone ring loudly, even on silent. Each person chooses who can do this to their phone.
 
 “How are you?” “I’m OK.”
-One tap to ask, one tap to answer. If there’s no answer, the person’s close contacts are told first, then the whole family. If you like, Fambrella also asks by itself when a phone hasn’t been used or moved for hours during the day.
+One tap to ask, one tap to answer. If there’s no answer, the person’s close contacts are told first, then the whole family. If you like, Fambrella also asks by itself when nobody has used a phone or walked with it for hours during the day.
 
 On ordinary days
 • Chat: For the whole family or just the two of you. Text, voice messages and quick replies.
 • Shared calendar: Appointments and birthdays, with reminders.
 • Lists: Shopping and to-dos. When one person marks something as done, everyone sees it.
-• Big-button mode: One screen with just a few buttons.
+• Big-button mode: One page with just a few large buttons.
 • Widgets: “I’m OK” and SOS on your home screen.
 
 7 days free, then a yearly subscription

@@ -19,6 +19,7 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import online.fambrella.alert.sos.SosRecord.Sms.State
 import online.fambrella.core.Reach
 import online.fambrella.core.SmsRecipient
@@ -112,6 +113,138 @@ class SosDriverTest {
         pass(60)
         assertEquals(1, w.log("SMS Loud").size)
         assertEquals(listOf("+90 555 000 00 02"), w.told.last().texts("smsSentTo"))
+    }
+
+    /** What the server says as soon as the first phone rings. Of the others it says nothing yet. */
+    private fun early(id: String, reached: String) = JsonObject(reach(id, reached) + ("complete" to JsonPrimitive(false)))
+
+    @Test fun `good news after a second holds back no message to whoever was not reached`() = story { w ->
+        w.known = w.point()
+        val id = w.driver.start(SosKind.Sos, null, null, null)
+        pass(1)
+        w.driver.reached(early(id, """["m1"]"""))
+        assertEquals(listOf("Mehmet" to Reach.Reached), w.driver.sos.value?.people?.filter { it.reach == Reach.Reached }?.map { it.name to it.reach })
+        pass(10)
+        w.driver.reached(reach(id, reached = """["m1"]""", unreached = zeynepUnreached))
+        pass(8)
+        assertEquals(emptyList(), w.log("SMS Loud"))
+        pass(300)
+        assertEquals("20s SMS Loud to Zeynep", w.log("SMS Loud").first())
+    }
+
+    @Test fun `everybody's phone rings after a second, and nobody gets a message`() = story { w ->
+        w.known = w.point()
+        val id = w.driver.start(SosKind.Sos, null, null, null)
+        pass(1)
+        w.driver.reached(early(id, """["m1"]"""))
+        w.driver.reached(early(id, """["m1","m2"]"""))
+        pass(10)
+        w.driver.reached(reach(id, reached = """["m1","m2"]"""))
+        pass(168)
+        assertEquals(emptyList(), w.log("SMS Loud"))
+    }
+
+    @Test fun `when the connection breaks after the first good news, everybody else gets a message`() = story { w ->
+        w.known = w.point()
+        val id = w.driver.start(SosKind.Sos, null, null, null)
+        pass(1)
+        w.driver.reached(early(id, """["m1"]"""))
+        w.online = false
+        pass(18)
+        assertEquals(emptyList(), w.log("SMS Loud"))
+        pass(1)
+        assertEquals(listOf("20s SMS Loud to Kemal", "20s SMS Loud to Zeynep"), w.log("SMS Loud"))
+        // Mehmet's phone rang. As always he gets one too when nobody has reacted after three minutes.
+        pass(159)
+        assertEquals(2, w.log("SMS Loud").size)
+    }
+
+    @Test fun `also when whoever was reached first has looked already`() = story { w ->
+        w.known = w.point()
+        val id = w.driver.start(SosKind.Sos, null, null, null)
+        pass(1)
+        w.driver.reached(JsonObject(reach(id, seen = """["m1"]""") + ("complete" to JsonPrimitive(false))))
+        w.online = false
+        pass(600)
+        assertEquals(listOf("20s SMS Loud to Kemal", "20s SMS Loud to Zeynep"), w.log("SMS Loud"))
+    }
+
+    @Test fun `when it breaks after the full report, that one counts`() = story { w ->
+        w.known = w.point()
+        val id = w.driver.start(SosKind.Sos, null, null, null)
+        pass(1)
+        w.driver.reached(early(id, """["m1"]"""))
+        pass(10)
+        w.driver.reached(reach(id, seen = """["m1"]""", unreached = zeynepUnreached))
+        w.online = false
+        pass(600)
+        assertEquals(listOf("20s SMS Loud to Zeynep"), w.log("SMS Loud"))
+    }
+
+    @Test fun `the full report stays when an early one overtakes it`() = story { w ->
+        w.known = w.point()
+        val id = w.driver.start(SosKind.Sos, null, null, null)
+        pass(11)
+        w.driver.reached(reach(id, seen = """["m1"]""", unreached = zeynepUnreached))
+        val before = w.driver.sos.value?.people
+        w.driver.reached(early(id, """["m1"]"""))
+        assertEquals(before, w.driver.sos.value?.people)
+        w.online = false
+        pass(600)
+        assertEquals(listOf("20s SMS Loud to Zeynep"), w.log("SMS Loud"))
+    }
+
+    /** The first good news has come, and then the phone starts anew, without internet. */
+    private fun TestScope.restarted(w: FakeWorld): Pair<String, FakeWorld> {
+        w.known = w.point()
+        val id = w.driver.start(SosKind.Sos, null, null, null)
+        pass(1)
+        w.driver.reached(early(id, """["m1"]"""))
+        pass(4)
+        w.scope.cancel()
+        val next = FakeWorld(testScheduler, process())
+        next.disk = w.disk
+        next.boot = 2
+        next.bootedAt = testScheduler.currentTime
+        next.known = next.point()
+        next.online = false
+        return id to start(next)
+    }
+
+    @Test fun `a phone that restarts after the first good news still knows of whom nothing was said`() = story { w ->
+        val (_, next) = restarted(w)
+        assertEquals(listOf("Mehmet"), next.driver.sos.value?.people?.filter { it.reach == Reach.Reached }?.map { it.name })
+        pass(60)
+        assertEquals(listOf("Kemal", "Zeynep"), next.log("SMS Loud").map { it.substringAfterLast(' ') })
+    }
+
+    @Test fun `and with the full report after the restart it does as that says`() = story { w ->
+        val (id, next) = restarted(w)
+        next.driver.reached(reach(id, unreached = zeynepUnreached))
+        assertEquals(listOf("Mehmet"), next.driver.sos.value?.people?.filter { it.reach == Reach.Reached }?.map { it.name })
+        pass(60)
+        assertEquals(listOf("Zeynep"), next.log("SMS Loud").map { it.substringAfterLast(' ') })
+    }
+
+    @Test fun `when only the second report is lost, the server is asked`() = story { w ->
+        w.known = w.point()
+        val id = w.driver.start(SosKind.Sos, null, null, null)
+        pass(1)
+        w.driver.reached(early(id, """["m1"]"""))
+        w.answer = { w.sos(it.text("id")!!, """[{"memberId":"m1","reached":true},{"memberId":"m2","reached":true}]""") }
+        pass(160)
+        assertEquals(emptyList(), w.log("SMS Loud"))
+        assertEquals(listOf("Mehmet", "Zeynep"), w.driver.sos.value?.people?.filter { it.reach == Reach.Reached }?.map { it.name })
+    }
+
+    @Test fun `good news about a silent SOS leaves no message on the phone, also when the connection breaks`() = story { w ->
+        w.known = w.point()
+        val id = w.driver.start(SosKind.Silent, null, null, null)
+        pass(1)
+        w.driver.reached(early(id, """["m1"]"""))
+        w.online = false
+        pass(178)
+        assertEquals(emptyList(), w.texts())
     }
 
     @Test fun `an SMS that waits for a signal is dropped when the server has reached the person meanwhile`() = story { w ->

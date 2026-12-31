@@ -2,7 +2,7 @@ import type { Member } from '../../core/access.ts';
 import type { Text } from '../../core/i18n.ts';
 import { plus } from '../../core/time.ts';
 import type { SosReason, SosRow } from '../../db/schema/index.ts';
-import { beganAt } from './rows.ts';
+import { beganAt, pointOf } from './rows.ts';
 
 /** What stands on the screens of the others when somebody needs help, and when it is over. */
 
@@ -28,7 +28,8 @@ export function alarmText(sos: SosRow, person: Member, where: Text | null, now: 
         : { key: 'sos.silentBody', params: { name } },
     };
   }
-  const facts: Text[] = [where ?? { key: 'sos.noPosition' }];
+  // Known without a name is not unknown. Most families enter their home only after a few days.
+  const facts: Text[] = [where ?? { key: pointOf(sos) ? 'sos.onTheMap' : 'sos.noPosition' }];
   if (sos.kind === 'crash') facts.push({ key: 'sos.crashBody' });
   if (isLate) facts.push({ key: 'sos.began', params: { time } });
   if (sos.note) facts.push({ key: 'sos.note', params: { note: sos.note } });

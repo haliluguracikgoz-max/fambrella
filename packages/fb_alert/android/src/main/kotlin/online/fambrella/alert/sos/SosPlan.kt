@@ -140,8 +140,9 @@ internal object SosPlan {
     /**
      * The rules of `docs/api/device.md` "When the phone sends SMS". To everybody on the list when the server does not
      * answer, refuses, has nobody to tell, or has made nobody's phone ring after 20 s, and when nobody has reacted
-     * after 3 minutes. If somebody's phone rang, until then only to those it could not reach, and for a silent SOS to
-     * nobody: a message stays in the list of the phone.
+     * after 3 minutes. If somebody's phone rang, until then only to those it could not reach, or, when it has not
+     * spoken of everybody by then, to all but those whose phone rang. For a silent SOS to nobody: a message stays in the
+     * list of the phone.
      */
     private fun alarm(r: SosRecord, setup: SosSetup, around: Around, now: Moment, times: MutableList<Long>): SosRecord {
         // The lists on this phone may belong to somebody else by now.
@@ -164,8 +165,12 @@ internal object SosPlan {
             if (left > 0) times += left else setup.recipients(r.kind).forEach { add(it.phone, it.name, null) }
         } else {
             val unreached = r.people.filter { r.loud && it.reach == Reach.Unreached && Phones.usable(it.phone) }
-            if (age >= UNREACHED_MS) unreached.forEach { add(it.phone.orEmpty(), it.name, it.memberId) }
-            else if (unreached.isNotEmpty()) times += UNREACHED_MS - age
+            if (age >= UNREACHED_MS) {
+                unreached.forEach { add(it.phone.orEmpty(), it.name, it.memberId) }
+                if (r.loud && !r.complete) setup.recipients(r.kind)
+                    .filter { unknown(r, setup.member(it.phone)?.memberId) }
+                    .forEach { add(it.phone, it.name, null) }
+            } else if (unreached.isNotEmpty() || r.loud && !r.complete) times += UNREACHED_MS - age
             if (unheard(r, now)) setup.recipients(r.kind).forEach { add(it.phone, it.name, null) }
             else if (!someoneReacts(r)) times += UNHEARD_MS - age
         }
@@ -186,6 +191,13 @@ internal object SosPlan {
     fun someoneKnows(r: SosRecord): Boolean = r.people.any { it.reach >= Reach.Reached }
 
     private fun someoneReacts(r: SosRecord): Boolean = r.people.any { it.reach >= Reach.Seen }
+
+    /**
+     * The first good news came at once, and then the connection broke: of this person nothing was said. [memberId] is
+     * null for somebody from outside the family, of whom the server never says anything.
+     */
+    private fun unknown(r: SosRecord, memberId: String?): Boolean =
+        !r.complete && r.people.none { it.memberId == memberId }
 
     /** Phones rang, but for too long nobody has looked. */
     private fun unheard(r: SosRecord, now: Moment): Boolean = now - r.began >= UNHEARD_MS && !someoneReacts(r)
@@ -211,7 +223,7 @@ internal object SosPlan {
         if (!r.loud) return false
         // Nobody else can tell somebody from outside the family.
         val memberId = sms.memberId ?: setup.member(sms.phone)?.memberId ?: return true
-        return r.people.firstOrNull { it.memberId == memberId }?.reach == Reach.Unreached
+        return unknown(r, memberId) || r.people.firstOrNull { it.memberId == memberId }?.reach == Reach.Unreached
     }
 
     // When a message goes out
@@ -260,8 +272,8 @@ internal object SosPlan {
             told.kind != r.kind -> true
             r.point != null && !told.found && (told.pointAt == null || r.point.at > told.pointAt) -> true
             r.refused -> after(REFUSED_MS)
-            // Nobody has said yet whether anybody was reached. The answer to a repeated call says it, too.
-            r.accepted != null && !r.alone && r.people.isEmpty() && after(ASK_AGAIN_MS) -> true
+            // Nobody has said yet of everybody whether they were reached. The answer to a repeated call says it, too.
+            r.accepted != null && !r.alone && !r.complete && after(ASK_AGAIN_MS) -> true
             told.smsTo == smsTo(r) -> false
             // Not after every single message: when all results are in, or after a moment.
             else -> r.sms.none { it.state == State.Sending } || after(TELL_SMS_MS)
@@ -298,7 +310,7 @@ internal object SosPlan {
         r.loud || r.over -> r
         else -> r.copy(
             kind = SosKind.Sos, askedAt = at, began = now, accepted = null, refused = false, alone = false,
-            people = emptyList(),
+            people = emptyList(), complete = false,
             sms = r.sms.filter { it.state != State.Waiting },
         )
     }
@@ -341,6 +353,7 @@ internal object SosPlan {
             // Also without any family: whoever was removed from the last one still has their emergency contacts.
             alone = (answer as? JsonObject)?.get("items") != null && responses.isEmpty(),
             people = merge(r.people, people),
+            complete = r.complete || !tooEarly,
         )
     }
 
@@ -357,7 +370,10 @@ internal object SosPlan {
             SosRecord.Person(id, p.text("name") ?: setup.name(id), p.text("phone") ?: setup.phone(id), Reach.Unreached)
         }
         val all = unreached + people("reached", Reach.Reached) + people("seen", Reach.Seen) + people("coming", Reach.Coming)
-        return r.copy(accepted = r.accepted ?: now, refused = false, alone = false, people = merge(r.people, all))
+        return r.copy(
+            accepted = r.accepted ?: now, refused = false, alone = false, people = merge(r.people, all),
+            complete = r.complete || data.bool("complete") != false,
+        )
     }
 
     /** A message is on its way to the network. */
