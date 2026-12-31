@@ -24,8 +24,8 @@ import online.fambrella.core.texts
 
 /**
  * The one permanent notification: whether this phone is connected, and what the workers are doing. It always begins
- * with what it showed last, so that nobody can see in it that the app was restarted, or that a silent SOS has just
- * interrupted a pause.
+ * with what it showed last, so that nobody can see in it that the app was restarted. When a silent SOS has interrupted a
+ * pause it cannot be avoided, and says that the protection is off, like everything else on this phone.
  */
 internal class ServiceNotice(
     context: Context,
@@ -36,9 +36,11 @@ internal class ServiceNotice(
     private val open: (link: String) -> PendingIntent,
     private val memory: Memory,
     private val lockScreen: LockScreen,
+    /** Whether everything on this phone looks stopped, right from the first moment of the process. */
+    private val isStopped: () -> Boolean,
 ) {
     /** How the connection looks. [Leaving]: the person has signed out, and nothing else is to be seen. */
-    enum class Mood { Connected, Connecting, Offline, Leaving }
+    enum class Mood { Connected, Connecting, Offline, Leaving, Stopped }
 
     /** Everything that can be seen. [link] is the screen behind it. */
     data class Look(
@@ -81,6 +83,7 @@ internal class ServiceNotice(
     private val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
     private var look = first(memory)
+    private val current: Look get() = if (isStopped()) Look(Mood.Stopped, off = look.off) else look
     private var shown: Look? = null
     private var isFrozen = false
     private var isHidden = false
@@ -91,18 +94,18 @@ internal class ServiceNotice(
 
     /**
      * Changes the notification when something in it is different. From Android 14 on the person can wipe it away; it is
-     * back with the next change, not at once. [visible] is false while the service does not run: it starts again with
+     * back with the next change, not at once. [next] is null when there is nothing to say yet. [visible] is false while the service does not run: it starts again with
      * what it showed before. While it is [frozen] nothing changes, so that nobody who looks at the phone notices
-     * anything.
+     * anything, except when somebody stops or starts the protection: that would be noticed if it did not show.
      */
     @Synchronized
-    fun update(next: Look, visible: Boolean, frozen: Boolean) {
+    fun update(next: Look?, visible: Boolean, frozen: Boolean) {
+        if (frozen && !isFrozen) check?.cancel()
         isFrozen = frozen
         if (!visible) return hide()
         isHidden = false
-        if (frozen) return
-        look = next
-        if (next != shown) refresh(visible = true)
+        if (next != null && !frozen) look = next else if (shown == null) return
+        if (current != shown) refresh(visible = true)
     }
 
     /**
@@ -141,7 +144,7 @@ internal class ServiceNotice(
     @Synchronized
     private fun showWhenBehind(): Boolean {
         val there = runCatching { manager.activeNotifications }.getOrNull()?.firstOrNull { it.id == ServiceHostImpl.NOTIFICATION_ID && it.tag == null }
-        if (isHidden || isFrozen || there == null || there.notification.extras.getLong(STAMP) == stamp) return false
+        if (isHidden || there == null || there.notification.extras.getLong(STAMP) == stamp) return false
         show()
         return true
     }
@@ -155,7 +158,8 @@ internal class ServiceNotice(
 
         /** Who may read it on the lock screen. It names nobody, see also [LockScreen]. */
         fun visibility(look: Look, keepsAway: Boolean): Int =
-            if (keepsAway || look.healthCard || look.mood == Mood.Leaving) NotificationCompat.VISIBILITY_SECRET else NotificationCompat.VISIBILITY_PUBLIC
+            if (keepsAway || look.healthCard || look.mood == Mood.Leaving || look.mood == Mood.Stopped) NotificationCompat.VISIBILITY_SECRET
+            else NotificationCompat.VISIBILITY_PUBLIC
     }
 
     private fun page(now: Look): String = when {
@@ -176,8 +180,8 @@ internal class ServiceNotice(
     /** The notification as it is now. */
     @Synchronized
     fun build(): Notification {
-        val now = look
-        if (now != shown) memory.look = now.write()
+        val now = current
+        if (now != shown && now == look) memory.look = now.write()
         shown = now
         val t = texts()
         channels.ensureService(t)
@@ -186,6 +190,7 @@ internal class ServiceNotice(
             Mood.Connecting -> R.string.fb_core_service_connecting
             Mood.Offline -> R.string.fb_core_service_offline
             Mood.Leaving -> R.string.fb_core_service_leaving
+            Mood.Stopped -> R.string.fb_core_service_paused
         }
         val text = when {
             now.mood == Mood.Offline -> t.getString(R.string.fb_core_service_offline_text)

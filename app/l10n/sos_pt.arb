@@ -1,6 +1,5 @@
 {
   "@@locale": "pt",
-  "sosTitle": "Emergência",
   "sosSilent": "SOS silencioso",
   "sosHoldWho": "Avisa sua família, não o {number}",
   "sosHoldNobody": "Ainda não há ninguém para avisar. Em uma emergência, ligue para o {number}.",
@@ -46,7 +45,6 @@
   "sosTextArrived": "SMS entregue",
   "sosTextFailed": "SMS não enviado, tentando de novo",
   "sosCallPerson": "Ligar",
-  "sosCallSomebody": "Ligar para {name}",
   "sosSafeKnown": "Sua família sabe que você está em segurança",
   "sosSafeTelling": "Estamos avisando sua família que você está em segurança",
   "sosMistake": "Toquei sem querer",

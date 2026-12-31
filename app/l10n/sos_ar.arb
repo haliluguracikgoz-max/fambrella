@@ -1,6 +1,5 @@
 {
   "@@locale": "ar",
-  "sosTitle": "الطوارئ",
   "sosSilent": "استغاثة صامتة",
   "sosHoldWho": "ينبّه عائلتك، ولا يتصل بالرقم {number}",
   "sosHoldNobody": "لا يوجد من نخبره بعد. في الطوارئ اتصل بالرقم {number}.",
@@ -45,7 +44,6 @@
   "sosTextArrived": "وصلت الرسالة النصية",
   "sosTextFailed": "لم تُرسل الرسالة النصية، نعيد المحاولة",
   "sosCallPerson": "اتصال",
-  "sosCallSomebody": "الاتصال بـ {name}",
   "sosSafeKnown": "عائلتك تعرف أنك بأمان",
   "sosSafeTelling": "نخبر عائلتك الآن أنك بأمان",
   "sosMistake": "ضغطت بالخطأ",

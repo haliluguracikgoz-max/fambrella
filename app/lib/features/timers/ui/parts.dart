@@ -1,10 +1,14 @@
-import 'package:fambrella/features/timers/data/timer.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
 
-/// Whom the timer tells: whoever was chosen and is still in the family.
-List<Member> peopleOf(SafetyTimer timer, FamilyState family) =>
-    activeOf(timer.alertIds, family);
+/// Whom the timer tells: whoever was chosen and is still in the family. When none of them
+/// is, the close contacts, as the server does.
+List<Member> peopleOf(SafetyTimer timer, FamilyState family) {
+  final chosen = activeOf(timer.alertIds, family);
+  if (chosen.isNotEmpty) return chosen;
+  final person = family.member(timer.memberId);
+  return person == null ? const [] : family.alarmContactsOf(person);
+}
 
 List<Member> activeOf(Iterable<String> ids, FamilyState family) => [
   for (final member in ids.map(family.member))

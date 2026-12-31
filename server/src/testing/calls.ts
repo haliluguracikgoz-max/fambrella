@@ -211,9 +211,15 @@ export const CALLS: Call[] = [
   home('POST /protection/test', everybody),
   home('GET /timers', everybody),
   home('GET /timers/:id', self),
+  // By person, because a timer may outlive the family.
+  call('GET /me/timers', everybody),
+  call('GET /me/timers/:id', self),
+  call('POST /me/timers/:id/extend', self, { body: () => ({ minutes: 15 }) }),
   home('POST /timers/:id/extend', self, { body: () => ({ minutes: 15 }) }),
   home('POST /timers/:id/done', self),
   home('POST /timers/:id/cancel', self),
+  call('POST /me/timers/:id/done', self),
+  call('POST /me/timers/:id/cancel', self),
   home('POST /timers', towardsHer, {
     body: ({ person }, fresh) => ({ id: fresh.timer, minutes: 15, alertIds: [person] }),
   }),

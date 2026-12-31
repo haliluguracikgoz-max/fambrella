@@ -5,7 +5,7 @@
   "mailCode": "Wenn die App danach fragt, ist das dein Einladungscode: {code}",
   "mailButton": "Einladung öffnen",
   "mailNote": "Die Einladung gilt nur einmal. Wenn du diese Person nicht kennst, kannst du die E-Mail löschen. Solange du nicht beitrittst, kann dich niemand sehen.",
-  "hasJoined": "Diese Einladung wurde schon benutzt, die Person ist jetzt in der Familie. Auf der Seite „Familienmitglieder“ kannst du sie wieder entfernen.",
+  "hasJoined": "Diese Einladung wurde schon benutzt, die Person ist jetzt in der Familie. Auf der Seite der Familie kannst du sie wieder entfernen.",
   "alreadyIn": "Du bist schon in dieser Familie. Die Einladung gilt weiter für eine andere Person.",
   "guardian": "Nur Eltern oder Sorgeberechtigte dürfen jemanden von 13 bis 17 Jahren einladen. Wenn du das bist, bestätige es bitte.",
   "notInReview": "Ein Testkonto kann mit niemand anderem in einer Familie sein."

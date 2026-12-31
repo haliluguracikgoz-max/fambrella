@@ -1,12 +1,10 @@
 import { randomUUID } from 'node:crypto';
 import { describe, expect, test } from 'vitest';
-import { notificationPrefs } from '../../db/schema/index.ts';
+import { LANGS, notificationPrefs } from '../../db/schema/index.ts';
 import { createKit } from '../../testing/kit.ts';
-import { conversation, leave, openWith, read, say } from './testing.ts';
+import { conversation, leave, openWith, read, readers, say } from './testing.ts';
 
 const kit = await createKit();
-/** Invisible marks around a name or a text that may run in the other direction. */
-const apart = (text: string) => `\u2068${text}\u2069`;
 
 describe('a notification', () => {
   test('one per conversation, always with the newest message', async () => {
@@ -23,8 +21,10 @@ describe('a notification', () => {
       {
         type: 'chat.message',
         title: 'Bizimkiler',
-        body: `${apart('Mehmet')}: ${apart('Ekmek var mı?')}`,
+        // The phone writes the name of the face in front of it, so it does not stand here as well.
+        body: 'Ekmek var mı?',
         priority: 'normal',
+        data: { conversationId: id, unread: 1 },
         notify: {
           channel: 'chat',
           tag: `chat:${id}`,
@@ -37,10 +37,12 @@ describe('a notification', () => {
         },
       },
       {
-        body: `${apart('Mehmet')}: ${apart('Süt de alayım mı?')}\n1 okunmamış mesaj daha`,
-        notify: { tag: `chat:${id}` },
+        body: 'Süt de alayım mı?',
+        data: { conversationId: id, unread: 2 },
+        notify: { tag: `chat:${id}`, note: '1 okunmamış mesaj daha' },
       },
     ]);
+    expect(kit.pushes(ayse)[0]?.notify).not.toHaveProperty('note');
     expect(kit.pushes(mehmet)).toEqual([]);
     // Chat is not repeated in the list of notifications.
     expect(kit.events(ayse, 'notification.added')).toEqual([]);
@@ -56,11 +58,29 @@ describe('a notification', () => {
     await say(ayse, id, 'Merhaba');
     await say(ayse, id, 'Hello');
 
-    expect(kit.pushes(john).map(({ title, body }) => [title, body])).toEqual([
-      ['Ayşe', 'مرحبا'],
-      ['Ayşe', 'Merhaba\n1 more unread message'],
-      ['Ayşe', 'Hello\n2 more unread messages'],
+    expect(kit.pushes(john).map(({ title, body, notify }) => [title, body, notify?.note])).toEqual([
+      ['Ayşe', 'مرحبا', undefined],
+      ['Ayşe', 'Merhaba', '1 more unread message'],
+      ['Ayşe', 'Hello', '2 more unread messages'],
     ]);
+  });
+
+  test('says in every language who wrote only once: as the face', async () => {
+    const { mehmet, ...others } = await kit.family({
+      name: 'Bizimkiler',
+      members: { mehmet: 'owner', ...readers },
+    });
+    await say(mehmet, mehmet.familyId, 'Ekmek var mı?');
+    await say(mehmet, mehmet.familyId, 'Süt de alayım mı?');
+
+    const notes = LANGS.map((lang) => {
+      const { title, body, notify } = kit.pushes(others[lang]).at(-1) ?? {};
+      expect([lang, title, body]).toEqual([lang, 'Bizimkiler', 'Süt de alayım mı?']);
+      expect(notify?.face?.name).toBe('Mehmet');
+      return notify?.note;
+    });
+    expect(new Set(notes).size).toBe(LANGS.length);
+    for (const note of notes) expect(note).not.toMatch(/Mehmet|Süt|\n/);
   });
 
   test('a very long text is cut between two letters', async () => {
@@ -85,7 +105,9 @@ describe('a notification', () => {
 
     await mehmet.phone.online();
 
-    expect(kit.pushes(mehmet).map((push) => push.body)).toEqual(['İki\n1 okunmamış mesaj daha']);
+    expect(kit.pushes(mehmet)).toMatchObject([
+      { body: 'İki', data: { unread: 2 }, notify: { note: '1 okunmamış mesaj daha' } },
+    ]);
     const { items } = await ayse.get(`/conversations/${id}/messages`);
     expect(items).toMatchObject([{ deliveredTo: [mehmet.id] }, { deliveredTo: [mehmet.id] }]);
   });

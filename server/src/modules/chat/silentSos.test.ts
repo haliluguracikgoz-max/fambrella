@@ -133,7 +133,7 @@ test('what the person writes arrives as always, and so does its end when it is m
 
   expect(kit.pushes(kemal)).toMatchObject([
     { title: 'Ayşe', body: 'İyiyim' },
-    { title: 'Ayşe', body: 'Yoldayım\n1 okunmamış mesaj daha' },
+    { title: 'Ayşe', body: 'Yoldayım', notify: { note: '1 okunmamış mesaj daha' } },
   ]);
   expect(await read(kemal, id)).toEqual(['İyi misin?', 'İyiyim', 'Yoldayım']);
   expect((await marks(kemal, id)).at(-1)).toEqual([[ayse.id], []]);

@@ -5,9 +5,11 @@ import type { DeviceOwner, Reminder } from '../../core/deviceConfig.ts';
 import { plus } from '../../core/time.ts';
 import { members, timers } from '../../db/schema/index.ts';
 import { alert, noteReached, over, ring, tellCircle } from './clockwork.ts';
+import { leave } from './leaving.ts';
 import { buttons, due, MORE_MIN } from './messages.ts';
 import { Timer } from './shapes.ts';
-import { activeOf, extend, giveUp, lockOpen, openTimers, stop, tags, takeOver } from './timers.ts';
+import { outliving } from './outliving.ts';
+import { activeOf, extend, isInLoudSos, openTimers, stop, tags, takeOver, thenOf } from './timers.ts';
 
 const KEPT = '30d';
 /** The first, soft reminder comes so long before the end. */
@@ -17,7 +19,9 @@ export function register(ctx: Ctx): void {
   ctx.jobs.handle('timer.due', ({ timerId }) => ring(ctx, timerId));
   ctx.jobs.handle('timer.alert', ({ timerId, at }) => alert(ctx, timerId, new Date(at)));
   ctx.jobs.handle('timer.over', ({ timerId }) => over(ctx, timerId));
-  ctx.alarms.handle('timer.alert', ({ timerId }, round) => tellCircle(ctx, timerId, round));
+  ctx.alarms.handle('timer.alert', ({ timerId }, round) => tellCircle(ctx, timerId, round), {
+    peopleThen: ({ timerId }) => thenOf(ctx, timerId),
+  });
 
   ctx.actions.handle('timer.ok', async ({ me, payload, at }) => {
     await stop(ctx, me, payload.timerId, { status: 'done', at });
@@ -47,10 +51,8 @@ export function register(ctx: Ctx): void {
       if (person) await takeOver(ctx, person, { knownBy });
     }
   });
-  ctx.accounts.onLeave(async ({ id }, { gone }) => {
-    const timer = await lockOpen(ctx, id);
-    if (timer) await giveUp(ctx, timer, { quietly: gone });
-  });
+  ctx.accounts.onLeave((member, how) => leave(ctx, member, how));
+  ctx.accounts.outlives(outliving(ctx));
 
   ctx.deviceConfig.contribute('reminders', (owner) => reminders(ctx, owner));
   ctx.today.contribute('timers', z.array(Timer), (me) => activeOf(ctx, me));
@@ -64,16 +66,12 @@ export function register(ctx: Ctx): void {
 
 /** The phone keeps the time as well, so it rings without internet. Both have one tag: an answer to one ends both. */
 async function reminders(ctx: Ctx, owner: DeviceOwner): Promise<Reminder[]> {
-  const sos = await ctx.emergencies.running(owner.userId);
-  if (sos && sos.kind !== 'silent') return [];
+  const ids: string[] = [];
+  for (const me of [...owner.members, ...owner.leftMembers]) {
+    if (!(await isInLoudSos(ctx, me))) ids.push(me.id);
+  }
   const now = ctx.clock.now();
-  const mine = await openTimers(
-    ctx,
-    inArray(
-      timers.memberId,
-      owner.members.map((member) => member.id),
-    ),
-  );
+  const mine = await openTimers(ctx, inArray(timers.memberId, ids));
   const all: Reminder[] = [];
   for (const timer of mine) {
     if (timer.status === 'alerted') continue;
