@@ -127,7 +127,9 @@ export function createNeighbour(ctx: { db: Db; url: string; log: Logger }, pace 
   const listen = async (): Promise<boolean> => {
     const client = new pg.Client({
       connectionString: ctx.url,
+      // Nothing is said on it for hours. So Linux asks after ten seconds, and knows 10 later that the other end is gone.
       keepAlive: true,
+      keepAliveInitialDelayMillis: 10_000,
       connectionTimeoutMillis: 10_000,
     });
     client.on('error', (error) =>
