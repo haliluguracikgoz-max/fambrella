@@ -1,6 +1,6 @@
 {
   "@@locale": "ar",
-  "phoneTitle": "{whose, select, mine{على أي رقم تتصل بك عائلتك؟} other{على أي رقم تتصل العائلة بـ {name}؟}}",
+  "phoneTitle": "{whose, select, mine{على أي رقم تتصل بك عائلتك؟} other{على أي رقم تتصل العائلة بـ\u00a0{name}؟}}",
   "phoneLabel": "رقم الهاتف",
   "phoneShort": "هذا رقم خدمة قصير، وليس رقم شخص.",
   "phoneNoCountry": "أضف رمز البلد في البداية، مثل {example}.",

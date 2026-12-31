@@ -68,7 +68,7 @@ class FamilyPage extends ConsumerWidget {
         ),
         children: [
           FbStepTitle(
-            l10n.onboardingHello(name: firstName),
+            l10n.onboardingHello(name: context.format.isolate(firstName)),
             subtitle: l10n.onboardingHelloBody,
             isLarge: true,
           ),
