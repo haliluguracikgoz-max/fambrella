@@ -180,7 +180,7 @@ class AlertsTest {
         arrives(w, envelope("sos.start", """{"sosId":"q","kind":"silent","quiet":true}"""))
         w.notifications.clear()
         w.alerts.callAgain()
-        assertEquals("Quiet", w.notifications["t-sos.start"])
+        assertEquals("Quiet call", w.notifications["t-sos.start"])
         w.alerts.closed("sos:q")
         w.notifications.clear()
         w.alerts.callAgain()
@@ -189,7 +189,7 @@ class AlertsTest {
 
     @Test fun `next to the danger it only lies there, round after round`() = story { w ->
         fun round(id: Int) = Envelope.parse(
-            """{"v":1,"id":"q$id","type":"sos.start","priority":"critical","notify":{"channel":"sos","title":"t","tag":"sos"},"data":{"sosId":"q","quiet":true}}""",
+            """{"v":1,"id":"q$id","type":"sos.start","priority":"critical","notify":{"channel":"sos","title":"t","tag":"sos"},"data":{"sosId":"q","quiet":true,"neutral":{"title":"Fambrella","body":"Sana bir mesaj var"}}}""",
         )!!
         for (id in 1..3) {
             w.notifications.clear()

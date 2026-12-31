@@ -44,7 +44,7 @@
 
         <!-- The same page for what must not be seen above the lock screen: Android asks for the lock before it opens it. -->
         <activity
-            android:name="online.fambrella.alert.card.QuietActivity"
+            android:name="online.fambrella.alert.card.NeutralActivity"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation"
             android:directBootAware="true"
             android:excludeFromRecents="true"

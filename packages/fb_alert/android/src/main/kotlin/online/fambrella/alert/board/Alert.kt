@@ -95,10 +95,16 @@ internal data class Alert(
     val isDiscreet: Boolean get() = isSilentSos || heldBack || isQuiet
 
     /**
-     * This person is so close to whoever has called for help that the danger may stand next to them, too. The phone does
-     * not ring, does not light up, and says nothing about it before it is unlocked.
+     * It comes without a sound, a vibration or light. Everything on the other devices of somebody who has called for help
+     * in silence comes like this, and looks as on any other day.
      */
     val isQuiet: Boolean get() = data.bool("quiet") == true
+
+    /**
+     * This person is so close to whoever has called for help that the danger may stand next to them, too. Then the phone
+     * also says nothing about it before it is unlocked.
+     */
+    val isNeutral: Boolean get() = isQuiet && data.obj("neutral") != null
 
     /** Whether there is anything about it that belongs into a notification. Whoever is on the way needs the map until the end. */
     val matters: Boolean get() = waits || open || answer?.id == COMING

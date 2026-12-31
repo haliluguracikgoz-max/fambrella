@@ -27,7 +27,7 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
 import online.fambrella.alert.AlertPart
 import online.fambrella.alert.card.AlertActivity
-import online.fambrella.alert.card.QuietActivity
+import online.fambrella.alert.card.NeutralActivity
 import online.fambrella.alert.own.OwnWay.State
 import online.fambrella.alert.ui.SosRing
 import online.fambrella.core.Envelope
@@ -250,7 +250,26 @@ class WayInTest {
         val power = phone.getSystemService(PowerManager::class.java)
         lock.setKeyguardLocked(true)
         shadowOf(power).turnScreenOn(false)
-        val near = call(""""type":"sos.start","data":{"sosId":"%s","kind":"silent","name":"Zeynep","quiet":true}""", loudest = false)
+        // First her own tablet: it is only quiet, because a card with less on it than usual would be a trace.
+        val hers = """"type":"sos.start","data":{"sosId":"%s","kind":"silent","name":"Zeynep","quiet":true}"""
+        val tablet = call(hers, loudest = false)
+        pass(1500)
+        assertNotNull(note(tablet)).let {
+            assertNull(it.fullScreenIntent)
+            assertFalse(power.isInteractive, "it stays dark")
+            assertFalse(vibrator.isVibrating)
+            assertEquals("Başlık" to "Metin", "${it.extras.getCharSequence("android.title")}" to "${it.extras.getCharSequence("android.text")}")
+            assertEquals(Notification.VISIBILITY_PUBLIC, it.visibility)
+            assertEquals(AlertActivity::class.java.name, shadowOf(it.contentIntent).savedIntent.component?.className)
+        }
+        part.alerts.over("sos:$tablet")
+        shadowOf(power).turnScreenOn(true)
+        val lit = call(hers, loudest = false)
+        assertTrue(pass(3000) { note(lit)?.fullScreenIntent != null }, "on a lit screen the card comes as always")
+        assertFalse(vibrator.isVibrating)
+        part.alerts.over("sos:$lit")
+        shadowOf(power).turnScreenOn(false)
+        val near = call(""""type":"sos.start","data":{"sosId":"%s","kind":"silent","name":"Zeynep","quiet":true,"neutral":{"title":"Fambrella","body":"Sana bir mesaj var"}}""", loudest = false)
         pass(1500)
         val there = assertNotNull(note(near))
         assertNull(there.fullScreenIntent)
@@ -269,12 +288,12 @@ class WayInTest {
         card2.pause().stop().destroy()
         // A touch asks for the lock first.
         val way = shadowOf(there.contentIntent).savedIntent
-        assertEquals(QuietActivity::class.java.name, way.component?.className)
+        assertEquals(NeutralActivity::class.java.name, way.component?.className)
         // Android asks for the lock only before a page that may not be shown above it. The sign for that is hidden in the SDK.
         fun isAboveLock(page: Class<*>) = phone.packageManager.getActivityInfo(ComponentName(phone, page), 0).flags and 0x800000 != 0
         assertTrue(isAboveLock(AlertActivity::class.java))
-        assertFalse(isAboveLock(QuietActivity::class.java))
-        val touched = Robolectric.buildActivity(QuietActivity::class.java, way).setup()
+        assertFalse(isAboveLock(NeutralActivity::class.java))
+        val touched = Robolectric.buildActivity(NeutralActivity::class.java, way).setup()
         pass(1000)
         assertNull(ring(touched.get()), "still locked")
         lock.setKeyguardLocked(false)

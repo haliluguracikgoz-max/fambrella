@@ -31,8 +31,8 @@ import online.fambrella.core.WithoutPerson
  * The card of the most urgent alert, above the lock screen and everything else. It only shows what the board says:
  * whatever is pressed goes there, and the screen follows. When there is no card left, it ends.
  *
- * Of a quiet alert it shows nothing, on an unlocked phone neither: that opens only when somebody touches its
- * notification, see [QuietActivity].
+ * Of a neutral alert it shows nothing, on an unlocked phone neither: that opens only when somebody touches its
+ * notification, see [NeutralActivity].
  */
 internal open class AlertActivity : FullScreen(), WithoutPerson {
     private lateinit var view: CardView
@@ -98,8 +98,8 @@ internal open class AlertActivity : FullScreen(), WithoutPerson {
         if (card == shown) return
         val another = card.key != shown?.key || card.title != shown?.title
         shown = card
-        // A siren may come while the quiet page is open, and fills the screen as always. Before anything can be seen.
-        if (behindLock) aboveLock(board[card.key]?.isQuiet != true)
+        // A siren may come while the neutral page is open, and fills the screen as always. Before anything can be seen.
+        if (behindLock) aboveLock(board[card.key]?.isNeutral != true)
         view.show(card, ::photo) { press(card.key, it) }
         isFilled = true
         // A screen reader reads the title of what has just appeared.
@@ -117,7 +117,7 @@ internal open class AlertActivity : FullScreen(), WithoutPerson {
     override fun onStop() {
         super.onStop()
         // Whoever unlocks the phone next may not be alone. It opens again only when somebody touches its notification.
-        if (alerts.board.value[shown?.key]?.isQuiet == true) finishAndRemoveTask()
+        if (alerts.board.value[shown?.key]?.isNeutral == true) finishAndRemoveTask()
     }
 
     private fun photo(face: Face, sizePx: Int, use: (android.graphics.Bitmap) -> Unit) {
@@ -187,9 +187,9 @@ internal open class AlertActivity : FullScreen(), WithoutPerson {
             return pending(context, intent)
         }
 
-        /** Shows the quiet alert of [key], after the lock of the phone. */
-        fun quiet(context: Context, key: String): PendingIntent =
-            pending(context, intent(context, QuietActivity::class.java).setData(Uri.fromParts("fb", key, null)))
+        /** Shows the neutral alert of [key], after the lock of the phone. */
+        fun neutral(context: Context, key: String): PendingIntent =
+            pending(context, intent(context, NeutralActivity::class.java).setData(Uri.fromParts("fb", key, null)))
 
         private fun pending(context: Context, intent: Intent) =
             PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
