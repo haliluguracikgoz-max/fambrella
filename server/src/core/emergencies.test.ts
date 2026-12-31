@@ -572,7 +572,7 @@ describe('a silent SOS', () => {
     await ctx.live.end(can.userId, 'trip:1');
   });
 
-  test('keeps the phones of the person quiet until it is over', async () => {
+  test('keeps the phone that called quiet until it is over, and lets nothing sound on the others', async () => {
     const { ayse, can } = await home();
     const tablet = await kit.user('Can', { email: can.email, kind: 'tablet' });
     kit.clear();
@@ -597,17 +597,22 @@ describe('a silent SOS', () => {
     await can.phone.online();
     await ctx.link.withdraw([can.id], 'one');
     await kit.settle();
+    const shown = ({ phone }: { phone: TestMember['phone'] }) => phone.received.filter((push) => push.notify);
+    expect(shown(can)).toEqual([]);
     for (const { phone } of [can, tablet]) {
-      expect(phone.received.filter((push) => push.notify)).toEqual([]);
       expect((await phone.beat()).envelopes.filter((one: { notify: unknown }) => one.notify)).toEqual([]);
     }
     expect(can.phone.received.map((push) => push.type)).toContain('live.start');
-    expect(kit.pushes(tablet)).toEqual([]);
+    expect(tablet.phone.received.map((push) => push.type)).not.toContain('live.start');
+    const silently = { priority: 'critical', notify: { sound: 'none' }, data: { quiet: true } };
+    expect(shown(tablet)).toMatchObject([
+      { title: 'one', ...silently },
+      { title: 'two', ...silently },
+    ]);
 
     await end(sosId);
-    for (const { phone } of [can, tablet]) {
-      expect(phone.received.filter((push) => push.notify).map((push) => push.title)).toEqual(['two']);
-    }
+    expect(shown(can)).toMatchObject([{ title: 'two', notify: { sound: 'urgent' }, data: {} }]);
+    expect(shown(tablet)).toHaveLength(2);
   });
 
   test('made loud it begins at that moment for whoever was left out', async () => {

@@ -3,6 +3,7 @@ import type { Member } from '../../core/access.ts';
 import type { Ctx } from '../../core/ctx.ts';
 import type { Text } from '../../core/i18n.ts';
 import type { Words } from '../../core/notify.ts';
+import { allBut } from '../../core/readers.ts';
 import { later } from '../../core/time.ts';
 import { doses, type MedRow } from '../../db/schema/index.ts';
 import { viewersOf, whoHears } from './people.ts';
@@ -187,7 +188,10 @@ export async function writeFeed(ctx: Ctx, person: Member, { dose, med }: MedDose
   if (dose.state === 'missed') {
     const viewers = await viewersOf(ctx, person);
     const cutOff = dose.held && (await ctx.emergencies.cutOff(person.userId));
-    const visibleTo = cutOff ? viewers.filter((id) => cutOff.has(id)) : viewers;
+    const caller = await ctx.emergencies.caller(person.userId);
+    // Their own answer waits on the phone that called, so all their others know no more than whoever is left out.
+    const elsewhere = caller?.isSilent ? [allBut(person.id, caller.deviceId)] : [];
+    const visibleTo = cutOff ? [...viewers.filter((id) => cutOff.has(id)), ...elsewhere] : viewers;
     await ctx.feed.add({ ...entry, type: 'dose.missed', visibleTo, once: once.missed });
   } else if (dose.state === 'taken' || dose.state === 'open') await remove(once.missed);
   if (dose.state === 'late') {

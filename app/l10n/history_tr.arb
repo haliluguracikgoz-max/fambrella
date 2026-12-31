@@ -1,6 +1,5 @@
 {
   "@@locale": "tr",
-  "historyTitle": "Konum geçmişi",
   "historyPlaces": "{day, select, today{{n, plural, other{{name} bugün {n} yerdeydi}}} yesterday{{n, plural, other{{name} dün {n} yerdeydi}}} other{{n, plural, other{{name} {n} yerdeydi}}}}",
   "historyMyPlaces": "{day, select, today{{n, plural, other{Bugün {n} yerdeydin}}} yesterday{{n, plural, other{Dün {n} yerdeydin}}} other{{n, plural, other{{n} yerdeydin}}}}",
   "historyAlways": "{day, select, today{{place, select, home{{name} bugün hep evdeydi} school{{name} bugün hep okuldaydı} other{{name} bugün hep işteydi}}} yesterday{{place, select, home{{name} dün hep evdeydi} school{{name} dün hep okuldaydı} other{{name} dün hep işteydi}}} other{{place, select, home{{name} hep evdeydi} school{{name} hep okuldaydı} other{{name} hep işteydi}}}}",

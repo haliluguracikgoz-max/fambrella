@@ -29,6 +29,11 @@ export const meds: FbModule = {
       for (const { id } of await ctx.access.memberships(userId)) await onClock(ctx, id);
     });
 
+    // At once and all of it. "Taken" next to a stock that has not changed yet would say that something was held back.
+    ctx.bus.on('silence.over', async ({ userId }) => {
+      for (const { id } of await ctx.access.memberships(userId)) await onHeld(ctx, id);
+    });
+
     ctx.licence.alsoStops(async (person, rest) => {
       if (!(await isReminded(ctx, person))) return null;
       return {
@@ -52,12 +57,13 @@ export const meds: FbModule = {
       const rows = await ctx.db.select().from(table).where(inArray(table.memberId, ids));
       const written = await ctx.db.select().from(doses).where(inArray(doses.memberId, ids));
       const now = ctx.clock.now();
+      const isAway = await ctx.emergencies.isAway(userId);
       return rows.map((med) => ({
         ...med,
         // Whom we told what is not in it, and that an answer is held back must not be read anywhere.
         doses: written
           .filter((dose) => dose.medId === med.id)
-          .map((dose) => heard(dose, now))
+          .map((dose) => (isAway ? dose : heard(dose, now)))
           .map(({ day, time, dueAt, state, at, byId }) => ({ day, time, dueAt, state, at, byId })),
       }));
     });

@@ -134,7 +134,7 @@ class _BigSentState extends ConsumerState<BigSent> {
               name: context.format.isolate(talk.title),
             )
           : voice != null
-          ? l10n.chatVoice(length: context.format.countdown(voice.length))
+          ? l10n.chatVoice(length: context.format.recording(voice.length))
           : body == null
           ? null
           : context.format.isolate(body),

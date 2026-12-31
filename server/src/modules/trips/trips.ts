@@ -1,6 +1,7 @@
 import { asc, inArray, type SQL } from 'drizzle-orm';
 import type { Member } from '../../core/access.ts';
 import type { Ctx } from '../../core/ctx.ts';
+import { allBut } from '../../core/readers.ts';
 import { plus } from '../../core/time.ts';
 import { tripFollowers, trips, type TripRow } from '../../db/schema/index.ts';
 
@@ -75,6 +76,17 @@ export async function watch(ctx: Ctx, traveller: Member, trip: Running): Promise
   await ctx.jobs.schedule({ key: `${reason}:late`, kind: 'trip.late', runAt, payload });
 }
 
+/** Asks the traveller whether they are fine. */
+export const askAbout = (ctx: Ctx, trip: Running, dueAt: Date): Promise<void> =>
+  ctx.bus.emit('trip.late', {
+    tripId: trip.id,
+    familyId: trip.familyId,
+    memberId: trip.memberId,
+    followerIds: idsOf(trip),
+    destName: trip.destName,
+    dueAt,
+  });
+
 export const listenFrom = (ctx: Ctx, tripId: string, at: Date): Promise<void> =>
   ctx.jobs.schedule({
     key: `trip:${tripId}:silent`,
@@ -96,9 +108,34 @@ export async function knowing(ctx: Ctx, trip: Running): Promise<string[]> {
   );
 }
 
-/** `to`: `hearing` for what the phone said, `knowing` for what the clock says. Nobody else learns that there is news. */
-export const announce = (ctx: Ctx, { id, familyId, memberId }: Running, to: string[]): void =>
-  ctx.ws.toMembers([memberId, ...to], { type: 'trip.changed', familyId, data: { id, memberId } });
+/**
+ * `to`: `hearing` for what the phone said, `knowing` for what the clock says. Nobody else learns that there is news.
+ * `themselves`: the traveller, or for what the phone said during a silent SOS only that phone, see `secretly`.
+ */
+export const announce = (
+  ctx: Ctx,
+  { id, familyId, memberId }: Running,
+  to: string[],
+  themselves = [memberId],
+): void =>
+  ctx.ws.toMembers([...themselves, ...to], { type: 'trip.changed', familyId, data: { id, memberId } });
+
+/**
+ * The phone from which the traveller has called for help in silence, if what they do now must not be seen on any other
+ * device of theirs. Null: it may, also because they do it on one of those.
+ */
+export async function secretly(
+  ctx: Ctx,
+  { id, userId }: Pick<Member, 'id' | 'userId'>,
+): Promise<string | null> {
+  if ((await ctx.emergencies.readers(id, [id])).includes(id)) return null;
+  return (await ctx.emergencies.caller(userId))?.deviceId ?? null;
+}
+/** The other devices of the traveller, when a silent SOS has hidden something from them. */
+export async function elsewhere(ctx: Ctx, { id, userId }: Member): Promise<string[]> {
+  const caller = await ctx.emergencies.caller(userId);
+  return caller ? [allBut(id, caller.deviceId)] : [];
+}
 
 /** "900 m", "1,2 km", "6 km": more would pretend to know the road. */
 export function shownMetres(metres: number): number {

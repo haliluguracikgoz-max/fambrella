@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { feature } from '../lib/accept.mjs';
-import { shift } from '../lib/geo.mjs';
+import { distance, shift } from '../lib/geo.mjs';
 import { AT, SELIN, ids, knows, near, prescribe, running, same, soon, sosOf, wordsOf, write } from './stage.mjs';
 
 const FAMILY = { ayse: 'owner', mehmet: 'adult', zeynep: 'child', nermin: 'elder' };
@@ -9,7 +9,7 @@ const FAMILY = { ayse: 'owner', mehmet: 'adult', zeynep: 'child', nermin: 'elder
 const chooses = (person, to, contacts = 'all') => person.put(`/members/${person.id}/silent-sos`, { to: ids(...to), contacts });
 const gets = ({ name, phone }) => phone.envelopes.next('sos.start', { what: `${name}: the silent SOS` });
 
-export default feature(15, 'Silent SOS', ({ proves, onPhone, explains }) => {
+export default feature(15, 'Silent SOS', ({ proves, onPhone, explains, also }) => {
   onPhone('Starts from the emergency sheet, a quick-settings tile, the watch, or holding the app icon.', 'four ways to press it');
   onPhone('The phone of the person in danger makes no sound, no vibration and shows nothing that gives it away.', 'the quiet phone');
 
@@ -105,7 +105,7 @@ export default feature(15, 'Silent SOS', ({ proves, onPhone, explains }) => {
     assert.deepEqual((await zeynep.get(path)).to, ids(mehmet));
   });
 
-  proves('Whoever was left out, in any of the person\'s families, finds no trace of the SOS, for them the phone looks as if it had lost its connection; whoever gets it sees who else did and that nobody else may hear of it.', async ({ household, newcomer, world }) => {
+  proves('Whoever was left out, in any of the person\'s families, finds no trace of the SOS, for them the phone looks as if it had lost its connection, and it looks the same on every other device the person is signed in on, because that may be in the wrong hands; whoever gets it sees who else did and that nobody else may hear of it.', async ({ household, newcomer, world }) => {
     const { ayse, mehmet, zeynep, nermin } = await household(FAMILY);
     const here = { fid: ayse.fid, id: ayse.id };
     await chooses(zeynep, [mehmet, nermin]);
@@ -137,6 +137,69 @@ export default feature(15, 'Silent SOS', ({ proves, onPhone, explains }) => {
     Object.assign(ayse, here);
     const { members } = await ayse.get();
     assert.equal(members.find(({ displayName }) => displayName === 'Zeynep').presence.state, 'unreachable');
+  });
+
+  /** What her own tablet at home says about her, whoever is holding it. */
+  const onTablet = async (zeynep, tablet, world) => {
+    const [get, me] = [(path) => tablet.app.get(`/families/${zeynep.fid}${path}`), zeynep.id];
+    const { items } = await get('/locations');
+    const { points } = await get(`/members/${me}/history?day=${world.today()}`);
+    const { items: devices } = await tablet.app.get('/me/devices');
+    return {
+      point: items.find(({ memberId }) => memberId === me)?.point ?? null,
+      way: points.map(([, lat, lng]) => ({ lat, lng })),
+      presence: (await get('')).members.find(({ id }) => id === me).presence,
+      seenAt: Date.parse(devices.find(({ kind }) => kind === 'phone').lastSeenAt),
+      all: JSON.stringify([await tablet.app.get('/me/sos'), await get('/feed'), await get('/today'), tablet.screen.events.all(), tablet.phone.envelopes.all()]),
+    };
+  };
+  const wasAt = (way, spot) => way.some((point) => distance(point, spot) < 150);
+
+  proves('and it looks the same on every other device the person is signed in on, because that may be in the wrong hands;', async ({ household, world }) => {
+    const { ayse, mehmet, zeynep } = await household(FAMILY);
+    await chooses(zeynep, [mehmet]);
+    const tablet = await zeynep.signIn({ kind: 'tablet', model: 'Galaxy Tab' });
+    await zeynep.phone.goTo(AT.school);
+    await soon(async () => near((await onTablet(zeynep, tablet, world)).point, AT.school));
+    const began = world.now();
+    const { id } = await zeynep.phone.sos({ kind: 'silent' });
+    await gets(mehmet);
+    await world.pass('2 min');
+    await zeynep.phone.goTo(AT.library);
+    await soon(async () => near((await sosOf(mehmet, id)).point, AT.library), { within: '11 s' });
+
+    const during = await onTablet(zeynep, tablet, world);
+    near(during.point, AT.school);
+    assert.ok(!wasAt(during.way, AT.library), 'the history leads after her');
+    assert.ok(during.seenAt <= began + 60_000, `her phone was seen at ${new Date(during.seenAt).toISOString()}`);
+    await world.pass('46 min', { step: '11.5 min' });
+    assert.equal((await onTablet(zeynep, tablet, world)).presence.state, 'unreachable');
+
+    // She is at the park when it ends. That may be seen from then on, but not that she was at the library before.
+    await zeynep.phone.goTo(AT.park);
+    await soon(async () => near((await sosOf(mehmet, id)).point, AT.park), { within: '11 s' });
+    await zeynep.phone.safe();
+    await world.pass('2 min');
+    await zeynep.phone.goTo(AT.park);
+    await soon(async () => near((await onTablet(zeynep, tablet, world)).point, AT.park), { within: '20 s' });
+    const after = await onTablet(zeynep, tablet, world);
+    assert.ok(!wasAt(after.way, AT.library), 'afterwards the history shows where she was');
+    for (const { all } of [during, after]) assert.ok(!all.includes(id) && !/"sos/.test(all), 'something on the tablet tells of an SOS');
+    assert.equal((await ayse.locates(zeynep)).point.lat, after.point.lat, 'Ayşe and the tablet see the same');
+  }, { within: '2 min' });
+
+  also('Nobody is left out: her other devices show a day like any other, because a gap would be a trace too', async ({ household, world }) => {
+    const { mehmet, zeynep } = await household(FAMILY);
+    const tablet = await zeynep.signIn({ kind: 'tablet', model: 'Galaxy Tab' });
+    await zeynep.phone.goTo(AT.school);
+    const { id } = await zeynep.phone.sos({ kind: 'silent' });
+    await gets(mehmet);
+    await world.pass('2 min');
+    await zeynep.phone.goTo(AT.library);
+    await soon(async () => near((await onTablet(zeynep, tablet, world)).point, AT.library), { within: '20 s' });
+    const { all, presence } = await onTablet(zeynep, tablet, world);
+    assert.notEqual(presence.state, 'sos');
+    assert.ok(!all.includes(id) && !/"sos/.test(all), 'something on the tablet tells of an SOS');
   });
 
   onPhone('The page of this choice and the end of a silent SOS ask for the phone\'s own lock.', 'the lock');

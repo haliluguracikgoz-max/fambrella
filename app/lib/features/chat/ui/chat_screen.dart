@@ -171,7 +171,7 @@ class _TalkRow extends ConsumerWidget {
   static String _said(BuildContext context, String? body, VoiceNote? voice) =>
       voice == null
       ? context.format.isolate(_oneLine(body ?? ''))
-      : context.l10n.chatVoice(length: context.format.countdown(voice.length));
+      : context.l10n.chatVoice(length: context.format.recording(voice.length));
 
   static String _oneLine(String text) =>
       text.trim().replaceAll(RegExp(r'\s+'), ' ');

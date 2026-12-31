@@ -12,7 +12,7 @@ export default feature(11, 'Approximate or timed sharing', ({ proves }) => {
     await zeynep.share(ayse, 'approximate');
     await zeynep.share(mehmet, 'approximate');
     const circles = [];
-    for (const [north, east] of [[0, 0], [60, 40], [-90, 80], [120, -60], [0, -140], [70, 70], [-120, -30], [10, 5]]) {
+    for (const [north, east] of [[0, 0], [60, 40], [-90, 80], [90, -60], [0, -90], [70, 70], [-90, -30], [10, 5]]) {
       await zeynep.phone.goTo(shift(AT.school, north, east), { motion: 'walking' });
       await world.pass('3 min');
       const [hers, his] = [await ayse.locates(zeynep), await mehmet.locates(zeynep)];

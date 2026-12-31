@@ -10,6 +10,13 @@ const PONG_MS = 20_000;
 const RESEND_MS = 5_000;
 const GIVE_UP_MS = 10_000;
 
+/**
+ * `discreet`: a silent SOS was called from this phone, so only what shows nothing goes out, and the rest stays stored
+ * until it is over. `muted`: it was called from another one of the same person. Here everything arrives as on any other
+ * day, or somebody would notice, but nothing makes a sound: this one may be lying next to where the person is hiding.
+ */
+export type Gate = 'discreet' | 'muted' | 'open';
+
 interface Sent {
   envelope: Outgoing;
   resendAt: number | null;
@@ -29,10 +36,9 @@ export interface Connection {
   pingAt: number;
   pongBy: number | null;
   /**
-   * What may go out. `closed`: nothing yet, because we are just reading what is stored. `discreet`: the person is in a
-   * silent SOS, so only what shows nothing; the rest stays stored until it is over.
+   * What may go out. `closed`: nothing yet, because we are just reading what is stored. For the others see `Gate`.
    */
-  gate: 'closed' | 'discreet' | 'open';
+  gate: 'closed' | Gate;
   /** Goes up with every reading, so that only the newest one counts. */
   reading: number;
   sent: Map<string, Sent>;
@@ -72,8 +78,10 @@ export function createHub(now: () => number) {
   const put = (connection: Connection, envelope: Outgoing) => {
     const at = now();
     connection.sent.set(envelope.id, { envelope, resendAt: at + RESEND_MS, giveUpAt: at + GIVE_UP_MS });
-    send(connection, envelope.frame);
+    say(connection, envelope);
   };
+  const say = (connection: Connection, { frame, muted }: Outgoing) =>
+    send(connection, connection.gate === 'muted' ? muted() : frame);
 
   const pump = (connection: Connection) => {
     while (connection.gate !== 'closed' && connection.sent.size < WINDOW) {
@@ -148,18 +156,13 @@ export function createHub(now: () => number) {
     },
 
     /** First what was stored, then what came in meanwhile. Does nothing if another reading has begun since. */
-    fill(
-      connection: Connection,
-      reading: number,
-      stored: Outgoing[],
-      rest: { more: boolean; hushed: boolean },
-    ) {
+    fill(connection: Connection, reading: number, stored: Outgoing[], rest: { more: boolean; gate: Gate }) {
       if (connection.reading !== reading) return;
       const meanwhile = connection.queue;
       connection.queue = [];
       connection.more = rest.more;
-      connection.gate = rest.hushed ? 'discreet' : 'open';
-      if (rest.hushed) {
+      connection.gate = rest.gate;
+      if (rest.gate === 'discreet') {
         // On the wire already, but it must not be repeated now, and nobody waits for the answer.
         for (const [id, { envelope }] of connection.sent) if (!envelope.discreet) connection.sent.delete(id);
       }
@@ -231,7 +234,7 @@ export function createHub(now: () => number) {
           for (const one of sent) {
             if (one.resendAt === null || one.resendAt > at) continue;
             one.resendAt = null;
-            send(connection, one.envelope.frame);
+            say(connection, one.envelope);
           }
         }
         if (connection.pingAt <= at) {

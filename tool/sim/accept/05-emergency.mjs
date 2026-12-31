@@ -27,6 +27,24 @@ export default feature(5, 'Emergency button', ({ proves, onPhone }) => {
     }
   });
 
+  proves('Whoever has not reacted is alerted again after **1 min** and after **3 min**.', async ({ household, world }) => {
+    const { ayse, mehmet, zeynep, nermin } = await household(FAMILY);
+    await zeynep.phone.sos();
+    const alerts = ({ phone }) => phone.alarms.all().filter(({ type }) => type === 'sos.start').length;
+    const have = (...counts) => soon(() => assert.deepEqual([ayse, mehmet, nermin].map(alerts), counts), { within: '10 s' });
+    await have(1, 1, 1);
+    await mehmet.phone.press(mehmet.phone.alarms.all()[0], 'Geliyorum');
+    await world.pass('55 s');
+    await have(1, 1, 1);
+    await world.pass('6 s');
+    await have(2, 1, 2);
+    await ayse.post(`/sos/${(await running(ayse))[0].id}/respond`, { state: 'seen' });
+    await world.pass('2 min');
+    await have(2, 1, 3);
+    await world.pass('30 min');
+    await have(2, 1, 3);
+  });
+
   proves('While an SOS is live, the person\'s precise position goes to the whole family every 5 to 10 s, whatever the sharing switches say, and the person sees who has seen it and who is coming.', async ({ household }) => {
     const { ayse, mehmet, zeynep } = await household(FAMILY);
     await zeynep.share(ayse, 'approximate');

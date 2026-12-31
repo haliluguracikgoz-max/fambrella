@@ -2,8 +2,11 @@ import { z } from 'zod';
 import { GUARD_STATES, RINGERS } from '../db/schema/devices.ts';
 import { PLACE_KINDS } from '../db/schema/places.ts';
 import type { Member } from './access.ts';
+import { askedElsewhere } from './asking.ts';
 import type { Ctx } from './ctx.ts';
+import { isCutOff, lastWordIn } from './emergencies.ts';
 import type { Phone } from './phones.ts';
+import { allBut, onlyOn } from './readers.ts';
 import { Battery, Id, Time } from './shapes.ts';
 import type { Sight } from './sight.ts';
 import { earlier, later } from './time.ts';
@@ -64,7 +67,7 @@ export interface PresenceService {
 const LOW_BATTERY_PCT = 15;
 
 /** How a member is, and where somebody believes them to be who knows less. */
-type Known = Presence & Pick<PresencePart, 'believed'>;
+type Known = Presence & Pick<PresencePart, 'believed'> & { deviceId: string | null };
 
 /** `phone` is missing when the person is signed in nowhere. */
 function combine(phone: Phone | undefined, parts: PresencePart[]): Known {
@@ -87,15 +90,18 @@ function combine(phone: Phone | undefined, parts: PresencePart[]): Known {
     ringer: state?.ringer ?? null,
     place: parts.find((part) => part.place)?.place ?? null,
     believed: parts.find((part) => part.believed)?.believed,
+    deviceId: phone?.device.id ?? null,
   };
 }
 
 function asSeen(
-  { believed, ...presence }: Known,
-  { offSince }: Member,
+  { believed, deviceId: _, ...presence }: Known,
+  { id, offSince }: Member,
   by: { id: string },
   sight: Sight | undefined,
   sos: boolean,
+  /** The person themselves, on the phone that called for help or without any silence: they know where they are. */
+  isTrue = by.id === id,
 ) {
   if (offSince && !sos) {
     const lastSeenAt = presence.lastSeenAt && earlier(presence.lastSeenAt, offSince);
@@ -108,7 +114,7 @@ function asSeen(
       place: null,
     } satisfies Presence;
   }
-  const place = believed?.has(by.id) ? believed.get(by.id) : presence.place;
+  const place = !isTrue && believed?.has(by.id) ? believed.get(by.id) : presence.place;
   return {
     ...presence,
     off: offSince !== null,
@@ -148,14 +154,18 @@ export function createPresence(ctx: Ctx): PresenceService {
       const snapshots = await ctx.emergencies.snapshots(viewer, subjects);
       const sights = await ctx.shares.sights(viewer, subjects);
       const known = await ctx.emergencies.known(viewer, subjects);
+      const hidden = await ctx.emergencies.hiddenFrom(viewer, subjects);
       const current = await compute(subjects);
       const seen = new Map<string, Presence>();
       for (const subject of subjects) {
         const { id } = subject;
         const now = current.get(id);
         if (!now) continue;
-        const presence = { ...now, ...snapshots.get(id)?.presence };
-        seen.set(id, asSeen(presence, subject, viewer, sights.get(id), known.has(id)));
+        const silences = hidden.get(id) ?? [];
+        const lastSeenAt = now.deviceId ? lastWordIn(silences, now.deviceId, now.lastSeenAt) : null;
+        const presence = { ...now, lastSeenAt, ...snapshots.get(id)?.presence };
+        const isTrue = id === viewer.id && silences.length === 0;
+        seen.set(id, asSeen(presence, subject, viewer, sights.get(id), known.has(id), isTrue));
       }
       return seen;
     },
@@ -177,19 +187,29 @@ export function createPresence(ctx: Ctx): PresenceService {
         const { reportedAt, guards, link } = snapshot.protection;
         return { off: false, reportedAt, guards, link: { ...link, connected: false } };
       }
-      const state = (await ctx.phones.main([subject.userId])).get(subject.userId)?.state;
+      const { device, state } = (await ctx.phones.main([subject.userId])).get(subject.userId) ?? {};
       const { now, lastSeenAt } = await ctx.link.reachable(subject.userId);
+      const silences = (await ctx.emergencies.hiddenFrom(viewer, [subject])).get(subject.id) ?? [];
+      const reportedAt = state?.protectionAt ?? null;
+      const saidIn = reportedAt && silences.find((one) => isCutOff([one], viewer.id, reportedAt));
       return {
         off: false,
-        reportedAt: state?.protectionAt ?? null,
+        reportedAt: saidIn ? saidIn.protectionAt : reportedAt,
         guards: state?.protection ?? {},
-        link: { connected: now, lastSeenAt },
+        link: {
+          connected: now,
+          lastSeenAt: device ? lastWordIn(silences, device.id, lastSeenAt) : lastSeenAt,
+        },
       };
     },
 
     async changed(userId, only) {
       const watchers = await ctx.shares.audience(userId);
       const cutOff = await ctx.emergencies.cutOff(userId);
+      const silences = await ctx.emergencies.silences(userId);
+      const caller = await ctx.emergencies.caller(userId);
+      const isSilent = caller?.isSilent ?? false;
+      const isForCutOff = only !== undefined && [...only].some((id) => cutOff.has(id));
       const hasSos = (await ctx.emergencies.running(userId)) !== null;
       const now = ctx.clock.now();
       for (const subject of await ctx.access.memberships(userId)) {
@@ -199,16 +219,30 @@ export function createPresence(ctx: Ctx): PresenceService {
         const later: string[] = [];
         const others = watchers.filter((watcher) => watcher.subjectId === subject.id);
         const own: Sight = { view: 'precise', since: subject.joinedAt, blockedBy: null, secret: false };
+        const { id } = subject;
+        const themselves: { to: string; elsewhere: boolean }[] = caller
+          ? [
+              { to: onlyOn(id, caller.deviceId), elsewhere: false },
+              { to: allBut(id, caller.deviceId), elsewhere: true },
+            ]
+          : [{ to: id, elsewhere: false }];
         const viewers = [
-          { viewer: subject, sight: own },
-          ...others.map(({ viewer, sightAt }) => ({ viewer, sight: sightAt(now) })),
+          ...themselves.map((one) => ({ ...one, viewer: subject, sight: own })),
+          ...others.map(({ viewer, sightAt }) => {
+            return { to: viewer.id, elsewhere: false, viewer, sight: sightAt(now) };
+          }),
         ];
-        for (const { viewer, sight } of viewers) {
+        for (const { viewer, sight, to, elsewhere } of viewers) {
           // Whose own app is off hears of nobody, except in an emergency.
           if (viewer.offSince && viewer.id !== subject.id && !hasSos) continue;
-          if (only ? !only.has(viewer.id) : cutOff.has(viewer.id)) continue;
-          const seen = cutOff.has(viewer.id)
-            ? (await presence.of(viewer, [subject])).get(subject.id)
+          // Their other devices hear of it together with whoever is left out, and never otherwise.
+          const isCut = elsewhere ? isSilent : cutOff.has(viewer.id);
+          if (only ? !only.has(viewer.id) && !(isCut && isForCutOff) : isCut) continue;
+          const knowsLess =
+            elsewhere || silences.some(({ knowers }) => viewer.id !== id && !knowers.has(viewer.id));
+          const look = async () => (await presence.of(viewer, [subject])).get(id);
+          const seen = knowsLess
+            ? await (elsewhere ? askedElsewhere(userId, look) : look())
             : asSeen(
                 current,
                 subject,
@@ -219,11 +253,12 @@ export function createPresence(ctx: Ctx): PresenceService {
           if (!seen) continue;
           const { lastSeenAt: _, ...rest } = seen;
           const summary = JSON.stringify(rest);
-          const key = `${viewer.id}:${subject.id}`;
-          const before = told.get(key);
+          const key = `${to}:${id}`;
+          // What all their devices were told before one of them knew more than the others.
+          const before = told.get(key) ?? (viewer.id === id ? told.get(`${id}:${id}`) : undefined);
           if (before?.summary === summary) continue;
           told.set(key, { state: seen.state, summary });
-          ctx.ws.toMembers([viewer.id], {
+          ctx.ws.toMembers([to], {
             type: 'presence.changed',
             familyId: subject.familyId,
             data: { memberId: subject.id, presence: seen },

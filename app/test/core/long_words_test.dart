@@ -191,6 +191,54 @@ void main() {
       expect(tester.getRect(title).right, closeTo(340, 0.01));
     });
 
+    testWidgets('stands where it reads, also in a box that is too wide', (
+      tester,
+    ) async {
+      for (final (look, text) in [
+        (Look.tr, 'Konumun, uygulama kapalıyken de'),
+        (Look.ar, 'موقعك، حتى عندما يكون التطبيق مغلقًا تمامًا'),
+      ]) {
+        for (final align in [TextAlign.start, TextAlign.center]) {
+          await pumpFb(
+            tester,
+            (context) => Scaffold(
+              body: SizedBox(
+                width: 360,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    FbWholeWords(
+                      balanced: true,
+                      child: Text(
+                        text,
+                        style: context.type.title,
+                        textAlign: align,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            look: look,
+          );
+          final box = tester.getRect(find.byType(RichText));
+          expect(box.width, lessThan(355), reason: 'it is balanced');
+          final isRtl = look.language.isRtl;
+          if (align == TextAlign.center) {
+            expect(box.center.dx, closeTo(180, 0.01), reason: text);
+          } else {
+            expect(isRtl ? box.right : box.left, isRtl ? 360 : 0, reason: text);
+          }
+          // It is touched where it is seen.
+          final paragraph = tester.renderObject(find.byType(RichText));
+          expect(
+            tester.hitTestOnBinding(box.center).path.map((one) => one.target),
+            contains(paragraph),
+          );
+        }
+      }
+    });
+
     testWidgets('tells how high it will be', (tester) async {
       await pumpFb(
         tester,

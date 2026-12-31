@@ -55,6 +55,8 @@ data class Notify(
     val channel: FbChannel,
     val title: String,
     val body: String,
+    /** A small line beside it that the notification can do without. */
+    val note: String?,
     val tag: String?,
     val link: String?,
     val sound: Sound,
@@ -81,6 +83,7 @@ data class Notify(
                 channel = FbChannel.of(json.text("channel")),
                 title = title,
                 body = body,
+                note = json.text("note")?.takeIf(String::isNotBlank),
                 tag = json.text("tag")?.takeIf(String::isNotBlank),
                 link = json.text("link"),
                 sound = Sound.entries.firstOrNull { it.id == json.text("sound") } ?: Sound.Default,
