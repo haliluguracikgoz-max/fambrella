@@ -47,6 +47,40 @@ void main() {
         'miércoles, 30\u00A0de\u00A0diciembre',
       );
       expect(glueDate('30 Ara 2025'), '30\u00A0Ara 2025');
+      expect(glueDate('Dec 30, 2026'), 'Dec\u00A030, 2026');
+    });
+
+    test('lets a line end behind the weekday', () {
+      expect(
+        glueDate('mercredi 30 décembre'),
+        'mercredi 30\u00A0décembre',
+      );
+      expect(glueDate('vendredi 1er mai'), 'vendredi 1er\u00A0mai');
+      expect(glueDate('Mittwoch 30. Dez.'), 'Mittwoch 30.\u00A0Dez.');
+      expect(
+        glueDate('quarta-feira 30 de dezembro'),
+        'quarta-feira 30\u00A0de\u00A0dezembro',
+      );
+    });
+
+    test('is one piece in no language as long as a heading', () {
+      withClock(Clock.fixed(shotTime), () {
+        for (final language in FbLanguage.values) {
+          final format = FbFormat(language);
+          for (var month = 1; month <= 12; month++) {
+            for (var day = 1; day <= 7; day++) {
+              final text = format.longDay(DateTime(2027, month, 20 + day));
+              final pieces = text.split(' ');
+              expect(
+                pieces.where((piece) => piece.length > 16),
+                isEmpty,
+                reason: '${language.code}: $text',
+              );
+              expect(pieces, isNot(contains(matches(RegExp(r'^\d+[.º]?$')))));
+            }
+          }
+        }
+      });
     });
 
     test('is never left alone by the dates and durations of any language', () {

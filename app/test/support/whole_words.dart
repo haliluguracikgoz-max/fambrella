@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -10,16 +8,20 @@ import 'package:flutter_test/flutter_test.dart';
 /// Runs after every picture.
 void expectWholeWords(WidgetTester tester) {
   final problems = [
-    for (final text in textsOnScreen(tester))
-      if (text.brokenWord case final word?)
-        '"$word" is broken inside, on a line of ${text.room.round()}: '
-            '"${text.words}"'
-      else if (text.size < text.styleSize - 0.05)
-        '"${text.words}" is drawn in ${text.size.toStringAsFixed(1)} instead '
-            'of ${text.styleSize}',
+    for (final text in textsOnScreen(tester)) ?_problemOf(text),
   ];
   if (problems.isEmpty) return;
   fail('Words have too little room.\n\n${problems.join('\n')}');
+}
+
+String? _problemOf(TextOnScreen text) {
+  if (text.brokenWord case final word?) {
+    return '"$word" is broken inside, on a line of ${text.room.round()}: '
+        '"${text.words}"';
+  }
+  if (text.size >= text.styleSize - 0.05) return null;
+  return '"${text.words}" is drawn in ${text.size.toStringAsFixed(1)} instead '
+      'of ${text.styleSize}';
 }
 
 /// Every text that is painted and at least partly on the screen.
@@ -61,8 +63,6 @@ class TextOnScreen {
     _toScreen,
     Offset.zero & _paragraph.size,
   );
-
-  late final double _scale = math.sqrt(_toScreen.determinant().abs());
 
   /// What a line may be wide, as it is painted.
   double get room => _paragraph.constraints.maxWidth * _shrunk;

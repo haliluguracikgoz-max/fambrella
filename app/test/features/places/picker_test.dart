@@ -367,6 +367,36 @@ void main() {
       expect(pointIn(app.server.called(post).single), cafe);
     });
 
+    for (final language in FbLanguage.values) {
+      testApp(
+        'without a map nothing covers the sentence, ${language.code}',
+        (tester, app) async {
+          app.replace.add(BrokenMap.instead);
+          app.server.answer('GET $familyPath/places', listToJson(const []));
+          await app.open(tester, path: '/places');
+          await tester.settle();
+          await tester.tap(find.text(app.l10n.corePlaceSchool));
+          await tester.settle();
+          final sentence = find.text(app.l10n.placesMapFailed);
+          final button = tester.getRect(find.text(app.l10n.placesImHere));
+          final shown = tester.getRect(
+            find.ancestor(of: sentence, matching: find.byType(FbFadingEnd)),
+          );
+          expect(shown.bottom, lessThan(button.top));
+          expect(shown.top, greaterThan(84), reason: 'below the arrow');
+          expect(
+            button.bottom,
+            lessThan(tester.getRect(find.byType(FbMapPanel)).top),
+          );
+          // It can be read without scrolling.
+          expect(tester.getSize(sentence).height, shown.height);
+          expectTouchable(tester);
+          expectWholeWords(tester);
+        },
+        look: Look(language: language, textScale: 2),
+      );
+    }
+
     testApp('the map finds the phone by itself at first', (tester, app) async {
       app.phone.location.position = locatedAt(cafe);
       await choose(tester, app, 'Ev');

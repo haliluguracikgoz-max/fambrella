@@ -154,19 +154,19 @@ class DeskCounter extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         MergeSemantics(
-          child: Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
+          child: FbBeside(
             spacing: FbSpace.x4,
-            children: [
-              Text(desk.product.name(l10n), style: t.heading),
-              if (desk.price case final price?)
-                Text(context.format.isolate(price), style: t.heading.tabular)
-              else if (desk.isAsking)
-                const FbSkeletonPulse(child: FbSkeleton(width: 56, height: 16))
-              else
-                Text(l10n.licenceNoPrice, style: soft),
-            ],
+            words: Text(desk.product.name(l10n), style: t.heading),
+            end: switch (desk.price) {
+              final price? => Text(
+                context.format.isolate(price),
+                style: t.heading.tabular,
+              ),
+              null when desk.isAsking => const FbSkeletonPulse(
+                child: FbSkeleton(width: 56, height: 16),
+              ),
+              null => Text(l10n.licenceNoPrice, style: soft),
+            },
           ),
         ),
         if (print != null) const ForWhom(),

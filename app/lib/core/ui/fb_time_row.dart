@@ -1,6 +1,7 @@
 import 'package:fambrella/core/l10n/l10n.dart';
 import 'package:fambrella/core/theme/fb_theme.dart';
 import 'package:fambrella/core/ui/fb_avatar.dart';
+import 'package:fambrella/core/ui/fb_beside.dart';
 import 'package:fambrella/core/ui/fb_switch.dart';
 import 'package:fambrella/core/ui/fb_whole_words.dart';
 import 'package:flutter/material.dart';
@@ -32,6 +33,8 @@ class FbTimeRow extends StatelessWidget {
     required this.title,
     this.detail,
     this.state = FbTimeState.open,
+    this.value,
+    this.valueSpoken,
     this.trailing,
     this.actions = const [],
     this.onTap,
@@ -52,6 +55,8 @@ class FbTimeRow extends StatelessWidget {
   }) : time = null,
        icon = null,
        leading = null,
+       value = null,
+       valueSpoken = null,
        state = isDone ? FbTimeState.past : FbTimeState.open,
        actions = const [];
 
@@ -70,6 +75,8 @@ class FbTimeRow extends StatelessWidget {
   }) : assert((icon == null) != (leading == null), 'Give a sign or a face'),
        time = null,
        onTick = null,
+       value = null,
+       valueSpoken = null,
        state = isLit ? FbTimeState.lit : FbTimeState.open;
 
   final String? time;
@@ -82,8 +89,15 @@ class FbTimeRow extends StatelessWidget {
   final String? detail;
   final FbTimeState state;
 
-  /// At the end of the first line: faces, a duration, a tick. Faces go below the words
-  /// when one line is too short for both.
+  /// At the end of the first line: "8 sa 34 dk". Goes below the words when one line is
+  /// too short for both.
+  final String? value;
+
+  /// What a screen reader says instead of [value].
+  final String? valueSpoken;
+
+  /// At the end of the first line: faces, a tick, another sign. Faces go below the words
+  /// like a [value].
   final Widget? trailing;
 
   /// Dense buttons below the words, only while the entry is lit or missed.
@@ -137,12 +151,6 @@ class FbTimeRow extends StatelessWidget {
           Text(format.standing(detail!), style: t.caption.tinted(c.inkSoft)),
       ],
     );
-    final end = trailing == null
-        ? null
-        : ConstrainedBox(
-            constraints: BoxConstraints(minHeight: line),
-            child: Align(widthFactor: 1, heightFactor: 1, child: trailing),
-          );
     final isFaces = trailing is FbAvatarStack;
 
     final row = Padding(
@@ -162,19 +170,27 @@ class FbTimeRow extends StatelessWidget {
             ),
           ),
           Expanded(
-            child: isFaces
-                ? Wrap(
-                    alignment: WrapAlignment.spaceBetween,
-                    spacing: _gap,
-                    runSpacing: 2,
-                    children: [words, end!],
-                  )
-                : words,
+            child: FbBeside(
+              line: line,
+              words: words,
+              end: isFaces
+                  ? trailing
+                  : value == null
+                  ? null
+                  : FbWholeWords(
+                      child: Text(
+                        format.standing(value!),
+                        semanticsLabel: valueSpoken,
+                        style: t.caption.tabular.tinted(c.inkSoft),
+                      ),
+                    ),
+            ),
           ),
-          if (end != null && !isFaces)
-            Padding(
+          if (trailing != null && !isFaces)
+            Container(
+              constraints: BoxConstraints(minHeight: line),
               padding: const EdgeInsetsDirectional.only(start: _gap),
-              child: end,
+              child: Align(widthFactor: 1, heightFactor: 1, child: trailing),
             ),
           const SizedBox(width: FbSpace.margin),
         ],

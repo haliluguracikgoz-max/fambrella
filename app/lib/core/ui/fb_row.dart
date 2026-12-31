@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:fambrella/core/l10n/l10n.dart';
 import 'package:fambrella/core/theme/fb_theme.dart';
 import 'package:fambrella/core/ui/fb_avatar.dart';
+import 'package:fambrella/core/ui/fb_beside.dart';
 import 'package:fambrella/core/ui/fb_button.dart';
 import 'package:fambrella/core/ui/fb_icons.dart';
 import 'package:fambrella/core/ui/fb_linked_text.dart';
@@ -49,8 +50,8 @@ class FbRow extends StatelessWidget {
   final Color? valueColor;
 
   /// At the end, after [value]. A switch, a tick or another sign always stays on the
-  /// line. An [FbAvatarStack] goes below the words like a value, and so does an
-  /// [FbButton] in large text.
+  /// line. A [Text] and an [FbAvatarStack] go below the words like a value, and so does
+  /// an [FbButton] in large text.
   final Widget? trailing;
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
@@ -69,9 +70,20 @@ class FbRow extends StatelessWidget {
     final t = context.type;
     final format = context.format;
     final hasLead = icon != null || leading != null;
-    final wraps =
+    final goesBelow =
+        trailing is Text ||
         trailing is FbAvatarStack ||
         trailing is FbButton && context.textScale > 1.15;
+    final ends = [
+      if (value case final value?)
+        FbWholeWords(
+          child: Text(
+            format.standing(value),
+            style: t.caption.tabular.tinted(valueColor ?? c.inkSoft),
+          ),
+        ),
+      if (goesBelow) trailing!,
+    ];
 
     final words = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -115,27 +127,19 @@ class FbRow extends StatelessWidget {
                 ?leading,
               if (hasLead) SizedBox(width: icon != null ? 16 : 12),
               Expanded(
-                child: value == null && !wraps
-                    ? words
-                    : Wrap(
-                        alignment: WrapAlignment.spaceBetween,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        spacing: 12,
-                        runSpacing: 2,
-                        children: [
-                          words,
-                          if (value != null)
-                            Text(
-                              format.standing(value!),
-                              style: t.caption.tabular.tinted(
-                                valueColor ?? c.inkSoft,
-                              ),
-                            ),
-                          if (wraps) trailing!,
-                        ],
-                      ),
+                child: FbBeside(
+                  words: words,
+                  end: ends.length > 1
+                      ? Wrap(
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          spacing: 12,
+                          runSpacing: 2,
+                          children: ends,
+                        )
+                      : ends.firstOrNull,
+                ),
               ),
-              if (trailing != null && !wraps) ...[
+              if (trailing != null && !goesBelow) ...[
                 const SizedBox(width: 12),
                 trailing!,
               ],

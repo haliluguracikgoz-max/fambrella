@@ -30,6 +30,8 @@ class Look {
   static const trLarge = Look(textScale: 1.3);
   static const deLarge = Look(language: FbLanguage.de, textScale: 1.3);
   static const trHuge = Look(textScale: 2);
+  static const deHuge = Look(language: FbLanguage.de, textScale: 2);
+  static const frHuge = Look(language: FbLanguage.fr, textScale: 2);
   static const arHuge = Look(language: FbLanguage.ar, textScale: 2);
 
   /// What every screen has to survive, see "Definition of done".

@@ -370,38 +370,57 @@ class _PlacePickerState extends ConsumerState<PlacePicker>
       final me = _me;
       final isHere =
           me != null && chosen != null && chosen.distanceTo(me) < _sameSpot;
+      final hereButton = _HereButton(
+        isShown: !isHere,
+        isSearching: _isSearching,
+        onPressed: _isSaving ? null : _hereIAm,
+      );
+      if (_map.hasFailed.value && chosen == null) {
+        return _withoutMap(context, padding, hereButton);
+      }
       return Stack(
         fit: StackFit.expand,
         children: [
-          if (_map.hasFailed.value && chosen == null)
-            Padding(
-              padding: padding.copyWith(left: 40, right: 40),
-              child: Center(
-                child: FbWholeWords(
-                  balanced: true,
-                  child: Text(
-                    context.l10n.placesMapFailed,
-                    textAlign: TextAlign.center,
-                    style: context.type.body.tinted(context.colors.inkSoft),
-                  ),
-                ),
-              ),
-            )
-          else
-            IgnorePointer(child: _pin(context, padding)),
+          IgnorePointer(child: _pin(context, padding)),
           PositionedDirectional(
             end: FbSpace.margin,
             bottom: padding.bottom + FbSpace.x4,
-            child: _HereButton(
-              isShown: !isHere,
-              isSearching: _isSearching,
-              onPressed: _isSaving ? null : _hereIAm,
-            ),
+            child: hereButton,
           ),
         ],
       );
     },
   );
+
+  /// The sentence speaks of the button, so the button stands below it. If large text
+  /// leaves too little room for both, the sentence scrolls.
+  Widget _withoutMap(BuildContext context, EdgeInsets padding, Widget button) =>
+      Padding(
+        padding:
+            padding.copyWith(left: 0, right: 0) +
+            FbSpace.page.copyWith(bottom: FbSpace.x4),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          spacing: FbSpace.x4,
+          children: [
+            Flexible(
+              child: FbFadingEnd(
+                child: SingleChildScrollView(
+                  child: FbWholeWords(
+                    balanced: true,
+                    child: Text(
+                      context.l10n.placesMapFailed,
+                      textAlign: TextAlign.center,
+                      style: context.type.body.tinted(context.colors.inkSoft),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            button,
+          ],
+        ),
+      );
 
   /// Closer than this the pin stands on the face already.
   static const _sameSpot = 12.0;
