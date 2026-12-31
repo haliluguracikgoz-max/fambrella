@@ -26,7 +26,7 @@ Você não precisa ter o app instalado. Digite o e-mail da sua conta para recebe
 
 Se quiser guardar seus dados, toque antes em **Baixar meus dados**, na tela **Privacidade e meus dados**.
 
-Se você é admin principal e há outras pessoas na família, o app pergunta antes o que deve acontecer com ela. Você pode passar a administração para outro membro adulto ou apagar o grupo da família.
+Se você é admin principal e há outras pessoas na família, o app pergunta antes o que deve acontecer com o grupo. Você pode passar a administração para outro membro adulto ou apagar o grupo da família.
 
 ## Por e-mail {#email}
 
@@ -59,7 +59,7 @@ Sua conta e os dados abaixo são apagados na hora ou, se você tiver um SOS em a
 | **Notificações a caminho do celular de outra pessoa**, por exemplo, o aviso de que um SOS terminou | Para que ninguém reaja a uma emergência que já terminou | No máximo 5 dias |
 | **Denúncias:** as que você nos enviou e as que recebemos sobre você, suas mensagens ou suas fotos, sem o seu nome, mas com o texto, a foto ou a gravação que foi denunciada | Para investigar abusos | Até 90 dias depois do fim da análise; ao todo, no máximo um ano |
 {{#billing}}
-| **Registro da assinatura:** o código de licença que geramos a partir do seu e-mail, sem revelar o endereço, as datas da assinatura e o número da compra | Para reconhecer sua assinatura se você voltar com o mesmo e-mail e para que os dias grátis não comecem outra vez | Até 12 meses depois do fim dos dias grátis ou do período pago; o Google Play e a RevenueCat guardam os dados da compra segundo as próprias regras |
+| **Registro da assinatura:** o código de licença que geramos a partir do seu e-mail, sem revelar o endereço, as datas da assinatura e o número da compra | Para reconhecer sua assinatura se você voltar com o mesmo e-mail e para que os dias grátis não comecem outra vez | Até 12 meses depois do fim dos dias grátis ou do período pago; o Google Play e a RevenueCat guardam os dados da compra segundo as próprias regras |
 {{/billing}}
 
 ## Apagar só alguns dados {#part}

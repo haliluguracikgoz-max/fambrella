@@ -26,7 +26,7 @@ Estes termos valem para o app Fambrella e para este site. São um acordo entre v
 
 ## Quem pode usar {#who}
 
-O Fambrella é para quem tem 13 anos ou mais. A partir dos 18 anos, qualquer pessoa pode criar uma conta e uma família. Adolescentes de 13 a 17 anos não podem criar uma família; entram por convite em uma que já existe. Só podem usar o Fambrella com a permissão da mãe, do pai ou do responsável legal, que aceita os termos em nome deles.
+O Fambrella é para quem tem 13 anos ou mais. A partir dos 18 anos, qualquer pessoa pode criar uma conta e o grupo da família. Adolescentes de 13 a 17 anos não podem criar um grupo; entram por convite em um que já existe. Só podem usar o Fambrella com a permissão da mãe, do pai ou do responsável legal, que aceita os termos em nome deles.
 
 Cadastre-se com seu próprio e-mail e mantenha esse e-mail protegido. É nele que chega o código de acesso: quem consegue abrir seu e-mail também consegue entrar na sua conta do Fambrella.
 
@@ -74,7 +74,7 @@ O Fambrella não é um dispositivo médico; não faz diagnóstico nem recomenda 
 - O abuso e a exploração sexual de crianças e adolescentes são estritamente proibidos. Se alguém pedir ou compartilhar conteúdo desse tipo, ou se aproximar de uma criança ou de um adolescente com essa intenção, encerramos a conta na hora e denunciamos o caso às autoridades competentes.
 - Não tente entrar na conta de outra pessoa, atrapalhar o serviço ou burlar a segurança dele.
 
-No app, você pode denunciar uma mensagem, uma foto ou uma pessoa que incomode você e qualquer conteúdo ilegal; ninguém da sua família fica sabendo. Também pode escrever para {{email}}. As denúncias não são lidas na hora, mas as que envolvem a segurança de uma criança ou de um adolescente têm prioridade. Se você estiver em perigo, ligue para o número de emergência local ou para o 112. Podemos suspender ou encerrar uma conta que não respeite estas regras. Avisamos antes, a não ser que a segurança de alguém esteja em risco. Com a conta suspensa, não dá para enviar mensagens, perguntar “Tudo bem?”, tocar a sirene, convidar alguém nem mudar o nome ou a foto. O SOS, o compartilhamento de localização, os lembretes e os alertas que essa conta recebe continuam funcionando.
+No app, você pode denunciar uma mensagem, uma foto ou uma pessoa que incomode você e qualquer conteúdo ilegal. Só nós recebemos a denúncia. Se suspendermos uma conta por causa dela, a pessoa fica sabendo que houve uma denúncia, mas nunca dizemos quem denunciou. Você também pode escrever para {{email}}. Não conseguimos ler as denúncias na hora; as que envolvem a segurança de uma criança ou de um adolescente têm prioridade. Se você estiver em perigo, ligue para o número de emergência local ou para o 112. Podemos remover uma mensagem, uma gravação ou uma foto que não respeite estas regras e também suspender ou encerrar a conta. A não ser que a segurança de alguém esteja em risco, avisamos antes de suspender. Com a conta suspensa, não dá para escrever mensagens, perguntar “Tudo bem?”, tocar a sirene, convidar alguém nem mudar o que os outros veem, como o nome, a foto, as listas, o calendário e os lugares. O SOS, o compartilhamento de localização, os lembretes e os alertas que chegam a essa conta continuam funcionando.
 
 ## Conteúdo e software {#content}
 
