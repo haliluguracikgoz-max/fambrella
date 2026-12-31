@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'dart:io';
 import 'dart:math';
 
 import 'package:clock/clock.dart';
@@ -39,7 +41,7 @@ void main() {
   );
 
   setUp(() {
-    server = FakeServer();
+    server = FakeServer(contract: false);
     store = MemoryOutboxStore();
     arrived = [];
     server.on('POST /chat', (request) {
@@ -72,6 +74,37 @@ void main() {
       time.elapse(const Duration(seconds: 2));
       expect(arrived, ['1', '2', '3']);
       expect(outbox.items, isEmpty);
+    });
+  });
+
+  test('notes for this app stay on this phone, also after a restart', () {
+    fakeAsync((async) {
+      server
+        ..isOffline = true
+        ..on('DELETE /mood', (_) => null);
+      final outbox = start();
+      for (final (method, body) in const [
+        ('POST', {'id': 'one', '_of': 'ayse'}),
+        ('DELETE', {'_of': 'ayse'}),
+      ]) {
+        outbox.add(
+          queue: 'chat',
+          method: method,
+          path: method == 'POST' ? '/chat' : '/mood',
+          body: body,
+        );
+      }
+      async.elapse(const Duration(seconds: 1));
+      outbox.dispose();
+
+      server.isOffline = false;
+      final next = start()..load();
+      async.elapse(const Duration(seconds: 5));
+      expect(server.requests.map((request) => request.body), [
+        {'id': 'one'},
+        null,
+      ]);
+      next.dispose();
     });
   });
 
@@ -206,6 +239,56 @@ void main() {
       time.elapse(const Duration(seconds: 1));
       expect(outbox.items, isEmpty);
     });
+  });
+
+  test('a file is uploaded once, and once more when the person asks', () async {
+    final folder = Directory.systemTemp.createTempSync('fambrella_outbox');
+    addTearDown(() => folder.deleteSync(recursive: true));
+    final voice = File('${folder.path}/voice.m4a')..writeAsBytesSync([1, 2]);
+    var uploads = 0;
+    final asked = <Object?>[];
+    var answer = const FakeError(500, 'internal');
+    server
+      ..on('POST /media', (_) => {'mediaId': 'sound-${++uploads}'})
+      ..on('POST /chat', (request) {
+        asked.add(((request.body! as Map)['voice'] as Map)['mediaId']);
+        throw answer;
+      });
+    final outbox = start();
+    addTearDown(outbox.dispose);
+    Future<void> until(bool Function() isSo) async {
+      while (!isSo()) {
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+      }
+    }
+
+    await outbox.add(
+      queue: 'chat',
+      method: 'POST',
+      path: '/chat',
+      body: {
+        'id': '1',
+        'voice': {'ms': 3000},
+      },
+      file: OutboxFile(
+        path: voice.path,
+        uploadTo: '/media',
+        into: 'voice.mediaId',
+      ),
+    );
+    await until(() => outbox.items.single.attempts == 1);
+    // The server lets go of a file that no message has come for within a week.
+    answer = const FakeError(400, 'invalid_request');
+    outbox.kick();
+    await until(() => !outbox.items.single.isWaiting);
+    expect(asked, ['sound-1', 'sound-1']);
+
+    unawaited(outbox.retry('1'));
+    await until(() => asked.length == 3 && !outbox.items.single.isWaiting);
+    voice.deleteSync();
+    unawaited(outbox.retry('1'));
+    await until(() => asked.length == 4 && !outbox.items.single.isWaiting);
+    expect(asked, ['sound-1', 'sound-1', 'sound-2', 'sound-2']);
   });
 
   test('goes on after a restart, in the same order', () {

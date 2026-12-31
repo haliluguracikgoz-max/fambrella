@@ -7,6 +7,7 @@ bash ../tool/heavy.sh node npm ci
 npm run dev                                        # local PostgreSQL, tables, http://localhost:8787
 bash ../tool/heavy.sh node npm test                # or: npx vitest run src/modules/mood
 bash ../tool/check.sh server                       # types, lint, formatting, all tests on GitHub: before every merge
+npm run contract                                   # docs/api/contract.json, after a change of a schema; the app is tested against it
 npm run format                                     # repairs what can be repaired
 ```
 
@@ -129,6 +130,8 @@ Of the variables in `.env.example` those marked with `*` are needed, and these a
 | `HOST`                                | `::`         | the website does not reach the server where the private network has only IPv6            |
 | `CLIENT_IP_HEADER`                    | `x-real-ip`  | everybody shares one limit, because all calls seem to come from the proxy                |
 | `RAILWAY_DEPLOYMENT_DRAINING_SECONDS` | `15`         | the old version is killed at once. It takes up to 13 seconds to finish what it has begun |
+
+When the database is away the server goes on: `/health` says no, phones and screens that ask get a 500, and it works again a moment after the database does. It also starts without one and waits for it. An error nobody expected ends one request, one connection or one job, and stands in the log with its reason. Only what nobody caught anywhere ends the server, because then nothing can be trusted any more; Railway starts it anew.
 
 Two are only for a test with people from outside, and the server says at every start when one of them is on: `LICENCE_OPEN_UNTIL` and `LICENCE_TEST_PURCHASES`, see "A longer test" in `docs/api/core.md`. Take both away on the day the app is published.
 

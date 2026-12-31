@@ -24,6 +24,7 @@ import { createTestClock, type TestClock } from './clock.ts';
 import { createDatabase, putBack, takeBackup, type Backup } from './database.ts';
 import { createPhone, type Push, type TestPhone } from './phone.ts';
 import { createScreen, type ScreenMessage, type TestScreen } from './screen.ts';
+import { openWire, type Wire } from './wire.ts';
 
 export type { Push, ScreenMessage };
 
@@ -116,6 +117,8 @@ export interface Kit {
   logged(): string;
   /** While set, mails cannot be sent, for this reason. */
   mailProblem: string | null;
+  /** To the database, when the kit was made with one. While it is broken, nothing settles and no request ends. */
+  readonly wire: Wire;
 }
 
 /** A minute before noon in Istanbul, on a Monday. When the first family is complete, it is exactly noon. */
@@ -127,11 +130,14 @@ export interface KitOptions {
   env?: Partial<Env>;
   /** Only for this test, and before all others. */
   modules?: FbModule[];
+  /** The way to the database can break. */
+  wire?: boolean;
 }
 
 export async function createKit(options: KitOptions = {}): Promise<Kit> {
   let database = await createDatabase(inject('template'));
   const databases = [database];
+  const wire = options.wire ? await openWire(database.url) : null;
   const env = { ...readEnv({ APP_ENV: 'test', DATABASE_URL: database.url }), ...options.env };
   const errors: { message: string }[] = [];
   const mails: KeptMail[] = [];
@@ -162,7 +168,7 @@ export async function createKit(options: KitOptions = {}): Promise<Kit> {
   const isDevelopment = env.APP_ENV === 'development';
   const start = async () => {
     const running = createServer({
-      env: { ...env, DATABASE_URL: database.url },
+      env: { ...env, DATABASE_URL: wire?.url ?? database.url },
       log,
       clock,
       steady: clock,
@@ -363,6 +369,10 @@ export async function createKit(options: KitOptions = {}): Promise<Kit> {
     errors: () => errors.splice(0),
     logged: () => lines.join('\n'),
     mailProblem: null,
+    get wire() {
+      if (!wire) throw new Error('This kit was made without a wire');
+      return wire;
+    },
   };
 
   afterEach(() => {
@@ -378,6 +388,7 @@ export async function createKit(options: KitOptions = {}): Promise<Kit> {
       await one.server.neighbour.stop();
       await one.server.database.close();
     }
+    wire?.close();
     for (const one of databases) await one.drop();
   });
   return kit;

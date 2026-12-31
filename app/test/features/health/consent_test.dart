@@ -348,10 +348,7 @@ void main() {
       await app.open(tester, path: Links.healthConsent);
       await tester.settle();
       expect(find.byType(ConsentScreen), findsOneWidget);
-      app.server.answer('GET /me', {
-        'user': userJson(),
-        'memberships': [membershipJson()],
-      });
+      app.server.answer('GET /me', meJson());
       await app.wait(tester, app.read(sessionProvider.notifier).reload());
       await tester.settle();
       expect(app.path, Links.home);

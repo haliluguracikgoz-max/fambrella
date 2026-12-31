@@ -317,7 +317,7 @@ void main() {
           expect(find.byType(BigNewsBanner), findsOne);
           expect(find.byType(FbSkeletonRows), findsOne);
           // Too little room would have failed the test by now.
-          late.complete(listToJson(const []));
+          late.complete(pageJson(const []));
           await tester.settle();
           expect(find.byType(FbSkeletonRows), findsNothing);
         },

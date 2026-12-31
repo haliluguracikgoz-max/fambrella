@@ -108,15 +108,14 @@ void main() {
       app.server
         ..checkins([question(to: 'ayse', asked: minute * 2)])
         ..on('POST $familyPath/checkins/question/answer', (_) {
-          app.server.checkins([
-            {
-              ...question(to: 'ayse', asked: minute * 2),
-              'state': 'ok',
-              'endedBy': 'answer',
-              'endedAt': ago(Duration.zero),
-            },
-          ]);
-          return null;
+          final answered = {
+            ...question(to: 'ayse', asked: minute * 2),
+            'state': 'ok',
+            'endedBy': 'answer',
+            'endedAt': ago(Duration.zero),
+          };
+          app.server.checkins([answered]);
+          return answered;
         })
         ..trips([
           {
@@ -257,17 +256,7 @@ void main() {
       await app.open(tester, path: Links.trip('trip'));
       await tester.settle();
       const next = GeoPoint(41.0402, 29.0318);
-      app.server.emit('location.updated', {
-        'memberId': 'mehmet',
-        'approximate': false,
-        'point': {
-          'at': ago(Duration.zero),
-          'lat': next.lat,
-          'lng': next.lng,
-          'accuracy': 10.0,
-          'source': 'live',
-        },
-      });
+      app.server.emit('location.updated', movedJson('mehmet', next));
       await tester.settle();
       expect(onMap<MapPerson>(tester).single.at, next);
       final [gone, rest] = onMap<MapLine>(tester);
@@ -275,17 +264,10 @@ void main() {
       expect(rest.points.first, next);
       // The position of somebody else does not belong to this way.
       final length = gone.points.length;
-      app.server.emit('location.updated', {
-        'memberId': 'can',
-        'approximate': false,
-        'point': {
-          'at': ago(Duration.zero),
-          'lat': 40.9,
-          'lng': 29.1,
-          'accuracy': 10.0,
-          'source': 'live',
-        },
-      });
+      app.server.emit(
+        'location.updated',
+        movedJson('can', const GeoPoint(40.9, 29.1)),
+      );
       await tester.settle();
       expect(onMap<MapLine>(tester).first.points, hasLength(length));
     });
@@ -346,7 +328,7 @@ void main() {
       app.server
         ..checkins([question()])
         ..trips([late])
-        ..answer('POST $familyPath/checkins/question/settle', null);
+        ..on('POST $familyPath/checkins/question/settle', (_) => question());
       await app.open(tester, path: Links.trip('trip'));
       await tester.settle();
       expect(find.text('Mehmet yanıt vermiyor'), findsOneWidget);
