@@ -11,6 +11,9 @@ const _more = 'POST /me/timers/timer/extend';
 
 /// Ayşe holds this phone. Her close contact is Mehmet unless a test says otherwise.
 void main() {
+  /// As the calls by person answer, which every button uses.
+  Json byPerson(Json timer) => personalTimerJson(timer, me: 'ayse');
+
   Future<void> open(
     WidgetTester tester,
     TestApp app, {
@@ -217,7 +220,7 @@ void main() {
         ..on(_done, (_) {
           final over = timerJson(status: 'done', finished: Duration.zero);
           app.server.timers([over]);
-          return over;
+          return byPerson(over);
         });
       await open(tester, app);
       await tester.tap(button('İyiyim'));
@@ -236,7 +239,10 @@ void main() {
     ) async {
       app.server
         ..timers([timerJson()])
-        ..answer(_done, timerJson(status: 'done', finished: Duration.zero));
+        ..answer(
+          _done,
+          byPerson(timerJson(status: 'done', finished: Duration.zero)),
+        );
       await open(tester, app);
       app.setOnline(false);
       await tester.settle();
@@ -265,7 +271,7 @@ void main() {
         ..timers([timerJson()])
         ..on(_more, (_) {
           app.server.timers([timerJson(minutes: 45)]);
-          return timerJson(minutes: 45);
+          return byPerson(timerJson(minutes: 45));
         });
       await open(tester, app);
       await tester.tap(button('15 dakika daha'));
@@ -441,7 +447,7 @@ void main() {
           told: [toldJson('mehmet', const Duration(minutes: 1))],
         );
         app.server.timers([over]);
-        return over;
+        return byPerson(over);
       });
     await open(tester, app, path: Links.timer('timer'));
     expect(find.text('Süre doldu, haber veriyoruz'), findsWidgets);
@@ -524,7 +530,7 @@ void main() {
       ..timers([timerJson(started: const Duration(minutes: 31))])
       ..on(_done, (_) {
         app.server.timers(const []);
-        return timerJson(status: 'done', finished: Duration.zero);
+        return byPerson(timerJson(status: 'done', finished: Duration.zero));
       });
     await open(tester, app, path: Links.home);
     expect(find.text('Süre doldu'), findsOneWidget);
