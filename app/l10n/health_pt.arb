@@ -7,7 +7,7 @@
   "healthAskMedicine": "{name} adicionou um remédio para você",
   "healthAskCard": "{name} preencheu sua ficha médica",
   "healthAskNobody": "Até você aceitar, só quem adicionou vê.",
-  "healthAskWhy": "Só guardamos seus remédios, tipo sanguíneo, alergias, problemas de saúde, observações e humor se você quiser: para lembrar você, mostrar sua ficha na tela de bloqueio e avisar suas pessoas de confiança quando uma dose não for tomada.",
+  "healthAskWhy": "Só guardamos seus remédios, tipo sanguíneo, alergias, problemas de saúde, observações e humor se você quiser: para lembrar você, mostrar sua ficha na tela de bloqueio e avisar suas pessoas de confiança quando uma dose ficar sem confirmação.",
   "healthAskQuestion": "Você aceita?",
   "healthAskBack": "Se você retirar seu consentimento, apagamos tudo.",
   "healthDisclaimer": "O Fambrella não é um dispositivo médico. Para decisões sobre sua saúde, procure orientação médica.",

@@ -10,6 +10,8 @@
   "yourRole": "{role, select, admin {Agora você é admin: pode convidar e remover pessoas e mudar funções.} caregiver {Agora você ajuda a cuidar: vê os remédios e a ficha médica de todos e organiza os lembretes.} other {Agora você está na família como pessoa adulta: só você pode mudar seus ajustes de segurança, suas pessoas de confiança e seu número.}}",
   "handedOver": "{name} passou a administração da família para você",
   "youOwn": "Agora você é admin principal. Só você pode apagar o grupo da família ou passar a administração para outra pessoa.",
+  "ownerNow": "Agora você é admin principal desta família",
+  "ownerMay": "Só você pode apagar o grupo da família ou passar a administração para outra pessoa.",
   "changedPhone": "{name} mudou seu número de telefone",
   "yourPhone": "A família agora vê este número: {phone}",
   "noPhone": "A família não tem mais um número seu. Sem internet, um SOS não chega a você por SMS.",
@@ -29,5 +31,5 @@
   "onlyThemselves": "Só a própria pessoa, sendo adulta, pode escolher “Familiar de mais idade” ou “13–17 anos”.",
   "cannotOwn": "Você só pode passar a administração para quem já está na família como admin, pessoa adulta ou familiar de mais idade.",
   "nameFirst": "Primeiro, escreva seu nome. É assim que sua família vai ver você.",
-  "adultsFound": "Só quem tem 18 anos ou mais pode criar uma família. Peça a uma pessoa adulta para criar e convidar você."
+  "adultsFound": "Só quem tem 18 anos ou mais pode criar o grupo da família. Peça a uma pessoa adulta para criar o grupo e convidar você."
 }

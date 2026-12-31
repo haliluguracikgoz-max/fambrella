@@ -12,7 +12,7 @@
   "forElder": "{names}: {title}",
   "movedTitle": "{title}: novo horário",
   "newPlaceTitle": "{title}: novo lugar",
-  "removedTitle": "{title}: cancelado",
+  "removedTitle": "{title}: saiu do calendário",
   "notYours": "Você não participa mais",
   "addedBy": "adicionado por {name}",
   "changedBy": "alterado por {name}",

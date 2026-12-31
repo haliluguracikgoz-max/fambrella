@@ -16,14 +16,14 @@
     <!-- Siren -->
     <string name="fb_alert_siren_title">%1$s está chamando você</string>
     <string name="fb_alert_siren_missed">%1$s chamou você</string>
-    <string name="fb_alert_siren_answered">%1$s sabe que você ouviu</string>
+    <string name="fb_alert_siren_answered">Avisamos %1$s que você ouviu</string>
     <string name="fb_alert_waits_for_connection">Avisamos assim que a conexão voltar</string>
 
     <!-- Somebody else needs help -->
     <string name="fb_alert_sos_title">%1$s precisa de ajuda</string>
     <string name="fb_alert_silent_title">Não ligue nem mande mensagem</string>
     <string name="fb_alert_silent_line">%1$s está pedindo ajuda em silêncio</string>
-    <string name="fb_alert_coming_told">Sua família sabe que você está indo</string>
+    <string name="fb_alert_coming_told">Avisamos sua família que você está indo</string>
     <string name="fb_alert_now">Agora</string>
     <string name="fb_alert_km_away">A %1$s km</string>
 
@@ -50,7 +50,7 @@
     <string name="fb_alert_sos_start">Iniciar SOS</string>
     <string name="fb_alert_sos_on">SOS ativo</string>
     <string name="fb_alert_sos_sending">Enviando</string>
-    <string name="fb_alert_sos_reached">Sua família já sabe</string>
+    <string name="fb_alert_sos_reached">Já chegou à sua família</string>
     <string name="fb_alert_sos_seen_one">%1$s viu</string>
     <plurals name="fb_alert_sos_seen_many">
         <item quantity="one">%1$d\u00A0pessoa viu</item>
@@ -78,8 +78,8 @@
     <string name="fb_alert_safe">Estou em segurança</string>
     <string name="fb_alert_hold">Segure</string>
     <string name="fb_alert_mistake">Toquei sem querer</string>
-    <string name="fb_alert_sos_over_safe">Sua família sabe que você está em segurança</string>
-    <string name="fb_alert_sos_over_mistake">Sua família sabe que foi sem querer</string>
+    <string name="fb_alert_sos_over_safe">Avisamos sua família que você está em segurança</string>
+    <string name="fb_alert_sos_over_mistake">Avisamos sua família que foi sem querer</string>
     <string name="fb_alert_sos_over">O SOS terminou</string>
     <string name="fb_alert_owner_title">Confirme que é você</string>
     <string name="fb_alert_text_ready">SMS pronto</string>
