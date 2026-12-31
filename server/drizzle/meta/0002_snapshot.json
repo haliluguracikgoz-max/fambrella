@@ -1929,6 +1929,12 @@
           "type": "timestamp (3) with time zone",
           "primaryKey": false,
           "notNull": false
+        },
+        "acted_at": {
+          "name": "acted_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {
@@ -9137,6 +9143,20 @@
           "primaryKey": false,
           "notNull": false
         },
+        "missed_start": {
+          "name": "missed_start",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "missed_end": {
+          "name": "missed_end",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
         "answered_at": {
           "name": "answered_at",
           "type": "timestamp (3) with time zone",
@@ -9509,6 +9529,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "c5b1675c-5547-42ac-8a09-4fe995e0a480",
+  "id": "3d638086-0c16-43df-8358-89f66d49a2e1",
   "prevId": "12f3e344-6a60-4c19-aca5-41fb93e04499"
 }
