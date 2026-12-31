@@ -519,9 +519,7 @@ void main() {
       'GET $familyPath',
       familyJson(
         change: {
-          'kemal': {
-            'presence': {'state': 'paused'},
-          },
+          'kemal': {'presence': presenceJson('paused')},
         },
       ),
     );
@@ -537,9 +535,7 @@ void main() {
       'GET $familyPath',
       familyJson(
         change: {
-          'kemal': {
-            'presence': {'state': 'paused', 'off': true},
-          },
+          'kemal': {'presence': presenceJson('paused', off: true)},
         },
       ),
     );
@@ -569,9 +565,7 @@ void main() {
           'kemal': {
             'closeContactIds': ['mehmet', 'nermin'],
           },
-          'mehmet': {
-            'presence': {'state': 'paused', 'off': true},
-          },
+          'mehmet': {'presence': presenceJson('paused', off: true)},
         },
       ),
     );
@@ -597,9 +591,7 @@ void main() {
           'kemal': {
             'closeContactIds': ['mehmet'],
           },
-          'mehmet': {
-            'presence': {'state': 'paused', 'off': true},
-          },
+          'mehmet': {'presence': presenceJson('paused', off: true)},
         },
       ),
     );
@@ -624,9 +616,7 @@ void main() {
       familyJson(
         who: ['ayse', 'mehmet'],
         change: {
-          'mehmet': {
-            'presence': {'state': 'paused', 'off': true},
-          },
+          'mehmet': {'presence': presenceJson('paused', off: true)},
         },
       ),
     );

@@ -56,7 +56,7 @@ void keepNotify(TestApp app, {Set<String> off = const {}}) {
 /// Somebody who has an account and no family.
 TestApp withoutFamily(TestApp app) {
   app.settings.set('user.memberships', jsonEncode(listToJson(const [])));
-  app.server.answer('GET /me', {'user': userJson(), 'memberships': <Json>[]});
+  app.server.answer('GET /me', meJson(memberships: const []));
   return app;
 }
 

@@ -108,15 +108,14 @@ void main() {
       app.server
         ..checkins([question(to: 'ayse', asked: minute * 2)])
         ..on('POST $familyPath/checkins/question/answer', (_) {
-          app.server.checkins([
-            {
-              ...question(to: 'ayse', asked: minute * 2),
-              'state': 'ok',
-              'endedBy': 'answer',
-              'endedAt': ago(Duration.zero),
-            },
-          ]);
-          return null;
+          final answered = {
+            ...question(to: 'ayse', asked: minute * 2),
+            'state': 'ok',
+            'endedBy': 'answer',
+            'endedAt': ago(Duration.zero),
+          };
+          app.server.checkins([answered]);
+          return answered;
         })
         ..trips([
           {

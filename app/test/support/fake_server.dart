@@ -227,7 +227,14 @@ class FakeServer implements HttpClientAdapter {
         ),
       );
       return json is Uint8List
-          ? ResponseBody.fromBytes(json, 200)
+          // With its type, as the real one: a text would be the page of a hotel Wi-Fi.
+          ? ResponseBody.fromBytes(
+              json,
+              200,
+              headers: {
+                Headers.contentTypeHeader: ['image/jpeg'],
+              },
+            )
           : _json(json == null ? 204 : 200, json);
     } on FakeError catch (e) {
       _note(request.call, () => Contract.ours.error(e.status, e.code));

@@ -123,7 +123,7 @@ class SirenPress extends Notifier<Siren?> {
           problem = e;
           await ref
               .read(outboxProvider)
-              .add(queue: 'siren', method: 'POST', path: path, body: const {});
+              .add(queue: 'siren', method: 'POST', path: path);
         }
       },
     );
