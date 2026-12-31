@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:fambrella/features/sos/data/sos_providers.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/foundation.dart';
@@ -70,6 +71,17 @@ class SilentChoice {
   };
 }
 
+/// When this phone shows the choice, if it does not yet: somebody else may have signed in
+/// here with a code from the person's mails. Then every page has to say the same, whether
+/// there is a choice or not.
+final silentChoiceOpensProvider = Provider.autoDispose<DateTime?>((ref) {
+  final from = switch (ref.watch(sessionProvider)) {
+    SignedIn(:final silentSosFrom?) => silentSosFrom,
+    _ => null,
+  };
+  return from != null && from.isAfter(clock.now()) ? from : null;
+});
+
 /// Asked anew each time and never kept on the phone: whoever is left out may be holding
 /// it, and must not find out that there is a choice.
 final silentChoiceProvider =
@@ -132,6 +144,7 @@ class OwnSilentChoice extends AutoDisposeAsyncNotifier<SilentChoice> {
 /// Whether a silent SOS would reach no phone in the family. False as long as nobody can
 /// tell, for example without internet.
 final silentReachesNobodyProvider = Provider.autoDispose<bool>((ref) {
+  if (ref.watch(silentChoiceOpensProvider) != null) return false;
   final others = ref.watch(familyNowProvider)?.others;
   final choice = ref.watch(silentChoiceProvider).valueOrNull;
   if (others == null || choice == null) return false;

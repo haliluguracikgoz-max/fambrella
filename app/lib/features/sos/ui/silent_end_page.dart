@@ -146,8 +146,9 @@ class _SilentEndPageState extends ConsumerState<SilentEndPage> {
     (one) => one.state != SosSmsState.none && one.state != SosSmsState.waiting,
   );
 
-  /// "Nermin geliyor, Kemal ve Zeynep gördü"
-  String _whoKnows(BuildContext context, SosProgress sos) {
+  /// "Nermin geliyor, Kemal ve Zeynep gördü". On a phone that does not show the choice yet
+  /// only who comes: from all the others one could tell who was left out.
+  String? _whoKnows(BuildContext context, SosProgress sos) {
     final format = context.format;
     final l10n = format.l10n;
     final news = ownNews(ref, sos, format.now);
@@ -155,9 +156,12 @@ class _SilentEndPageState extends ConsumerState<SilentEndPage> {
       for (final one in news.helpers)
         if (one.state == state) format.isolate(one.name),
     ];
+    final showsAll = ref.watch(silentChoiceOpensProvider) == null;
     final coming = names(FbPersonState.coming);
-    final seen = names(FbPersonState.seen);
-    if (coming.isEmpty && seen.isEmpty) return l10n.sosNobodySaw;
+    final seen = showsAll ? names(FbPersonState.seen) : const <String>[];
+    if (coming.isEmpty && seen.isEmpty) {
+      return showsAll ? l10n.sosNobodySaw : null;
+    }
     return [
       if (coming.isNotEmpty)
         l10n.sosNamesComing(n: coming.length, names: format.names(coming)),

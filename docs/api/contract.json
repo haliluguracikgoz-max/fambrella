@@ -7136,12 +7136,24 @@
         "alarmsWhenOff"
        ],
        "additionalProperties": false
+      },
+      "silentSosFrom": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date-time"
+        },
+        {
+         "type": "null"
+        }
+       ]
       }
      },
      "required": [
       "user",
       "memberships",
-      "licence"
+      "licence",
+      "silentSosFrom"
      ],
      "additionalProperties": false
     }
@@ -10284,12 +10296,24 @@
         "alarmsWhenOff"
        ],
        "additionalProperties": false
+      },
+      "silentSosFrom": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date-time"
+        },
+        {
+         "type": "null"
+        }
+       ]
       }
      },
      "required": [
       "user",
       "memberships",
-      "licence"
+      "licence",
+      "silentSosFrom"
      ],
      "additionalProperties": false
     }
@@ -20946,12 +20970,24 @@
         "alarmsWhenOff"
        ],
        "additionalProperties": false
+      },
+      "silentSosFrom": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date-time"
+        },
+        {
+         "type": "null"
+        }
+       ]
       }
      },
      "required": [
       "user",
       "memberships",
-      "licence"
+      "licence",
+      "silentSosFrom"
      ],
      "additionalProperties": false
     }
@@ -21211,12 +21247,24 @@
         "alarmsWhenOff"
        ],
        "additionalProperties": false
+      },
+      "silentSosFrom": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date-time"
+        },
+        {
+         "type": "null"
+        }
+       ]
       }
      },
      "required": [
       "user",
       "memberships",
-      "licence"
+      "licence",
+      "silentSosFrom"
      ],
      "additionalProperties": false
     }

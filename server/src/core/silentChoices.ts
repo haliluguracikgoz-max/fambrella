@@ -1,5 +1,7 @@
+import { randomUUID } from 'node:crypto';
 import { and, asc, eq, inArray, notInArray, sql, type SQLWrapper } from 'drizzle-orm';
 import {
+  devices,
   emergencies,
   emergencyContacts,
   members,
@@ -11,8 +13,23 @@ import {
   type SilentSosChoice,
 } from '../db/schema/index.ts';
 import type { Member } from './access.ts';
+import { askedBy, type Asking } from './asking.ts';
 import type { Ctx } from './ctx.ts';
 import { AppError } from './errors.ts';
+import { plus } from './time.ts';
+
+/** What the person has done with their emergency contacts, by id. */
+interface ContactNews {
+  /** New ones, and those with another number. */
+  changed: string[];
+  removed: string[];
+}
+
+declare module './jobs.ts' {
+  interface JobPayload {
+    'silent.contacts': Asking & ContactNews & { memberId: string };
+  }
+}
 
 export interface Recipient {
   name: string;
@@ -41,8 +58,13 @@ export type CurrentChoice = Required<SilentChoice> & {
  * Who is meant to get a silent SOS. As soon as the person leaves somebody out, people, contacts and numbers count as
  * they were at that moment, in all families of the person, and only the person changes them: whoever is left out may
  * be the one who manages the family. See "Silent SOS" in `docs/api/features.md`.
+ *
+ * Whoever can read the mails of the person can sign in as them. So a device that was signed in on just now neither shows
+ * nor changes any of this, and says so in the same words to everybody, before it has looked whether there is a choice.
  */
 export interface SilentChoices {
+  /** When the choice opens on this device. Null: it is open. */
+  opensAt(device: Asking): Promise<Date | null>;
   choice(member: Member): Promise<CurrentChoice>;
   choose(member: Member, choice: SilentChoice): Promise<void>;
   /**
@@ -63,6 +85,11 @@ export interface SilentChoices {
    */
   ownNumberChanged(userId: string, change: { phone: string | null; familyId?: string }): Promise<void>;
 }
+
+/** Long enough for the person to notice the sign-in: on their other devices, on the home screen or in their mail. */
+const NEW_FOR = '7d';
+/** The first sign-in makes the account, and nobody else can be meant yet. */
+const WITH_THE_ACCOUNT = '1m';
 
 /** By the last nine digits, because people type `+90 0555…` too. When in doubt it is the same phone. */
 export function samePhone(a: string, b: string): boolean {
@@ -236,22 +263,61 @@ export function createSilentChoices(ctx: Ctx): SilentChoices & {
     }
   };
 
-  /** The person has changed the contacts themselves, so what is stored for their silent SOS follows. */
-  const follow = async (person: Member, before: Contact[], now: Contact[]): Promise<void> => {
+  /** The person has changed these contacts themselves, so what is stored for their silent SOS follows. */
+  const follow = async (person: Member, { changed, removed }: ContactNews): Promise<void> => {
     const picture = await read(person.userId);
-    const { choice } = placeOf(picture, person);
+    const { choice, contacts: now } = placeOf(picture, person);
     if (!choice?.people) return;
     const theirs = await numbersOf(picture.marked);
     const listed = now.flatMap((contact): ChosenContact[] => {
       const stored = find(choice.contacts, contact);
-      const isNews = find(before, contact)?.phone !== contact.phone;
-      if (!isNews) return stored ? [{ ...stored, name: contact.name }] : [];
+      if (!changed.includes(contact.id)) return stored ? [{ ...stored, name: contact.name }] : [];
       return (stored || choice.allContacts) && !hasPhone(theirs, contact.phone) ? [toContact(contact)] : [];
     });
     // Somebody else had deleted these. They stay until the person chooses anew.
-    const gone = choice.contacts.filter((one) => !find(before, one) && !find(now, one));
+    const gone = choice.contacts.filter((one) => !removed.includes(one.id) && !find(now, one));
     await save(person.id, { ...choice, contacts: [...listed, ...gone] });
   };
+
+  const opensAt = async ({ userId, deviceId }: Asking): Promise<Date | null> => {
+    const [device] = await ctx.db
+      .select({ signedInAt: devices.signedInAt, accountAt: users.createdAt })
+      .from(devices)
+      .innerJoin(users, eq(users.id, devices.userId))
+      .where(and(eq(devices.id, deviceId), eq(devices.userId, userId)));
+    if (!device || device.signedInAt <= plus(device.accountAt, WITH_THE_ACCOUNT)) return null;
+    const at = plus(device.signedInAt, NEW_FOR);
+    // Whoever tries the app for a shop is new on every phone, and has to see everything.
+    return at <= ctx.clock.now() || (await ctx.accounts.isReview(userId)) ? null : at;
+  };
+  const mustBeOpen = async (): Promise<void> => {
+    const device = askedBy();
+    const at = device && (await opensAt(device));
+    if (!at) return;
+    const text = { key: 'common.silentLater', params: { time: { dateTime: at } } } as const;
+    throw new AppError('forbidden', { text, details: { from: at.toISOString() } });
+  };
+
+  /** What was changed on a new device counts once it is open there, if the person has not signed it out by then. */
+  const followFrom = async (device: Asking, person: Member, news: ContactNews): Promise<void> => {
+    const runAt = await opensAt(device);
+    if (!runAt) return follow(person, news);
+    const payload = { ...device, memberId: person.id, ...news };
+    await ctx.jobs.schedule({
+      key: `silent:contacts:${randomUUID()}`,
+      kind: 'silent.contacts',
+      runAt,
+      payload,
+    });
+  };
+  ctx.jobs.handle('silent.contacts', async ({ userId, deviceId, memberId, ...news }) => {
+    await oneByOne();
+    const isSignedIn = (await ctx.phones.all(userId)).some(({ device }) => device.id === deviceId);
+    const person = (await ctx.access.memberships(userId)).find(({ id }) => id === memberId);
+    if (!isSignedIn || !person) return;
+    await followFrom({ userId, deviceId }, person, news);
+    await ctx.deviceConfig.touch([userId]);
+  });
 
   /** Changes what others have stored about somebody. */
   const rewrite = async (
@@ -300,7 +366,10 @@ export function createSilentChoices(ctx: Ctx): SilentChoices & {
         if (isLimited) await freeze(places, marked, marked);
       }),
 
+    opensAt,
+
     async choice(member) {
+      await mustBeOpen();
       const picture = await read(member.userId);
       const place = placeOf(picture, member);
       const { here, contacts, choice } = place;
@@ -324,6 +393,7 @@ export function createSilentChoices(ctx: Ctx): SilentChoices & {
 
     choose: (member, { to, contacts, sameNumber = [] }) =>
       ctx.db.transaction(async (tx) => {
+        await mustBeOpen();
         await oneByOne();
         const { id: memberId, userId } = member;
         const before = await read(userId);
@@ -420,7 +490,15 @@ export function createSilentChoices(ctx: Ctx): SilentChoices & {
           // The id belongs to a contact of somebody else.
           if (!rowCount) throw new AppError('conflict');
         }
-        if (by.id === person.id) await follow(person, before, contacts);
+        if (by.id === person.id) {
+          const isNews = ({ id, phone }: Contact) => before.find((one) => one.id === id)?.phone !== phone;
+          const news = {
+            changed: contacts.filter(isNews).map(({ id }) => id),
+            removed: before.map(({ id }) => id).filter((id) => !ids.includes(id)),
+          };
+          const device = askedBy();
+          await (device ? followFrom(device, person, news) : follow(person, news));
+        }
         await ctx.deviceConfig.touch([person.userId]);
       }),
 
