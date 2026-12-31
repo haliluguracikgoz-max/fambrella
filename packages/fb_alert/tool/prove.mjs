@@ -1388,6 +1388,16 @@ const steps = {
     result(`… it says "${mine?.title}" and "${mine?.text}"`, !!mine && !TELLS.test(mine.title + mine.text));
     await send({ sosId: sos.data.sosId });
     result('… the next round: still dark and still', (await isDark(4)) && (await isStill()));
+    // Nobody has looked for minutes and nobody else is left: the same words, and now a phone may say "ding" for them.
+    await adb(['logcat', '-b', 'events', '-c']);
+    await lay();
+    await send({ sosId: sos.data.sosId, 'notify.sound': 'default' });
+    await sleep(2500);
+    const heard = (await adb(['logcat', '-b', 'events', '-d', '-s', 'notification_alert'])).split('\n').filter((l) => l.includes(sos.notify.tag));
+    say(`what Android has made of it: ${heard.join(' ').slice(0, 300)}`);
+    const later = (await notifications()).find((n) => n.tag === sos.notify.tag);
+    result(`… a later one is heard, as a message: channel ${later?.channel}`, heard.length > 0 && /chat/.test(later?.channel ?? ''));
+    result('… and still says nothing, without a card', !!later && !TELLS.test(later.title + later.text) && !(await front()).includes('AlertActivity'));
     await sh('input keyevent WAKEUP');
     await sleep(2500);
     await picture('nearby-locked');
