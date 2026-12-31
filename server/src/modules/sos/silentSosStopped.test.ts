@@ -97,6 +97,8 @@ async function ayseSees(kit: Kit, story: Story, isSilent: boolean): Promise<Told
     await beat();
     await stop(pressedAt);
   }
+  // It may still say a few words before it is silent again.
+  if (wasStopped) await goOn('10s');
   if (isSilent || !wasStopped) await zeynep.phone.offline();
   for (const after of ['1m', '1h', '1d'] as const) {
     await kit.clock.advance(after);
@@ -156,6 +158,11 @@ test('it speaks again on another day, or as soon as she starts it', async () => 
   await kit.clock.advance('5m');
   await beat(39);
   expect(await seen()).toEqual(before);
+  // Whoever needs help again in these minutes has a phone like any other.
+  const loud = await help(zeynep, { point: fix(north(200)) });
+  await beat(38);
+  expect(await seen()).toMatchObject({ state: 'sos', pct: 38 });
+  await end(zeynep, loud.id);
 
   // She opens the app the next morning.
   await kit.clock.advance('10h');

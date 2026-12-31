@@ -234,8 +234,8 @@ export interface Emergencies extends SilentChoices {
    * changes nothing.
    */
   acted(act: Act, told: ReadonlySet<string>): Promise<void>;
-  /** A silent SOS of this person is over, and has been for a moment only. */
-  hasJustEnded(userId: string): Promise<boolean>;
+  /** When the last SOS of this person ended, if it was a silent one and that was a moment ago. */
+  justEnded(userId: string): Promise<Date | null>;
   /** Every silent SOS of a person whose positions may still be stored or arrive. */
   silences(userId: string): Promise<Silence[]>;
   /**
@@ -956,10 +956,17 @@ export function createEmergencies(ctx: Ctx): Emergencies {
       await ctx.presence.changed(userId, new Set([...cutOff, ...own]));
     },
 
-    async hasJustEnded(userId) {
-      const since = plus(ctx.clock.now(), `-${LAST_WORDS}`);
-      const isIt = and(eq(table.userId, userId), eq(table.kind, 'silent'), gt(table.endedAt, since));
-      return (await ctx.db.select({ sosId: table.sosId }).from(table).where(isIt).limit(1)).length > 0;
+    async justEnded(userId) {
+      const isRecent = and(
+        eq(table.kind, 'silent'),
+        gt(table.endedAt, plus(ctx.clock.now(), `-${LAST_WORDS}`)),
+      );
+      const rows = await ctx.db
+        .select({ endedAt: table.endedAt })
+        .from(table)
+        .where(and(eq(table.userId, userId), or(isRunning, isRecent)));
+      const ends = rows.map(({ endedAt }) => endedAt).filter((at) => at !== null);
+      return ends.length > 0 && ends.length === rows.length ? ends.reduce(later) : null;
     },
 
     async silences(userId) {

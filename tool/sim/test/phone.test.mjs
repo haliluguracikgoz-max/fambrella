@@ -378,11 +378,11 @@ describe('an SMS', () => {
 
   it('is not sent to whoever is close to a silent one, although nobody was reached', async () => {
     await start({ kind: 'silent' });
-    const [nermin, ...others] = phone.config.sos.silentSmsRecipients.map(({ phone: number }) => number);
-    assert.equal(nermin, NERMIN.phone);
-    await send('sos.reach', { sosId: phone.emergency.id, 'data.reached': [], 'data.unreached': [NERMIN], 'data.seen': [], 'data.coming': [], 'data.complete': true, 'data.quiet': ['m-nermin'] });
+    const [{ phone: number }] = phone.config.sos.silentSmsRecipients;
+    const zeynep = { memberId: 'm-zeynep', name: 'Zeynep', phone: number };
+    await send('sos.reach', { sosId: phone.emergency.id, 'data.reached': [], 'data.unreached': [zeynep], 'data.seen': [], 'data.quiet': ['m-zeynep'] });
     await sleep(1100);
-    assert.deepEqual(phone.sms.map(({ to }) => to), others);
+    assert.deepEqual(phone.sms, []);
   });
 
   it('goes to everybody when all phones ring and nobody reacts', async () => {

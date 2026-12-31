@@ -260,7 +260,7 @@ export function createPhones(ctx: Ctx): Phones {
       const looksDifferent = await ctx.db.transaction(async () => {
         const { old, changed } = await change(deviceId, async (before) => {
           // What a stopped phone still says when a silent SOS has just ended belongs to that: see `asBefore`.
-          if (before?.paused && (await ctx.emergencies.hasJustEnded(userId))) return null;
+          if (before?.paused && (await ctx.emergencies.justEnded(userId))) return null;
           return {
             ...news,
             ...(protection && { protectionAt: now }),

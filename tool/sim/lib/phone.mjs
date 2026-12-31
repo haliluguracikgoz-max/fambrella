@@ -640,7 +640,7 @@ export class Phone {
     const sos = this.emergency;
     if (!sos) return;
     const { reached = [], unreached = [], seen = [], coming = [], quiet = [], complete = true } = sos.reach ?? {};
-    const closeBy = this.config.summary.members.filter(({ memberId }) => sos.kind === 'silent' && quiet.includes(memberId));
+    const closeBy = sos.kind === 'silent' ? this.config.summary.members.filter(({ memberId }) => quiet.includes(memberId)) : [];
     const isFar = (number) => !closeBy.some(({ phone }) => phone === number);
     const knowing = [...reached, ...seen, ...coming];
     const goneBy = this.now() - Date.parse(sos.at);
