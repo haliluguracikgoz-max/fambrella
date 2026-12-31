@@ -1,18 +1,14 @@
 import { and, eq } from 'drizzle-orm';
 import type { Ctx } from '../../core/ctx.ts';
 import { AppError } from '../../core/errors.ts';
-import { withoutLinks } from '../../core/mail/layout.ts';
 import { plus } from '../../core/time.ts';
 import { devices, users } from '../../db/schema/index.ts';
 import type { DeviceInfo } from './shapes.ts';
 
-/** Who signed in, on what and when. A job, because a mail may have to wait until we may send some again. */
+/** A job, because a mail may have to wait until we may send some again. */
 interface NewSignIn {
   userId: string;
   deviceId: string;
-  kind: DeviceInfo['kind'];
-  model: string;
-  isMain: boolean;
   at: string;
 }
 
@@ -62,7 +58,8 @@ export async function tellOtherDevices(
 
 /**
  * And by e-mail. The message above reaches nobody when they were signed out everywhere, or when whoever signed in ends
- * their other sign-ins right away.
+ * their other sign-ins right away. Which device it was stands only in the app: somebody else may read these mails, saw
+ * the one with the code, and must not learn here that there is another phone, or where the position comes from.
  */
 export const mailSignIn = (ctx: Ctx, signIn: Omit<NewSignIn, 'at'>): Promise<void> => {
   const at = ctx.clock.now().toISOString();
@@ -78,28 +75,19 @@ export const mailSignIn = (ctx: Ctx, signIn: Omit<NewSignIn, 'at'>): Promise<voi
 const [AGAIN, GIVE_UP] = ['3h', '3d'] as const;
 
 export function handleSignInMail(ctx: Ctx): void {
-  const send = async ({ userId, deviceId, kind, model, isMain, at }: NewSignIn) => {
+  const send = async ({ userId, deviceId, at }: NewSignIn) => {
     const [reader] = await ctx.db.select().from(users).where(eq(users.id, userId));
     if (!reader || reader.deletedAt) return;
-    const what = {
-      key: 'auth.newDevice',
-      params: {
-        // Their phone tells us its name, and it can tell us anything.
-        model: withoutLinks(model),
-        kind,
-        time: { dateTime: new Date(at) },
-        main: isMain ? 'yes' : 'no',
-      },
-    } as const;
+    const when = { key: 'auth.signInMailWhen', params: { time: { dateTime: new Date(at) } } } as const;
     await ctx.mailer.send({
       kind: 'signIn',
       to: reader.email,
       reader,
       key: `signIn:${deviceId}:${at}`,
       subject: { key: 'auth.signInMailTitle' },
-      preview: what,
+      preview: when,
       title: { key: 'auth.signInMailTitle' },
-      paragraphs: [what, { key: 'auth.signInMailHow' }],
+      paragraphs: [when, { key: 'auth.signInMailHow' }],
       notes: [{ key: 'auth.signInMailNote' }],
     });
   };
@@ -109,8 +97,10 @@ export function handleSignInMail(ctx: Ctx): void {
       try {
         await send(signIn);
       } catch (error) {
+        // The mailer has already logged why.
+        if (!(error instanceof AppError)) throw error;
         const next = plus(ctx.clock.now(), AGAIN);
-        if (!(error instanceof AppError) || next > plus(new Date(signIn.at), GIVE_UP)) throw error;
+        if (next > plus(new Date(signIn.at), GIVE_UP)) return;
         await ctx.jobs.schedule({
           key: `signIn:${signIn.deviceId}:${signIn.at}`,
           kind: 'auth.signInMail',

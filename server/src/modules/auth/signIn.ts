@@ -33,10 +33,7 @@ export const signIn = (
     const isNewUser = user.createdAt >= found.createdAt;
     const { deviceId } = session;
     if (isAnother) await tellOtherDevices(ctx, user.id, { ...device, deviceId, isMain });
-    if (wasOut && !isNewUser) {
-      const { kind, model } = device;
-      await mailSignIn(ctx, { userId: user.id, deviceId, kind, model, isMain });
-    }
+    if (wasOut && !isNewUser) await mailSignIn(ctx, { userId: user.id, deviceId });
     if (review) {
       await ctx.db.update(users).set({ review: true }).where(eq(users.id, user.id));
       await ctx.bus.emit('review.signedIn', { userId: user.id });

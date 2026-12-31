@@ -192,18 +192,18 @@ describe('the mail about a sign-in', () => {
     await kit.settle();
   };
 
-  test('names the device and how to sign it out, but no link', async () => {
+  test('says when it was and how to sign that device out, but not which one, and has no link', async () => {
     const { ayse, mehmet } = await kit.family({ members: { ayse: 'owner', mehmet: 'adult' } });
     kit.clear();
     await newPhone({ model: 'Galaxy S25' }).signIn(ayse.email);
     await later();
     const [mail, ...rest] = about(ayse.email);
     expect(rest).toEqual([]);
-    expect(mail?.text).toMatch(
-      /Galaxy S25, 1 Mart Pazartesi \d\d:\d\d\. Konumun artık Galaxy S25 telefonundan/,
-    );
+    expect(mail?.text).toMatch(/Giriş zamanı: 1 Mart Pazartesi \d\d:\d\d\./);
     expect(mail?.text).toContain('Ayarlar’ı, sonra Cihazlar’ı aç');
     expect(mail?.text).toContain('e-posta şifreni de değiştir');
+    // Somebody else may read her mails, and must not learn here that she has another phone.
+    expect(`${mail?.subject} ${mail?.text} ${mail?.html}`).not.toMatch(/Galaxy|konum/i);
     expect(mail?.text).not.toMatch(/https?:/);
     expect(about(mehmet.email)).toEqual([]);
   });
@@ -219,9 +219,9 @@ describe('the mail about a sign-in', () => {
     // And when she was signed out everywhere before, so that no phone could say it.
     await screens(stranger).delete('/me/devices');
     await newPhone().app.post('/auth/logout', { refreshToken: stranger.refreshToken });
-    await newPhone({ model: 'Moto G' }).signIn(ayse.email);
+    await newPhone().signIn(ayse.email);
     await later();
-    expect(about(ayse.email).at(-1)?.text).toContain('Moto G, ');
+    expect(about(ayse.email)).toHaveLength(2);
   });
 
   test('is not sent to somebody new, nor twice, nor for a phone that is signed in', async () => {
@@ -250,12 +250,5 @@ describe('the mail about a sign-in', () => {
     await kit.settle();
     expect(about(ayse.email)).toHaveLength(1);
     expect(kit.errors().every(({ reason }) => reason === '429 daily_quota_exceeded')).toBe(true);
-  });
-
-  test('makes no link of what the phone says its name is', async () => {
-    const { ayse } = await kit.family({ members: { ayse: 'owner' } });
-    await newPhone({ model: 'https://evil.example/fix' }).signIn(ayse.email);
-    await later();
-    expect(about(ayse.email)[0]?.text).toContain('https evil example fix');
   });
 });
