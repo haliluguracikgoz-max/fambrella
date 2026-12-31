@@ -161,19 +161,9 @@ void main() {
     app,
   ) {
     const quicker = 'Antibiyotik: Mehmet bu dozu zaten işaretledi, saat 09:02.';
-    final server = MedsServer(app, [antibiotic()]);
-    app.server.on(
-      'POST $familyPath/doses/$due',
-      (_) => {
-        ...server.dose(due),
-        'state': 'taken',
-        'at': timeToJson(shotTime),
-        'by': 'mehmet',
-        'counted': false,
-        'reason': 'alreadyTaken',
-        'message': quicker,
-      },
-    );
+    MedsServer(app, [
+      antibiotic(),
+    ]).isTakenBefore(due, by: 'mehmet', at: today(9, 2), message: quicker);
     app.container.listen(familyMedsProvider, (_, _) {});
     time.elapse(second);
     final said = <NotCounted>[];
