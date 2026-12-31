@@ -24,6 +24,7 @@
   "healthBackDone": "Tus datos de salud se borraron",
   "healthReadable": "Visible en la pantalla de bloqueo",
   "healthReadableWhy": "Quien te ayude la verá sin desbloquear el teléfono",
+  "healthReadableAlone": "Mientras esto esté activado, la notificación de conexión de Fambrella no aparece ahí",
   "healthPrivate": "Visible solo para ti, admins y personas cuidadoras",
   "healthNoHelp": "Quien venga a ayudarte no podrá ver a quién llamar",
   "healthOnlyThey": "Solo {name} puede cambiar esto",
