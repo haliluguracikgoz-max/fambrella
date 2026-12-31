@@ -151,6 +151,7 @@ class _Choice extends ConsumerWidget {
         for (final text in [
           l10n.sosPeopleLeftOut,
           if (contacts.isNotEmpty) l10n.sosPeopleOutside,
+          if (FbBuild.sendSms) l10n.sosPeopleTextsStay,
         ])
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),

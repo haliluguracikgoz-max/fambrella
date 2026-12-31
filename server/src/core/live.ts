@@ -19,8 +19,11 @@ export interface Live {
   current(userId: string): Promise<LiveState | null>;
   /** The same for one device: only the one whose positions count has anything to do. */
   forDevice(device: { id: string; userId: string }): Promise<LiveState | null>;
-  /** Another device may have to report from now on: says it again, and to the others that they need not. */
-  repeat(userId: string): Promise<void>;
+  /**
+   * Another device may have to report from now on: says it again, and to `before`, the one that has reported until now,
+   * that it need not. No other device hears of it, because it could tell them of a silent SOS.
+   */
+  repeat(userId: string, before: string | null): Promise<void>;
 }
 
 export function createLive(ctx: Ctx): Live {
@@ -43,11 +46,11 @@ export function createLive(ctx: Ctx): Live {
       expiresAt: until,
       data: { until, intervalSec },
     });
-  const stop = (userId: string, which: { onlyDevice: string } | { exceptDevice: string }) =>
+  const stop = (userId: string, deviceId: string) =>
     ctx.link.send([userId], {
       type: 'live.end',
       priority: 'normal',
-      ...which,
+      onlyDevice: deviceId,
       replaceKey: 'live',
       expiresAt: plus(ctx.clock.now(), '10m'),
       data: {},
@@ -67,7 +70,7 @@ export function createLive(ctx: Ctx): Live {
     }
     const deviceId = await ctx.phones.locating(userId);
     if (!deviceId) return;
-    await (after ? start(userId, deviceId, after) : stop(userId, { onlyDevice: deviceId }));
+    await (after ? start(userId, deviceId, after) : stop(userId, deviceId));
   };
 
   return {
@@ -76,12 +79,12 @@ export function createLive(ctx: Ctx): Live {
       const state = await current(userId);
       return state && (await ctx.phones.locating(userId)) === id ? state : null;
     },
-    async repeat(userId) {
+    async repeat(userId, before) {
       const state = await current(userId);
       const deviceId = await ctx.phones.locating(userId);
       if (!state || !deviceId) return;
       await start(userId, deviceId, state);
-      await stop(userId, { exceptDevice: deviceId });
+      if (before && before !== deviceId) await stop(userId, before);
     },
     request: (userId, { reason, until, intervalSec }) =>
       ctx.db.transaction(async (tx) => {
