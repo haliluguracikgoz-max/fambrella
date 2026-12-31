@@ -245,7 +245,7 @@ class MedsWords {
     final format = apart.abs() < 300
         ? (isTurkish ? DateFormat.MMMMd(locale) : DateFormat.MMMd(locale))
         : (isTurkish ? DateFormat.yMMMMd(locale) : DateFormat.yMMMd(locale));
-    return format.format(day);
+    return _format.written(format, day);
   }
 
   /// "16–22 Aralık" where the day stands first, otherwise "Dec 16 – Dec 22".

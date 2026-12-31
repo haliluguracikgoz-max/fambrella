@@ -147,6 +147,29 @@ void main() {
     expect(inSheet(instead), findsNothing);
   });
 
+  testApp('whoever only stands in is not ticked, so nobody saves them', (
+    tester,
+    app,
+  ) async {
+    app.server.answer(
+      'GET $familyPath',
+      familyJson(
+        change: {
+          'ayse': appOffJson(),
+          'nermin': {
+            'closeContactIds': ['ayse'],
+            'alarmContactIds': ['mehmet'],
+          },
+        },
+      ),
+    );
+    await show(tester, app);
+    expect(places(tester), [1, 0, 0, 0, 0]);
+    // Mehmet hears an alarm as long as nobody was chosen.
+    const instead = 'Bu yüzden ailedeki diğer herkes haber alır';
+    expect(inSheet(instead), findsNothing);
+  });
+
   testApp('when nobody at all would hear it, it says that', (
     tester,
     app,

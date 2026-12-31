@@ -2,11 +2,13 @@ import 'dart:async';
 
 import 'package:clock/clock.dart';
 import 'package:collection/collection.dart';
+import 'package:fambrella/core/l10n/l10n.dart';
 import 'package:fambrella/core/native/native.dart';
 import 'package:fambrella/domain/domain.dart';
 import 'package:fambrella/domain/meds/dose.dart';
 import 'package:fambrella/domain/meds/med.dart';
 import 'package:fambrella/domain/meds/person_meds.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 const _queue = 'doses';
@@ -135,10 +137,25 @@ final doseAnswersProvider = Provider<DoseAnswers>((ref) {
   return answers;
 });
 
-/// The server did not take an answer. The page that is open says so.
-final refusedAnswersProvider = StreamProvider.autoDispose<ApiError>(
-  (ref) => ref.watch(doseAnswersProvider).refused,
+/// An answer does not count. The page that is open says so.
+final notCountedProvider = StreamProvider.autoDispose<NotCounted>(
+  (ref) => ref.watch(doseAnswersProvider).notCounted,
 );
+
+/// Why an answer does not count. Whoever hears nothing may take the dose once more.
+@immutable
+class NotCounted {
+  const NotCounted.refused(ApiError this._error) : _message = null;
+  const NotCounted.already(String this._message) : _error = null;
+
+  final ApiError? _error;
+  final String? _message;
+
+  /// Somebody has answered it before, perhaps on another phone.
+  bool get isAlready => _error == null;
+
+  String text(L10n l10n) => _message ?? _error!.text(l10n);
+}
 
 /// "Aldım", "Atla" and taking it back. Answers go through the outbox: they count
 /// without internet too, with the time at which they were given.
@@ -146,11 +163,16 @@ class DoseAnswers {
   DoseAnswers(this._ref) {
     final outbox = _ref.read(outboxProvider);
     _results = outbox.results.listen((result) {
-      final error = result.error;
-      if (result.item.queue != _queue || error == null) return;
-      // It will not count later either, so it does not have to wait there.
-      unawaited(outbox.discard(result.item.id));
-      _refused.add(error);
+      if (result.item.queue != _queue) return;
+      if (result.error case final error?) {
+        _notCounted.add(NotCounted.refused(error));
+        unawaited(_giveUp(result.item));
+      } else if (result.answer case {
+        'counted': false,
+        'message': final String message,
+      }) {
+        _notCounted.add(NotCounted.already(message));
+      }
     });
   }
 
@@ -161,10 +183,11 @@ class DoseAnswers {
 
   final Ref _ref;
   late final StreamSubscription<void> _results;
-  final _refused = StreamController<ApiError>.broadcast();
+  final _notCounted = StreamController<NotCounted>.broadcast();
 
-  /// The server did not take an answer, for example because it came after a week.
-  Stream<ApiError> get refused => _refused.stream;
+  /// The server did not take an answer, for example because it came after a week, or
+  /// somebody had marked the dose before.
+  Stream<NotCounted> get notCounted => _notCounted.stream;
 
   /// Answers what is still open of [slot], or [only] some of it.
   Future<void> give(
@@ -174,6 +197,35 @@ class DoseAnswers {
     DateTime? at,
   }) async {
     final doses = only ?? slot.open;
+    await _send(doses, answer, at);
+    if (answer == DoseAnswer.due) return _remindAgain(slot.doses.first);
+    // Also of what the page did not show: whoever puts one dose of the week right has said
+    // nothing about the other medicine of that time.
+    final isLeft = _known.any(
+      (dose) =>
+          dose.reminderTag == slot.reminderTag &&
+          !dose.isAnswered &&
+          !doses.any((one) => one.id == dose.id),
+    );
+    if (isLeft) return;
+    // Without internet no new plan can come, and the phone would go on ringing. Whoever
+    // answers for somebody else has no such reminder, and then nothing happens.
+    await quietly(
+      () => _ref.read(fbCoreProvider).reminderDone(slot.reminderTag),
+    );
+  }
+
+  /// Puts right what stands there, also an answer that somebody gave before. Of two
+  /// answers the server keeps the one that is more likely true, so the old one is taken
+  /// back first.
+  Future<void> correct(Dose dose, DoseAnswer answer, {DateTime? at}) async {
+    if (dose.isAnswered && answer != DoseAnswer.due) {
+      await _send([dose], DoseAnswer.due, null);
+    }
+    await give(DoseSlot([dose]), answer, only: [dose], at: at);
+  }
+
+  Future<void> _send(List<Dose> doses, DoseAnswer answer, DateTime? at) async {
     final path = _ref.read(familyPathProvider);
     final body = {'state': answer.name, 'at': timeToJson(at ?? clock.now())};
     for (final dose in doses) {
@@ -187,33 +239,55 @@ class DoseAnswers {
             lasts: _lasts,
           );
     }
-    final rest = slot.open.where((dose) => !doses.contains(dose));
-    if (answer == DoseAnswer.due || rest.isNotEmpty) return;
-    // Without internet no new plan can come, and the phone would go on ringing. Whoever
-    // answers for somebody else has no such reminder, and then nothing happens.
-    await quietly(
-      () => _ref.read(fbCoreProvider).reminderDone(slot.reminderId),
-    );
   }
 
-  /// Puts right what stands there, also an answer that somebody gave before. Of two
-  /// answers the server keeps the one that is more likely true, so the old one is taken
-  /// back first.
-  Future<void> correct(Dose dose, DoseAnswer answer, {DateTime? at}) async {
-    final slot = DoseSlot([dose]);
-    if (dose.isAnswered) await give(slot, DoseAnswer.due, only: [dose]);
-    if (answer != DoseAnswer.due) {
-      await give(slot, answer, only: [dose], at: at);
+  /// With the answers that are still on their way, as far as a page has asked for them.
+  List<Dose> get _known => _ref.exists(dosesProvider)
+      ? _ref.read(dosesProvider).valueOrNull?.value ?? const []
+      : const [];
+
+  /// The server did not take this answer. It will not count later either, and the phone
+  /// has already stopped asking. The page may be closed by now.
+  Future<void> _giveUp(OutboxItem item) async {
+    await _ref.read(outboxProvider).discard(item.id);
+    final reading = _ref.listen(dosesProvider.future, (_, _) {});
+    try {
+      final doses = (await reading.read()).value;
+      final dose = doses.firstWhereOrNull(
+        (dose) => item.path.endsWith('/${dose.id}'),
+      );
+      if (dose != null && !dose.isAnswered) await _remindAgain(dose);
+    } on ApiError {
+      // The plan of the server comes without this list, and the phone rings by it.
+    } finally {
+      reading.close();
     }
+  }
+
+  /// An answer has ended the reminder on this phone, and now the dose waits again: at its
+  /// time, or in ten minutes when that is over. Without this the phone would stay silent
+  /// until a new plan comes.
+  Future<void> _remindAgain(Dose dose) {
+    final ahead = dose.dueAt.difference(clock.now());
+    return quietly(
+      () => _ref
+          .read(fbCoreProvider)
+          .snoozeReminder(
+            dose.reminderTag,
+            minutes: ahead > Duration.zero
+                ? ahead.inMinutes + 1
+                : putOffMinutes,
+          ),
+    );
   }
 
   /// The phone reminds again after [putOffMinutes]. Nobody else hears of it.
   Future<void> putOff(DoseSlot slot) => _ref
       .read(fbCoreProvider)
-      .snoozeReminder(slot.reminderId, minutes: putOffMinutes);
+      .snoozeReminder(slot.reminderTag, minutes: putOffMinutes);
 
   void dispose() {
     unawaited(_results.cancel());
-    unawaited(_refused.close());
+    unawaited(_notCounted.close());
   }
 }

@@ -1,4 +1,5 @@
 import { eq } from 'drizzle-orm';
+import { z } from 'zod';
 import { actionUses } from '../db/schema/index.ts';
 import type { Member } from './access.ts';
 import { deriveKey, hmac, safeEqual, sha256 } from './crypto.ts';
@@ -7,6 +8,7 @@ import { AppError } from './errors.ts';
 import { isOpenButton } from './gate.ts';
 import type { Text } from './i18n.ts';
 import type { DeviceCaller } from './identity.ts';
+import { Id, Time } from './shapes.ts';
 import { earlier, plus, type Duration } from './time.ts';
 
 /**
@@ -44,8 +46,26 @@ export interface PersonActionCall<A extends PersonActionName> {
   at: Date;
   deviceId: string;
 }
-/** A sentence to show after the press, for example "Kaydedildi". */
-export type ActionAnswer = { message: Text } | void;
+/**
+ * Whether a press has counted, from buttons that can be pressed too early, too late or by two people. Whoever hears
+ * nothing presses again, and with a medicine that can be a second tablet.
+ */
+export const Outcome = z.object({
+  counted: z.boolean(),
+  /** Only when it has not. */
+  reason: z.enum(['tooEarly', 'tooLate', 'alreadyTaken', 'alreadySkipped', 'gone']).optional(),
+  /** `tooEarly`: from when on it is asked for. */
+  dueAt: Time.optional(),
+  /** `alreadyTaken` and `alreadySkipped`: the answer that counts, and whose it is. */
+  at: Time.optional(),
+  by: Id.nullable().optional(),
+});
+export type Outcome = z.output<typeof Outcome>;
+
+/** A sentence to show after the press, for example "Kaydedildi", and whether it has counted. */
+export type ActionAnswer = { message?: Text | null; outcome?: Outcome } | void;
+/** The same as the phone gets it. */
+export type Pressed = { message?: string } & Partial<Outcome>;
 
 export interface Actions {
   /** Runs in a transaction, and only once per press. */
@@ -66,12 +86,14 @@ export interface Actions {
     payload: PersonActionPayloads[A],
     ttl: Duration,
   ): string;
-  /** Somebody pressed. Returns the sentence to show. */
-  press(
-    device: DeviceCaller,
-    press: { token: string; at: Date; input: string | null },
-  ): Promise<string | null>;
+  /** Somebody pressed. The same press once more gets the same answer. */
+  press(device: DeviceCaller, press: { token: string; at: Date; input: string | null }): Promise<Pressed>;
 }
+
+const answerOf = (message: string | null, outcome: z.input<typeof Outcome> | null): Pressed => ({
+  ...(message !== null && { message }),
+  ...(outcome && Outcome.decode(outcome)),
+});
 
 /** Whom a button is for: a member, or a person whatever family they are in. */
 type Holder = 'member' | 'person';
@@ -159,13 +181,14 @@ export function createActions(ctx: Ctx): Actions {
           .returning({ key: actionUses.key });
         if (!first) {
           const [earlierUse] = await tx.select().from(actionUses).where(eq(actionUses.key, useKey));
-          return earlierUse?.message ?? null;
+          return answerOf(earlierUse?.message ?? null, earlierUse?.outcome ?? null);
         }
         const answer = await run();
-        if (!answer) return null;
-        const message = ctx.t(device, answer.message.key, answer.message.params);
-        await tx.update(actionUses).set({ message }).where(eq(actionUses.key, useKey));
-        return message;
+        if (!answer) return {};
+        const message = answer.message ? ctx.t(device, answer.message.key, answer.message.params) : null;
+        const outcome = answer.outcome ? Outcome.encode(answer.outcome) : null;
+        await tx.update(actionUses).set({ message, outcome }).where(eq(actionUses.key, useKey));
+        return answerOf(message, outcome);
       });
     },
   };

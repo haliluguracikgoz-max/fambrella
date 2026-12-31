@@ -16,8 +16,9 @@ export async function routes(app: App, ctx: Ctx): Promise<void> {
     routes.post('/auth/otp', { schema: { body: CodeRequest, response: { 204: Nothing } } }, async (req) => {
       // Nothing is sent to these, so there is nothing to limit, and all of them may sit behind one address.
       if (reviewAccount(ctx, req.body.email)) return;
-      ctx.limits.take('auth.otp', callerOf(ctx, req), CODES);
-      await sendCode(ctx, req.body);
+      const caller = callerOf(ctx, req);
+      ctx.limits.take('auth.otp', caller, CODES);
+      await sendCode(ctx, req.body, caller);
     });
 
     routes.post('/auth/verify', { schema: { body: SignIn, response: { 200: AuthResult } } }, async (req) => {

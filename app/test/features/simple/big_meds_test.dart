@@ -256,6 +256,29 @@ void main() {
     expect(find.text('İlacını aldın mı?'), findsOneWidget);
   });
 
+  testApp(
+    'somebody was quicker: it says who, and does not ask again',
+    me: 'nermin',
+    (tester, app) async {
+      await open(tester, app, [_dueNow()], path: page);
+      const quicker = 'Göz damlası: Ayşe bu dozu zaten işaretledi, saat 09:31.';
+      app.server.on(
+        'POST $familyPath/doses/drops-0-0930',
+        (_) => {
+          'id': 'drops-0-0930',
+          'counted': false,
+          'reason': 'alreadyTaken',
+          'message': quicker,
+        },
+      );
+      await tester.tap(find.text('Aldım'));
+      await tester.settle();
+      expect(find.text('Zaten işaretlenmiş'), findsOneWidget);
+      expect(find.text(quicker), findsOneWidget);
+      expect(find.text('Kaydedilemedi'), findsNothing);
+    },
+  );
+
   testApp('what was said goes away before the next dose', me: 'nermin', (
     tester,
     app,

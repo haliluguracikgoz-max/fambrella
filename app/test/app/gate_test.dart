@@ -269,6 +269,16 @@ void main() {
     });
   });
 
+  testApp('another app that starts ours does not choose the page', (
+    tester,
+    app,
+  ) async {
+    tester.platformDispatcher.defaultRouteNameTestValue = Links.askEverybody;
+    await app.open(tester);
+    await tester.settle();
+    expect(app.path, Links.home);
+  });
+
   group('a link from outside', () {
     testApp('opens its page', (tester, app) async {
       await app.open(tester);
