@@ -33,6 +33,7 @@
     <string name="fb_core_service_off">Fambrella is off on this phone</string>
     <string name="fb_core_service_offline">No connection</string>
     <string name="fb_core_service_offline_text">The siren and SOS calls can\'t reach this phone right now.</string>
+    <string name="fb_core_service_paused">Protection is off</string>
     <string name="fb_core_stopped">This phone isn\'t connected to your family</string>
     <string name="fb_core_stopped_text">Android stopped the connection. Tap to connect again.</string>
     <string name="fb_core_ended">Protection is off. Turn it back on?</string>
