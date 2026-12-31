@@ -17,7 +17,7 @@
     <string name="fb_alert_siren_title">%1$s está chamando você</string>
     <string name="fb_alert_siren_missed">%1$s chamou você</string>
     <string name="fb_alert_siren_answered">Avisamos %1$s que você ouviu</string>
-    <string name="fb_alert_waits_for_connection">Avisamos assim que a conexão voltar</string>
+    <string name="fb_alert_waits_for_connection">Vamos avisar quando a conexão voltar</string>
 
     <!-- Somebody else needs help -->
     <string name="fb_alert_sos_title">%1$s precisa de ajuda</string>
