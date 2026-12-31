@@ -1046,9 +1046,9 @@ const steps = {
       await sleep(20_000);
       const since = Date.now();
       await sh('dumpsys batterystats --reset');
-      await sleep(360_000);
+      await sleep(300_000);
       await count(name);
-      say(`six minutes ${words}: ${(await calls('/device', since)).map((c) => c.path.split('/').at(-1)).join(', ') || 'no call'}`);
+      say(`five minutes ${words}: ${(await calls('/device', since)).map((c) => c.path.split('/').at(-1)).join(', ') || 'no call'}`);
       await showNotes(since);
     }
   },
