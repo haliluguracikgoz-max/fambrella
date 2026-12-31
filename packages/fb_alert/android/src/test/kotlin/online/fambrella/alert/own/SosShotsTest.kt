@@ -136,7 +136,7 @@ class SosShotsTest {
         assertEquals("Départ il y a 12 minutes", line("fr", 730))
         assertEquals("Salió hace 12 minutos", line("es", 730))
         assertEquals("Saiu há 12 minutos", line("pt", 730))
-        assertEquals("الانطلاق: قبل 12 دقيقة", line("ar", 730)?.replace(Regex("[\u200e\u200f\u2068\u2069]"), ""))
+        assertEquals("بدأ التحرّك قبل 12 دقيقة", line("ar", 730)?.replace(Regex("[\u200e\u200f\u2068\u2069]"), ""))
         with(Glass()) {
             val ayse = SosPages(context).running(comes(730), around()).people.first { it.state == SosPage.Person.State.Coming }
             assertEquals("Ayşe: Geliyor · 12 dakika önce yola çıktı", SosPages(context).told(ayse))
