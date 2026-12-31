@@ -26,15 +26,15 @@ Estas condiciones se aplican a la aplicación Fambrella y a este sitio web. Son 
 
 ## Quién puede usar Fambrella {#who}
 
-Fambrella es para personas de 13 años o más. A partir de los 18 años, cualquier persona puede crear una cuenta y una familia. Si tienes entre 13 y 17 años, no puedes crear una familia, pero sí unirte a una por invitación. A esa edad, solo puedes usar Fambrella con permiso de tu madre, de tu padre o de quien tenga tu tutela; esa persona acepta estas condiciones en tu nombre.
+Fambrella es para personas de 13 años o más. A partir de los 18 años, cualquier persona puede crear una cuenta y una familia. Si tienes entre 13 y 17 años, no puedes crear una familia, pero sí unirte a una por invitación. A esa edad, solo puedes usar Fambrella con permiso de tu madre, de tu padre o de quien tenga tu tutela; esa persona acepta estas condiciones en tu nombre.
 
 Regístrate con tu propia dirección de correo electrónico y protege bien esa cuenta de correo. El código de acceso llega ahí: quien pueda entrar en ella también puede entrar en tu cuenta de Fambrella.
 
 ## Familia y roles {#family}
 
-- Quienes administran la familia (la persona titular y quienes tienen el rol «Admin») pueden invitar y quitar miembros, y cambiar sus roles. También pueden modificar {{#health}}los medicamentos y la ficha médica de cada miembro; en el caso de los menores y de las personas mayores, además, los ajustes de seguridad, el número de teléfono, las personas de confianza y los contactos de emergencia{{/health}}{{^health}}los ajustes de seguridad, el número de teléfono, las personas de confianza y los contactos de emergencia de los menores y de las personas mayores{{/health}}. Pueden terminar también el SOS de un menor o de una persona mayor, pero no uno silencioso. Da estos roles solo a personas en las que confíes. Los roles «13–17 años» y «Persona mayor» dan a otras personas autoridad sobre ti. Por eso nadie puede asignártelos: solo tú puedes aceptarlos. El rol «Persona mayor» puedes dejarlo por tu cuenta en cualquier momento; el cambio de «13–17 años» a «Persona adulta» solo puede hacerlo alguien que administre la familia.
+- Quienes administran la familia (la persona responsable y quienes tienen el rol «Admin») pueden invitar y quitar miembros, y cambiar sus roles. También pueden modificar {{#health}}los medicamentos y la ficha médica de cada miembro; en el caso de los menores y de las personas mayores, además, los ajustes de seguridad, el número de teléfono, las personas de confianza y los contactos de emergencia{{/health}}{{^health}}los ajustes de seguridad, el número de teléfono, las personas de confianza y los contactos de emergencia de los menores y de las personas mayores{{/health}}. Pueden terminar también el SOS de un menor o de una persona mayor, pero no uno silencioso. Da estos roles solo a personas en las que confíes. Los roles «13–17 años» y «Persona mayor» dan a otras personas autoridad sobre ti. Por eso nadie puede asignártelos: solo tú puedes aceptarlos. El rol «Persona mayor» puedes dejarlo por tu cuenta en cualquier momento; el cambio de «13–17 años» a «Persona adulta» solo puede hacerlo alguien que administre la familia.
 - Si añades datos de otra persona, asegúrate de que lo sepa y esté de acuerdo.
-- Puedes salir de una familia en cualquier momento. Si eres titular, primero pásala a otra persona adulta o elimínala.
+- Puedes salir de una familia en cualquier momento. Si eres responsable de la familia, primero pásala a otra persona adulta o elimínala.
 
 ## Ubicación y consentimiento {#consent}
 
@@ -59,12 +59,12 @@ Las alertas dependen de internet, de la red telefónica, de la señal de los sat
 - **Avisos de inactividad, temporizador de seguridad, batería y llegada:** pueden llegar tarde o no llegar nunca.
 - **Ubicación:** puede ser errónea o antigua. Fíjate en la hora que aparece al lado.
 
-No hagas de Fambrella tu única protección. Mira de vez en cuando la pantalla **Estado de la protección** de la aplicación: muestra si tu teléfono puede recibir las alertas.
+No hagas de Fambrella tu única protección. Mira de vez en cuando la página **Estado de la protección** de la aplicación: muestra si tu teléfono puede recibir las alertas.
 
 {{#health}}
 ## Salud {#health}
 
-Fambrella no es un dispositivo médico: no hace diagnósticos ni recomienda tratamientos. Los recordatorios de medicamentos se basan solo en las horas que se anotaron. Tu médico o tu farmacéutico decide qué medicamento tomas, cuánto y cuándo. Tomarlo a tiempo te corresponde a ti, aunque no llegue el recordatorio. También te corresponde a ti que los datos de tu ficha médica sean correctos y estén al día.
+Fambrella no es un dispositivo médico: no hace diagnósticos ni recomienda tratamientos. Los recordatorios de medicamentos se basan solo en las horas que se anotaron. Qué medicamento tomas, cuánto y cuándo se decide en la consulta médica o en la farmacia. Tomarlo a tiempo te corresponde a ti, aunque no llegue el recordatorio. También te corresponde a ti que los datos de tu ficha médica sean correctos y estén al día.
 
 {{/health}}
 ## Reglas {#rules}
@@ -74,7 +74,7 @@ Fambrella no es un dispositivo médico: no hace diagnósticos ni recomienda trat
 - El abuso sexual y la explotación sexual de menores están terminantemente prohibidos. A quien pida o comparta contenido de ese tipo, o se acerque a un menor con ese fin, le cerramos la cuenta de inmediato y lo denunciamos ante las autoridades competentes.
 - No intentes entrar en la cuenta de otra persona, interrumpir el servicio ni burlar su seguridad.
 
-Si te molesta un mensaje, una foto o una persona, o si ves contenido ilegal, puedes denunciarlo en la aplicación; nadie de tu familia se entera. También puedes escribirnos a {{email}}. No podemos leer las denuncias al instante; damos prioridad a las que afectan a la seguridad de un menor. Si estás en peligro, llama al número de emergencias de tu país. Podemos suspender o cerrar una cuenta que no cumpla estas reglas. Antes avisamos, salvo que la seguridad de alguien esté en peligro. Con una cuenta suspendida no se puede escribir mensajes, preguntar «¿Cómo estás?», hacer sonar la sirena, invitar a nadie ni cambiar el nombre o la foto. En cambio, siguen funcionando el SOS, la ubicación compartida, los recordatorios y las alertas que recibe esa cuenta.
+Si te molesta un mensaje, una foto o una persona, o si ves contenido ilegal, puedes denunciarlo en la aplicación. La denuncia solo llega a nuestro equipo. Si por ese motivo suspendemos una cuenta, esa persona sabrá que hubo una denuncia, pero nunca decimos quién la envió. También puedes escribirnos a {{email}}. No podemos leer las denuncias al instante; damos prioridad a las que afectan a la seguridad de un menor. Si estás en peligro, llama al número de emergencias de tu país. Podemos retirar un mensaje, una grabación o una foto que no cumpla estas reglas, y suspender o cerrar la cuenta. Antes de suspenderla avisamos, salvo que la seguridad de alguien esté en peligro. Con una cuenta suspendida no se puede escribir mensajes, preguntar «¿Cómo estás?», hacer sonar la sirena, invitar a nadie ni cambiar lo que ven otras personas, como el nombre, la foto, las listas, el calendario o los lugares. En cambio, siguen funcionando el SOS, la ubicación compartida, los recordatorios y las alertas que recibe esa cuenta.
 
 ## Contenido y software {#content}
 
@@ -89,12 +89,12 @@ Lo que escribes, lo que grabas y las fotos que añades te pertenecen. Solo nos d
 - Cada suscripción es para una sola cuenta y está vinculada a su dirección de correo. Funciona en todos los dispositivos donde inicies sesión con esa dirección. En una familia, cada cuenta se paga por separado, también las de los menores.
 - La suscripción es de duración indefinida: hasta que la canceles, se renueva cada año y se cobra de nuevo. Tu año empieza el día de la compra; los días gratis que te queden no se suman.
 - Puedes cancelarla en cualquier momento, sin dar motivos, en la página de [suscripciones de Google Play](https://play.google.com/store/account/subscriptions). Fambrella sigue funcionando hasta que termine el periodo que pagaste.
-- **Un año sin renovación:** quienes tienen entre 13 y 17 años compran un año de Fambrella al mismo precio, en lugar de la suscripción. Una cuenta de Google Play puede tener una sola suscripción a Fambrella; si con esa misma cuenta pagas también por otra persona, compras un año de Fambrella para la cuenta de esa persona. Ese año se paga una sola vez y no se renueva automáticamente. Empieza cuando terminen los días gratis o pagados que le queden a la cuenta.
+- **Un año sin renovación:** quienes tienen entre 13 y 17 años compran un año de Fambrella al mismo precio, en lugar de la suscripción. Una cuenta de Google Play puede tener una sola suscripción a Fambrella; si con esa misma cuenta pagas también por otra persona, compras un año de Fambrella para la cuenta de esa persona. Ese año se paga una sola vez y no se renueva automáticamente. Empieza cuando terminen los días gratis o pagados que le queden a la cuenta.
 - Si tienes menos de 18 años, solo puedes comprar con el consentimiento de tu madre, de tu padre o de quien tenga tu tutela.
 - Para los reembolsos se aplican las normas de Google Play y los derechos que te da la ley. En la Unión Europea, la ley te da 14 días desde la compra para desistir de ella sin dar motivos. Pide el reembolso a Google Play o escríbenos. Cuando se reembolsa un pago, termina el año que cubría.
 - Desinstalar la aplicación o eliminar tu cuenta no cancela la suscripción.
 
-Si no pagas al terminar los días gratis o si termina el periodo que pagaste, Fambrella se desactiva para tu cuenta: se detienen tu ubicación, las preguntas como «¿Cómo estás?», los mensajes y los recordatorios. {{#alarms}}Aun así, puedes enviar un SOS y te llegan los SOS, las sirenas y las peticiones de ayuda de tu familia. Lo que ya no puedes es hacer sonar la sirena en el teléfono de otra persona.{{/alarms}}{{^alarms}}Tampoco funcionan el SOS ni la sirena.{{/alarms}} Si en ese momento hay un SOS, un trayecto o un temporizador de seguridad en curso, continúa hasta que termine. Tu familia ve que Fambrella está desactivado en tu teléfono. Puedes descargar tus datos, salir de una familia o eliminar tu cuenta sin pagar.
+Si no pagas al terminar los días gratis o si termina el periodo que pagaste, Fambrella se desactiva para tu cuenta: se detienen tu ubicación, las preguntas como «¿Cómo estás?», los mensajes y los recordatorios. {{#alarms}}Aun así, puedes enviar un SOS y te llegan los SOS, las sirenas y las peticiones de ayuda de tu familia. Lo que ya no puedes es hacer sonar la sirena en el teléfono de otra persona.{{/alarms}}{{^alarms}}Tampoco funcionan el SOS ni la sirena.{{/alarms}} Si en ese momento hay un SOS, un trayecto o un temporizador de seguridad en curso, continúa hasta que termine. Tu familia ve que Fambrella está desactivada en tu teléfono. Puedes descargar tus datos, salir de una familia o eliminar tu cuenta sin pagar.
 
 {{/billing}}
 ## Cambios en el servicio {#service}

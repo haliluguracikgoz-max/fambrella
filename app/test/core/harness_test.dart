@@ -75,7 +75,7 @@ void main() {
       for (final extra in data.difference(known)) {
         problems.add('$name: the data of the server has no "$extra"');
       }
-      for (final missing in known.difference(data)) {
+      for (final missing in Contract.ours.needed(type).difference(data)) {
         problems.add('$name: the data lacks "$missing"');
       }
     }

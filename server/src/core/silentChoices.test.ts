@@ -34,11 +34,11 @@ const enters = async (by: TestMember, whose: TestMember, contacts: Contact[]) =>
   ctx.emergencies.setContacts(await whose.me(), contacts, await by.me());
 /** Whoever gets the SMS of a silent SOS, with the number it goes to. */
 const reached = async (who: TestMember) =>
-  (await ctx.emergencies.smsRecipients(who.userId)).silent.map(
+  (await ctx.emergencies.smsRecipients(who.userId, { evenLeft: true })).silent.map(
     ({ name, phone }) => `${name} ${phone.slice(-2)}`,
   );
 const names = async (who: TestMember) =>
-  (await ctx.emergencies.smsRecipients(who.userId)).silent.map(({ name }) => name);
+  (await ctx.emergencies.smsRecipients(who.userId, { evenLeft: true })).silent.map(({ name }) => name);
 
 /** The family sees the person here as a member of another family as well. */
 async function joins(who: TestMember, host: TestMember): Promise<TestMember> {
@@ -63,7 +63,7 @@ describe('who gets a silent SOS', () => {
     expect(await page(can)).toEqual({ to: [ayse.id], contacts: [elif.id], sameNumber: [], gone: [] });
     expect(await names(can)).toEqual(['Ayşe', 'Elif']);
     // Everybody is told when it is a loud one.
-    expect((await ctx.emergencies.smsRecipients(can.userId)).all).toHaveLength(5);
+    expect((await ctx.emergencies.smsRecipients(can.userId, { evenLeft: true })).all).toHaveLength(5);
 
     await choose(can, 'family');
     expect(await page(can)).toEqual(everybody);

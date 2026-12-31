@@ -5,6 +5,7 @@
   "silentTitle": "Ne l’appelez pas, ne lui écrivez pas",
   "silentBody": "{name} a envoyé un SOS silencieux. Seules les personnes qui ont reçu ce message le savent. À part les secours, n’en parlez à personne.",
   "silentLateBody": "{name} a envoyé un SOS silencieux à {time}. Seules les personnes qui ont reçu ce message le savent. À part les secours, n’en parlez à personne.",
+  "neutral": "Vous avez un nouveau message",
   "noPosition": "Position encore inconnue",
   "onTheMap": "Position sur la carte",
   "atPlace": "{place}",

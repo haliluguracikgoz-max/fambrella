@@ -18,14 +18,12 @@ class Contract {
       _frames = json['frames'] as Json,
       _events = json['events'] as Json,
       _feed = json['feed'] as Json,
-      envelopes = {
+      _envelopes = {
         for (final part in ['notifications', 'silent'])
           for (final MapEntry(:key, :value) in (json[part] as Json).entries)
             key: {
               ...switch (value) {
-                Map() => value.keys.cast<String>().map(
-                  (name) => name.replaceAll('?', ''),
-                ),
+                Map() => value.keys.cast<String>(),
                 List() => value.cast<String>(),
                 _ => const <String>[],
               },
@@ -42,8 +40,19 @@ class Contract {
   final Json _events;
   final Json _feed;
 
-  /// By type, the names in the data of what a phone is told.
-  final Map<String, Set<String>> envelopes;
+  /// By type, the names in the data of what a phone is told. One that may be missing ends
+  /// with `?` in [_envelopes] alone.
+  late final Map<String, Set<String>> envelopes = {
+    for (final MapEntry(:key, :value) in _envelopes.entries)
+      key: {for (final name in value) name.replaceAll('?', '')},
+  };
+  final Map<String, Set<String>> _envelopes;
+
+  /// The names without which the server never sends this type.
+  Set<String> needed(String type) => {
+    for (final name in _envelopes[type] ?? const <String>{})
+      if (!name.endsWith('?')) name,
+  };
 
   Iterable<String> get errors => _errors.keys;
 

@@ -117,6 +117,7 @@ extension Emergencies on TestApp {
     unawaited(settings.set('user.licence', jsonEncode(licence)));
     server
       ..answer('GET /me', {
+        'silentSosFrom': null,
         'user': userJson(),
         'memberships': [membershipJson()],
         'licence': licence,
@@ -168,6 +169,21 @@ extension Emergencies on TestApp {
         sms: sms,
       ),
     );
+  }
+
+  /// Somebody has signed in on this phone a short time ago, with a code from her mails.
+  /// The server says who gets the silent SOS to none of them before the third of January.
+  void isNewHere() {
+    const from = '2027-01-03T09:00:00.000Z';
+    FakeError refuse(FakeRequest _) => throw const FakeError(
+      403,
+      'forbidden',
+      message: 'Bu telefona yeni giriş yapıldı.',
+    );
+    server
+      ..answer('GET /me', meJson(silentSosFrom: from))
+      ..on('GET $familyPath/members/ayse/silent-sos', refuse)
+      ..on('PUT $familyPath/members/ayse/silent-sos', refuse);
   }
 
   /// Nobody else is in the family yet.

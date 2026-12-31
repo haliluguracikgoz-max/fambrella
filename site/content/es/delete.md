@@ -26,11 +26,11 @@ No hace falta tener la aplicación instalada. Escribe la dirección de correo de
 
 Si quieres conservar tus datos, toca antes **Descargar mis datos**, en **Privacidad y mis datos**.
 
-Si eres titular de una familia en la que hay más personas, la aplicación te pregunta antes qué quieres hacer con ella: puedes pasarla a otra persona adulta o eliminarla.
+Si eres responsable de una familia en la que hay más personas, la aplicación te pregunta antes qué quieres hacer con ella: puedes pasarla a otra persona adulta o eliminarla.
 
 ## Por correo electrónico {#email}
 
-Si ninguna de las dos opciones funciona, escribe «Quiero eliminar mi cuenta» a {{email}} desde la dirección de correo de tu cuenta. Usamos esa misma dirección para comprobar que nos escribiste tú. Eliminamos tu cuenta en un plazo máximo de 30 días y te avisamos. Si eres titular de una familia, dinos también a quién quieres pasarla o si quieres que la eliminemos.
+Si ninguna de las dos opciones funciona, escribe «Quiero eliminar mi cuenta» a {{email}} desde la dirección de correo de tu cuenta. Usamos esa misma dirección para comprobar que nos escribiste tú. Eliminamos tu cuenta en un plazo máximo de 30 días y te avisamos. Si eres responsable de una familia, dinos también a quién quieres pasarla o si quieres que la eliminemos.
 
 ## Qué se elimina {#deleted}
 
@@ -49,7 +49,7 @@ Tu cuenta y los datos de esta lista se eliminan de inmediato (si tienes un SOS e
 
 | Qué | Por qué | Cuánto tiempo |
 |---|---|---|
-| **Copias de seguridad de la base de datos**; de las fotos y los mensajes de voz no hay copias | Para restaurar el sistema si algo falla | 30 días como máximo; después se eliminan solas |
+| **Copias de seguridad de la base de datos**; de las fotos y los mensajes de voz no hay copias | Para restaurar el sistema si algo falla | 30 días como máximo; después se eliminan automáticamente |
 | **Registro de la eliminación:** solo el momento y números aleatorios, sin tu nombre | Para que tu cuenta no reaparezca al restaurar una copia de seguridad | 35 días |
 | **Registros técnicos:** dirección IP, dirección web solicitada y tipo de dispositivo | Por seguridad y para encontrar errores | 30 días como máximo |
 | **Correos que ya enviamos**, junto con tu dirección de correo | Para poder ver si se entregaron | 30 días |
@@ -59,7 +59,7 @@ Tu cuenta y los datos de esta lista se eliminan de inmediato (si tienes un SOS e
 | **Notificaciones en camino al teléfono de otra persona**, por ejemplo, el aviso de que terminó un SOS | Para que nadie acuda a una emergencia que ya terminó | 5 días como máximo |
 | **Denuncias:** las que nos enviaste y las que recibimos sobre ti, tus mensajes o tus fotos, sin tu nombre, pero con el texto, la foto o la grabación que se denunció | Para investigar abusos | Hasta 90 días después de terminar la revisión; en total, un año como máximo |
 {{#billing}}
-| **Registro de la suscripción:** el código de licencia que generamos a partir de tu dirección de correo y que no la revela, las fechas de tu suscripción y el número de la compra | Para reconocer tu suscripción si vuelves con la misma dirección y para que los días gratis no empiecen otra vez | 12 meses después de que terminen los días gratis o el periodo pagado; Google Play y RevenueCat conservan los datos de la compra según sus propias reglas |
+| **Registro de la suscripción:** el código de licencia que generamos a partir de tu dirección de correo y que no la revela, las fechas de tu suscripción y el número de la compra | Para reconocer tu suscripción si vuelves con la misma dirección y para que los días gratis no empiecen otra vez | 12 meses después de que terminen los días gratis o el periodo pagado; Google Play y RevenueCat conservan los datos de la compra según sus propias reglas |
 {{/billing}}
 
 ## Eliminar solo algunos datos {#part}

@@ -57,6 +57,7 @@ void _twoFamilies(TestApp app) {
   ];
   app.settings.set('user.memberships', jsonEncode(listToJson(memberships)));
   app.server.answer('GET /me', {
+    'silentSosFrom': null,
     'user': userJson(),
     'memberships': memberships,
     'licence': licenceJson(),

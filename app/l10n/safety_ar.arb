@@ -27,7 +27,7 @@
   "safetyMyStill": "إذا لم تتحرّك {n, plural, zero{ساعة} one{ساعة} two{ساعتين} few{{n} ساعات} many{{n} ساعة} other{{n} ساعة}} في النهار",
   "safetyMyStillThen": "{who, select, family{نسألك أولًا. إن لم تردّ خلال {close, plural, zero{لحظات} one{دقيقة} two{دقيقتين} few{{close} دقائق} many{{close} دقيقة} other{{close} دقيقة}}، نخبر العائلة كلها.} nobody{نسألك أولًا، لكن لا يوجد الآن أحد نخبره} other{نسألك أولًا. إن لم تردّ خلال {close, plural, zero{لحظات} one{دقيقة} two{دقيقتين} few{{close} دقائق} many{{close} دقيقة} other{{close} دقيقة}}، نخبر {names}، وبعد {family, plural, zero{لحظات} one{دقيقة} two{دقيقتين} few{{family} دقائق} many{{family} دقيقة} other{{family} دقيقة}} نخبر العائلة كلها.}}",
   "safetyMyBattery": "إذا وصلت بطاريتك إلى {level}",
-  "safetyMyBatteryThen": "{who, select, other{نخبرهم أيضًا إذا أُغلق هاتفك}}",
+  "safetyMyBatteryThen": "{who, select, family{نخبر عائلتك كلها أيضًا إذا أُغلق هاتفك} nobody{لا يوجد الآن من نخبره} other{نخبر المقرّبين منك أيضًا إذا أُغلق هاتفك}}",
   "safetySiren": "الصفّارة على هاتفك",
   "safetySirenThen": "{allowed, select, close{المقرّبون منك فقط يمكنهم تشغيلها} nobody{لا يمكن لأحد تشغيلها} other{كل أفراد العائلة يمكنهم تشغيلها}}",
   "safetySilent": "استغاثة صامتة",
@@ -41,7 +41,9 @@
   "safetyEveryDay": "كل يوم",
   "safetyFrom": "من أي ساعة؟",
   "safetyTo": "حتى أي ساعة؟",
-  "safetyFirstQuestion": "لن يأتي السؤال الأول قبل الساعة {time} تقريبًا",
+  "safetyFirstQuestion": "لن يأتي السؤال الأول قبل الساعة\u00a0{time} تقريبًا",
+  "safetyCounts": "يكفي فتح قفل الهاتف أو حمله أثناء المشي. وإذا استخدمه شخص آخر، فلا يمكننا معرفة ذلك.",
+  "safetyMyCounts": "يكفي أن تفتح قفل هاتفك أو تمشي وهو معك. وإذا استخدمه شخص آخر، فلا يمكننا معرفة ذلك.",
   "safetyTooShort": "الفترة التي اخترتها أقصر من {n, plural, zero{ساعة} one{ساعة} two{ساعتين} few{{n} ساعات} many{{n} ساعة} other{{n} ساعة}}",
   "safetySwitchOn": "تشغيل",
   "safetySwitchOffForNow": "إيقاف لبعض الوقت",
@@ -66,7 +68,7 @@
   "safetyCrashMedium": "بعد صدمة متوسطة أيضًا",
   "safetyCrashLight": "بعد صدمة خفيفة أيضًا",
   "safetyCrashLightMeans": "قد يسألك أحيانًا بلا سبب",
-  "safetyCrashDriving": "يعمل فقط أثناء سير السيارة",
+  "safetyCrashDriving": "يعمل فقط في مركبة متحركة",
   "safetyTry": "تجربة",
   "safetySirenWho": "من يمكنه تشغيل الصفّارة على هاتفك؟",
   "safetyTrySiren": "تجربة الصفّارة",
@@ -74,6 +76,6 @@
   "safetyStopped": "التنبيهات بشأن {name} متوقفة",
   "safetyStoppedWhy": "{why, select, app{Fambrella متوقف على الهاتف. أما نداء الاستغاثة فيصلك كالمعتاد.} other{الحماية متوقفة على الهاتف. أما نداء الاستغاثة فيصلك كالمعتاد.}}",
   "safetyAfterwards": "عندما تعود التنبيهات",
-  "safetyAllOff": "{n, plural, zero{{names}: Fambrella متوقف على الهاتف.} one{{names}: Fambrella متوقف على الهاتف.} two{{names}: Fambrella متوقف على الهاتفين.} few{{names}: Fambrella متوقف على هواتفهم.} many{{names}: Fambrella متوقف على هواتفهم.} other{{names}: Fambrella متوقف على هواتفهم.}}",
-  "safetyFirstOff": "{n, plural, zero{{names}: Fambrella متوقف على الهاتف. اختر شخصًا آخر.} one{{names}: Fambrella متوقف على الهاتف. اختر شخصًا آخر.} two{{names}: Fambrella متوقف على الهاتفين. اختر شخصًا آخر.} few{{names}: Fambrella متوقف على هواتفهم. اختر شخصًا آخر.} many{{names}: Fambrella متوقف على هواتفهم. اختر شخصًا آخر.} other{{names}: Fambrella متوقف على هواتفهم. اختر شخصًا آخر.}}"
+  "safetyAllOff": "{n, plural, zero{{names}: Fambrella متوقف على الهاتف.} one{{names}: Fambrella متوقف على الهاتف.} two{{names}: Fambrella متوقف على الهاتفين.} few{Fambrella متوقف على هواتف {names}.} many{Fambrella متوقف على هواتف {names}.} other{Fambrella متوقف على هواتف {names}.}}",
+  "safetyFirstOff": "{n, plural, zero{{names}: Fambrella متوقف على الهاتف. اختر شخصًا آخر.} one{{names}: Fambrella متوقف على الهاتف. اختر شخصًا آخر.} two{{names}: Fambrella متوقف على الهاتفين. اختر شخصًا آخر.} few{Fambrella متوقف على هواتف {names}. اختر شخصًا آخر.} many{Fambrella متوقف على هواتف {names}. اختر شخصًا آخر.} other{Fambrella متوقف على هواتف {names}. اختر شخصًا آخر.}}"
 }

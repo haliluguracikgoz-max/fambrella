@@ -76,10 +76,12 @@ Json meJson({
   Json? user,
   List<Json>? memberships,
   Json? licence,
+  String? silentSosFrom,
 }) => {
   'user': user ?? userJson(id: me),
   'memberships': memberships ?? [membershipJson(me: me)],
   'licence': licence ?? licenceJson(),
+  'silentSosFrom': silentSosFrom,
 };
 
 /// What `GET /me` says about the licence: in every picture and most tests the first

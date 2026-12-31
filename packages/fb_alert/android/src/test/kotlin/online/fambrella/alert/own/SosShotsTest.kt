@@ -108,6 +108,22 @@ class SosShotsTest {
         }
     }
 
+    @Test fun `the first phone that rings is not the whole family yet`() {
+        fun reached(vararg ids: String) = record(8, Samples.members.map { person(it.memberId.removePrefix("m-"), if (it.memberId in ids) Reach.Reached else Reach.Unreached) })
+        val all = Samples.members.map { it.memberId }
+        for ((lang, one, more) in listOf(
+            Triple("tr", "%s: telefonu çalıyor", "Ailene ulaştı"), Triple("en", "%s’s phone is ringing", null), Triple("de", "Bei %s klingelt das Telefon", null),
+            Triple("es", "El teléfono de %s está sonando", null), Triple("pt", "O telefone de %s está tocando", null),
+        )) with(Glass(lang)) {
+            val name = Samples.members.first().name
+            assertEquals(one.format(name), SosPages(context).running(reached(all[0]), around()).title)
+            if (more != null) assertEquals(more, SosPages(context).running(reached(all[0], all[1]), around()).title)
+        }
+        with(Glass()) { page("one-rings") { running(reached(all[0]), around()) } }
+        with(Glass("ar")) { page("one-rings-ar") { running(reached(all[0]), around()) } }
+        with(Glass("fr", textScale = 1.3f)) { page("one-rings-fr-large") { running(reached(all[0]), around()) } }
+    }
+
     @Test fun `an old coming is not said as if it were new`() {
         fun comes(ago: Long) = onTheWay.let { r ->
             r.copy(people = r.people.map { if (it.reach == Reach.Coming) it.copy(comingAt = Instant.ofEpochMilli(now.wallMs - ago * 1000)) else it })
@@ -220,7 +236,7 @@ class SosShotsTest {
         assertEquals("Ayşe geliyor" to "3 kişi gördü", title(onTheWay))
         assertEquals("2 kişi geliyor" to null, title(record(30, listOf(person("ayse", Reach.Coming), person("can", Reach.Coming)))))
         assertEquals("Ayşe gördü" to null, title(record(30, listOf(person("ayse", Reach.Seen), person("can", Reach.Reached)))))
-        assertEquals("Ailene ulaştı" to null, title(record(30, listOf(person("ayse", Reach.Reached)))))
+        assertEquals("Ayşe: telefonu çalıyor" to null, title(record(30, listOf(person("ayse", Reach.Reached)))))
         assertEquals("Henüz kimseye ulaşılamadı" to "Acil numarayı ara", title(record(21, listOf(person("ayse", Reach.Unreached)))))
         assertEquals("Gönderiliyor" to null, title(record(19)))
         assertEquals("SMS gitti" to null, title(record(40, listOf(person("ayse", Reach.Unreached)), listOf(sms("ayse", Sms.State.Sent)))))

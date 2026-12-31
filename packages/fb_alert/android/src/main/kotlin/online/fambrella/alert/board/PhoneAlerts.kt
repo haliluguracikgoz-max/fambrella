@@ -4,6 +4,7 @@ import android.app.KeyguardManager
 import android.app.NotificationManager
 import android.content.Context
 import android.os.Build
+import android.os.Bundle
 import android.os.PowerManager
 import androidx.core.app.NotificationCompat
 import java.time.Duration
@@ -121,6 +122,7 @@ internal class PhoneAlerts(
         val builder = notification(alert)
         return synchronized(removed) {
             if (!current()) return true
+            if (alert.isQuiet) return lay(alert, builder)
             val manner = manner(alert, call)
             when (manner) {
                 Manner.Lies -> builder.setOnlyAlertOnce(true).setSilent(true)
@@ -132,6 +134,24 @@ internal class PhoneAlerts(
             if (manner == Manner.Fills && notes.activeNotifications.any { it.tag == alert.tag }) hide(alert)
             core.notifier.post(alert.tag, builder.build())
         }
+    }
+
+    /**
+     * Without a sound and without light, but every round lies on top anew. It comes down from above only before somebody
+     * who is using the phone, and not when a silent SOS of this phone has held it back: nothing may show that that is over.
+     */
+    private fun lay(alert: Alert, builder: NotificationCompat.Builder): Boolean {
+        val round = alert.message?.id
+        val before = notes.activeNotifications.firstOrNull { it.tag == alert.tag }
+        val isNew = before?.notification?.extras?.getString(ROUND) != round
+        if (isNew && before != null) hide(alert)
+        val inUse = power.isInteractive && !keyguard.isKeyguardLocked
+        // The person may have given this channel a sound of their own. Then it does not come down either.
+        val channel = notes.getNotificationChannel(core.notifier.channelId(FbChannel.Sos, Ring.Card))
+        val isStill = channel?.sound == null && channel?.shouldVibrate() != true
+        builder.setSilent(!(isNew && inUse && isStill && !alert.heldBack)).setOnlyAlertOnce(!isNew)
+            .addExtras(Bundle().apply { putString(ROUND, round) })
+        return core.notifier.post(alert.tag, builder.build())
     }
 
     private fun manner(alert: Alert, call: Boolean): Manner {
@@ -155,9 +175,14 @@ internal class PhoneAlerts(
     private suspend fun opens(): Boolean = withTimeoutOrNull(OPENS_MS) { while (!isCardOpen()) delay(50) } != null
 
     private suspend fun notification(alert: Alert): NotificationCompat.Builder {
-        val card = Cards(core.localized(app)).of(alert, around())
         val message = alert.message
         val builder = if (message == null) core.notifier.builder(FbChannel.Sos, Ring.Card) else core.notifier.builder(message, Ring.Card)
+        // The words of the core are all that anybody may read there, also after an answer.
+        if (alert.isQuiet) {
+            return builder.setContentIntent(AlertActivity.pending(app, alert.key)).setDeleteIntent(AlertReceiver.wiped(app, alert.key))
+                .setAutoCancel(false).onWatch(discreet = true)
+        }
+        val card = Cards(core.localized(app)).of(alert, around())
         // The server's own words, until this phone knows better: about its own countdown, an answer, a siren nobody heard.
         val missed = alert.kind == Kind.Siren && alert.phase == Phase.Quiet
         if (message == null || alert.answer != null || missed) {
@@ -225,6 +250,7 @@ internal class PhoneAlerts(
 
     private companion object {
         const val FILE = "fb_alert_board"
+        const val ROUND = "online.fambrella.alert.round"
         const val LIGHT_MS = 3000L
         const val OPENS_MS = 2000L
 

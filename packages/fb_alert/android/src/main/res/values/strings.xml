@@ -47,9 +47,11 @@
     <string name="fb_alert_sos_goes_to">Your location goes to your family</string>
     <string name="fb_alert_sos_longer">Hold a little longer</string>
     <string name="fb_alert_sos_ask">Start an SOS?</string>
+    <string name="fb_alert_sos_own">Your own SOS button</string>
     <string name="fb_alert_sos_start">Start an SOS</string>
     <string name="fb_alert_sos_on">SOS is on</string>
     <string name="fb_alert_sos_sending">Sending</string>
+    <string name="fb_alert_sos_one_rings">%1$s’s phone is ringing</string>
     <string name="fb_alert_sos_reached">It has reached your family</string>
     <string name="fb_alert_sos_seen_one">%1$s has seen it</string>
     <plurals name="fb_alert_sos_seen_many">

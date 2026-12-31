@@ -12,7 +12,7 @@ export const sos: FbModule = {
   name: 'sos',
   async register(app, ctx) {
     ctx.jobs.handle('sos.report', ({ sosId }) => reportNow(ctx, sosId));
-    ctx.jobs.handle('sos.again', ({ sosId }) => remind(ctx, sosId));
+    ctx.jobs.handle('sos.again', ({ sosId, round }) => remind(ctx, sosId, round));
     ctx.jobs.handle('sos.expire', ({ sosId }) => expire(ctx, sosId));
     ctx.jobs.handle('sos.mail', ({ sosId, about }) => mail(ctx, sosId, about), { transaction: false });
 

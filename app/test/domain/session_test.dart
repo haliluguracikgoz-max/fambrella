@@ -282,6 +282,7 @@ void main() {
       app.server
         ..answer('POST /auth/verify', sessionJson(me: 'mehmet'))
         ..answer('GET /me', {
+          'silentSosFrom': null,
           'user': userJson(id: 'mehmet'),
           'memberships': <Json>[],
           'licence': licenceJson(),

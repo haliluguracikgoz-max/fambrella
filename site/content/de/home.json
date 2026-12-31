@@ -61,7 +61,7 @@
     "figure": { "from": "Anna fragt", "question": "Alles gut?", "ok": "Mir geht’s gut", "help": "Ich brauche Hilfe" },
     "items": [
       { "title": "Wenn keine Antwort kommt", "text": "Erst wird noch einmal gefragt. Dann bekommen die Vertrauenspersonen Bescheid, zuletzt die ganze Familie." },
-      { "only": "health", "title": "Medikamente", "text": "Das Handy erinnert pünktlich, auch ohne Internet. Wurde ein Medikament nicht genommen oder ist die Packung fast leer, erfahren es auch die Vertrauenspersonen." },
+      { "only": "health", "title": "Medikamente", "text": "Das Handy erinnert pünktlich, auch ohne Internet. Ist eine Einnahme nicht eingetragen oder die Packung fast leer, erfahren es auch die Vertrauenspersonen." },
       { "title": "Wenn sich nichts rührt", "text": "Schalte es ein, wenn du magst. Wird ein Handy tagsüber stundenlang nicht benutzt und hat es auch niemand beim Gehen dabei, fragt es zuerst bei der Person selbst nach. Bleibt die Antwort aus, bekommen die Vertrauenspersonen Bescheid." },
       { "title": "{{#health}}Notfallpass{{/health}}{{^health}}Notfallkarte{{/health}}", "text": "{{#health}}Blutgruppe, Allergien{{/health}}{{^health}}Name{{/health}} und Notfallkontakte, auf Wunsch auch auf dem Sperrbildschirm." },
       { "title": "Einfache Ansicht", "text": "Für alle, denen ein Handy sonst zu viel ist: ein Bildschirm, ein paar große Knöpfe. Kein Menü, keine Karte." }
