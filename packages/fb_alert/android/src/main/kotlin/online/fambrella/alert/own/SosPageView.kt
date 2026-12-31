@@ -193,7 +193,9 @@ internal class SosPageView(
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val width = MeasureSpec.getSize(widthMeasureSpec)
         val height = MeasureSpec.getSize(heightMeasureSpec)
-        for (fit in FITS) if (measure(fit, width, height)) break
+        // The disc of an SOS that is over is only a picture, so there it gives way to the buttons.
+        val fits = if (page?.disc == SosPage.Disc.Done) FITS + PICTURE else FITS
+        for (fit in fits) if (measure(fit, width, height)) break
         setMeasuredDimension(width, height)
     }
 
@@ -345,6 +347,7 @@ internal class SosPageView(
         const val MOST = 9
         val PALE = setOf(State.Sending, State.Texted, State.Unreached)
         val FITS = listOf(Fit(1f, 1f, 56f, still = true), Fit(1f, 1f, 56f), Fit(0.85f, 1f, 56f), Fit(0.7f, 0.9f, 56f), Fit(0.6f, 0.75f, 52f), Fit(0.5f, 0.6f, 48f), Fit(0.38f, 0.5f, 48f))
+        val PICTURE = Fit(0.2f, 0.5f, 48f)
     }
 }
 

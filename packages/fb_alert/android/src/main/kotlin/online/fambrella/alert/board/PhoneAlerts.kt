@@ -140,7 +140,8 @@ internal class PhoneAlerts(
 
     /**
      * Without a sound and without light, but every round lies on top anew. It comes down from above only before somebody
-     * who is using the phone, and not when a silent SOS of this phone has held it back: nothing may show that that is over.
+     * who is using the phone, or when it is one of those that sound like a message. And never when a silent SOS of this
+     * phone has held it back: nothing may show that that is over.
      */
     private fun lay(alert: Alert, builder: NotificationCompat.Builder): Boolean {
         val round = alert.message?.id
@@ -148,7 +149,8 @@ internal class PhoneAlerts(
         val isNew = before?.notification?.extras?.getString(ROUND) != round
         if (isNew && before != null) hide(alert)
         val inUse = power.isInteractive && !keyguard.isKeyguardLocked
-        builder.setSilent(!(isNew && inUse && isCardStill() && !alert.heldBack && !isCardOpen())).setOnlyAlertOnce(!isNew)
+        val may = isNew && !alert.heldBack && !isCardOpen() && (alert.soundsLikeMessage || inUse && isCardStill())
+        builder.setSilent(!may).setOnlyAlertOnce(!isNew)
             .addExtras(Bundle().apply { putString(ROUND, round) })
         return core.notifier.post(alert.tag, builder.build())
     }

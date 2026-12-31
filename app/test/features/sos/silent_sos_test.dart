@@ -229,6 +229,33 @@ void main() {
       expect(app.path, '${Links.sos('sos-1')}/end');
     });
 
+    testApp('it says whose phone is close by and made no sound', (
+      tester,
+      app,
+    ) async {
+      app
+        ..choosesSilent()
+        ..runsSos(
+          kind: SosKind.silent,
+          near: ['mehmet'],
+          unreached: ['mehmet'],
+        );
+      await openEnd(tester, app);
+      const mehmet = 'Mehmet yakınında, haberi sessizce aldı';
+      expect(find.text('Henüz kimse görmedi\n$mehmet'), findsOneWidget);
+      // Nermin was close by as well, but she has looked at it.
+      app.runsSos(
+        kind: SosKind.silent,
+        knows: {'nermin': 'coming'},
+        near: ['mehmet', 'nermin'],
+        unreached: ['mehmet'],
+      );
+      await tester.settle();
+      expect(find.text('Nermin geliyor\n$mehmet'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 5)); // the list says it, too
+      await tester.settle();
+    });
+
     testApp('on a phone that is new here it names nobody who was left out', (
       tester,
       app,
@@ -238,6 +265,7 @@ void main() {
         ..runsSos(
           kind: SosKind.silent,
           knows: {'nermin': 'coming', 'zeynep': 'seen'},
+          near: ['mehmet'],
         );
       await openEnd(tester, app);
       expect(find.text('Nermin geliyor'), findsOneWidget);

@@ -200,7 +200,12 @@ async function openHealthCard(name) {
   for (const fact of ['Penisilin', 'Astım', 'Ventolin', 'Mehmet']) result(`… it says ${fact}`, all.includes(fact));
   result('… still locked', (await front()).includes('HealthActivity') && (await isLocked()));
   await sh('input keyevent BACK');
-  result('… back: the lock screen, not the app', !!(await until(async () => !(await front()).includes('fambrella'), 5000)) && (await isLocked()));
+  // By what can be read. Android's list of pages goes on naming the last one of ours behind the lock.
+  let seen = '';
+  const left = await until(async () => (seen = await words()) && !/Penisilin|Harness/.test(seen), 8000, 500);
+  await picture(`${name}-back`);
+  result('… back: the lock screen, not the app', !!left && (await isLocked()));
+  if (!left) say(`there is: ${seen.slice(0, 200)}, in front ${await front()}`);
   return hit;
 }
 
@@ -219,9 +224,17 @@ async function callFromCard(name, hit) {
   result('a touch on somebody only asks', (await front()).includes('HealthActivity') && !(await phoned()));
   // The question goes away after four seconds, and the picture may have taken them.
   await sleep(4000);
+  const since = await phoneTime();
   await sh(`input tap ${who.x} ${who.y}; sleep 0.7; input tap ${who.x} ${who.y}`);
-  const call = await until(phoned, 8000, 500);
+  await sleep(1000);
   await picture(name);
+  const call = await until(phoned, 8000, 500);
+  if (!call) {
+    say(`no call at the other end; the phone shows: ${(await words()).slice(0, 200)}`);
+    const log = (await adb(['logcat', '-d', '-v', 'epoch', '-b', 'main,system,events,radio'])).split('\n');
+    const told = log.filter((l) => Number(l.match(/\d+\.\d+/)?.[0]) * 1000 >= since && /telecom|telephony|dial|incall/i.test(l) && /disconnect|cause|fail|new_outgoing|placeCall|ACTION_CALL|state/i.test(l));
+    for (const line of told.slice(0, 25)) say(`  ${line.trim().replace(/[+]?90 ?555[ \d]*/g, '(number)').slice(0, 220)}`);
+  }
   return call;
 }
 
@@ -905,7 +918,7 @@ const steps = {
     await picture('own-lock');
     await sh(`input text ${PIN}; input keyevent ENTER`);
     result('"Güvendeyim" with the PIN: the server hears it', (await heard('/end'))?.body.reason);
-    result('… and the page says so', await reads('Ailen güvende olduğunu biliyor', 6000));
+    result('… and the page says so', await reads('Ailene güvende olduğunu haber verdik', 6000));
     await picture('own-over');
     await sh('input keyevent BACK');
     await touchTile('SOS');
@@ -1216,6 +1229,106 @@ const steps = {
     read(over);
   },
 
+  /**
+   * Whoever does not let Fambrella write text messages sends the finished one by hand, one person after the other. In a
+   * silent SOS nothing of that may be seen.
+   */
+  async byhand() {
+    await mock('reset', {});
+    await pin(true);
+    // Taking a permission away ends the process, and the service brings it back by itself.
+    const since = Date.now();
+    await sh(`pm revoke ${APP} android.permission.SEND_SMS`);
+    await unlock();
+    await open('harness/sync');
+    result('without the permission for SMS: connected again', await connected(since), 90_000);
+    await home();
+    await internet(false);
+    await sleep(4000);
+    const isWriting = async () => /messaging|mms/i.test(await front());
+
+    await touchTile('Sessiz SOS');
+    let seen = false;
+    for (const end = Date.now() + 25_000; Date.now() < end && !seen; await sleep(500)) {
+      const now = await front();
+      seen = now.includes('fambrella') || /messaging|mms/i.test(now);
+    }
+    result('a silent SOS without internet: no message is offered, nothing comes up', !seen && !(await notifications()).some((n) => /SMS/.test(n.title + n.text)));
+    await picture('byhand-silent');
+    await tell('sos-end');
+    await sleep(3000);
+
+    await airplane(true);
+    await askForHelp();
+    result('a loud one in airplane mode: the page says what helps', await reads('Uçak modu açık', 15_000));
+    // Until the messages would be due.
+    await sleep(9000);
+    result('… and offers no message that cannot leave', !(await words()).includes('SMS gönder'));
+    await picture('byhand-airplane');
+    await airplane(false);
+    result('airplane mode off, still no internet: the page offers the finished message', await reads('SMS gönder: Mehmet', 25_000));
+    await picture('byhand-offer');
+
+    const write = async (label) => {
+      await tap(label);
+      await sleep(1500);
+      if (!(await isWriting()) && (await isLocked())) await sh(`input text ${PIN}; input keyevent ENTER`);
+      const isThere = !!(await until(isWriting, 15_000, 500));
+      await sleep(1500);
+      return isThere;
+    };
+    // The keyboard, the message and the list of the messages each take one.
+    const leave = async () => {
+      for (let i = 0; i < 5 && (await isWriting()); i++) {
+        await sh('input keyevent BACK');
+        await sleep(1200);
+      }
+    };
+    result('… after the lock the SMS app opens', await write('SMS gönder: Mehmet'));
+    await picture('byhand-message');
+    const all = await words();
+    say(`there: ${all.slice(0, 400)}`);
+    result('… with the words in it, ready to send', /SOS/.test(all));
+    await leave();
+    result('not sent, and back: the next person', await reads('SMS gönder: Zeynep', 10_000));
+    result('… and nothing says that a message has gone', (await words()).includes('SMS hazır') && !/SMS gitti|gönderildi/.test(await words()));
+    await picture('byhand-next');
+    result('the next one opens, too', await write('SMS gönder: Zeynep'));
+    await sh('input keyevent HOME');
+    await sleep(1500);
+    await open('harness');
+    result('not sent, and back by way of the app: our page comes in front', await until(async () => (await front()).includes('SosActivity'), 10_000));
+    result('… and begins anew with the first', await reads('SMS gönder: Mehmet', 5000));
+    result('… and says what to do', (await words()).includes('SMS gitmediyse yeniden aç'));
+    await picture('byhand-again');
+    result('opened once more', await write('SMS gönder: Mehmet'));
+    const send = (await screen()).find((n) => /^send/i.test(n.text));
+    if (send) await sh(`input tap ${send.x} ${send.y}`);
+    result(`… and sent this time, with "${send?.text}"`, !!send);
+    await sleep(2500);
+    await picture('byhand-sent');
+    await leave();
+    result('… back: we know nothing of it, and the way stays open', (await reads('SMS hazır', 10_000)) && (await words()).includes('SMS gönder: Zeynep'));
+
+    await hold('Güvendeyim', 2400);
+    await sleep(1500);
+    await sh(`input text ${PIN}; input keyevent ENTER`);
+    result('"Güvendeyim": both can be told as easily', (await reads('Haber ver: Mehmet', 10_000)) && (await words()).includes('Haber ver: Zeynep'));
+    result('… and nobody reads that the family knows', !(await words()).includes('Ailene'));
+    await picture('byhand-over');
+    result('… the finished message opens', await write('Haber ver: Mehmet'));
+    result('… and says that she is safe', /guvende|güvende/.test(await words()));
+    await picture('byhand-safe');
+    await leave();
+    result('… back: it can be opened again', await reads('Haber ver: Mehmet', 10_000));
+    await sh('input keyevent BACK');
+    await internet(true);
+    await sleep(8000);
+    const claimed = (await calls('/device/sos')).flatMap((c) => c.body?.smsSentTo ?? []);
+    result(`the server was never told of a message: ${JSON.stringify(claimed)}`, claimed.length === 0);
+    await sh(`pm grant ${APP} android.permission.SEND_SMS`);
+  },
+
   /** Airplane mode: nothing can go out, and as soon as it is off everything does. */
   async airplane() {
     await mock('reset', {});
@@ -1302,6 +1415,8 @@ const steps = {
   async healthboot() {
     await mock('reset', {});
     await pin(true);
+    // The step before may have switched it off.
+    await mock('config', {});
     const isThere = async () => (await notifications()).some((n) => n.tag === 'health');
     result('the health card is there', !!(await until(isThere, 60_000, 1000)));
     await airplane(true);
@@ -1389,6 +1504,16 @@ const steps = {
     result(`… it says "${mine?.title}" and "${mine?.text}"`, !!mine && !TELLS.test(mine.title + mine.text));
     await send({ sosId: sos.data.sosId });
     result('… the next round: still dark and still', (await isDark(4)) && (await isStill()));
+    // Nobody has looked for minutes and nobody else is left: the same words, and now a phone may say "ding" for them.
+    await adb(['logcat', '-b', 'events', '-c']);
+    await lay();
+    await send({ sosId: sos.data.sosId, 'notify.sound': 'default' });
+    await sleep(2500);
+    const heard = (await adb(['logcat', '-b', 'events', '-d', '-s', 'notification_alert'])).split('\n').filter((l) => l.includes(sos.notify.tag));
+    say(`what Android has made of it: ${heard.join(' ').slice(0, 300)}`);
+    const later = (await notifications()).find((n) => n.tag === sos.notify.tag);
+    result(`… a later one is heard, as a message: channel ${later?.channel}`, heard.length > 0 && /chat/.test(later?.channel ?? ''));
+    result('… and still says nothing, without a card', !!later && !TELLS.test(later.title + later.text) && !(await front()).includes('AlertActivity'));
     await sh('input keyevent WAKEUP');
     await sleep(2500);
     await picture('nearby-locked');

@@ -147,8 +147,9 @@ class _SilentEndPageState extends ConsumerState<SilentEndPage> {
     (one) => one.state != SosSmsState.none && one.state != SosSmsState.waiting,
   );
 
-  /// "Nermin geliyor, Kemal ve Zeynep gördü". On a phone that does not show the choice yet
-  /// only who comes: from all the others one could tell who was left out.
+  /// "Nermin geliyor, Kemal ve Zeynep gördü", and below it who is close by, because no
+  /// sound has told them. On a phone that does not show the choice yet only who comes: from
+  /// all the others one could tell who was left out.
   String? _whoKnows(BuildContext context, SosProgress sos) {
     final format = context.format;
     final l10n = format.l10n;
@@ -160,14 +161,22 @@ class _SilentEndPageState extends ConsumerState<SilentEndPage> {
     final showsAll = ref.watch(silentChoiceOpensProvider) == null;
     final coming = names(FbPersonState.coming);
     final seen = showsAll ? names(FbPersonState.seen) : const <String>[];
-    if (coming.isEmpty && seen.isEmpty) {
-      return showsAll ? l10n.sosNobodySaw : null;
-    }
-    return [
+    final near = [
+      if (showsAll)
+        for (final one in news.helpers)
+          if (sos.near.contains(one.id) && !one.knows) format.isolate(one.name),
+    ];
+    final answered = [
       if (coming.isNotEmpty)
         l10n.sosNamesComing(n: coming.length, names: format.names(coming)),
       if (seen.isNotEmpty)
         l10n.sosNamesSaw(n: seen.length, names: format.names(seen)),
     ].join(format.comma);
+    final lines = [
+      if (answered.isNotEmpty) answered else if (showsAll) l10n.sosNobodySaw,
+      if (near.isNotEmpty)
+        l10n.sosNamesNear(n: near.length, names: format.names(near)),
+    ];
+    return lines.isEmpty ? null : lines.join('\n');
   }
 }

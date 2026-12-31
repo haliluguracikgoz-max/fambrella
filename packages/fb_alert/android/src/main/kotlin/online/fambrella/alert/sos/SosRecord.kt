@@ -54,6 +54,13 @@ internal data class SosRecord(
     val people: List<Person> = emptyList(),
     /** The server has spoken of everybody. Until then somebody who is missing in [people] may not know either. */
     val complete: Boolean = false,
+    /**
+     * The numbers, as [Phones.key], of those the server has told of a silent SOS without a sound, because they are close
+     * by and the danger may stand next to them, too. As its last report had them; empty as long as there is none.
+     */
+    val quiet: Set<String> = emptySet(),
+    /** The same people by member id, for the page on which the person ends it. */
+    val near: List<String> = emptyList(),
     val sms: List<Sms> = emptyList(),
     val ending: Ending? = null,
 ) {
@@ -93,6 +100,11 @@ internal data class SosRecord(
         val tries: Int = 0,
         /** Into how many parts it was cut. */
         val parts: Int = 0,
+        /**
+         * How often the person has opened it in the SMS app. Whether they pressed "send" there, and whether it went out, we
+         * never learn. So this never counts as sent: it goes on waiting.
+         */
+        val opened: Int = 0,
     ) {
         /** [Loud] follows a silent SOS that was made loud, so somebody may get both. */
         enum class What { Loud, Silent, Clear }
@@ -108,9 +120,6 @@ internal data class SosRecord(
             /** The other phone has confirmed it. */
             Delivered,
 
-            /** Ready in the SMS app, where the person has to press send. We never learn whether that happened. */
-            Handed,
-
             /** Trying again is useless. */
             Failed,
         }
@@ -118,7 +127,7 @@ internal data class SosRecord(
         /** The same for the same message to the same phone, however the number is written. */
         val key: String get() = "${what.name}:${Phones.key(phone)}"
 
-        /** Whether it may have arrived. */
+        /** Whether this phone has sent it, so that it may have arrived. */
         val out: Boolean get() = state != State.Waiting && state != State.Failed
     }
 
@@ -164,6 +173,8 @@ internal data class SosRecord(
             }
         }
         put("complete", complete)
+        putJsonArray("quiet") { quiet.forEach { add(it) } }
+        putJsonArray("near") { near.forEach { add(it) } }
         putJsonArray("sms") {
             sms.forEach { m ->
                 add(buildJsonObject {
@@ -175,6 +186,7 @@ internal data class SosRecord(
                     put("since", m.since.toJson())
                     put("tries", m.tries)
                     put("parts", m.parts)
+                    put("opened", m.opened)
                 })
             }
         }
@@ -217,6 +229,8 @@ internal data class SosRecord(
                     )
                 },
                 complete = json.bool("complete") ?: false,
+                quiet = json.texts("quiet").toSet(),
+                near = json.texts("near"),
                 sms = json.objects("sms").mapNotNull { m ->
                     Sms(
                         phone = m.text("phone") ?: return@mapNotNull null,
@@ -227,6 +241,7 @@ internal data class SosRecord(
                         since = Moment.parse(m.obj("since")) ?: began,
                         tries = m.int("tries") ?: 0,
                         parts = m.int("parts") ?: 0,
+                        opened = m.int("opened") ?: 0,
                     )
                 },
                 ending = json.obj("ending")?.let { e ->

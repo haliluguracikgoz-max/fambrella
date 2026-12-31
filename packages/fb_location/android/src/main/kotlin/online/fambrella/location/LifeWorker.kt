@@ -149,7 +149,7 @@ internal class LifeWorker(private val core: FbCoreApi, private val hub: Hub) : S
             }
         }
         val filter = IntentFilter(Intent.ACTION_SHUTDOWN).apply {
-            // Some makers switch off in a way of their own.
+            // Some makers switch off in a way of their own. Nobody has seen these two arrive yet.
             addAction("android.intent.action.QUICKBOOT_POWEROFF")
             addAction("com.htc.intent.action.QUICKBOOT_POWEROFF")
             priority = IntentFilter.SYSTEM_HIGH_PRIORITY

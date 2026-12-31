@@ -110,6 +110,9 @@ internal class AlertPart private constructor(val app: Context) : AlertPort {
     /** What the person has been called to the page of an own SOS for. */
     private var announced: String? = null
 
+    /** The SOS after whose end this phone has offered to tell those who may have got a message by hand. */
+    private var offered: String? = null
+
     /** What rang when the card was in front, see [opened]. */
     @Volatile private var seen: String? = null
     private var doubtedMs = -DOUBT_AGAIN_MS
@@ -173,16 +176,16 @@ internal class AlertPart private constructor(val app: Context) : AlertPort {
     /** What the page of an own SOS needs to know besides it. */
     fun sosAround() = SosPages.Around(
         clock.now(), world.setup(), core.config.value?.summary?.members.orEmpty(), dialler.emergencyNumber(),
-        online = core.device.network.value != null, radioOff = world.radioOff, byHand = driver.byHand.value,
+        online = core.device.network.value != null, radioOff = world.radioOff, byHand = driver.byHand.value, direct = sender.direct,
     )
 
-    /** Opens the finished message in the SMS app; the person only has to press "send". */
+    /** Opens the finished message in the SMS app. Whether the person presses "send" there nobody can tell us. */
     fun textByHand(from: Activity, key: String) {
         val record = driver.current.value ?: return
         val sms = driver.byHand.value.firstOrNull { it.key == key } ?: return
         dialler.unlocked(from) {
             val opened = runCatching { from.startActivity(sender.compose(sms.phone, world.text(record, sms))) }.isSuccess
-            if (opened) driver.sentByHand(key)
+            if (opened) driver.openedByHand(key)
         }
     }
 
@@ -328,6 +331,8 @@ internal class AlertPart private constructor(val app: Context) : AlertPort {
         val round = ringing()
         if (round != null && round != seen && way.now == OwnWay.State.Free) AlertActivity.start(app)
         core.awaitReady()
+        // Whoever comes back from the SMS app finds the way to the message again. Only our own page has it.
+        if (driver.current.value?.over == false && driver.byHand.value.isNotEmpty() && front == null) SosActivity.start(app)
         // In the language of the app, which may just have been changed.
         shortcuts.refresh(standing(), canSayOk())
     }
@@ -352,7 +357,9 @@ internal class AlertPart private constructor(val app: Context) : AlertPort {
         val running = record?.takeIf { it.loud && !it.over }
         if (running == null) {
             announced = null
-            return notice.show(null, null, call = false)
+            notice.show(null, null, call = false)
+            if (record != null) offerToTell(record)
+            return
         }
         val news = "${running.id} $byHand"
         // One from before a restart was announced then.
@@ -367,6 +374,15 @@ internal class AlertPart private constructor(val app: Context) : AlertPort {
             else -> true
         }
         notice.show(running, SosPages(core.localized(app)).running(running, sosAround()), call = hidden)
+    }
+
+    /** The person has ended it in the app. Whoever may have a message by hand is told by hand, and only our page offers that. */
+    private fun offerToTell(record: SosRecord) {
+        val ending = record.ending?.takeIf { it.confirmed } ?: return
+        // Later whoever opens the app needs something else, perhaps the button.
+        if (record.id == offered || clock.now() - ending.since > OFFER_MS || driver.byHand.value.none { it.what == SosRecord.Sms.What.Clear }) return
+        offered = record.id
+        if (core.appVisible.value && front !is SosActivity) SosActivity.start(app, ended = record.id)
     }
 
     /** The server no longer counts our SOS as running, perhaps because its end got lost. Only the server can say so. */
@@ -481,6 +497,8 @@ internal class AlertPart private constructor(val app: Context) : AlertPort {
     }
 
     companion object {
+        /** So soon after its end an SOS is still what the person is busy with. */
+        private const val OFFER_MS = 10_000L
         private const val READY_MS = 3000L
         private const val ASK_MS = 2500L
         private const val AGAIN_MS = 5000L
