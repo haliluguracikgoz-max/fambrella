@@ -119,6 +119,10 @@
   "@settingsNewSignIn": {
     "description": "{device} is the model of a phone or tablet: Pixel 9"
   },
+  "settingsNewSignInAsk": "Was this you?",
+  "@settingsNewSignInAsk": {
+    "description": "On the home screen, below settingsNewSignIn, until they have answered on the page of devices"
+  },
   "settingsNewMain": "{when}, now your main device",
   "@settingsNewMain": {
     "description": "Below settingsNewSignIn. {when} is a time or a day: 14:02, yesterday 14:02"
@@ -126,6 +130,10 @@
   "settingsSignItOut": "Sign it out",
   "@settingsSignItOut": {
     "description": "Ends the sign-in of another device"
+  },
+  "settingsSignOutOthers": "Sign out all other devices",
+  "@settingsSignOutOthers": {
+    "description": "Button below the list of devices: every one but the one in the hand"
   },
   "settingsWasMe": "It was me",
   "settingsSignedOut": "Signed out: {device}",

@@ -70,6 +70,8 @@ export interface Phones {
    * for 20 minutes nobody is. Deadlines that people have set do not wait.
    */
   judgeAt(due: Date): Date;
+  /** Since when phones can tell us something: the start of this server, or the end of an outage of the database. */
+  openSince(): Date;
   /** A new sign-in on this device: what it said before means nothing any more. */
   startAfresh(deviceId: string): Promise<void>;
   /**
@@ -83,9 +85,14 @@ export interface Phones {
 /** After so long without a word a phone counts as unreachable. */
 export const SILENT_AFTER = '45m';
 const PATIENCE = '20m';
+/** Phones come through a shorter outage of the database without noticing much. */
+const OUTAGE_SEC = 60;
 
 export function createPhones(ctx: Ctx): Phones {
   let startedAt = ctx.clock.now();
+  ctx.neighbour.on('missed', ({ seconds }) => {
+    if (seconds > OUTAGE_SEC) startedAt = ctx.clock.now();
+  });
 
   /** During a silent SOS only those who know of it may notice what the phone really does. Null: everybody. */
   const seenBy = async (userId: string): Promise<string[] | null> => {
@@ -102,7 +109,7 @@ export function createPhones(ctx: Ctx): Phones {
     });
 
   // One job per phone that moves itself forward, instead of one write for every sign of life.
-  ctx.jobs.handle('device.silent', async ({ deviceId }) => {
+  const listen = async ({ deviceId }: { deviceId: string }) => {
     const [row] = await ctx.db
       .select({ userId: devices.userId, revokedAt: devices.revokedAt, state: deviceState })
       .from(deviceState)
@@ -126,7 +133,8 @@ export function createPhones(ctx: Ctx): Phones {
       seenBy: await seenBy(userId),
     });
     await ctx.presence.changed(userId);
-  });
+  };
+  ctx.jobs.handle('device.silent', listen, { endless: true });
 
   /** The main device first. One that only goes on until an SOS is over counts when there is no other. */
   const order = [
@@ -222,6 +230,7 @@ export function createPhones(ctx: Ctx): Phones {
     },
 
     async heard(device, news = {}) {
+      const { id: deviceId, userId } = device;
       const now = ctx.clock.now();
       if (Object.keys(news).length === 0) {
         // The answer to every ping comes through here, so the usual case is one small write.
@@ -238,27 +247,31 @@ export function createPhones(ctx: Ctx): Phones {
         if (rowCount) return;
       }
       const { lastActivityAt, protection } = news;
-      const { old } = await change(device.id, (before) => ({
-        ...news,
-        ...(protection && { protectionAt: now }),
-        ...(lastActivityAt && {
-          lastActivityAt: later(lastActivityAt, before?.lastActivityAt ?? lastActivityAt),
-        }),
-        poweredOffAt: null,
-        unreachableSince: null,
-      }));
-      const wasAway = Boolean(old?.unreachableSince ?? old?.poweredOffAt);
-      if (!old || wasAway) await watch(device.id);
-      const looksDifferent = (['batteryPct', 'batteryCharging', 'ringer'] as const).some(
-        (name) => news[name] !== undefined && news[name] !== old?.[name],
-      );
-      if (old && !wasAway && !looksDifferent) return;
-      if (!(await phones.isMain(device))) return;
-      const { id: deviceId, userId } = device;
-      if (wasAway) {
-        await ctx.bus.emit('device.back', { userId, deviceId, at: now, seenBy: await seenBy(userId) });
-      }
-      await ctx.presence.changed(userId);
+      // Together or not at all: a phone that counts as back and is not watched would never be missed again.
+      const looksDifferent = await ctx.db.transaction(async () => {
+        const { old } = await change(deviceId, (before) => ({
+          ...news,
+          ...(protection && { protectionAt: now }),
+          ...(lastActivityAt && {
+            lastActivityAt: later(lastActivityAt, before?.lastActivityAt ?? lastActivityAt),
+          }),
+          poweredOffAt: null,
+          unreachableSince: null,
+        }));
+        const wasAway = Boolean(old?.unreachableSince ?? old?.poweredOffAt);
+        if (!old || wasAway) await watch(deviceId);
+        if (wasAway && (await phones.isMain(device))) {
+          await ctx.bus.emit('device.back', { userId, deviceId, at: now, seenBy: await seenBy(userId) });
+        }
+        return (
+          !old ||
+          wasAway ||
+          (['batteryPct', 'batteryCharging', 'ringer'] as const).some(
+            (name) => news[name] !== undefined && news[name] !== old[name],
+          )
+        );
+      });
+      if (looksDifferent && (await phones.isMain(device))) await ctx.presence.changed(userId);
     },
 
     async inTimezone(device, timezone) {
@@ -288,8 +301,9 @@ export function createPhones(ctx: Ctx): Phones {
     judgeAt(due) {
       // In development the clock can be set back.
       startedAt = earlier(startedAt, ctx.clock.now());
-      return later(due, plus(startedAt, PATIENCE));
+      return later(due, plus(phones.openSince(), PATIENCE));
     },
+    openSince: () => (ctx.neighbour.hears() ? startedAt : ctx.clock.now()),
 
     async startAfresh(deviceId) {
       await ctx.db.delete(deviceState).where(eq(deviceState.deviceId, deviceId));

@@ -3,7 +3,8 @@ import 'package:flutter/foundation.dart';
 
 /// Who hears when a dose of somebody is missed. The server decides the same way: the close
 /// contacts, otherwise whoever looks after the medicines, otherwise everybody else, and
-/// only those whose app is on.
+/// only those whose app is on. Whoever stands in for a close contact at an alarm is one of
+/// the others here.
 @immutable
 class Hearers {
   factory Hearers(FamilyState family, Member member) {
@@ -11,7 +12,7 @@ class Hearers {
       for (final other in family.active)
         if (other.id != member.id && !other.hearsNothing) other,
     ];
-    final close = firstToHear(family, member);
+    final close = family.closeContactsOf(member);
     final off = [
       for (final other in close)
         if (other.hearsNothing) other,

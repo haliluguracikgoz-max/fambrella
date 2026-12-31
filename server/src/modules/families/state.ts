@@ -1,6 +1,6 @@
 import { and, asc, eq, inArray, ne } from 'drizzle-orm';
 import { z } from 'zod';
-import { pickCloseContacts, type Member } from '../../core/access.ts';
+import { pickContacts, type Member } from '../../core/access.ts';
 import type { Ctx } from '../../core/ctx.ts';
 import { AppError } from '../../core/errors.ts';
 import { Presence } from '../../core/presence.ts';
@@ -18,8 +18,10 @@ export const MemberView = z.object({
   phone: z.string().nullable(),
   avatar: Avatar,
   simpleMode: z.boolean(),
-  /** Who really hears first, also when nobody was chosen. */
+  /** The chosen ones, or whoever it is when nobody was chosen: they see the medicines and hear about health. */
   closeContactIds: z.array(Id),
+  /** Who hears an alarm first. Somebody else only when nobody was chosen and the app of that one is off. */
+  alarmContactIds: z.array(Id),
   joinedAt: Time.nullable(),
   /** Null for somebody who has not joined yet, and of the others when one's own licence has ended. */
   presence: Presence.nullable(),
@@ -74,14 +76,15 @@ async function memberViews(ctx: Ctx, me: Member): Promise<MemberView[]> {
   return rows.map(({ member, photoId }) => {
     const person = active.find((other) => other.id === member.id);
     const chosenIds = chosen.filter((row) => row.memberId === member.id).map((row) => row.contactId);
+    const contacts = person && pickContacts(person, active, chosenIds);
+    const idsOf = (people: Member[] = []) => people.map((contact) => contact.id);
     return {
       ...member,
       status: person ? 'active' : 'invited',
       phone: person ? person.phone : member.phone,
       avatar: { photoUrl: ctx.media.photoUrl(photoId) },
-      closeContactIds: person
-        ? pickCloseContacts(person, active, chosenIds).map((contact) => contact.id)
-        : [],
+      closeContactIds: idsOf(contacts?.close),
+      alarmContactIds: idsOf(contacts?.alarm),
       presence: presences.get(member.id) ?? null,
     };
   });

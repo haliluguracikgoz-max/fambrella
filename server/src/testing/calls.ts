@@ -320,6 +320,7 @@ export const CALLS: Call[] = [
   home('DELETE /invites/:id', admins, { knows: everybody }),
   home('POST /owner', admins, { knows: everybody, body: ({ person }) => ({ memberId: person }) }),
   // Zeynep is the owner now.
+  call('DELETE /me/devices', everybody),
   call('DELETE /me/devices/:id', self),
 ];
 

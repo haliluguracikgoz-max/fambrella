@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { eq, isNull, sql } from 'drizzle-orm';
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import {
   alarms,
   emergencies,
@@ -216,6 +216,19 @@ describe('after yesterday’s backup was put back', SLOW, () => {
     }
     const { app } = await comeBack(kemal.user);
     await app.get(`/families/${elif.familyId}`).fails('not_found');
+  });
+
+  test('nor does it bring back whoever left while the files were away for half a day', async () => {
+    const { ayse, mehmet } = await kit.family({ members: { ayse: 'owner', mehmet: 'adult', can: 'child' } });
+    await loseTheDay(async () => {
+      const write = vi.spyOn(files, 'write').mockRejectedValue(new Error('The bucket answered 503 to PUT'));
+      await mehmet.post('/leave');
+      await clock.advance('12h');
+      write.mockRestore();
+      await clock.advance('15m');
+    });
+    expect(kit.errors().filter(({ givenUp }) => givenUp)).toEqual([]);
+    expect(await namesIn(ayse.familyId)).toEqual(['Ayşe', 'Can']);
   });
 
   test('nobody sees anybody until both have said so again, and nobody comes in with an old invitation', async () => {

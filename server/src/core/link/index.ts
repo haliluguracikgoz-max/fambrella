@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { devices, members } from '../../db/schema/index.ts';
 import { askedOn, byHand } from '../asking.ts';
 import type { Ctx } from '../ctx.ts';
+import { isAway } from '../db.ts';
 import type { DeviceCaller } from '../identity.ts';
 import { batteryNews } from '../phones.ts';
 import type { Peer, Socket } from '../socket.ts';
@@ -94,6 +95,9 @@ const COMING_BACK: Duration = '30s';
 /** So often at least a connected phone is heard: the longest keep-alive and the time for an answer. */
 const HEARD_WITHIN: Duration = '10m';
 const IDS_AT_ONCE = 100;
+/** So a phone stays connected for five minutes without a database. By then Railway starts this server anew. */
+const TRIES = 150;
+const TRY_AGAIN_MS = 2000;
 
 /** `steady` is never moved by hand, because the phones at the other end count real seconds. */
 export function createLink(ctx: Ctx, steady: Clock): Link & LinkServer {
@@ -344,11 +348,20 @@ export function createLink(ctx: Ctx, steady: Clock): Link & LinkServer {
       /** Frames of one phone are handled one after the other, except calls, which may overlap. */
       let last: Promise<void> = Promise.resolve();
       const work = async (frame: PhoneFrame) => {
-        try {
-          await handle(connection, frame);
-        } catch (error) {
-          ctx.log.error({ err: error, frame: frame.type }, 'a frame could not be handled');
-          hub.close(connection, CLOSE.internal, 'internal');
+        for (let tried = 1; connection.open; tried += 1) {
+          try {
+            return await handle(connection, frame);
+          } catch (error) {
+            // Whoever is cut off while the database is away comes back later and later, and would miss what happens
+            // right after it is there again.
+            const isWorthWaiting = isAway(error) && connection.helloBy === null && tried < TRIES;
+            // Not at every try: with thousands of phones the log would hold nothing else.
+            if (tried === 1 || !isWorthWaiting) {
+              ctx.log.error({ err: error, frame: frame.type }, 'a frame could not be handled');
+            }
+            if (!isWorthWaiting) return hub.close(connection, CLOSE.internal, 'internal');
+            await sleep(TRY_AGAIN_MS);
+          }
         }
       };
       return {

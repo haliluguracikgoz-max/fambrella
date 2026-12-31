@@ -154,6 +154,8 @@ export function plain(text: string, { people, things }: Furnished): string {
 
 /** What happened in the same second stands in the order of ids, which nobody can know before. */
 export function inOrder(answer: string): string {
+  // The file with everything about somebody, which has a line for each fact.
+  if (/^\d+ \{\n/.test(answer)) return answer.split('\n').toSorted().join('\n');
   const start = answer.indexOf('{"items":[{');
   if (start === -1) return answer;
   const { items } = JSON.parse(answer.slice(start)) as { items: { at?: string; startedAt?: string }[] };
@@ -162,4 +164,16 @@ export function inOrder(answer: string): string {
     (line, i) => i === 0 || line.slice(0, 24) <= (lines[i - 1] ?? '').slice(0, 24),
   );
   return isByTime ? lines.toSorted().join('\n') : answer;
+}
+
+/** What is not the same, in a few words: the first place where the two part. */
+export function differences(one: Told[], other: Told[]): string[] {
+  if (one.length < 200 || one.length !== other.length) return [`${one.length} answers and ${other.length}`];
+  return one.flatMap(({ what, ...told }, i) => {
+    const { what: _, ...expected } = other[i] ?? { what };
+    const [is, should] = [JSON.stringify(told), JSON.stringify(expected)];
+    if (is === should) return [];
+    const at = Math.max(0, is.split('').findIndex((sign, n) => sign !== should[n]) - 60);
+    return [`${what}: ${is.slice(at, at + 160)} and not ${should.slice(at, at + 160)}`];
+  });
 }

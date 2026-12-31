@@ -15,6 +15,13 @@
       "when": 1798848000000,
       "tag": "0001_next",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798934400000,
+      "tag": "0002_next",
+      "breakpoints": true
     }
   ]
 }
