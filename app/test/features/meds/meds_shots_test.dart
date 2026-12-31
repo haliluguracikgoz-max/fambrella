@@ -359,4 +359,20 @@ void main() {
     prepare: week,
     act: (tester, app) => _tap(tester, find.text(app.l10n.medsMissed)),
   );
+  shotScreen(
+    'meds',
+    'dose fell away',
+    '/meds/week/nermin',
+    prepare: (app) => MedsServer(
+      app,
+      [bloodPressure()],
+      went: const {
+        'pressure': {'-1 21:00': 'fallen'},
+      },
+    ),
+    act: (tester, app) async {
+      await _tap(tester, find.text(app.l10n.medsSkipped));
+      expect(find.text(app.l10n.medsFellAway), findsOneWidget);
+    },
+  );
 }

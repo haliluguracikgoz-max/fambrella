@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { ROLES, type Role } from '../db/schema/index.ts';
-import { can, type Capability, type Member } from './access.ts';
+import { can, pickContacts, type Capability, type Member } from './access.ts';
 
 const member = (role: Role, id: string = role): Member => ({
   id,
@@ -72,4 +72,38 @@ test('the family itself is run by the owner and the admins', () => {
   const may = (what: Capability) => ROLES.filter((role) => can(member(role), what));
   expect(may('family.manage')).toEqual(['owner', 'admin']);
   expect(may('places.edit')).toEqual(['owner', 'admin', 'adult']);
+});
+
+describe('the close contacts, and whoever hears an alarm first', () => {
+  const off = (one: Member): Member => ({ ...one, offSince: new Date(0) });
+  const [owner, first, second, elder] = [
+    member('owner'),
+    member('adult', 'first'),
+    member('adult', 'second'),
+    member('elder'),
+  ];
+  const picked = (person: Member, family: Member[], chosen: string[] = []) => {
+    const { close, alarm } = pickContacts(person, family, chosen);
+    return [close, alarm].map((people) => people.map(({ id }) => id).join());
+  };
+
+  test('are the same people as long as their apps are on', () => {
+    const family = [owner, first, second, elder];
+    expect(picked(elder, family)).toEqual(['owner', 'owner']);
+    expect(picked(owner, family)).toEqual(['first', 'first']);
+    expect(picked(elder, family, ['second', 'first'])).toEqual(['second,first', 'second,first']);
+    // Whoever has left hears nothing any more.
+    expect(picked(elder, family, ['gone'])).toEqual(['owner', 'owner']);
+  });
+
+  test('differ when nobody was chosen and the app of that one is off: somebody stands in, for the alarm alone', () => {
+    expect(picked(elder, [off(owner), first, second, elder])).toEqual(['owner', 'first']);
+    expect(picked(owner, [owner, off(first), second, elder])).toEqual(['first', 'second']);
+    expect(picked(owner, [owner, off(first), elder])).toEqual(['first', 'elder']);
+    expect(picked(elder, [off(owner), off(first), elder])).toEqual(['owner', 'owner']);
+  });
+
+  test('nobody stands in for people somebody has chosen', () => {
+    expect(picked(elder, [owner, off(first), second, elder], ['first'])).toEqual(['first', 'first']);
+  });
 });

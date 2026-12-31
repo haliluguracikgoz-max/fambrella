@@ -210,12 +210,15 @@ describe('a changed plan', () => {
 });
 
 describe('a journey', () => {
-  const journey = (coming: string[], timezone: string, now: string) => {
-    const doses = coming.map((text) => ({ day: `2027-${text.slice(0, 5)}`, time: text.slice(6) }));
-    const { moved, dropped } = afterJourney(doses, timezone, new Date(`2027-${now}:00.000Z`));
+  const slot = (text: string) => ({ day: `2027-${text.slice(0, 5)}`, time: text.slice(6) });
+  const moment = (text: string) => new Date(`2027-${text}:00.000Z`);
+  /** `last` is the dose before: its place in the plan, and the moment at which it was taken. */
+  const journey = (coming: string[], timezone: string, now: string, last?: [string, string]) => {
+    const before = last ? { slot: slot(last[0]), takenAt: moment(last[1]) } : null;
+    const { moved, dropped } = afterJourney(coming.map(slot), before, timezone, moment(now));
     return {
       moved: written(moved.map(({ dose, dueAt }) => ({ ...dose, dueAt }))),
-      dropped: dropped.map((dose) => `${dose.day.slice(5)} ${dose.time}`),
+      dropped: dropped.map(({ dose }) => `${dose.day.slice(5)} ${dose.time}`),
     };
   };
 
@@ -241,6 +244,46 @@ describe('a journey', () => {
     expect(journey(coming, 'Asia/Tokyo', '03-02T10:00')).toEqual({
       moved: ['03-02 18:00 = 10:00Z', '03-03 00:00 = 03-02 15:00Z'],
       dropped: ['03-02 06:00', '03-02 12:00'],
+    });
+  });
+
+  test('home from Los Angeles: the morning comes two hours after the evening dose on the plane', () => {
+    // Taken at 21:00 in Los Angeles, and now it is 10:00 in Istanbul.
+    expect(
+      journey(['03-02 09:00', '03-02 21:00'], 'Europe/Istanbul', '03-02T07:00', [
+        '03-01 21:00',
+        '03-02T05:00',
+      ]),
+    ).toEqual({ moved: ['03-02 21:00 = 18:00Z'], dropped: ['03-02 09:00'] });
+    // Not yet nine there, and it would still be too soon.
+    expect(
+      journey(['03-02 09:00', '03-02 21:00'], 'Europe/Istanbul', '03-02T05:30', [
+        '03-01 21:00',
+        '03-02T05:00',
+      ]),
+    ).toEqual({ moved: ['03-02 21:00 = 18:00Z'], dropped: ['03-02 09:00'] });
+    // Once a day it is another matter: the last one was fourteen hours ago.
+    expect(
+      journey(['03-02 09:00', '03-03 09:00'], 'Europe/Istanbul', '03-02T07:00', [
+        '03-01 09:00',
+        '03-01T17:00',
+      ]),
+    ).toEqual({ moved: ['03-02 09:00 = 07:00Z', '03-03 09:00 = 06:00Z'], dropped: [] });
+  });
+
+  test('half the usual distance is enough, a minute less is not', () => {
+    const at = (taken: string) =>
+      journey(['03-02 09:00', '03-02 21:00'], 'Europe/Istanbul', '03-02T07:00', ['03-01 21:00', taken])
+        .dropped;
+    expect(at('03-02T01:00')).toEqual([]);
+    expect(at('03-02T01:01')).toEqual(['03-02 09:00']);
+  });
+
+  test('what was jumped over is not asked for right before the next one', () => {
+    // Nine and eleven at night, and it is 22:30 there.
+    expect(journey(['03-02 21:00', '03-02 23:00', '03-03 21:00'], 'Asia/Tokyo', '03-02T13:30')).toEqual({
+      moved: ['03-02 23:00 = 14:00Z', '03-03 21:00 = 12:00Z'],
+      dropped: ['03-02 21:00'],
     });
   });
 

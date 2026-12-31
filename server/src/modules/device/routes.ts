@@ -1,5 +1,6 @@
 import type { FastifyRequest } from 'fastify';
 import { z } from 'zod';
+import { Outcome } from '../../core/actions.ts';
 import type { Ctx } from '../../core/ctx.ts';
 import { DeviceConfig } from '../../core/deviceConfig.ts';
 import { deviceRoutes, type App } from '../../core/http.ts';
@@ -144,11 +145,15 @@ export async function routes(app: App, ctx: Ctx): Promise<void> {
       // A notification takes any length. The button knows how much of it fits.
       input: typed.max(20_000).optional(),
     });
-    const Pressed = z.object({ ok: z.literal(true), message: z.string().optional() });
+    const Pressed = z.object({
+      ok: z.literal(true),
+      message: z.string().optional(),
+      ...Outcome.partial().shape,
+    });
     routes.post('/actions', { schema: { body: Press, response: { 200: Pressed } } }, async (req) => {
       const { token, at, input } = req.body;
-      const message = await ctx.actions.press(req.device, { token, at, input: input ?? null });
-      return { ok: true as const, ...(message !== null && { message }) };
+      const answer = await ctx.actions.press(req.device, { token, at, input: input ?? null });
+      return { ok: true as const, ...answer };
     });
 
     routes.post('/receipts', { schema: { body: Receipts, response: { 204: Nothing } } }, async (req) => {
