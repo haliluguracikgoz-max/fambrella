@@ -63,6 +63,8 @@ export interface JobRunner {
 
 const EVERY_MS = 2000;
 const PARALLEL = 10;
+/** So many of one kind that waits for somebody else, a mail service for example. They take no place from the alarms. */
+const PARALLEL_SLOW = 4;
 /** Then a job may be started again. One that takes longer here is not, because we know that it is still running. */
 const LEASE: Duration = '1m';
 const RETRY: Duration[] = ['5s', '15s', '1m', '5m', '15m', '1h', '3h'];
@@ -82,7 +84,9 @@ export function createJobs(ctx: {
 }): Jobs & JobRunner {
   const { db } = ctx.database;
   const handlers = new Map<string, Handler>();
-  const running = new Map<string, Promise<void>>();
+  const running = new Map<string, { kind: string; done: Promise<void> }>();
+  /** The claims of those that failed while the database was away: it still takes them for running. */
+  const unsettled = new Set<string>();
   /** Around a handler: it may cancel its own job or plan it anew, and that is no reason to take its work back. */
   const inside = new AsyncLocalStorage<{ job: Row; changedItself: boolean; isOver: boolean }>();
   let timer: NodeJS.Timeout | undefined;
@@ -147,24 +151,46 @@ export function createJobs(ctx: {
     }
   };
 
+  const giveBack = async (): Promise<void> => {
+    if (unsettled.size === 0) return;
+    const these = [...unsettled];
+    await db.update(table).set({ claimedUntil: ctx.clock.now() }).where(inArray(table.claim, these));
+    for (const one of these) unsettled.delete(one);
+  };
+
   const begin = (job: Row): Promise<void> => {
     const done = run(job)
-      .catch((error: unknown) => ctx.log.error({ err: error }, 'a job could not be settled'))
+      .catch((error: unknown) => {
+        ctx.log.error({ err: error }, 'a job could not be settled');
+        if (job.claim) unsettled.add(job.claim);
+      })
       .finally(() => {
         running.delete(job.key);
         wake();
       });
-    running.set(job.key, done);
+    running.set(job.key, { kind: job.kind, done });
     return done;
   };
 
   const poll = async () => {
-    const free = PARALLEL - running.size;
-    if (free > 0) for (const job of await claim(free)) void begin(job);
+    await giveBack();
+    const slow = [...handlers].filter(([, { transaction }]) => !transaction).map(([kind]) => kind);
+    const count = (isMeant: (kind: string) => boolean) =>
+      [...running.values()].filter(({ kind }) => isMeant(kind)).length;
+
+    const free = PARALLEL - count((kind) => !slow.includes(kind));
+    if (free > 0) for (const job of await claim(free, notInArray(table.kind, slow))) void begin(job);
+    for (;;) {
+      const open = slow.filter((one) => count((kind) => kind === one) < PARALLEL_SLOW);
+      const [job] = open.length > 0 ? await claim(1, inArray(table.kind, open)) : [];
+      if (!job) return;
+      void begin(job);
+    }
   };
 
   const runAll = async (which?: SQL): Promise<number> => {
     let count = 0;
+    await giveBack();
     for (;;) {
       const claimed = await claim(1, which);
       if (claimed.length === 0) return count;
@@ -237,7 +263,7 @@ export function createJobs(ctx: {
       clearInterval(timer);
       timer = undefined;
       await polling;
-      await Promise.all(running.values());
+      await Promise.all([...running.values()].map(({ done }) => done));
     },
     runDue: () => runAll(),
     async runNow(kinds) {

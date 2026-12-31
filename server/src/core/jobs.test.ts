@@ -31,6 +31,18 @@ afterEach(() => {
   work = async () => {};
 });
 
+/** Waits for a mail service that never answers. */
+const answer = gate();
+let hanging = 0;
+ctx.jobs.handle(
+  'test.waits',
+  async () => {
+    hanging += 1;
+    await answer.stuck;
+  },
+  { transaction: false },
+);
+
 describe('jobs', () => {
   test('run when their time has come, in order and once', async () => {
     await plan('later', '20m');
@@ -164,6 +176,24 @@ describe('jobs', () => {
     expect(await kit.server.jobs.runNow(['test.other'])).toBe(true);
     expect(done).toEqual(['someday', 'today', 'broken']);
     await ctx.jobs.cancel('untouched');
+  });
+
+  test('those that wait for somebody else, a mail service that hangs, take no place from an alarm', async () => {
+    for (let i = 0; i < 30; i += 1) {
+      const key = `slow:${i}`;
+      await ctx.jobs.schedule({ key, kind: 'test.waits', runAt: clock.now(), payload: { name: key } });
+    }
+    kit.server.jobs.start();
+    try {
+      await expect.poll(() => hanging, { timeout: 10_000 }).toBeGreaterThan(3);
+      await plan('alarm', '0s');
+      await expect.poll(() => done, { timeout: 10_000 }).toEqual(['alarm']);
+      expect(hanging).toBe(4);
+    } finally {
+      await ctx.jobs.cancel('slow');
+      answer.release();
+      await kit.server.jobs.stop();
+    }
   });
 
   test('no more are taken than asked for, however small PostgreSQL believes the table to be', async () => {
