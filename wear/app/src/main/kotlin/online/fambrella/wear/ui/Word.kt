@@ -37,8 +37,11 @@ import online.fambrella.wear.ui.theme.BusyUmbrella
 import online.fambrella.wear.ui.theme.Ink
 import online.fambrella.wear.ui.theme.Title
 import online.fambrella.wear.ui.theme.Umbrella
+import online.fambrella.wear.ui.theme.breakable
 import online.fambrella.wear.ui.theme.bySentence
+import online.fambrella.wear.ui.theme.fitting
 import online.fambrella.wear.ui.theme.textWidth
+import online.fambrella.wear.ui.theme.type
 
 /** A few words over the whole screen, read aloud at once and gone after a moment or with a touch. */
 @Composable
@@ -51,7 +54,11 @@ fun Word(text: String, onRead: () -> Unit, picture: (@Composable () -> Unit)? = 
         Alignment.CenterHorizontally,
     ) {
         picture?.invoke()
-        Title(text, Modifier.width(textWidth()))
+        val said = text.bySentence()
+        // Below a picture a fifth line would end where the round glass is too narrow for it, and cut the emergency number.
+        val lines = if (picture == null) 5 else 4
+        val style = fitting(said.breakable(), type.heading, textWidth(), lines, steps = 6) ?: type.heading
+        Title(said, Modifier.width(textWidth()), style)
     }
 }
 
@@ -70,15 +77,15 @@ fun NoticeOverlay(notice: Notice?, onRead: () -> Unit) {
 
 @Composable
 fun NoticePage(notice: Notice, onRead: () -> Unit) {
-    Word(LocalResources.current.text(notice).bySentence(), onRead) {
-        when {
-            notice.told -> OpeningUmbrella()
-            // A sentence of the phone stands alone. It may say that all this still waits, and an umbrella would say "done".
-            notice.good -> Unit
-            else -> {
-                val icon = if (notice.kind == NoticeKind.NO_PHONE) R.drawable.ic_device_off else R.drawable.ic_warning
-                Icon(painterResource(icon), null, Modifier.size(36.dp), tint = Ink.warn)
-            }
+    val text = LocalResources.current.text(notice)
+    // A sentence of the phone stands alone. It may say that all this still waits, and an umbrella would say "done".
+    if (notice.good && !notice.told) return Word(text, onRead)
+    Word(text, onRead) {
+        if (notice.told) {
+            OpeningUmbrella()
+        } else {
+            val icon = if (notice.kind == NoticeKind.NO_PHONE) R.drawable.ic_device_off else R.drawable.ic_warning
+            Icon(painterResource(icon), null, Modifier.size(36.dp), tint = Ink.warn)
         }
     }
 }
