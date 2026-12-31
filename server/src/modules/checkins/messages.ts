@@ -1,12 +1,12 @@
-import { and, eq, inArray, isNull } from 'drizzle-orm';
 import type { Member } from '../../core/access.ts';
+import type { Departure } from '../../core/accounts.ts';
 import type { AlarmText } from '../../core/alarms.ts';
 import type { Ctx } from '../../core/ctx.ts';
 import type { Text } from '../../core/i18n.ts';
 import type { Button } from '../../core/notify.ts';
 import { localDay, plus } from '../../core/time.ts';
-import { envelopes } from '../../db/schema/index.ts';
-import { BUTTONS_LIVE, isReachable, lastWords, mayRing, tags, type Question } from './questions.ts';
+import { waitingFor } from '../safety/listeners.ts';
+import { BUTTONS_LIVE, isReachable, lastWords, LIFE, mayRing, tags, type Question } from './questions.ts';
 
 /** Everything people read on their phones about a question. */
 
@@ -15,7 +15,6 @@ const link = ({ id }: Question) => `/checkins/${id}`;
 const wording = ({ askers }: Question): Text => ({
   key: askers.length > 0 ? 'checkins.howAreYou' : 'checkins.areYouOk',
 });
-const minutesSince = (then: Date, now: Date) => Math.round((now.getTime() - then.getTime()) / 60_000);
 /** A button that was pressed without internet can arrive hours later. Then the time says so. */
 const isLate = (at: Date, now: Date) => at < plus(now, '-5m');
 
@@ -61,9 +60,8 @@ async function whoAsks(ctx: Ctx, question: Question, person: Member): Promise<Te
   const names = { name: nameOf(first.memberId), other: nameOf(second?.memberId) };
   const count = question.askers.length - 1;
   const how = count === 0 ? 'One' : count === 1 ? 'Two' : 'More';
-  const minutes = minutesSince(first.at, now);
-  if (question.step >= 2 && minutes > 0) {
-    return { key: `checkins.waits${how}`, params: { ...names, count, minutes } };
+  if (question.step >= 2 && first.at < now) {
+    return { key: `checkins.waits${how}`, params: { ...names, count, time: { time: first.at } } };
   }
   const words = how === 'One' ? await lastWords(ctx, question, person.id) : null;
   return words?.note
@@ -83,14 +81,27 @@ function why({ cause, quietSince }: Question, person: Member, now: Date, to: 'yo
 const callButton = ({ phone }: Member): Button[] =>
   phone ? [{ id: 'call', label: { key: 'checkins.call' }, call: phone }] : [];
 
-/** Nobody answers. `isWider`: others were told before, and none of them could be reached. */
+interface Silence {
+  now: Date;
+  reachable: boolean;
+  /** Others were told before, and none of them could be reached. */
+  isWider?: boolean;
+  /** The names of the close contacts, when it rings at somebody else because none of their phones did. */
+  notReached?: string[];
+}
+
+/**
+ * Nobody answers. A phone that was away may show it hours later, so it says when the question was asked and not how
+ * long ago, and when nobody waits for an answer any more it is not shown.
+ */
 export function unanswered(
   question: Question,
   person: Member,
-  { now, reachable, isWider = false }: { now: Date; reachable: boolean; isWider?: boolean },
+  { now, reachable, isWider = false, notReached = [] }: Silence,
 ): Extract<AlarmText, { type: 'checkin.unanswered' }> {
   const isLast = question.step === 4;
-  const params = { question: wording(question), minutes: minutesSince(question.askedAt, now) };
+  const { askedAt } = question;
+  const params = { question: wording(question), time: { time: askedAt } };
   const title = reachable
     ? isLast
       ? 'checkins.stillSilent'
@@ -99,6 +110,10 @@ export function unanswered(
       ? 'checkins.stillUnreachable'
       : 'checkins.unreachable';
   const body = (): Text => {
+    if (notReached.length > 0) {
+      const names = { row: notReached };
+      return { key: 'checkins.closeNotReached', params: { ...params, count: notReached.length, names } };
+    }
     if (isWider) return { key: 'checkins.nobodyReached', params };
     if (!reachable) return { key: 'checkins.phoneOff', params };
     // Why the server asked is for those who hear first. A trip, for example, is a matter of its followers.
@@ -126,22 +141,31 @@ export function unanswered(
       },
     ],
     data: { checkinId: question.id, memberId: person.id },
+    ttl: `${Math.max(0, Number(plus(askedAt, LIFE)) - Number(now)) / 1000}s`,
   };
 }
 
-/** "Yardım lazım". The wider circle reads only whose alarm it is; the note is on the page of the question. */
+/**
+ * "Yardım lazım". The wider circle reads only whose alarm it is; the note is on the page of the question. It always says
+ * when: it still rings at a phone that was away, and then every minute matters.
+ */
 export function helpWanted(
   question: Question,
   person: Member,
   { now, isWider }: { now: Date; isWider: boolean },
 ): Extract<AlarmText, { type: 'checkin.help' }> {
-  const said = { note: question.answerNote, at: question.endedAt ?? now, now };
+  const { answerNote: note } = question;
+  const time = { time: question.endedAt ?? now };
   return {
     type: 'checkin.help',
     priority: 'critical',
     channel: 'checkin',
     title: { key: 'checkins.helpTitle', params: { name: person.displayName } },
-    body: isWider ? { key: 'checkins.helpWider' } : inWords(said, 'help'),
+    body: isWider
+      ? { key: 'checkins.helpWider', params: { time } }
+      : note
+        ? { key: 'checkins.quoteAt', params: { note, time } }
+        : { key: 'checkins.helpAt', params: { time } },
     tag: tags.help(question),
     link: link(question),
     buttons: callButton(person),
@@ -150,16 +174,14 @@ export function helpWanted(
 }
 
 /** In the words of the person if there are any. What was said a while ago says when, or old news would sound new. */
-function inWords({ note, at, now }: Said, answer: 'ok' | 'help'): Text {
+function inWords({ note, at, now }: Said): Text {
   const time = { time: at };
   if (note) {
     return isLate(at, now)
       ? { key: 'checkins.quoteAt', params: { note, time } }
       : { key: 'checkins.quote', params: { note } };
   }
-  return isLate(at, now)
-    ? { key: `checkins.${answer}At`, params: { time } }
-    : { key: `checkins.${answer}Now` };
+  return isLate(at, now) ? { key: 'checkins.okAt', params: { time } } : { key: 'checkins.okNow' };
 }
 interface Said {
   note: string | null;
@@ -170,7 +192,7 @@ interface Said {
 /** "İyiyim". */
 export const saysOk = (person: Member, said: Said): { title: Text; body: Text } => ({
   title: { key: 'checkins.okTitle', params: { name: person.displayName } },
-  body: inWords(said, 'ok'),
+  body: inWords(said),
 });
 
 /**
@@ -221,31 +243,36 @@ export async function tellEnd(
     data: { checkinId: question.id, memberId: person.id },
   } as const;
   const receivers = to.filter((id) => id !== person.id && id !== by?.id);
-  const unheard = isAddition ? await waitingFor(ctx, question.familyId, message.tag) : receivers;
+  // Where the answer itself still waits a quiet one would take its place, and the person would hear neither.
+  const family = await ctx.access.family(question.familyId);
+  const unheard = isAddition ? await waitingFor(ctx, family, message.tag) : receivers;
   await ctx.notify({ ...message, to: receivers.filter((id) => unheard.includes(id)) });
   await ctx.notify({ ...message, to: receivers.filter((id) => !unheard.includes(id)), sound: 'none' });
 }
 
-/**
- * Whose main phone has not got the last message with this tag yet. A quiet one would take its place there, and the
- * person would hear neither.
- */
-async function waitingFor(ctx: Ctx, familyId: string, tag: string): Promise<string[]> {
-  const family = await ctx.access.family(familyId);
-  const phones = await ctx.phones.main(family.map((member) => member.userId));
-  const mainOnes = [...phones.values()].map(({ device }) => device.id);
-  const rows = await ctx.db
-    .select({ memberId: envelopes.memberId })
-    .from(envelopes)
-    .where(
-      and(
-        inArray(envelopes.deviceId, mainOnes),
-        eq(envelopes.replaceKey, tag),
-        isNull(envelopes.deliveredAt),
-      ),
-    );
-  return rows.flatMap(({ memberId }) => memberId ?? []);
-}
+/** The person is no longer in the family, so nobody will answer, and nobody is asked any more. */
+export const tellGone = (
+  ctx: Ctx,
+  question: Question,
+  person: Member,
+  to: string[],
+  { account }: Departure,
+): Promise<void> =>
+  ctx.notify({
+    type: 'checkin.over',
+    familyId: question.familyId,
+    to,
+    // What was said about somebody goes with their account, and this would never arrive.
+    ...(account ? { listed: false } : { about: person.id }),
+    evenFrozen: true,
+    priority: 'high',
+    channel: 'checkin',
+    title: { key: 'checkins.gone', params: { name: person.displayName } },
+    body: { key: 'checkins.goneBody', params: { question: wording(question) } },
+    tag: tags.news(question.id),
+    link: '/home',
+    data: { checkinId: question.id, memberId: person.id },
+  });
 
 /** An "İyiyim" nobody asked for. `once` is the same for a press that arrives twice. */
 export async function tellOk(

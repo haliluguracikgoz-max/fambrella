@@ -1,5 +1,6 @@
 import { and, desc, eq, isNotNull, isNull, max, ne, or } from 'drizzle-orm';
-import type { Member } from '../../core/access.ts';
+import { isCarer, type Member } from '../../core/access.ts';
+import { AFTER_CARERS, NEXT_AFTER } from '../../core/alarms.ts';
 import type { Ctx } from '../../core/ctx.ts';
 import { readPrefs } from '../../core/notify.ts';
 import type { Phone } from '../../core/phones.ts';
@@ -11,13 +12,14 @@ import {
   safetySettings,
   safetyTold,
   type PhoneNews,
+  type SafetyToldRow,
 } from '../../db/schema/index.ts';
 import { askBySystem } from '../checkins/ask.ts';
 import { openTo } from '../checkins/questions.ts';
 import { afterQuiet, nextHours } from './hours.ts';
 import { closest } from './listeners.ts';
-import { forgetLowBattery, tellLowBattery, tellPhoneNews } from './messages.ts';
-import { GRACE, nextNews } from './phoneNews.ts';
+import { dropLowBattery, forgetLowBattery, tags, tellLowBattery, tellPhoneNews } from './messages.ts';
+import { GRACE, nextNews, type PassedOn } from './phoneNews.ts';
 import { settingsOf, watchedSince, type SafetySettings } from './settings.ts';
 
 const jobKey = (memberId: string) => `safety:${memberId}`;
@@ -72,13 +74,17 @@ async function tellAboutPhone(ctx: Ctx, person: Member, settings: SafetySettings
   const now = ctx.clock.now();
   const rows = await ctx.db.select().from(safetyTold).where(eq(safetyTold.memberId, person.id));
   const close = await closest(ctx, person);
+  const family = await ctx.access.family(person.familyId);
+  const others = family.filter((reader) => reader.id !== person.id && !reader.offSince);
+  const turnOf = await passOn(ctx, person, { others, close, rows });
   const isWatched = settings.inactivity.enabled && !isResting(ctx, person, settings);
   const moments: Date[] = [];
-  for (const reader of await ctx.access.family(person.familyId)) {
+  for (const reader of others) {
     const told = rows.find((row) => row.receiverId === reader.id) ?? null;
     const isClose = close.includes(reader.id);
+    const passedOn = isClose ? null : turnOf(reader);
     const looksAfterChild = person.role === 'child' && ctx.access.can(reader, 'family.manage');
-    if (reader.id === person.id || reader.offSince || !(told || isClose || looksAfterChild)) continue;
+    if (!(told || isClose || passedOn || looksAfterChild)) continue;
     // Not how the phone is, but how it looks to them: during a silent SOS some do not know everything.
     const seen = (await ctx.presence.of(reader, [person])).get(person.id);
     if (!seen) continue;
@@ -91,6 +97,7 @@ async function tellAboutPhone(ctx: Ctx, person: Member, settings: SafetySettings
       hasDevice: seen.lastSeenAt !== null,
       told,
       isClose,
+      passedOn,
       looksAfterChild,
       isInterested: (await readPrefs(ctx, reader.id)).battery,
       tellClose: settings.unreachable.tellClose,
@@ -109,10 +116,41 @@ async function tellAboutPhone(ctx: Ctx, person: Member, settings: SafetySettings
       seen,
       since,
       isWatched,
+      notReached: passedOn ? family.filter(({ id }) => close.includes(id)) : [],
     });
     await remember(ctx, person, reader, next.news);
+    // Whether it reaches them decides whether others are to hear it.
+    if (next.news === 'off' || next.news === 'unreachable') moments.push(now);
   }
   return moments.length > 0 ? moments.reduce(earlier) : null;
+}
+
+/**
+ * No news about a phone ends with nobody either. When it has reached none of the close contacts, the admins and
+ * caregivers have their turn, and then the others, as with the last step of a question, but as quietly as before:
+ * nobody is woken for an empty battery.
+ */
+async function passOn(
+  ctx: Ctx,
+  person: Member,
+  { others, close, rows }: { others: Member[]; close: string[]; rows: SafetyToldRow[] },
+): Promise<(reader: Member) => PassedOn | null> {
+  const away = rows.filter(({ news }) => news !== 'paused').sort((a, b) => Number(a.at) - Number(b.at));
+  const isReached = async (told: SafetyToldRow[]) => {
+    const ids = told.map((row) => row.receiverId);
+    return (await ctx.alarms.reached(tags.phone(person.id), ids)).size > 0;
+  };
+  const first = away.filter((row) => close.includes(row.receiverId));
+  const last = first.at(-1);
+  if (!last || (await isReached(first))) return () => null;
+
+  const { news } = last;
+  const at = plus(last.at, NEXT_AFTER);
+  const carers = others.filter((reader) => isCarer(reader) && !close.includes(reader.id));
+  if (carers.length === 0) return () => ({ news, at });
+  const told = away.filter((row) => row.news === news && carers.some(({ id }) => id === row.receiverId));
+  const rest = (await isReached(told)) ? null : { news, at: plus(told.at(-1)?.at ?? at, AFTER_CARERS) };
+  return (reader) => (carers.includes(reader) ? { news, at } : rest);
 }
 
 async function remember(ctx: Ctx, person: Member, reader: Member, news: PhoneNews | 'back'): Promise<void> {
@@ -258,7 +296,10 @@ async function countsFrom(ctx: Ctx, person: Member, { device }: Phone): Promise<
 /** So much more than the alert level, and the phone counts as charged. */
 const CHARGED_BY = 10;
 
-/** The close contacts hear of a low battery once per discharge. A loose plug starts no new one. */
+/**
+ * The close contacts hear of a low battery once per discharge. A loose plug starts no new one, but whose phone is away
+ * meanwhile does not read later that it was not charging.
+ */
 export async function onBattery(
   ctx: Ctx,
   userId: string,
@@ -268,7 +309,10 @@ export async function onBattery(
     if (person.offSince) return;
     const { alertPct } = (await settingsOf(ctx, person.id)).battery;
     const isLow = !charging && pct <= alertPct;
-    if (!isLow && pct < alertPct + CHARGED_BY) continue;
+    if (!isLow && pct < alertPct + CHARGED_BY) {
+      if (charging) await dropLowBattery(ctx, person);
+      continue;
+    }
     await ctx.db.transaction(async () => {
       const isNews = await (isLow ? sayOnce : takeBack)(ctx, person.id, 'lowBatteryAt');
       if (!isNews) return;

@@ -49,7 +49,7 @@ export async function deleteFamily(ctx: Ctx, { userId, familyId }: Member): Prom
     await lockFamily(ctx, familyId);
     const me = await ctx.access.membership(userId, familyId);
     if (me.role !== 'owner') throw new AppError('forbidden');
-    await ctx.accounts.deleteFamily(familyId);
+    await ctx.accounts.deleteFamily(familyId, userId);
   });
 }
 

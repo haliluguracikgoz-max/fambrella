@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:clock/clock.dart';
-import 'package:fambrella/features/timers/data/timer.dart';
 import 'package:fambrella/features/timers/data/timers.dart';
 import 'package:fambrella/features/timers/ui/my_timer.dart';
 import 'package:fambrella/features/timers/ui/start_page.dart';
