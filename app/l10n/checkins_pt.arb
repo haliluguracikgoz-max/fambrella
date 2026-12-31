@@ -25,7 +25,7 @@
   "checkinsSend": "Enviar",
   "checkinsYouAskedForHelp": "Você pediu ajuda",
   "checkinsTellingClose": "Estamos avisando suas pessoas de confiança",
-  "checkinsRangAt": "O celular tocou às {time}",
+  "checkinsRangAt": "O celular tocou às\u00A0{time}",
   "checkinsNotYet": "Ainda não chegou ao celular",
   "checkinsSosSaysMore": "Com um SOS, toda a família é avisada e vê onde você está",
   "checkinsStartSos": "Iniciar um SOS",

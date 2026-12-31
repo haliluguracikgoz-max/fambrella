@@ -26,7 +26,7 @@
   "onboardingJoined": "Que bom que você veio, {name}",
   "onboardingJoinedBody": "Seu lugar estava guardado.",
   "onboardingSeesLocation": "Daqui a pouco você escolhe quem vê sua localização.",
-  "onboardingSeesLocationChild": "Daqui a pouco você escolhe quem vê sua localização. Se desativar para os admins, eles ficam sabendo.",
+  "onboardingSeesLocationChild": "Daqui a pouco você escolhe quem vê sua localização. Se desativar para os admins, eles recebem um aviso.",
   "onboardingSeesBattery": "A família vê sua bateria e quando foi sua última conexão.",
   "onboardingAdminsChange": "Os admins podem mudar seus ajustes de segurança, suas pessoas de confiança e seu número de telefone.",
   "onboardingAdminsEndSos": "Os admins podem encerrar seu SOS, mas nunca um SOS silencioso.",

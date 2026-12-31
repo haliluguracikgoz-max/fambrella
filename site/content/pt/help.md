@@ -90,7 +90,7 @@ Para remover alguém, toque no nome da pessoa na lista, depois nos três pontos 
 
 ### Como apago ou denuncio uma mensagem? {#messages}
 
-Mantenha o dedo sobre a mensagem. Se for sua, escolha **Apagar para todos**: ela é apagada em todos os celulares, e no lugar aparece “Esta mensagem foi apagada”. Se a mensagem de outra pessoa incomodar você, escolha **Denunciar**. Só a equipe do Fambrella recebe a denúncia, e nunca dizemos quem denunciou.
+Mantenha o dedo sobre a mensagem. Se for sua, escolha **Apagar para todos**: ela é apagada em todos os celulares, e no lugar aparece “Esta mensagem foi apagada”. Se a mensagem de outra pessoa incomodar você, escolha **Denunciar**. Só a equipe do Fambrella recebe a denúncia, e não dizemos quem denunciou.
 
 Podemos remover uma mensagem, uma gravação ou uma foto que não respeite as regras; no lugar dela aparece “Esta mensagem foi removida”. Se você não quer que alguém escreva para você em particular, escolha **Bloquear** nas opções da conversa. SOS, sirene e localização continuam como estão.
 

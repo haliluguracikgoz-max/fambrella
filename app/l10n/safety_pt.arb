@@ -41,7 +41,7 @@
   "safetyEveryDay": "Todos os dias",
   "safetyFrom": "A partir de que horas?",
   "safetyTo": "Até que horas?",
-  "safetyFirstQuestion": "A primeira pergunta vem por volta das {time} ou mais tarde",
+  "safetyFirstQuestion": "A primeira pergunta vem por volta das\u00A0{time} ou mais tarde",
   "safetyCounts": "Basta desbloquear o celular ou andar com ele. Se outra pessoa fizer isso, não temos como saber.",
   "safetyMyCounts": "Basta você desbloquear o celular ou andar com ele. Se outra pessoa fizer isso, não temos como saber.",
   "safetyTooShort": "O período que você escolheu tem menos de {n} horas",

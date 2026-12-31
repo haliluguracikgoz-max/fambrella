@@ -44,5 +44,5 @@
   "mailMap": "Ver no mapa",
   "mailOpen": "Abrir no Fambrella",
   "mailWhy": "Você recebeu este e-mail porque está na mesma família que {name} no Fambrella.",
-  "exportSilent": "Por segurança, os registros de SOS silencioso e a escolha de quem o recebe nunca aparecem na exportação de ninguém. Esta frase é igual para todos, haja registros ou não."
+  "exportSilent": "Por segurança, os registros de SOS silencioso e a escolha de quem o recebe não aparecem na exportação de ninguém. Esta frase é igual para todos, haja registros ou não."
 }
