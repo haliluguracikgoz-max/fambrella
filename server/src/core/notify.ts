@@ -50,6 +50,8 @@ interface Message<T extends NotificationType> {
   channel: Channel;
   title: Words;
   body: Words;
+  /** A small line beside it that the notification can do without. */
+  note?: Words;
   /** The same tag replaces the earlier notification on the phone, for example `checkin:<id>`. */
   tag: string;
   /** Where a tap leads, see "Links" in `docs/api/device.md`. The family is added here. */
@@ -224,6 +226,7 @@ export function createNotify(ctx: Ctx): { notify: Notify; tellPerson: TellPerson
         channel,
         title,
         body,
+        ...(message.note && { note: write(message.note) }),
         tag,
         link,
         sound: message.sound ?? SOUND[priority],

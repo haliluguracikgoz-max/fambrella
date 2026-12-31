@@ -60,6 +60,7 @@ export const Envelope = z.object({
       channel: z.enum(CHANNELS),
       title: z.string(),
       body: z.string(),
+      note: z.string().optional(),
       tag: z.string(),
       link: z.string().nullable(),
       sound: z.enum(SOUNDS),

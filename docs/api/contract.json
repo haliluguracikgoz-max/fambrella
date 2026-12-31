@@ -1255,6 +1255,9 @@
              "body": {
               "type": "string"
              },
+             "note": {
+              "type": "string"
+             },
              "tag": {
               "type": "string"
              },
@@ -11421,6 +11424,9 @@
              "body": {
               "type": "string"
              },
+             "note": {
+              "type": "string"
+             },
              "tag": {
               "type": "string"
              },
@@ -11875,6 +11881,9 @@
               "type": "string"
              },
              "body": {
+              "type": "string"
+             },
+             "note": {
               "type": "string"
              },
              "tag": {
@@ -21436,7 +21445,8 @@
   "account.restored": {},
   "chat.message": {
    "conversationId": "string",
-   "messageId": "string"
+   "messageId": "string",
+   "unread?": "number"
   },
   "checkin.ask": {
    "checkinId": "string",
