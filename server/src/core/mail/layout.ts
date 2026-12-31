@@ -20,6 +20,9 @@ export interface RenderedMail {
   text: string;
 }
 
+/** Names are typed by people we do not know, and the mail comes from us: none of them may become a link. */
+export const withoutLinks = (name: string): string => name.replace(/[./:@\\]+(?=\S)/g, ' ');
+
 const escape = (text: string) =>
   text.replace(
     /[&<>"']/g,

@@ -183,3 +183,79 @@ describe('a sign-in on one more device', () => {
     expect(items[0]?.point).toMatchObject({ lat: 41, lng: 29 });
   });
 });
+
+describe('the mail about a sign-in', () => {
+  const TITLE = 'Fambrella hesabına giriş yapıldı';
+  const about = (email: string) => kit.mails(email).filter(({ subject }) => subject === TITLE);
+  const later = async () => {
+    await kit.clock.advance('1m');
+    await kit.settle();
+  };
+
+  test('names the device and how to sign it out, but no link', async () => {
+    const { ayse, mehmet } = await kit.family({ members: { ayse: 'owner', mehmet: 'adult' } });
+    kit.clear();
+    await newPhone({ model: 'Galaxy S25' }).signIn(ayse.email);
+    await later();
+    const [mail, ...rest] = about(ayse.email);
+    expect(rest).toEqual([]);
+    expect(mail?.text).toMatch(
+      /Galaxy S25, 1 Mart Pazartesi \d\d:\d\d\. Konumun artık Galaxy S25 telefonundan/,
+    );
+    expect(mail?.text).toContain('Ayarlar’ı, sonra Cihazlar’ı aç');
+    expect(mail?.text).toContain('e-posta şifreni de değiştir');
+    expect(mail?.text).not.toMatch(/https?:/);
+    expect(about(mehmet.email)).toEqual([]);
+  });
+
+  test('also comes when whoever got in has signed her out everywhere at once', async () => {
+    const { ayse } = await kit.family({ members: { ayse: 'owner' } });
+    kit.clear();
+    const stranger = await newPhone({ model: 'Galaxy S25' }).signIn(ayse.email);
+    await screens(stranger).delete('/me/devices');
+    await ayse.get('/me').fails('unauthorized');
+    await later();
+    expect(about(ayse.email)).toHaveLength(1);
+    // And when she was signed out everywhere before, so that no phone could say it.
+    await screens(stranger).delete('/me/devices');
+    await newPhone().app.post('/auth/logout', { refreshToken: stranger.refreshToken });
+    await newPhone({ model: 'Moto G' }).signIn(ayse.email);
+    await later();
+    expect(about(ayse.email).at(-1)?.text).toContain('Moto G, ');
+  });
+
+  test('is not sent to somebody new, nor twice, nor for a phone that is signed in', async () => {
+    const phone = newPhone();
+    const code = await phone.code('selin@example.com');
+    await phone.enter('selin@example.com', code);
+    await phone.enter('selin@example.com', code);
+    await later();
+    await kit.clock.advance('5m');
+    await phone.signIn('selin@example.com');
+    await later();
+    expect(about('selin@example.com')).toEqual([]);
+  });
+
+  test('waits when we may send no more today, and does not hold up the sign-in', async () => {
+    const { ayse } = await kit.family({ members: { ayse: 'owner' } });
+    const phone = newPhone();
+    const code = await phone.code(ayse.email);
+    kit.mailProblem = '429 daily_quota_exceeded';
+    await phone.enter(ayse.email, code);
+    await later();
+    await kit.clock.advance('4h');
+    expect(about(ayse.email)).toEqual([]);
+    kit.mailProblem = null;
+    await kit.clock.advance('4h');
+    await kit.settle();
+    expect(about(ayse.email)).toHaveLength(1);
+    expect(kit.errors().every(({ reason }) => reason === '429 daily_quota_exceeded')).toBe(true);
+  });
+
+  test('makes no link of what the phone says its name is', async () => {
+    const { ayse } = await kit.family({ members: { ayse: 'owner' } });
+    await newPhone({ model: 'https://evil.example/fix' }).signIn(ayse.email);
+    await later();
+    expect(about(ayse.email)[0]?.text).toContain('https evil example fix');
+  });
+});
