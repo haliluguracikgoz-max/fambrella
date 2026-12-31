@@ -1200,6 +1200,74 @@ const steps = {
     for (const l of denied.slice(0, 6)) say(`  ${l.trim().slice(0, 260)}`);
   },
 
+  /** A silent SOS of somebody next door. The danger may be here as well, so the phone gives nothing away while it is locked. */
+  async nearby() {
+    const TELLS = /Zeynep|sessiz|SOS|mesaj atma|Okul/;
+    const words = async () => (await screen()).map((n) => n.text).filter(Boolean);
+    const isDark = async (seconds) => {
+      for (const end = Date.now() + seconds * 1000; Date.now() < end; await sleep(200)) if (await isAwake()) return false;
+      return true;
+    };
+    const send = (more = {}) => alert('sos.start', { kind: 'silent', quiet: true, ...more }, 'shown');
+    const told = async (what) => {
+      const all = await words();
+      say(`${what}: ${all.join(' | ').slice(0, 300)}`);
+      return all.some((text) => TELLS.test(text));
+    };
+    await setRinger('NORMAL');
+    await pin(true);
+    // Switched off, Android forgets the history.
+    const history = await sh('settings get secure notification_history_enabled');
+    await sh('settings put secure notification_history_enabled 0');
+    await sleep(1000);
+    await sh('settings put secure notification_history_enabled 1');
+    await lay();
+    const { envelope: sos } = await send();
+    result('a silent SOS next door: the phone stays dark', await isDark(6));
+    result('… without a sound and without a card', (await isStill()) && !(await front()).includes('AlertActivity'));
+    const mine = (await notifications()).find((n) => n.tag === sos.notify.tag);
+    result(`… it says "${mine?.title}" and "${mine?.text}"`, !!mine && !TELLS.test(mine.title + mine.text));
+    await send({ sosId: sos.data.sosId });
+    result('… the next round: still dark and still', (await isDark(4)) && (await isStill()));
+    await sh('input keyevent WAKEUP');
+    await sleep(2500);
+    await picture('nearby-locked');
+    result('… nothing of it on the lock screen', !(await told('lock screen')));
+    result('… touched: it asks for the lock and says nothing', (await tap(mine?.title ?? '?')) && !(await sleep(2500)) && !(await told('after the touch')));
+    await picture('nearby-asks');
+    await sh(`input text ${PIN}; input keyevent ENTER`);
+    result('… unlocked: the whole page', !!(await reads('Arama, mesaj atma', 8000)) && !(await isLocked()));
+    await picture('nearby-page');
+    await sh('input keyevent SLEEP');
+    await sleep(2500);
+    await sh('input keyevent WAKEUP');
+    await sleep(2500);
+    await picture('nearby-locked-again');
+    result('… locked with the page open: nothing of it', (await isLocked()) && !(await told('locked again')));
+    await takeBack();
+
+    await lay();
+    await send();
+    await alert('siren.start');
+    result('a siren meanwhile: its card', await cardIsThere());
+    result('… says nothing of the other one', !(await told('siren')));
+    await picture('nearby-siren');
+    await takeBack();
+
+    await unlock();
+    await home();
+    await send();
+    await picture('nearby-in-use');
+    result('the phone is in use: no card, no sound, and nothing is said', !(await front()).includes('AlertActivity') && (await isStill()) && !(await told('in use')));
+    await takeBack();
+    await sh('am start -a android.settings.NOTIFICATION_HISTORY');
+    await sleep(3000);
+    await picture('nearby-history');
+    result('Android\u2019s history of notifications says nothing either', !(await told('history')));
+    await sh(`settings put secure notification_history_enabled ${history === '1' ? 1 : 0}`);
+    await home();
+  },
+
   /** The person is taken out of the family while its cards lie on the locked phone. Only whoever needs help stays. */
   async familyover() {
     const lies = async (tag) => (await sh('dumpsys notification --noredact')).split('\n').some((l) => l.includes(`pkg=${APP} `) && l.includes(` tag=${tag} `));
