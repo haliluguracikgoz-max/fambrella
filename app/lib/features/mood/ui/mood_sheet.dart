@@ -16,15 +16,17 @@ Future<void> answerMood(
 }) async {
   final read = ProviderScope.containerOf(context, listen: false).read;
   if (!await ensureHealthConsent(context)) return;
-  final closeContacts = read(meProvider)?.closeContactIds ?? const [];
+  final family = read(familyNowProvider);
+  final isTold =
+      Mood.isLow(level) &&
+      family != null &&
+      family.closeContactsOf(family.me).any((one) => !one.hearsNothing);
   await saveMood(read, level);
   if (!context.mounted) return;
   final l10n = context.l10n;
   showFbToast(
     context,
-    Mood.isLow(level) && closeContacts.isNotEmpty
-        ? l10n.moodTold
-        : l10n.moodSeen,
+    isTold ? l10n.moodTold : l10n.moodSeen,
     actionLabel: offersNote ? l10n.moodNoteAdd : null,
     onAction: () {
       if (context.mounted) unawaited(changeMood(context, writing: true));

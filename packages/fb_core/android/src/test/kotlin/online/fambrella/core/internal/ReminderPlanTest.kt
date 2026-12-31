@@ -11,6 +11,7 @@ import kotlin.test.assertTrue
 import online.fambrella.core.Envelope
 import online.fambrella.core.Priority
 import online.fambrella.core.Reminder
+import online.fambrella.core.internal.remind.Patience
 import online.fambrella.core.internal.remind.ReminderPlan
 import online.fambrella.core.parseJsonObject
 
@@ -28,9 +29,10 @@ class ReminderPlanTest {
         expires: Long = 240,
         tag: String = "dose:$id",
         kind: String = "dose",
+        title: String = "Tansiyon ilacı",
     ): Reminder = Reminder.parse(
         parseJsonObject(
-            """{"id":"$id","at":"${at(min)}","kind":"$kind","title":"Tansiyon ilacı","body":"1 tablet","channel":"meds","link":"/today",
+            """{"id":"$id","at":"${at(min)}","kind":"$kind","title":"$title","body":"1 tablet","channel":"meds","link":"/today",
                 "tag":"$tag","sound":"soft","repeatEveryMin":$every,"repeatUntil":${until?.let { "\"${at(it)}\"" }},"expiresAt":"${at(expires)}",
                 "actions":[{"id":"taken","label":"Aldım","kind":"server","token":"t-$id"}]}""",
         )!!,
@@ -91,10 +93,38 @@ class ReminderPlanTest {
 
     @Test
     fun `later means once more after that time, even past the end`() {
-        plan.replace(listOf(reminder("a", expires = 5)))
+        plan.replace(listOf(reminder("a", expires = 5, kind = "event")))
         plan.due(at(0))
         plan.snooze("a", at(10))
         assertEquals(listOf(10L), ringing(1, 60).map { it.first })
+    }
+
+    @Test
+    fun `a dose put off until the next one is due does not ring beside it`() {
+        // Twice a day. At 19:55 somebody puts off the one of the morning.
+        plan.replace(listOf(reminder("morning", 0, expires = 720), reminder("evening", 720, expires = 1440)))
+        plan.due(at(0))
+        plan.snooze("morning", at(725))
+        assertEquals(listOf(720L to "evening"), ringing(715, 1439))
+        // With time enough it rings once more, as promised.
+        plan.replace(listOf(reminder("noon", 1500, expires = 2000)))
+        plan.due(at(1500))
+        plan.snooze("noon", at(1510))
+        assertEquals(listOf(1510L), ringing(1501, 1999).map { it.first })
+    }
+
+    @Test
+    fun `put off over midnight it rings on the other side, once, and the next day stays as it is`() {
+        // Due at 23:55, put off at 23:58 for ten minutes. The one of the next evening comes at 23:55 again.
+        val lateEvening = 15 * 60 + 55L
+        plan.replace(listOf(reminder("tonight", lateEvening, expires = lateEvening + 720), reminder("tomorrow", lateEvening + 1440)))
+        plan.due(at(lateEvening))
+        plan.snooze("tonight", at(lateEvening + 13))
+        assertEquals(Instant.parse("2026-12-31T00:08:00Z"), plan.nextAt(at(lateEvening + 4)))
+        assertEquals(
+            listOf(lateEvening + 13 to "tonight", lateEvening + 1440 to "tomorrow"),
+            ringing(lateEvening + 1, lateEvening + 1500),
+        )
     }
 
     @Test
@@ -142,6 +172,41 @@ class ReminderPlanTest {
     }
 
     @Test
+    fun `when one of two medicines is taken, what lies there names the other one alone`() {
+        plan.replace(listOf(reminder("a", every = 10, until = 30, title = "Tansiyon ilacı ve Antibiyotik"), reminder("b", 60)))
+        val both = plan.due(at(0)).single()
+        val rest = listOf(reminder("a", every = 10, until = 30, title = "Antibiyotik"), reminder("b", 60, title = "Magnezyum"))
+        // The one that has not rung yet lies nowhere.
+        val changed = plan.reworded(rest, at(3)).single()
+        assertEquals("Antibiyotik", changed.reminder.title)
+        assertEquals(ReminderPlan.envelope(both, at(0))!!.id, ReminderPlan.envelope(changed, at(3))!!.id)
+        assertTrue(plan.replace(rest).isEmpty())
+        // It goes on where it was, and there is nothing left to change.
+        assertEquals(at(10), plan.nextAt(at(3)))
+        assertTrue(plan.reworded(rest, at(3)).isEmpty())
+    }
+
+    @Test
+    fun `what is answered, put off to another time or about to ring is not changed on the side`() {
+        plan.replace(listOf(reminder("a"), reminder("b"), reminder("c", every = 10)))
+        plan.due(at(0))
+        plan.done("a")
+        val other = listOf(reminder("a", title = "x"), reminder("b", 30, title = "x"), reminder("c", every = 10, title = "x"))
+        assertTrue(plan.reworded(other, at(10)).isEmpty())
+    }
+
+    @Test
+    fun `after a restart a dose of before waits for the server, and only a dose`() {
+        plan.patience = Patience(since = at(60), until = at(63))
+        plan.replace(listOf(reminder("dose"), reminder("event", kind = "event"), reminder("now", 61)))
+        assertEquals(listOf(62L to "event", 62L to "now", 63L to "dose"), ringing(62, 100))
+        // The server has spoken first.
+        plan.replace(listOf(reminder("other", 5)))
+        plan.patience = null
+        assertEquals(listOf(62L to "other"), ringing(62, 100))
+    }
+
+    @Test
     fun `every ringing is an envelope of its own under the same tag`() {
         plan.replace(listOf(reminder("a", every = 10)))
         val first = ReminderPlan.envelope(plan.due(at(0)).single(), at(0))!!
@@ -160,6 +225,9 @@ class ReminderPlanTest {
         val again = assertNotNull(ReminderPlan.later(e, at(10)))
         assertEquals("list:1", again.tag)
         assertEquals("Süt al", again.title)
+        // A dose the plan does not know any more was answered elsewhere, or its time is over.
+        plan.replace(listOf(reminder("a")))
+        assertNull(ReminderPlan.later(ReminderPlan.envelope(plan.due(at(0)).single(), at(0))!!, at(10)))
         plan.replace(listOf(again))
         assertEquals(listOf(10L), ringing(0, 100).map { it.first })
     }

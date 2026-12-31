@@ -18,8 +18,7 @@ const KEPT_FOR = '400d';
 export const meds: FbModule = {
   name: 'meds',
   async register(app, ctx) {
-    const startedAt = ctx.clock.now();
-    ctx.jobs.handle('meds.clock', ({ memberId }) => onClock(ctx, memberId, startedAt));
+    ctx.jobs.handle('meds.clock', ({ memberId }) => onClock(ctx, memberId), { endless: true });
     ctx.jobs.handle('meds.taken', ({ memberId, dueAt }) => onTaken(ctx, memberId, new Date(dueAt)));
     ctx.jobs.handle('meds.held', ({ memberId }) => onHeld(ctx, memberId));
     ctx.jobs.handle('meds.stock', async ({ memberId }) => {
@@ -27,7 +26,7 @@ export const meds: FbModule = {
       if (person) await alone(ctx, memberId, () => checkStock(ctx, person));
     });
     ctx.bus.on('person.timezone', async ({ userId }) => {
-      for (const { id } of await ctx.access.memberships(userId)) await onClock(ctx, id, startedAt);
+      for (const { id } of await ctx.access.memberships(userId)) await onClock(ctx, id);
     });
 
     ctx.licence.alsoStops(async (person, rest) => {

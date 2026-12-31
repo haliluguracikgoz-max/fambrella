@@ -73,6 +73,24 @@ void main() {
       expect(meds([weekly], now: at(21, 1), went: went).missed, isNull);
     });
 
+    test('one that fell away after a journey does not end the one before', () {
+      final pressure = [
+        medJson('pressure', times: ['09:00', '12:00']),
+      ];
+      PersonMeds afterwards(String second) => meds(
+        pressure,
+        now: at(12, 10),
+        went: {
+          'pressure': {'0 09:00': 'missed', '0 12:00': second},
+        },
+      );
+      expect(names(afterwards('fallen').waiting.expand((slot) => slot.doses)), [
+        'pressure 09:00',
+      ]);
+      // Whoever leaves one out has seen it, and with it the one before.
+      expect(afterwards('skipped').waiting, isEmpty);
+    });
+
     test('without internet the time goes on', () {
       final waiting = [
         for (final minute in [29, 30, 59, 60])
@@ -101,7 +119,7 @@ void main() {
       );
       final slot = mine.due!;
       expect(names(slot.doses), ['Demir 09:30', 'B12 09:30']);
-      expect(slot.reminderId, 'dose:ayse:${at(9, 30).millisecondsSinceEpoch}');
+      expect(slot.reminderTag, 'dose:ayse:${at(9, 30).millisecondsSinceEpoch}');
     });
   });
 

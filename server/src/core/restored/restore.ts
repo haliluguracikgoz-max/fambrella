@@ -66,6 +66,7 @@ const JOBS: Record<Exclude<JobKind, `test.${string}`>, 'ends' | 'goes' | 'stays'
   'trip.silent': 'goes',
 
   'accounts.finish': 'stays',
+  'auth.signInMail': 'stays',
   'licence.ask': 'stays',
   'licence.turn': 'stays',
   'marker.set': 'stays',

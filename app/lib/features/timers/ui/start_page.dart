@@ -28,7 +28,7 @@ class _StartPageState extends ConsumerState<StartPage> {
   final _requestId = const Uuid().v4();
 
   late Set<String> _chosen = {
-    for (final member in firstToHear(widget.family, widget.family.me))
+    for (final member in widget.family.alarmContactsOf(widget.family.me))
       if (!member.hearsNothing) member.id,
   };
   int _minutes = 30;
