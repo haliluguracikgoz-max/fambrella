@@ -31,15 +31,18 @@ export async function exported(ctx: Ctx, userId: string) {
         /** When a parent or guardian said that this person may be here. */
         guardianAt,
         closeContacts: contacts.map((contact) => contact.name),
-        emergencyContacts: await ctx.db
-          .select({
-            name: emergencyContacts.name,
-            phone: emergencyContacts.phone,
-            relation: emergencyContacts.relation,
-          })
-          .from(emergencyContacts)
-          .where(eq(emergencyContacts.memberId, id))
-          .orderBy(asc(emergencyContacts.position)),
+        // They go with the membership. If they are still there an SOS needs them, and that must not show here.
+        emergencyContacts: leftAt
+          ? []
+          : await ctx.db
+              .select({
+                name: emergencyContacts.name,
+                phone: emergencyContacts.phone,
+                relation: emergencyContacts.relation,
+              })
+              .from(emergencyContacts)
+              .where(eq(emergencyContacts.memberId, id))
+              .orderBy(asc(emergencyContacts.position)),
         /** For whom this person has said to be the parent or guardian. */
         guardianOf: await ctx.db
           .select({ name: members.displayName, at: members.guardianAt })
