@@ -113,7 +113,7 @@ class SosShotsTest {
         val all = Samples.members.map { it.memberId }
         for ((lang, one, more) in listOf(
             Triple("tr", "%s: telefonu çalıyor", "Ailene ulaştı"), Triple("en", "%s’s phone is ringing", null), Triple("de", "Bei %s klingelt das Telefon", null),
-            Triple("es", "El teléfono de %s está sonando", null), Triple("pt", "O telefone de %s está tocando", null),
+            Triple("fr", "Ça sonne chez %s", null), Triple("es", "El teléfono de %s está sonando", null), Triple("pt", "O telefone de %s está tocando", null),
         )) with(Glass(lang)) {
             val name = Samples.members.first().name
             assertEquals(one.format(name), SosPages(context).running(reached(all[0]), around()).title)
@@ -132,11 +132,11 @@ class SosShotsTest {
         assertEquals("3\u00A0kişi gördü", line("tr", 100))
         assertEquals("12 dakika önce yola çıktı", line("tr", 730))
         assertEquals("Set off 12 minutes ago", line("en", 730))
-        assertEquals("Ist vor 12 Minuten aufgebrochen", line("de", 730))
+        assertEquals("Aufgebrochen vor 12 Minuten", line("de", 730))
         assertEquals("Départ il y a 12 minutes", line("fr", 730))
         assertEquals("Salió hace 12 minutos", line("es", 730))
         assertEquals("Saiu há 12 minutos", line("pt", 730))
-        assertEquals("الانطلاق: قبل 12 دقيقة", line("ar", 730)?.replace(Regex("[\u200e\u200f\u2068\u2069]"), ""))
+        assertEquals("بدأ التحرّك قبل 12 دقيقة", line("ar", 730)?.replace(Regex("[\u200e\u200f\u2068\u2069]"), ""))
         with(Glass()) {
             val ayse = SosPages(context).running(comes(730), around()).people.first { it.state == SosPage.Person.State.Coming }
             assertEquals("Ayşe: Geliyor · 12 dakika önce yola çıktı", SosPages(context).told(ayse))

@@ -1283,11 +1283,16 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
             if (workers.isEmpty()) flowOf(emptyList())
             else combine(workers.map { w -> w.status.map { text -> text?.let { it to w.link } } }) { it.filterNotNull() }
         }
-        val special = combine(_leaving, config.map { it?.off == true }.distinctUntilChanged(), _looksPaused, ::Triple)
+        val special = combine(
+            _leaving, config.map { (it?.off == true) to (it?.healthCard != null) }.distinctUntilChanged(), _looksPaused, ::Triple,
+        )
         scope.launch {
-            combine(mood, lines, quiet, serviceHost.running, special) { now, texts, hush, running, (leaves, off) ->
+            combine(mood, lines, quiet, serviceHost.running, special) { now, texts, hush, running, (leaves, person) ->
+                val (off, healthCard) = person
                 val look = if (leaves) ServiceNotice.Look(ServiceNotice.Mood.Leaving)
-                else now?.let { ServiceNotice.Look(it, texts.map { line -> line.first }, texts.firstNotNullOfOrNull { line -> line.second }, off) }
+                else now?.let {
+                    ServiceNotice.Look(it, texts.map { line -> line.first }, texts.firstNotNullOfOrNull { line -> line.second }, off, healthCard)
+                }
                 // "Connected to your family" on a phone where nobody is signed in would tell of a silent SOS.
                 notice.update(look, visible = running, frozen = hush && !leaves)
             }.collect { }
