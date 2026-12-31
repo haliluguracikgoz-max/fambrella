@@ -260,6 +260,25 @@ async function alarmed(when) {
   }
 }
 
+/** Restarts the phone with a code. [meanwhile] happens when it is off. Says when that began and when Android was there again. */
+async function restart(meanwhile) {
+  say(await sh(`locksettings set-disabled false; locksettings set-pin ${PIN}`));
+  await sleep(3000);
+  await adb(['reboot']);
+  // The server has not noticed yet that the old line is dead.
+  const off = Date.now();
+  await sleep(5000);
+  await meanwhile?.();
+  await adb(['wait-for-device']);
+  await until(async () => (await sh('getprop sys.boot_completed')) === '1', 240_000, 500);
+  const started = Date.now();
+  await sh('dumpsys battery unplug');
+  return { off, started };
+}
+
+/** Nobody has typed the code since the phone was switched on. */
+const isShut = async () => /RUNNING_LOCKED/.test(await sh('dumpsys user'));
+
 /** Everything the harness shows, as Android keeps it. */
 const alerts = async () => (await sh('dumpsys notification --noredact')).split('NotificationRecord(').slice(1).filter((r) => r.includes(`pkg=${APP}`)).join('');
 
@@ -536,19 +555,9 @@ const steps = {
    * most apps is closed and Google Play services do not work, so Android itself has to find the position.
    */
   async reboot() {
-    say(await sh(`locksettings set-disabled false; locksettings set-pin ${PIN}`));
     // Somebody waits for a sign of the person, so each is told at once.
     await mock('config', { inactivity: { enabled: true }, question: true });
-    await sleep(3000);
-    await adb(['reboot']);
-    // The server has not noticed yet that the old line is dead.
-    const off = Date.now();
-    await sleep(5000);
-    await adb(['wait-for-device']);
-    await until(async () => (await sh('getprop sys.boot_completed')) === '1', 240_000, 1000);
-    const started = Date.now();
-    await sh('dumpsys battery unplug');
-    const isShut = async () => /RUNNING_LOCKED/.test(await sh('dumpsys user'));
+    const { off, started } = await restart();
     result('restarted, and nobody has typed the code', await isShut());
     const link = await connected(off);
     result('… connected after', link && (Date.parse(link.openedAt) - started) / 1000, 90, ' s');
@@ -580,6 +589,21 @@ const steps = {
     await showNotes(since);
     say(await sh(`locksettings clear --old ${PIN}`));
     await mock('config', { inactivity: { enabled: false }, question: false });
+  },
+
+  /** For how long nobody can reach a phone that restarts with a code: somebody looks for it while it is off. */
+  async comeback() {
+    let siren;
+    const { off, started } = await restart(async () => (siren = await mock('send', { template: 'siren.start' })));
+    const shownAt = await until(async () => (await alerts()).includes(siren.data.sirenId) && Date.now(), 120_000, 250);
+    const link = await connected(off);
+    result('restarted, and nobody has typed the code', await isShut());
+    say(`Android had started ${((started - off) / 1000).toFixed(0)} s after the restart began`);
+    result('… the line stands after that by', link && (Date.parse(link.openedAt) - started) / 1000, 60, ' s');
+    result('… and a siren from before is shown after that by', shownAt && (shownAt - started) / 1000, 60, ' s');
+    result('in all, nobody could reach it for', shownAt && (shownAt - off) / 1000, 180, ' s');
+    await mock('send', { template: 'siren.stop', sirenId: siren.data.sirenId });
+    say(await sh(`locksettings clear --old ${PIN}`));
   },
 
   /** Deep sleep: at rest nothing happens, alarms of others arrive, and leaving is still noticed. */

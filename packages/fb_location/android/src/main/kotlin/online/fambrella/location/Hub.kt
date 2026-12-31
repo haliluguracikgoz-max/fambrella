@@ -27,7 +27,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonNull
@@ -60,8 +59,7 @@ internal class Hub(private val core: FbCoreApi) : LocationPort {
     private val _pace = MutableStateFlow(Pace())
     private val _line = MutableStateFlow<String?>(null)
     private val _outlook = MutableStateFlow(Outlook())
-    private val _rest = MutableStateFlow<Rest?>(null)
-    private val newest = MutableStateFlow<LocPoint?>(null)
+    private val whereabouts = Whereabouts()
 
     /** From when on it is worth listening for steps again. */
     @Volatile
@@ -86,7 +84,7 @@ internal class Hub(private val core: FbCoreApi) : LocationPort {
     val outlook: StateFlow<Outlook> get() = _outlook
 
     /** Where the phone lies, also from before a restart, or null while it is on its way. */
-    val rest: StateFlow<Rest?> get() = _rest
+    val rest: StateFlow<Rest?> get() = whereabouts.rest
 
     /** A circle was left. */
     val leftFence = Channel<Unit>(Channel.CONFLATED)
@@ -120,10 +118,7 @@ internal class Hub(private val core: FbCoreApi) : LocationPort {
             // The parts of the app start one after the other on the main thread. Behind this line all of them are there.
             withContext(Dispatchers.Main) {}
             alert.value = core.ports.alert
-            memory.place()?.let {
-                newest.value = it.point
-                _rest.value = it.rest
-            }
+            memory.place()?.let { whereabouts.restore(it.point, it.rest) }
             keptLine = memory.line()
             courier.start()
             core.scope.launch { fences.keep(wantedFences()) }
@@ -138,8 +133,7 @@ internal class Hub(private val core: FbCoreApi) : LocationPort {
     }
 
     private suspend fun clear() {
-        newest.value = null
-        _rest.value = null
+        whereabouts.clear()
         keptLine = null
         memory.clear()
         // The last one, because it may still be waiting for an answer.
@@ -242,7 +236,7 @@ internal class Hub(private val core: FbCoreApi) : LocationPort {
     /** Takes a position to the server. */
     fun keep(fix: Fix, motion: Motion, source: Source) {
         val point = fix.toPoint(motion, source)
-        know(point)
+        whereabouts.know(point)
         courier.take(point, urgent = pace.value.isWatched || core.config.value?.geofences.orEmpty().isNearEdge(fix.spot))
     }
 
@@ -251,7 +245,7 @@ internal class Hub(private val core: FbCoreApi) : LocationPort {
 
     /** The phone lies at [rest], or it is on its way. */
     fun onMoved(rest: Rest?, isMoving: Boolean) {
-        _rest.value = rest
+        whereabouts.onMoved(rest)
         this.isMoving.value = isMoving
     }
 
@@ -272,10 +266,10 @@ internal class Hub(private val core: FbCoreApi) : LocationPort {
         }
     }
 
-    /** Nobody looks for positions any more, so from now on nobody knows whether the phone still lies there either. */
+    /** Nobody looks for positions any more. */
     fun onStopped() {
         isMoving.value = false
-        _rest.update { it?.copy(isSure = false) }
+        whereabouts.onStopped()
         courier.hurry()
     }
 
@@ -293,14 +287,14 @@ internal class Hub(private val core: FbCoreApi) : LocationPort {
 
     // ------------------------------------------------------------------ positions for others
 
-    override fun last(): LocPoint? = newest.value
+    override fun last(): LocPoint? = whereabouts.newest.value
 
     override suspend fun current(timeout: Duration): LocPoint? {
         val last = last()
         val isFresh = last != null && last.accuracy <= GOOD_M &&
             Duration.between(last.at, core.now()).toMillis() <= FRESH_MS
         if (isFresh) return last
-        return fresh(null, timeout.toMillis())?.toPoint(Motion.Unknown, Source.Manual)?.also(::know) ?: last
+        return fresh(null, timeout.toMillis())?.toPoint(Motion.Unknown, Source.Manual)?.also(whereabouts::know) ?: last
     }
 
     /** Where the phone is now: [seen] when that is good enough, or else the best position that comes in time. */
@@ -309,23 +303,15 @@ internal class Hub(private val core: FbCoreApi) : LocationPort {
         if (seen != null && isGood(seen)) return seen
         val access = Access.of(context)
         if (!access.roughly || !access.isOn) return seen
-        val found = source.best(timeoutMs, ::isGood)
-        // A phone that lies in its place is best described by that place, which was measured at leisure.
-        val place = rest.value?.takeIf { it.isSure } ?: return found ?: seen
-        val isThere = found == null || place.sideOf(found) != Side.Away && place.fix.accuracy <= found.accuracy
-        return if (isThere) place.fix.copy(at = SystemClock.elapsedRealtime()) else found
-    }
-
-    private fun know(point: LocPoint) {
-        if (newest.value.let { it == null || it.at < point.at }) newest.value = point
+        return whereabouts.after(source.best(timeoutMs, ::isGood), SystemClock.elapsedRealtime()) ?: seen
     }
 
     private fun Fix.toPoint(motion: Motion, source: Source) =
         toPoint(motion, source, core.now(), SystemClock.elapsedRealtime())
 
     /** After a restart the phone should know where it was. Writing every step down would only wear out the storage. */
-    private suspend fun rememberPlace() = combine(newest, rest) { point, rest -> point to rest }.drop(1).conflate()
-        .collect { (point, rest) ->
+    private suspend fun rememberPlace() =
+        combine(whereabouts.newest, rest) { point, rest -> point to rest }.drop(1).conflate().collect { (point, rest) ->
             memory.keepPlace(point ?: return@collect, rest)
             delay(REMEMBER_MS)
         }
@@ -334,7 +320,7 @@ internal class Hub(private val core: FbCoreApi) : LocationPort {
     suspend fun onPowerOff() {
         courier.store()
         courier.hurry()
-        newest.value?.let { memory.keepPlace(it, rest.value) }
+        last()?.let { memory.keepPlace(it, rest.value) }
     }
 
     // ------------------------------------------------------------------ places
@@ -345,7 +331,7 @@ internal class Hub(private val core: FbCoreApi) : LocationPort {
             when {
                 !now.mayExactly || !now.mayAlways || !now.isLocationOn || !now.hasGoogle -> null
                 else -> {
-                    val here = rest?.fix?.spot ?: newest.value?.let { Spot(it.lat, it.lng) }
+                    val here = rest?.fix?.spot ?: last()?.let { Spot(it.lat, it.lng) }
                     val places = config?.geofences.orEmpty().takeIf { now.isInUse }.orEmpty()
                     Fence.of(places, rest.takeIf { now.isWanted }, here, sensor.exists)
                 }
@@ -363,7 +349,7 @@ internal class Hub(private val core: FbCoreApi) : LocationPort {
         val config = core.config.value?.takeIf { !it.off && core.isSignedIn && !core.paused.value } ?: return
         val places = ids.filter { id -> config.geofences.any { it.placeId == id } }
         if (places.isEmpty()) return
-        val point = fresh(seen, FENCE_FIX_MS)?.toPoint(Motion.Unknown, Source.Geofence)?.also(::know)
+        val point = fresh(seen, FENCE_FIX_MS)?.toPoint(Motion.Unknown, Source.Geofence)?.also(whereabouts::know)
         note("${if (isArrival) "entered" else "left"} ${places.size} places")
         if (point != null) courier.take(point, urgent = true)
         courier.take(
