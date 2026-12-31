@@ -17,7 +17,7 @@
   "call": "Appeler",
   "settle": "On s’est parlé, tout va bien",
   "okSent": "C’est transmis : vous allez bien.",
-  "helpSent": "Nous avons alerté vos proches.",
+  "helpSent": "Nous avons prévenu vos proches de confiance.",
   "settled": "{by} dit avoir parlé avec {name}",
   "settledSent": "C’est réglé. Toutes les personnes qui attendaient sont prévenues.",
   "silent": "{name} ne répond pas",

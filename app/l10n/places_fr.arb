@@ -17,7 +17,7 @@
   "placesSizeHome": "Dans un rayon de {distance}, c’est la maison",
   "placesSizeSchool": "Dans un rayon de {distance}, c’est l’école",
   "placesSizeWork": "Dans un rayon de {distance}, c’est le travail",
-  "placesSizeNamed": "Dans un rayon de {distance}, c’est ici",
+  "placesSizeNamed": "Un rayon de {distance} compte comme ce lieu",
   "placesSize": "Taille du lieu",
   "placesChoose": "C’est ici",
   "placesImHere": "Je suis ici",

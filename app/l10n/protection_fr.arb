@@ -4,7 +4,7 @@
   "protectionMissing": "{n, plural, one{{n} réglage à faire} other{{n} réglages à faire}}",
   "protectionMissingMeans": "Sans cela, votre famille ne peut pas toujours vous joindre",
   "protectionReady": "Votre téléphone est prêt",
-  "protectionReadyMeans": "Votre famille peut vous joindre à tout moment",
+  "protectionReadyMeans": "Votre famille peut vous joindre en ce moment",
   "protectionNoLink": "Pas de connexion pour le moment",
   "protectionNoLinkMeans": "{why, select, network{Elle reviendra toute seule avec Internet} other{Nouvel essai automatique dans un instant}}",
   "protectionOff": "Protection désactivée",

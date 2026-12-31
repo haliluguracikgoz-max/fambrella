@@ -3,8 +3,10 @@
   "licenceTitle": "Abonnement",
   "licenceTrialTitle": "Gratuit jusqu’au {date}",
   "licenceTrialLine": "Tout est inclus. Ensuite, Fambrella fonctionne avec un abonnement annuel.",
+  "licenceWithout": "Sans paiement, seuls le SOS et les alarmes de votre famille fonctionnent encore.",
+  "licenceWithoutAll": "Sans paiement, Fambrella ne fonctionne plus, SOS compris.",
   "licenceOffTitle": "Fambrella est désactivé sur ce téléphone",
-  "licenceTrialOver": "Votre essai gratuit a pris fin le {date}.",
+  "licenceTrialOver": "Vos jours gratuits ont pris fin le {date}.",
   "licenceYearOver": "Votre abonnement a pris fin le {date}.",
   "licenceNeeded": "Un abonnement annuel réactive Fambrella.",
   "licenceStopped": "Position, « Ça va ? », messages et rappels sont arrêtés",
@@ -68,7 +70,5 @@
   "licenceOtherOnce": "Connectez-vous avec cette adresse et Fambrella fonctionnera ici aussi. Pour {mail}, l’année coûte {price}, sans renouvellement automatique.",
   "licenceOtherPay": "Payer une fois pour 1 an",
   "licenceOncePendingTrial": "Votre année s’ajoutera automatiquement dès que Google Play aura confirmé le paiement.",
-  "licenceOncePaidTrial": "Votre année apparaîtra ici dans un instant.",
-  "licenceWithout": "Sans paiement, seuls le SOS et les alarmes de votre famille fonctionnent encore.",
-  "licenceWithoutAll": "Sans paiement, Fambrella ne fonctionne plus, SOS compris."
+  "licenceOncePaidTrial": "Votre année apparaîtra ici dans un instant."
 }

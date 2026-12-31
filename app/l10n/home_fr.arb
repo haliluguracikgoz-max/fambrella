@@ -4,7 +4,7 @@
   "homeOffline": "Pas d’Internet, les positions peuvent être anciennes",
   "homeCentre": "Recentrer la carte",
   "homeGone": "Cette personne n’est plus dans la famille",
-  "homeMe": "{spot, select, home{Vous êtes à la maison} school{Vous êtes à l’école} work{Vous êtes au travail} moving{Vous êtes en route} other{Vous êtes ici}}",
+  "homeMe": "{spot, select, home{Vous êtes à la maison} school{Vous êtes à l’école} work{Vous êtes au travail} moving{Vous vous déplacez} other{Vous êtes ici}}",
   "homeMeUnknown": "Votre position est inconnue",
   "homeAskEverybody": "Demander « Ça va ? » à tout le monde",
   "homeInsideCircle": "Dans ce cercle",

@@ -5,7 +5,7 @@
   "mailCode": "Si l’application vous demande un code, le voici : {code}",
   "mailButton": "Ouvrir l’invitation",
   "mailNote": "L’invitation ne sert qu’une fois. Si ce nom ne vous dit rien, supprimez simplement cet e-mail : tant que vous n’avez pas rejoint la famille, personne ne peut vous voir.",
-  "hasJoined": "Cette invitation a déjà servi : la personne est maintenant dans la famille. Si besoin, retirez-la sur la page « Membres de la famille ».",
+  "hasJoined": "Cette invitation a déjà servi : la personne est maintenant dans la famille. Si besoin, retirez-la sur la page de la famille.",
   "alreadyIn": "Vous êtes déjà dans cette famille. L’invitation reste valable pour quelqu’un d’autre.",
   "guardian": "Seul un parent ou un tuteur légal peut inviter une personne de 13 à 17 ans. Si c’est votre cas, confirmez-le.",
   "notInReview": "Un compte de test ne peut partager une famille avec personne d’autre."

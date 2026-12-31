@@ -17,7 +17,7 @@
     <string name="fb_alert_siren_title">%1$s vous cherche</string>
     <string name="fb_alert_siren_missed">%1$s vous cherchait</string>
     <string name="fb_alert_siren_answered">%1$s sait que vous êtes là</string>
-    <string name="fb_alert_waits_for_connection">Votre famille le saura dès que la connexion reviendra</string>
+    <string name="fb_alert_waits_for_connection">L’information partira dès que la connexion reviendra</string>
 
     <!-- Somebody else needs help -->
     <string name="fb_alert_sos_title">%1$s a besoin d’aide</string>
@@ -50,7 +50,7 @@
     <string name="fb_alert_sos_start">Lancer un SOS</string>
     <string name="fb_alert_sos_on">SOS en cours</string>
     <string name="fb_alert_sos_sending">Envoi en cours</string>
-    <string name="fb_alert_sos_reached">Votre famille est prévenue</string>
+    <string name="fb_alert_sos_reached">Votre famille a reçu votre SOS</string>
     <string name="fb_alert_sos_seen_one">%1$s l’a vu</string>
     <plurals name="fb_alert_sos_seen_many">
         <item quantity="one">%1$d\u00A0personne l’a vu</item>
