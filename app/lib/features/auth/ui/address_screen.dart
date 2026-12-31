@@ -117,7 +117,8 @@ class _AddressScreenState extends ConsumerState<AddressScreen> {
     if (!yes) return;
     await ref.read(sessionProvider.notifier).signOut();
     // Not here, where the address still stands in the field.
-    if (mounted) context.go(Links.welcome);
+    if (!mounted) return;
+    whenInFront(context, () => context.go(Links.welcome));
   }
 
   @override
