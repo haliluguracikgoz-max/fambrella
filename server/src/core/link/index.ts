@@ -1,15 +1,16 @@
 import { setTimeout as sleep } from 'node:timers/promises';
-import { eq, inArray } from 'drizzle-orm';
+import { and, eq, inArray } from 'drizzle-orm';
 import type { InjectOptions, LightMyRequestResponse as Response } from 'fastify';
 import { z } from 'zod';
 import { devices, members } from '../../db/schema/index.ts';
+import { askedOn, byHand } from '../asking.ts';
 import type { Ctx } from '../ctx.ts';
 import type { DeviceCaller } from '../identity.ts';
 import { batteryNews } from '../phones.ts';
 import type { Peer, Socket } from '../socket.ts';
-import { plus, type Clock, type Duration } from '../time.ts';
-import { cancelKey, createEnvelopes, type EnvelopeDraft, type Whose } from './envelopes.ts';
-import { createHub, type Connection } from './hub.ts';
+import { later, plus, type Clock, type Duration } from '../time.ts';
+import { cancelKey, createEnvelopes, muted, type EnvelopeDraft, type Whose } from './envelopes.ts';
+import { createHub, type Connection, type Gate } from './hub.ts';
 import { CLOSE, Envelope, readFrame, type PhoneFrame, type Receipt } from './protocol.ts';
 
 declare module '../neighbour.ts' {
@@ -37,12 +38,19 @@ export interface Link {
   /** Low level: modules normally use `ctx.notify`. Stored first, delivered at once or when the phone comes back. */
   send(userIds: string[], draft: EnvelopeDraft): Promise<void>;
   /** Takes a notification back: it is not delivered any more, and removed where it is already shown. */
-  withdraw(memberIds: string[], tag: string, options?: { exceptDevice?: string | undefined }): Promise<void>;
+  withdraw(
+    memberIds: string[],
+    tag: string,
+    options?: { exceptDevice?: string | undefined; onlyDevice?: string | undefined },
+  ): Promise<void>;
   /** What still waits for them is not delivered any more, except what an SOS needs. */
   forget(whose: Whose): Promise<void>;
   /** A silent SOS of this person has begun or is over: other things may go to their phones from now on. */
   hush(userId: string): Promise<void>;
-  /** What a phone has not confirmed yet, emergencies first. During a silent SOS only what shows nothing. */
+  /**
+   * What a phone has not confirmed yet, emergencies first. During a silent SOS the phone that called gets only what
+   * shows nothing, and the other devices of the person get everything without a sound.
+   */
   waiting(device: { id: string; userId: string }, limit: number): Promise<Envelope[]>;
   confirm(device: { id: string; userId: string }, receipts: Receipt[]): Promise<void>;
   /** The tokens of these phones are no longer valid. */
@@ -93,7 +101,11 @@ export function createLink(ctx: Ctx, steady: Clock): Link & LinkServer {
   /** What the phones hear comes before all other effects of a transaction, and among itself in order. */
   const atOnce = (effect: () => unknown) => ctx.afterCommit(effect, { first: true });
 
-  const isHushed = async (userId: string) => (await ctx.emergencies.running(userId))?.kind === 'silent';
+  const gateOf = async ({ id, userId }: { id: string; userId: string }): Promise<Gate> => {
+    const sos = await ctx.emergencies.running(userId);
+    if (sos?.kind !== 'silent') return 'open';
+    return sos.deviceId === id ? 'discreet' : 'muted';
+  };
 
   const startedAt = steady.now();
   /** The phones of the other server are out of our sight, and after a start all of them are for a moment. */
@@ -102,11 +114,10 @@ export function createLink(ctx: Ctx, steady: Clock): Link & LinkServer {
   /** Reads what is stored and lets out what may go out now. */
   const refill = async (connection: Connection): Promise<void> => {
     const reading = hub.hold(connection);
-    const { id, userId } = connection.device;
-    const hushed = await isHushed(userId);
-    const rows = await envelopes.waiting(id, READ_AT_ONCE + 1, hushed);
+    const gate = await gateOf(connection.device);
+    const rows = await envelopes.waiting(connection.device.id, READ_AT_ONCE + 1, gate === 'discreet');
     const more = rows.length > READ_AT_ONCE;
-    hub.fill(connection, reading, rows.slice(0, READ_AT_ONCE).map(envelopes.outgoing), { more, hushed });
+    hub.fill(connection, reading, rows.slice(0, READ_AT_ONCE).map(envelopes.outgoing), { more, gate });
   };
 
   /** The greeting reads what is stored anyway, and nothing goes out before it. */
@@ -245,14 +256,19 @@ export function createLink(ctx: Ctx, steady: Clock): Link & LinkServer {
         }
       }),
 
-    async withdraw(memberIds, tag, { exceptDevice } = {}) {
+    async withdraw(memberIds, tag, { exceptDevice, onlyDevice } = {}) {
       if (memberIds.length === 0) return;
       await ctx.db.transaction(async (tx) => {
         const phones = await tx
           .select({ id: devices.id })
           .from(devices)
           .innerJoin(members, eq(members.userId, devices.userId))
-          .where(inArray(members.id, memberIds));
+          .where(
+            and(
+              inArray(members.id, memberIds),
+              onlyDevice === undefined ? undefined : eq(devices.id, onlyDevice),
+            ),
+          );
         const ids = phones.map((phone) => phone.id);
         const dropped = await envelopes.drop(ids, [tag]);
         const droppedIds = dropped.map(({ id }) => id);
@@ -268,6 +284,7 @@ export function createLink(ctx: Ctx, steady: Clock): Link & LinkServer {
           expiresAt: plus(ctx.clock.now(), '24h'),
           replaceKey: cancelKey(tag),
           exceptDevice,
+          onlyDevice,
           data: { tag },
         });
       });
@@ -280,13 +297,23 @@ export function createLink(ctx: Ctx, steady: Clock): Link & LinkServer {
       await ctx.neighbour.tell('link.hush', { userId });
     },
 
-    async waiting({ id, userId }, limit) {
-      const rows = await envelopes.waiting(id, limit, await isHushed(userId));
-      return rows.map((row) => z.decode(Envelope, row.body as z.input<typeof Envelope>));
+    async waiting(device, limit) {
+      const gate = await gateOf(device);
+      const rows = await envelopes.waiting(device.id, limit, gate === 'discreet');
+      return rows.map((row) => {
+        const body = row.body as z.input<typeof Envelope>;
+        return z.decode(Envelope, gate === 'muted' ? muted(body) : body);
+      });
     },
 
     async confirm(device, receipts) {
-      await envelopes.confirm(device, receipts);
+      const from = { userId: device.userId, deviceId: device.id };
+      // Whoever answers does it with their own hand. Everything else a phone confirms by itself.
+      const answers = receipts.filter(({ state }) => state === 'answered').map(({ at }) => at);
+      const note = () => envelopes.confirm(device, receipts);
+      await (answers.length > 0
+        ? byHand(ctx, { ...from, at: answers.reduce(later) }, note)
+        : askedOn(from, note));
       const needsMore = hub.settle(
         device.id,
         receipts.map((receipt) => receipt.id),

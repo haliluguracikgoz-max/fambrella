@@ -144,8 +144,9 @@ export function sound(ctx: Ctx, me: Member, { id, memberIds, message }: NewSiren
       if (!allowed.has(other.id) || refusal === 'not_allowed') state = 'not_allowed';
       else if (limited.has(other.userId)) state = 'limited';
       else if (isStopped) state = 'unreachable';
-      // Somebody hiding from the sender looks like any phone that says nothing: ten seconds later it is unreachable.
-      else if (!refusal) toRing.push(other);
+      // For the sender the phone of somebody hiding from them says nothing: ten seconds later it is unreachable. On
+      // their other devices it arrives as always, see `ring`.
+      else toRing.push(other);
       targets.push({ sirenId: id, memberId: other.id, state, at: now, rounds: 0 });
     }
     const siren: SirenRow = {
@@ -226,6 +227,7 @@ async function ring(
         ringSec: RING_SEC,
         answerToken: ctx.actions.token(target.id, 'siren.answer', { sirenId }, ttl),
       },
+      exceptDevices: await hidingPlaces(ctx, from, target, at),
     });
   }
   await ctx.db
@@ -325,20 +327,23 @@ export async function ringAgain(ctx: Ctx, sirenId: string, round: 2 | 3): Promis
   for (const other of others) {
     // The later siren of the same person rings for both.
     if (newer.some(({ memberId }) => memberId === other.id)) continue;
-    if (cannotHear(ctx, other, seen.get(other.id)) || (await ctx.emergencies.refusal(from, other))) continue;
-    if (await hasHidden(ctx, from, other, siren.at)) continue;
+    if (cannotHear(ctx, other, seen.get(other.id))) continue;
+    if ((await ctx.emergencies.refusal(from, other)) === 'not_allowed') continue;
     toRing.push(other);
   }
   await ring(ctx, siren, from, toRing, round);
 }
 
 /**
- * Whether this person was in a silent SOS that left the sender out. Such a siren never rings later, although one for a
- * phone that comes back does: they may say that it is over in the place where they are hiding.
+ * The phones from which this person has called for help in silence, if the sender was left out. Such a siren does not
+ * ring there later either, although one for a phone that comes back does: they may say that it is over in the place
+ * where they are hiding.
  */
-async function hasHidden(ctx: Ctx, from: Member, { userId }: Member, since: Date): Promise<boolean> {
+async function hidingPlaces(ctx: Ctx, from: Member, { userId }: Member, since: Date): Promise<string[]> {
   const silences = await ctx.emergencies.silences(userId);
-  return silences.some(({ until, knowers }) => (until === null || until > since) && !knowers.has(from.id));
+  return silences
+    .filter(({ until, knowers }) => (until === null || until > since) && !knowers.has(from.id))
+    .flatMap(({ callers }) => callers);
 }
 
 /** Nobody has answered for ten minutes. */
@@ -380,7 +385,7 @@ async function record(
 
 /**
  * "Buradayım", on any device. It answers everything this person has sounded lately. False when the sender hears nothing
- * of it, because a silent SOS leaves them out: it only becomes quiet here.
+ * of it, because a silent SOS leaves them out: it only becomes quiet on this phone, and stays open on all the others.
  */
 export function answer(
   ctx: Ctx,
@@ -405,12 +410,15 @@ export function answer(
       )
       .orderBy(sirens.id);
     const from = (await ctx.access.everybody(asked.familyId)).find(({ id }) => id === asked.fromId);
-    const isHidden = from !== undefined && (await ctx.emergencies.cutOffSince(from, me)) !== null;
+    if (from && (await ctx.emergencies.heldFrom(me.userId)).has(from.id)) {
+      if (deviceId) await ctx.link.withdraw([me.id], tagOf(sirenId), { onlyDevice: deviceId });
+      return false;
+    }
     // A phone says it twice at the same moment, with its receipt and with the button.
     let isNew = false;
     for (const { id } of open) {
       await ctx.alarms.answered(me, tagOf(id), { except: deviceId ?? undefined });
-      const call = isHidden ? null : await claim(ctx, id);
+      const call = await claim(ctx, id);
       const mine = call?.targets.find((row) => row.memberId === me.id);
       if (!call || !mine || mine.state === 'answered') continue;
       isNew = true;
@@ -418,7 +426,6 @@ export function answer(
       await record(ctx, call.siren, me.id, true);
       changed(ctx, call);
     }
-    if (isHidden) return false;
     if (isNew) {
       await ctx.notify({
         type: 'siren.answered',

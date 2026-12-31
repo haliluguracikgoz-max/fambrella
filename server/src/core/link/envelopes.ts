@@ -39,7 +39,7 @@ export interface EnvelopeDraft {
   replaceKey?: string;
   /** Not for all devices of the person, but for this one, or for all but this one. */
   onlyDevice?: string | undefined;
-  exceptDevice?: string | undefined;
+  exceptDevice?: string | string[] | undefined;
 }
 
 /** Members who have left, or phones that were signed out. */
@@ -53,6 +53,8 @@ export interface Outgoing {
   /** Shows nothing, so it may go out while the person is in a silent SOS. */
   discreet: boolean;
   frame: string;
+  /** The same without a sound. */
+  muted: () => string;
 }
 
 type Row = Pick<EnvelopeRow, 'id' | 'deviceId' | 'type' | 'priority' | 'body'>;
@@ -69,12 +71,22 @@ const OUTLIVE = ['sos.end', 'siren.stop', 'cancel', 'live.end', 'member.left'];
 /** All that still goes to a phone which was signed out while an SOS reports from it. */
 const isForSos = (type: string) => DISCREET.includes(type) || type.startsWith('sos.');
 
+/** It shows as always, and neither sounds nor vibrates: `docs/api/device.md`, "During a silent SOS". */
+export function muted(body: z.input<typeof Envelope>): z.input<typeof Envelope> {
+  const { notify, data } = body;
+  return notify === null
+    ? body
+    : { ...body, notify: { ...notify, sound: 'none' }, data: { ...data, quiet: true } };
+}
+
+const frameOf = (envelope: unknown) => JSON.stringify({ type: 'envelope', envelope });
 const outgoing = (row: Row): Outgoing => ({
   id: row.id,
   deviceId: row.deviceId,
   critical: row.priority === 'critical',
   discreet: DISCREET.includes(row.type) && bodyOf(row).notify === null,
-  frame: JSON.stringify({ type: 'envelope', envelope: row.body }),
+  frame: frameOf(row.body),
+  muted: () => frameOf(muted(bodyOf(row))),
 });
 
 type Receipted = Pick<EnvelopeRow, 'priority' | 'body' | 'shownAt' | 'ringingAt' | 'answeredAt'>;
@@ -106,7 +118,7 @@ export function createEnvelopes(ctx: Ctx) {
             isNull(devices.revokedAt),
             isForSos(draft.type) ? undefined : isNull(devices.endingAt),
             onlyDevice === undefined ? undefined : eq(devices.id, onlyDevice),
-            exceptDevice === undefined ? undefined : ne(devices.id, exceptDevice),
+            exceptDevice === undefined ? undefined : notInArray(devices.id, [exceptDevice].flat()),
           ),
         );
       if (phones.length === 0) return { added: [], replaced: [] };

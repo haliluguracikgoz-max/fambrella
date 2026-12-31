@@ -336,7 +336,9 @@ export function createDeviceConfig(ctx: Ctx): DeviceConfigService {
       );
       const owner: DeviceOwner = { ...device, deviceId: device.id, members, main: members[0] ?? null };
       const isOff = !device.isEnding && (await ctx.licence.isOff(device.userId));
-      const own = await ctx.emergencies.running(device.userId);
+      const running = await ctx.emergencies.running(device.userId);
+      // Only on the phone it was started on, because the other devices must not mention a silent one.
+      const own = running?.kind !== 'silent' || running.deviceId === device.id ? running : null;
       const canCall = !isOff || own !== null || ctx.env.LICENCE_ALARMS === 'open';
       const parts = isOff ? NOTHING : await collect(owner);
 
@@ -349,7 +351,9 @@ export function createDeviceConfig(ctx: Ctx): DeviceConfigService {
       const live = await ctx.live.forDevice(device);
       const isLocating = (await ctx.phones.locating(device.userId)) === device.id;
       const isMain = await ctx.phones.isMain(device);
-      const enabled = isLocating && (viewerCount > 0 || live !== null);
+      // The main device goes on as if it still counted, when another one has called in silence.
+      const isAway = isMain && running !== null && own === null;
+      const enabled = (isLocating || isAway) && (viewerCount > 0 || live !== null);
       const recipients = canCall
         ? await ctx.emergencies.smsRecipients(device.userId)
         : { all: [], silent: [] };
@@ -389,7 +393,6 @@ export function createDeviceConfig(ctx: Ctx): DeviceConfigService {
         crash: { ...parts.crash, enabled: isMain && parts.crash.enabled },
         battery: parts.battery,
         sos: {
-          // Only here, because the other devices must not mention a silent one.
           activeId: own?.deviceId === device.id ? own.sosId : null,
           holdMs: 2000,
           serverTimeoutMs: 8000,

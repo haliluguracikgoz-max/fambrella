@@ -46,11 +46,12 @@ function details(ctx: Ctx, owner: DeviceOwner, group: MedDose[]): string {
   return lines.join('\n');
 }
 
-/** As the person knows them, also what they said during a silent SOS. */
+/** As the person knows them, also what they said during a silent SOS, but that only on the phone they said it on. */
 async function ownDoses(ctx: Ctx, owner: DeviceOwner, ...where: Parameters<typeof and>): Promise<MedDose[]> {
   const ids = owner.members.map((member) => member.id);
   if (ids.length === 0) return [];
   const rows = await dosesWhere(ctx, inArray(doses.memberId, ids), ...where);
+  if (await ctx.emergencies.isAway(owner.userId)) return rows;
   return rows.map(({ dose, med }) => ({ dose: heard(dose, ctx.clock.now()), med }));
 }
 

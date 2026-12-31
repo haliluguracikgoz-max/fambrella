@@ -1,6 +1,7 @@
 import { and, asc, eq, gt, inArray, isNotNull, isNull, ne, or, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import {
+  devices,
   emergencies as table,
   emergencyViewers,
   members,
@@ -8,12 +9,13 @@ import {
   type SosKind,
 } from '../db/schema/index.ts';
 import type { Member } from './access.ts';
-import { type Act, actNow } from './acts.ts';
+import { type Act, actNow, askedBy } from './asking.ts';
 import type { Ctx } from './ctx.ts';
 import { AppError } from './errors.ts';
 import { SILENT_AFTER } from './phones.ts';
 import { Presence, ProtectionView } from './presence.ts';
-import { Id, type LocPoint } from './shapes.ts';
+import { allBut, isPart, onlyOn, without } from './readers.ts';
+import { Id, Time, type LocPoint } from './shapes.ts';
 import { createSilentChoices, type SilentChoices } from './silentChoices.ts';
 import { earlier, later, plus } from './time.ts';
 
@@ -67,6 +69,7 @@ export interface Started {
 
 /** A time in which only some may know that the phone of a person was there at all. */
 export interface Silence {
+  sosId: string;
   /**
    * The first moment after the last word of the phone before the SOS. What it had said until then was known, and stays
    * known: a phone that loses its connection takes nothing back.
@@ -74,17 +77,46 @@ export interface Silence {
   from: Date;
   /** The last thing they did meanwhile that somebody who is left out could see, see `Emergencies.acted`. */
   actedAt: Date | null;
+  /**
+   * When the main device and every phone that called were heard last, as far as somebody may know who is left out. By
+   * device.
+   */
+  lastWords: ReadonlyMap<string, Date | null>;
+  /** When the main device had last said how well it is protected. */
+  protectionAt: Date | null;
   /** Null while it goes on. */
   until: Date | null;
-  /** Member ids, in all families of the person. Everybody else is cut off. */
+  /** The phones that called. Nothing may ring there that can wait. */
+  callers: string[];
+  /**
+   * The phone that called. Every other device of the person shows what those who are left out see. If a second one has
+   * called meanwhile, nobody can say which of them is in the right hands: then it is none of them, and this is the id
+   * of the SOS, which no device has.
+   */
+  deviceId: string;
+  /**
+   * Member ids, in all families of the person. Everybody else is cut off. The person is among them only if nobody was
+   * left out: otherwise their own id stands for their other devices here.
+   */
   knowers: ReadonlySet<string>;
 }
+/** What somebody may know of a word of this device, from whom these silences are hidden. */
+export const lastWordIn = (hidden: Silence[], deviceId: string, at: Date | null): Date | null => {
+  const silence = at && hidden.find(({ from, until }) => at >= from && (until === null || at < until));
+  return silence?.lastWords.has(deviceId) ? (silence.lastWords.get(deviceId) ?? null) : at;
+};
 export const isCutOff = (silences: Silence[], viewerId: string, at: Date) =>
   silences.some(
     ({ from, until, knowers }) => at >= from && (until === null || at < until) && !knowers.has(viewerId),
   );
 
-const Snapshot = z.object({ presence: Presence, protection: ProtectionView, deviceId: Id.nullable() });
+const Snapshot = z.object({
+  presence: Presence,
+  protection: ProtectionView,
+  deviceId: Id.nullable(),
+  /** When every phone that has called had been heard last before that, by device. */
+  callers: z.record(Id, Time.nullable()).default({}),
+});
 /** What somebody who is left out sees of the person until it is over. */
 export type Snapshot = z.output<typeof Snapshot> & { since: Date };
 const readSnapshot = (stored: unknown) => z.decode(Snapshot, stored as z.input<typeof Snapshot>);
@@ -95,6 +127,8 @@ const readSnapshot = (stored: unknown) => z.decode(Snapshot, stored as z.input<t
  * says why. This is decided here and nowhere else, and whatever could give it away asks here first: messages, mail,
  * live messages, feed, answers to sirens and questions. What core shows (state, positions, configuration) does so
  * already. See "Silent SOS" in `docs/api/features.md`.
+ *
+ * Any device of the person but the one that called may be in the hands of the danger as well, so it shows the same.
  *
  * Leaving, being removed, signing out from elsewhere and deleting the family or the account do not end an SOS, neither
  * for the person nor for whoever got it. What they would take away waits in `core/accounts.ts` until it is over.
@@ -120,6 +154,11 @@ export interface Emergencies extends SilentChoices {
 
   /** For decisions only. What may be said about it is answered by `known`. */
   running(userId: string): Promise<Running | null>;
+  /**
+   * The same for what somebody does with their own hand: null as well on every device but the one that called, if it is
+   * a silent one. There everything has to go on as on any other day.
+   */
+  runningHere(userId: string): Promise<Running | null>;
   /** Null: not in a silent SOS. Otherwise the members, in all families, who may know of it. */
   knowers(userId: string): Promise<Set<string> | null>;
   /** Who has left but still belongs to the running SOS of this person: they themselves, and whoever got it. */
@@ -147,14 +186,52 @@ export interface Emergencies extends SilentChoices {
   /**
    * Of these members those who may hear news about somebody. `ctx.notify` and `ctx.feed` ask this by themselves.
    * `at`: when it happened, if a phone could tell only later. What they were left out of then is not made up for.
+   *
+   * What the person does on another device than the one that called is no news from that phone: everybody hears it, or
+   * whoever holds that device would see that something is held back.
    */
   mayHear(subjectId: string, memberIds: string[], at?: Date): Promise<string[]>;
-  /** By member id: how the viewer sees those they are cut off from. */
+  /** The same for `visibleTo` and for open screens: of the person themselves only the devices that may show it. */
+  readers(subjectId: string, memberIds: string[], at?: Date): Promise<string[]>;
+  /** In whose name this member reads on the device that asks: `visibleTo` has to contain one of these. */
+  eyes(me: Pick<Member, 'id' | 'userId'>): Promise<string[]>;
+  /**
+   * Who still reads the old when `gone` has read something newer about somebody, and who does not any more. Both may
+   * hold parts of the devices of the person, see `core/readers.ts`.
+   */
+  replace(
+    subjectId: string | null,
+    readers: string[],
+    gone: string[],
+  ): Promise<{ left: string[]; lost: string[] }>;
+  /** Of this person's own silences those that the device must not show on which they ask. */
+  hiddenHere(userId: string): Promise<Silence[]>;
+  /** The readers under whose names stands what this person must not see about themselves on the device that asks. */
+  notHere(userId: string): Promise<string[]>;
+  /**
+   * Right now, and on the device that asks, this person must not see what the one shows that called: they get what is
+   * held back from `cutOff` neither.
+   */
+  isAway(userId: string): Promise<boolean>;
+  /** Of `cutOff` those from whom to hold back what is done right now: nobody, if it is done on another device. */
+  heldFrom(userId: string): Promise<Set<string>>;
+  /**
+   * By member id: the silences the viewer must not learn of. Also their own, if they ask on another device than the one
+   * that called. Without anybody who was left out those are hidden nowhere.
+   */
+  hiddenFrom(viewer: Member, subjects: Member[]): Promise<Map<string, Silence[]>>;
+  /**
+   * The only device on which this person may see how they really are, and whether that is so right now. Null: all of
+   * their devices know the same.
+   */
+  caller(userId: string): Promise<{ deviceId: string; isSilent: boolean } | null>;
+  /** By member id: how the viewer sees those they are cut off from. On another device of theirs also themselves. */
   snapshots(viewer: Member, subjects: Member[]): Promise<Map<string, Snapshot>>;
   /**
    * The person has done something with their own hand, and `told` could see it. If somebody is among them who is left
-   * out of a silent SOS, their phone was there for that moment, for everybody who is left out: as if it had connected,
-   * said this one thing and gone silent again. What nobody of them can see changes nothing.
+   * out of a silent SOS, or if another device of theirs shows it, their phone was there for that moment, for everybody
+   * who is left out: as if it had connected, said this one thing and gone silent again. What none of them can see
+   * changes nothing.
    */
   acted(act: Act, told: ReadonlySet<string>): Promise<void>;
   /** Every silent SOS of a person whose positions may still be stored or arrive. */
@@ -208,6 +285,13 @@ export function createEmergencies(ctx: Ctx): Emergencies {
       .from(table)
       .where(and(eq(table.userId, userId), isRunning))
       .orderBy(asc(table.familyId));
+
+  /** A silent SOS, also one that was made loud, whose traces may still be somewhere. */
+  const isRemembered = () =>
+    and(
+      or(eq(table.kind, 'silent'), isNotNull(table.loudAt)),
+      or(isRunning, gt(table.endedAt, plus(ctx.clock.now(), `-${REMEMBERED}`))),
+    );
 
   /** By SOS and member: since when they may know. */
   const viewersOf = async (sosIds: string[]): Promise<Map<string, Map<string, Date>>> => {
@@ -297,8 +381,12 @@ export function createEmergencies(ctx: Ctx): Emergencies {
       (member) => member.id !== memberId && ctx.licence.hearsAlarms(member),
     );
 
+  const callerOf = async (deviceId: string): Promise<Snapshot['callers']> => ({
+    [deviceId]: (await ctx.phones.state({ id: deviceId }))?.lastSeenAt ?? null,
+  });
+
   /** How the person looks at this moment, also where: not everybody may see that. */
-  const snapshotOf = async (person: Member): Promise<Omit<Snapshot, 'since'>> => {
+  const snapshotOf = async (person: Member, callerId: string): Promise<Omit<Snapshot, 'since'>> => {
     const presence = (await ctx.presence.of(person, [person])).get(person.id);
     if (!presence) throw new Error('A person without a state');
     const main = (await ctx.phones.main([person.userId])).get(person.userId);
@@ -306,7 +394,62 @@ export function createEmergencies(ctx: Ctx): Emergencies {
       presence,
       protection: await ctx.presence.protection(person, person),
       deviceId: main?.device.id ?? null,
+      callers: await callerOf(callerId),
     };
+  };
+
+  /** Somebody asks on another device of this person than the one that called. */
+  const isElsewhere = (userId: string, callerId: string | null): boolean => {
+    const from = askedBy();
+    return from?.userId === userId && from.deviceId !== callerId;
+  };
+
+  /** Of a silent SOS that somebody is left out of, or was. Without anybody the person may know of it everywhere. */
+  const isSecret = async (userId: string, { knowers }: Silence): Promise<boolean> =>
+    !(await ownIds(userId)).some((id) => knowers.has(id));
+
+  /** The silent SOS of this person that somebody is left out of right now. Null: none, or everybody may know. */
+  const hiding = async (userId: string): Promise<Silence | null> => {
+    const silence = (await emergencies.silences(userId)).find((one) => one.until === null);
+    return silence && (await isSecret(userId, silence)) ? silence : null;
+  };
+
+  /** Whether somebody was not meant to know of it, also if they have left since: they may still hold the tablet. */
+  const leftSomebodyOut = async (
+    rows: EmergencyRow[],
+    knowers: ReadonlySet<string>,
+    from: Date,
+    until: Date,
+  ) => {
+    const [first] = rows;
+    const people = await ctx.db
+      .select()
+      .from(members)
+      .where(
+        inArray(
+          members.familyId,
+          rows.map((row) => row.familyId),
+        ),
+      );
+    return people.some(
+      ({ id, userId, joinedAt, leftAt }) =>
+        userId !== first?.userId &&
+        !knowers.has(id) &&
+        joinedAt &&
+        joinedAt < until &&
+        !(leftAt && leftAt <= from),
+    );
+  };
+
+  const ownIds = async (userId: string) =>
+    (await ctx.db.select({ id: members.id }).from(members).where(eq(members.userId, userId))).map(
+      ({ id }) => id,
+    );
+  /** Every device they ever had, because what was written for one of them stays, and `Silence.deviceId` of none. */
+  const placesOf = async (userId: string): Promise<string[]> => {
+    const all = await ctx.db.select({ id: devices.id }).from(devices).where(eq(devices.userId, userId));
+    const called = await emergencies.silences(userId);
+    return [...new Set([...all.map(({ id }) => id), ...called.map(({ deviceId }) => deviceId)])];
   };
 
   const begin = async ({ sosId, userId, deviceId, kind, at, point }: NewSos): Promise<News> => {
@@ -323,7 +466,7 @@ export function createEmergencies(ctx: Ctx): Emergencies {
     for (const person of await ctx.access.memberships(userId)) {
       const others = await othersOf(person.familyId, person.id);
       const receivers = kind === 'silent' ? others.filter((other) => !isLeftOut(other)) : others;
-      snapshot = kind === 'silent' ? await snapshotOf(person) : null;
+      snapshot = kind === 'silent' ? await snapshotOf(person, deviceId) : null;
       const [row] = await ctx.db
         .insert(table)
         .values({
@@ -347,7 +490,14 @@ export function createEmergencies(ctx: Ctx): Emergencies {
     }
     if (rows.length === 0) return { sosId, news: 'started', rows };
     const cutOff = await emergencies.cutOff(userId);
-    if (cutOff.size > 0) await ctx.bus.emit('silence.began', { userId, memberIds: [...cutOff], at: now });
+    if (cutOff.size > 0) {
+      ctx.ws.follow([userId]);
+      await ctx.bus.emit('silence.began', {
+        userId,
+        memberIds: [...cutOff, ...(await ownIds(userId))],
+        at: now,
+      });
+    }
 
     const viewers = await allWhoMayKnow(rows);
     // First, and all at once: two people of one family may call for help in the same second.
@@ -379,11 +529,13 @@ export function createEmergencies(ctx: Ctx): Emergencies {
     // An impact alone does not make a silent one loud: only the person decides that.
     const loud = first.kind === 'silent' && kind === 'sos';
     const cutOff = await emergencies.cutOff(userId);
+    const reporting = await ctx.phones.locating(userId);
     const rows = await ctx.db
       .update(table)
       .set({ deviceId, ...(loud && { kind, loudAt: now }) })
       .where(and(eq(table.userId, userId), isRunning))
       .returning();
+    if (kind === 'silent' && first.deviceId !== deviceId) await callFrom(userId, rows, deviceId);
     if (loud) {
       for (const { familyId, memberId } of rows) {
         const others = await othersOf(familyId, memberId);
@@ -404,10 +556,25 @@ export function createEmergencies(ctx: Ctx): Emergencies {
         ctx.ws.follow([userId]);
         await hearAgain(rows, cutOff);
       }
-      await ctx.live.repeat(userId);
+      await ctx.live.repeat(userId, reporting);
       await ctx.accounts.finishAfter(sosId);
     }
     return { sosId, news: loud ? 'loud' : 'again', rows };
+  };
+
+  /** A second phone has called. Whoever holds the first one or this one: see `Silence.deviceId`. */
+  const callFrom = async (userId: string, rows: EmergencyRow[], deviceId: string): Promise<void> => {
+    const caller = await callerOf(deviceId);
+    for (const { familyId, sosId, snapshot } of rows) {
+      if (!snapshot) continue;
+      const { callers, ...before } = readSnapshot(snapshot);
+      await ctx.db
+        .update(table)
+        .set({ snapshot: z.encode(Snapshot, { ...before, callers: { ...caller, ...callers } }) })
+        .where(and(eq(table.familyId, familyId), eq(table.sosId, sosId)));
+    }
+    ctx.ws.follow([userId]);
+    await ctx.link.hush(userId);
   };
 
   const hearAgain = async (rows: EmergencyRow[], cutOff: Set<string>): Promise<void> => {
@@ -470,8 +637,13 @@ export function createEmergencies(ctx: Ctx): Emergencies {
         if (!sos) return;
         const { userId } = sos;
         await oneByOne(userId);
-        const viewers = await allWhoMayKnow(await runningOf(userId));
+        const running = (await runningOf(userId)).filter((row) => row.sosId === sosId);
+        const viewers = await allWhoMayKnow(running);
         const cutOff = await emergencies.cutOff(userId);
+        const reporting = await ctx.phones.locating(userId);
+        // While the phone that called still is the one that reports: nobody else has to hear that it need not.
+        if (running.length > 0 && running.every((row) => row.familyId === (familyId ?? row.familyId)))
+          await ctx.live.end(userId, reasonOf(sosId));
         const here = familyId === undefined ? undefined : eq(table.familyId, familyId);
         const ended = await tx
           .update(table)
@@ -484,9 +656,8 @@ export function createEmergencies(ctx: Ctx): Emergencies {
         if ((await runningOf(userId)).length === 0) {
           await ctx.link.hush(userId);
           await ctx.jobs.cancel(silentJob(sosId));
-          await ctx.live.end(userId, reasonOf(sosId));
         }
-        await ctx.live.repeat(userId);
+        await ctx.live.repeat(userId, reporting);
         if (cutOff.size > 0) await comeBack(ended, [...cutOff]);
         await ctx.presence.changed(userId);
         await hearAgain(ended, cutOff);
@@ -501,6 +672,11 @@ export function createEmergencies(ctx: Ctx): Emergencies {
       if (!first) return null;
       const { sosId, kind, startedAt, deviceId } = first;
       return { sosId, kind, startedAt, deviceId };
+    },
+
+    async runningHere(userId) {
+      const sos = await emergencies.running(userId);
+      return sos?.kind === 'silent' && isElsewhere(userId, sos.deviceId) ? null : sos;
     },
 
     async knowers(userId) {
@@ -568,7 +744,11 @@ export function createEmergencies(ctx: Ctx): Emergencies {
         .from(table)
         .where(and(eq(table.sosId, sosId), eq(table.familyId, viewer.familyId)));
       if (!row || (viewer.hasLeft && row.endedAt)) return null;
-      if (row.memberId === viewer.id) return row.startedAt;
+      if (row.memberId === viewer.id) {
+        // Their own silent one is on the phone that called and nowhere else, whether somebody is left out or not.
+        const wasSilent = row.kind === 'silent' || row.loudAt !== null;
+        return wasSilent && isElsewhere(row.userId, row.deviceId) ? row.loudAt : row.startedAt;
+      }
       return (await viewersOf([sosId])).get(sosId)?.get(viewer.id) ?? null;
     },
 
@@ -600,16 +780,107 @@ export function createEmergencies(ctx: Ctx): Emergencies {
         .from(members)
         .where(eq(members.id, subjectId));
       if (!subject?.userId) return memberIds;
-      const cutOff = await emergencies.cutOff(subject.userId);
-      const silences = at ? await emergencies.silences(subject.userId) : [];
+      const { userId } = subject;
+      const isActElsewhere = ({ deviceId }: Silence) => Boolean(actNow()) && isElsewhere(userId, deviceId);
+      const silences = (await emergencies.silences(userId)).filter((one) => !isActElsewhere(one));
+      const cutOff = silences.some((one) => one.until === null)
+        ? await emergencies.cutOff(userId)
+        : new Set<string>();
       return memberIds.filter(
         (id) => id === subjectId || !(cutOff.has(id) || (at && isCutOff(silences, id, at))),
       );
     },
 
+    async readers(subjectId, memberIds, at) {
+      const hear = await emergencies.mayHear(subjectId, memberIds, at);
+      const [subject] = await ctx.db
+        .select({ userId: members.userId })
+        .from(members)
+        .where(eq(members.id, subjectId));
+      if (!subject?.userId) return hear;
+      const past =
+        at && (await emergencies.silences(subject.userId)).find((one) => isCutOff([one], subjectId, at));
+      const silence = (await hiding(subject.userId)) ?? past;
+      if (!silence || (actNow() && isElsewhere(subject.userId, silence.deviceId))) return hear;
+      const [here, elsewhere] = [onlyOn(subjectId, silence.deviceId), allBut(subjectId, silence.deviceId)];
+      return hear.filter((id) => id !== elsewhere).map((id) => (id === subjectId ? here : id));
+    },
+
+    async eyes({ id, userId }) {
+      const from = askedBy();
+      const all = await placesOf(userId);
+      if (from?.userId !== userId) return [id, ...all.map((deviceId) => onlyOn(id, deviceId))];
+      const others = all.filter((deviceId) => deviceId !== from.deviceId);
+      return [id, onlyOn(id, from.deviceId), ...others.map((deviceId) => allBut(id, deviceId))];
+    },
+
+    async replace(subjectId, readers, gone) {
+      if (subjectId === null || ![...readers, ...gone].some(isPart)) return without(readers, gone, null);
+      const [subject] = await ctx.db
+        .select({ userId: members.userId })
+        .from(members)
+        .where(eq(members.id, subjectId));
+      const deviceIds = subject?.userId ? await placesOf(subject.userId) : [];
+      return without(readers, gone, { memberId: subjectId, deviceIds });
+    },
+
+    async hiddenHere(userId) {
+      const own = await ownIds(userId);
+      return (await emergencies.silences(userId)).filter(
+        ({ knowers, deviceId }) => isElsewhere(userId, deviceId) && !own.some((id) => knowers.has(id)),
+      );
+    },
+
+    async notHere(userId) {
+      const own = await ownIds(userId);
+      const thisDevice = askedBy()?.deviceId;
+      return (await emergencies.hiddenHere(userId))
+        .flatMap(({ deviceId, callers }) => [deviceId, ...callers])
+        .filter((deviceId) => deviceId !== thisDevice)
+        .flatMap((deviceId) => own.map((id) => onlyOn(id, deviceId)));
+    },
+
+    async isAway(userId) {
+      if (askedBy()?.userId !== userId) return false;
+      const silence = await hiding(userId);
+      return silence !== null && isElsewhere(userId, silence.deviceId);
+    },
+
+    heldFrom: async (userId) => ((await emergencies.isAway(userId)) ? new Set() : emergencies.cutOff(userId)),
+
+    async hiddenFrom(viewer, subjects) {
+      const found = new Map<string, Silence[]>();
+      const userIds = [...new Set(subjects.map(({ userId }) => userId))];
+      if (userIds.length === 0) return found;
+      const had = await ctx.db
+        .selectDistinct({ userId: table.userId })
+        .from(table)
+        .where(and(inArray(table.userId, userIds), isRemembered()));
+      for (const { userId } of had) {
+        const isOwn = userId === viewer.userId;
+        const hidden = (await emergencies.silences(userId)).filter(
+          ({ knowers, deviceId }) => !knowers.has(viewer.id) && (!isOwn || isElsewhere(userId, deviceId)),
+        );
+        if (hidden.length === 0) continue;
+        for (const subject of subjects) if (subject.userId === userId) found.set(subject.id, hidden);
+      }
+      return found;
+    },
+
+    async caller(userId) {
+      const own = await ownIds(userId);
+      const secret = (await emergencies.silences(userId)).filter(
+        ({ knowers }) => !own.some((id) => knowers.has(id)),
+      );
+      const last = secret.find(({ until }) => until === null) ?? secret.at(-1);
+      return last ? { deviceId: last.deviceId, isSilent: last.until === null } : null;
+    },
+
     async snapshots(viewer, subjects) {
       const found = new Map<string, Snapshot>();
-      const others = subjects.filter((one) => one.userId !== viewer.userId);
+      const isSelf = subjects.some((one) => one.userId === viewer.userId);
+      const isAway = isSelf && (await emergencies.isAway(viewer.userId));
+      const others = subjects.filter((one) => isAway || one.userId !== viewer.userId);
       if (others.length === 0) return found;
       const rows = await ctx.db
         .select()
@@ -655,8 +926,11 @@ export function createEmergencies(ctx: Ctx): Emergencies {
       const [sos] = await ctx.db.select().from(table).where(isIt).limit(1);
       // Of another device of theirs nobody knew before whether it is there.
       if (!sos || readSnapshot(sos.snapshot).deviceId !== deviceId) return;
+      if (!(await hiding(userId))) return;
       const cutOff = await emergencies.cutOff(userId);
-      if (![...told].some((id) => cutOff.has(id))) return;
+      const own = await ownIds(userId);
+      const isSeenElsewhere = own.some((id) => told.has(id)) && (await ctx.phones.all(userId)).length > 1;
+      if (!isSeenElsewhere && ![...told].some((id) => cutOff.has(id))) return;
       const now = ctx.clock.now();
       const actedAt = earlier(at, now);
       const silentAgainAt = plus(actedAt, SILENT_AFTER);
@@ -671,40 +945,53 @@ export function createEmergencies(ctx: Ctx): Emergencies {
       if (!isBack) return;
       await watch(sos.sosId, silentAgainAt);
       await ctx.bus.emit('device.back', { userId, deviceId, at: now, seenBy: [...cutOff] });
-      await ctx.presence.changed(userId, cutOff);
+      await ctx.presence.changed(userId, new Set([...cutOff, ...own]));
     },
 
     async silences(userId) {
       const rows = await ctx.db
         .select()
         .from(table)
-        .where(
-          and(
-            eq(table.userId, userId),
-            or(eq(table.kind, 'silent'), isNotNull(table.loudAt)),
-            or(isRunning, gt(table.endedAt, plus(ctx.clock.now(), `-${REMEMBERED}`))),
-          ),
-        );
-      const viewers = await viewersOf(rows.map((row) => row.sosId));
-      return [...viewers].map(([sosId, since]) => {
+        .where(and(eq(table.userId, userId), isRemembered()))
+        .orderBy(asc(table.reportedAt), asc(table.familyId));
+      const silences: Silence[] = [];
+      for (const [sosId, since] of await viewersOf(rows.map((row) => row.sosId))) {
         const families = rows.filter((row) => row.sosId === sosId);
+        const [first] = families;
+        if (!first) continue;
         const ends = families.map((row) => row.loudAt ?? row.endedAt).filter((at) => at !== null);
         const until = ends.length < families.length ? null : ends.reduce(later);
         const acts = families.map((row) => row.actedAt).filter((at) => at !== null);
-        return {
-          from: families.map(silentFrom).reduce(earlier),
+        const from = families.map(silentFrom).reduce(earlier);
+        const knowers = new Set(
+          [...since].filter(([, at]) => until === null || at < until).map(([id]) => id),
+        );
+        const isLeftOut =
+          (await leftSomebodyOut(families, knowers, from, until ?? ctx.clock.now())) ||
+          (until === null && (await emergencies.cutOff(userId)).size > 0);
+        if (!isLeftOut) for (const id of await ownIds(userId)) knowers.add(id);
+        const { deviceId: mainId, protection, ...before } = readSnapshot(first.snapshot);
+        const lastWords = new Map(Object.entries(before.callers));
+        const callers = [...lastWords.keys()];
+        if (mainId) lastWords.set(mainId, lastWord(first));
+        silences.push({
+          sosId,
+          from,
           actedAt: acts.length > 0 ? acts.reduce(later) : null,
+          lastWords,
+          protectionAt: protection.reportedAt,
           until,
-          knowers: new Set([...since].filter(([, at]) => until === null || at < until).map(([id]) => id)),
-        };
-      });
+          callers,
+          deviceId: (callers.length > 1 ? null : first.deviceId) ?? sosId,
+          knowers,
+        });
+      }
+      return silences;
     },
 
     async knownFrom(viewer, person, at) {
-      if (viewer.userId === person.userId) return at;
-      const silence = (await emergencies.silences(person.userId)).find((one) =>
-        isCutOff([one], viewer.id, at),
-      );
+      const hidden = (await emergencies.hiddenFrom(viewer, [person])).get(person.id) ?? [];
+      const silence = hidden.find((one) => isCutOff([one], viewer.id, at));
       return silence ? silence.until : at;
     },
 
@@ -719,7 +1006,8 @@ export function createEmergencies(ctx: Ctx): Emergencies {
       for (const row of rows) {
         const knownSince = before.map((member) => viewers.get(row.sosId)?.get(member.id)).find(Boolean);
         if (row.kind === 'silent' && !knownSince) {
-          await ctx.bus.emit('silence.began', { userId: row.userId, memberIds: [id], at: row.reportedAt });
+          const memberIds = [id, ...(await ownIds(row.userId))];
+          await ctx.bus.emit('silence.began', { userId: row.userId, memberIds, at: row.reportedAt });
           continue;
         }
         const since = knownSince ?? ctx.clock.now();
@@ -754,10 +1042,10 @@ export function createEmergencies(ctx: Ctx): Emergencies {
     const judgeAt = ctx.phones.judgeAt(plus(lastSeenAt, SILENT_AFTER));
     if (judgeAt > ctx.clock.now()) return watch(sosId, judgeAt);
     await ctx.db.update(table).set({ unreachableAt: ctx.clock.now() }).where(isIt);
+    if (!(await hiding(userId))) return;
     const cutOff = await emergencies.cutOff(userId);
-    if (cutOff.size === 0) return;
     await ctx.bus.emit('device.unreachable', { userId, deviceId, lastSeenAt, seenBy: [...cutOff] });
-    await ctx.presence.changed(userId, cutOff);
+    await ctx.presence.changed(userId, new Set([...cutOff, ...(await ownIds(userId))]));
   });
   return emergencies;
 }

@@ -1,4 +1,4 @@
-import { asc, eq, lt, sql } from 'drizzle-orm';
+import { lt, sql } from 'drizzle-orm';
 import type { Ctx } from '../../core/ctx.ts';
 import { plus } from '../../core/time.ts';
 import { approximatePositions, positions, users } from '../../db/schema/index.ts';
@@ -17,17 +17,9 @@ export function register(ctx: Ctx): void {
   });
 
   // Not who could see it and not why it was recorded: that could tell of a silent SOS.
-  ctx.privacy.onExport('positions', (userId) =>
-    ctx.db
-      .select({
-        at: positions.at,
-        lat: positions.lat,
-        lng: positions.lng,
-        accuracy: positions.accuracy,
-        motion: positions.motion,
-      })
-      .from(positions)
-      .where(eq(positions.userId, userId))
-      .orderBy(asc(positions.at)),
+  ctx.privacy.onExport('positions', async (userId) =>
+    (await ctx.positions.all(userId)).map(({ at, lat, lng, accuracy, motion }) => {
+      return { at, lat, lng, accuracy, motion };
+    }),
   );
 }

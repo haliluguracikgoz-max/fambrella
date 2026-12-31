@@ -159,6 +159,8 @@ export async function raiseHelp(ctx: Ctx, question: Question, person: Member): P
     payload: { checkinId: question.id, first },
     about: person,
     first,
+    // Pressed on another device than the one that called: whoever knows of the SOS has the louder alarm already.
+    duringSilentSos: 'leftOut',
   });
 }
 
