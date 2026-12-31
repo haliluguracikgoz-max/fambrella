@@ -34,6 +34,10 @@ internal class Prefs(context: Context) : ServiceNotice.Memory, LockScreen.Memory
         get() = p.getBoolean("interrupted", false)
         set(value) = p.edit { putBoolean("interrupted", value) }
 
+    override var secretly: Boolean
+        get() = p.getBoolean("secretly", false)
+        set(value) = p.edit { putBoolean("secretly", value) }
+
     /** Whether the permanent notification is not to be seen on the lock screen, see [LockScreen]. */
     override var keepsAway: Boolean
         get() = p.getBoolean("keepsAway", false)
@@ -158,6 +162,7 @@ internal class Prefs(context: Context) : ServiceNotice.Memory, LockScreen.Memory
         remove("signedIn")
         remove("paused")
         remove("interrupted")
+        remove("secretly")
         remove("keepsAway")
         remove("ended")
         remove("closed")

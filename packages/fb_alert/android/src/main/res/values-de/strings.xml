@@ -16,14 +16,14 @@
     <!-- Siren -->
     <string name="fb_alert_siren_title">%1$s ruft nach dir</string>
     <string name="fb_alert_siren_missed">%1$s hat nach dir gerufen</string>
-    <string name="fb_alert_siren_answered">%1$s weiß, dass du da bist</string>
+    <string name="fb_alert_siren_answered">Wir haben %1$s gesagt, dass du da bist</string>
     <string name="fb_alert_waits_for_connection">Deine Antwort geht raus, sobald du wieder online bist</string>
 
     <!-- Somebody else needs help -->
     <string name="fb_alert_sos_title">%1$s braucht Hilfe</string>
     <string name="fb_alert_silent_title">Nicht anrufen, nicht schreiben</string>
     <string name="fb_alert_silent_line">%1$s bittet still um Hilfe</string>
-    <string name="fb_alert_coming_told">Deine Familie weiß, dass du kommst</string>
+    <string name="fb_alert_coming_told">Wir haben deiner Familie gesagt, dass du kommst</string>
     <string name="fb_alert_now">Jetzt</string>
     <string name="fb_alert_km_away">%1$s km entfernt</string>
 
@@ -75,8 +75,8 @@
     <string name="fb_alert_safe">Ich bin in Sicherheit</string>
     <string name="fb_alert_hold">Gedrückt halten</string>
     <string name="fb_alert_mistake">Aus Versehen gedrückt</string>
-    <string name="fb_alert_sos_over_safe">Deine Familie weiß, dass du in Sicherheit bist</string>
-    <string name="fb_alert_sos_over_mistake">Deine Familie weiß, dass es ein Versehen war</string>
+    <string name="fb_alert_sos_over_safe">Wir haben deiner Familie gesagt, dass du in Sicherheit bist</string>
+    <string name="fb_alert_sos_over_mistake">Wir haben deiner Familie gesagt, dass es ein Versehen war</string>
     <string name="fb_alert_sos_over">Das SOS ist beendet</string>
     <string name="fb_alert_owner_title">Bestätige, dass du es bist</string>
     <string name="fb_alert_text_ready">SMS ist bereit</string>

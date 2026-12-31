@@ -120,7 +120,7 @@ class FbCorePlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandl
         "resume" -> core.resume()
         "paused" -> core.run {
             awaitReady()
-            paused.value
+            looksPaused.value
         }
         "clockAhead" -> core.run {
             awaitReady()
@@ -177,7 +177,7 @@ class FbCorePlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandl
             fun <T> on(flow: Flow<T>, block: (T) -> Unit) = launch { flow.collect { block(it) } }
             on(core.envelopes) { tell("envelope") { put("envelope", it.raw) } }
             on(core.link) { tell("linkState") { put("state", json(it)) } }
-            on(core.paused) { tell("paused") { put("paused", it) } }
+            on(core.looksPaused) { tell("paused") { put("paused", it) } }
             on(core.clockAhead) { tell("clockAhead") { put("ms", it) } }
             on(core.config.filterNotNull()) { tell("config") { put("config", it.raw) } }
             on(core.guards.states) { tell("protection") { put("protection", json(it)) } }

@@ -31,7 +31,7 @@ Diese Erklärung gilt für die App Fambrella und für diese Website. Darin stehe
 
 | Daten | Wozu | Wie lange |
 |---|---|---|
-| **Konto:** deine E-Mail-Adresse, dein Name, deine Sprache, deine Zeitzone und deine Nutzer-ID; wenn du möchtest, auch Telefonnummer und Foto; wann du den Nutzungsbedingungen zugestimmt {{#health}}und wann du in die Verarbeitung deiner Gesundheitsdaten eingewilligt {{/health}}hast | Dir den Anmeldecode schicken, dich deiner Familie vorstellen, dafür sorgen, dass man dich im Notfall anrufen kann, deine Zustimmung belegen | Bis du dein Konto löschst; der Anmeldecode 10 Minuten |
+| **Konto:** deine E-Mail-Adresse, dein Name, deine Sprache, deine Zeitzone und deine Nutzer-ID; wenn du möchtest, auch Telefonnummer und Foto; wann du den Nutzungsbedingungen zugestimmt {{#health}}und wann du in die Verarbeitung deiner Gesundheitsdaten eingewilligt {{/health}}hast | Dir den Anmeldecode schicken, dir neue Anmeldungen melden, dich deiner Familie vorstellen, dafür sorgen, dass man dich im Notfall anrufen kann, deine Zustimmung belegen | Bis du dein Konto löschst; der Anmeldecode 10 Minuten |
 | **Familie:** Name der Familie, Mitglieder, Rollen, eure Beziehung zueinander, Vertrauenspersonen, Einladungen und die Namen darin | Festlegen, wer was sehen darf und wer Bescheid bekommt | Bis du dein Konto löschst; Einladungen gelten 48 Stunden und werden 30 Tage danach gelöscht |
 | **Standort:** genauer Standort, Genauigkeit der Messung, Geschwindigkeit, Richtung, Höhe und Art der Bewegung, etwa zu Fuß oder in einem Fahrzeug | Karte, Meldungen bei Ankunft und Aufbruch, begleitete Wege, Standortverlauf, Notfall | 30 Tage; dein Weg während eines SOS 90 Tage; dein letzter bekannter Standort, bis ein neuer da ist, höchstens 30 Tage |
 | **Orte, Aktivität und Benachrichtigungen:** Orte wie Zuhause, Schule und Arbeit; Ankunft, Aufbruch und Meldungen | Bescheid geben, wer wo angekommen ist, und auflisten, was in der Familie passiert | Orte, bis du oder deine Familie sie löscht; Aktivität und Benachrichtigungen 90 Tage |
@@ -124,7 +124,7 @@ Wir verkaufen deine Daten nicht. Diese Dienste nutzen wir nur, um Fambrella zu b
 | Dienst | Was er macht | Welche Daten er bekommt |
 |---|---|---|
 | **Railway** (Railway Corporation, USA) | Betreibt in Amsterdam unsere Server, unsere Datenbank und den Speicher für Dateien | Alle oben genannten Daten |
-| **Resend** (Plus Five Five, Inc., USA) | Verschickt aus Irland Codes zum Anmelden und zum Löschen des Kontos, Einladungen und E-Mails bei einem SOS; bewahrt die Protokolle darüber in den USA auf | Deine E-Mail-Adresse, den Inhalt der E-Mail (bei einem SOS auch deinen Standort) und ob sie angekommen ist; speichert alles 30 Tage |
+| **Resend** (Plus Five Five, Inc., USA) | Verschickt aus Irland Codes zum Anmelden und zum Löschen des Kontos, Hinweise auf neue Anmeldungen, Einladungen und E-Mails bei einem SOS; bewahrt die Protokolle darüber in den USA auf | Deine E-Mail-Adresse, den Inhalt der E-Mail (bei einem SOS auch deinen Standort) und ob sie angekommen ist; speichert alles 30 Tage |
 {{#billing}}
 | **RevenueCat** (RevenueCat, Inc., USA) | Prüft deinen Kauf und sagt uns, ob er noch gültig ist; speichert die Daten in den USA | Deinen Lizenzcode; die Angaben zu deinem Kauf, also Produkt, Preis, Zeitpunkte und die Nummer, die er bei Google Play hat; Modell und Sprache deines Handys, Version von Android und App; deine IP-Adresse und das Land, auf das sie hinweist. Deinen Namen, deine E-Mail-Adresse und deinen Standort auf der Karte bekommt RevenueCat nicht |
 {{/billing}}
@@ -176,7 +176,7 @@ Daten von Kindern verarbeiten wir nur für die Zwecke, die in diesem Text stehen
 ## Sicherheit {#security}
 
 - Alles, was zwischen deinem Handy und unserem Server übertragen wird, ist verschlüsselt. Auch die Datenbank und die Sicherungskopien werden verschlüsselt gespeichert.
-- Es gibt keine Passwörter. Anmeldecodes und Sitzungsschlüssel liegen auf dem Server nur in unlesbarer Form. Meldet sich jemand mit einem neuen Gerät in deinem Konto an, erfährst du das sofort auf deinen anderen Geräten.
+- Es gibt keine Passwörter. Anmeldecodes und Sitzungsschlüssel liegen auf dem Server nur in unlesbarer Form. Meldet sich jemand mit einem neuen Gerät in deinem Konto an, erfährst du das sofort auf deinen anderen Geräten und per E-Mail.
 - Die Datenbank ist aus dem Internet nicht erreichbar.
 - Deinen Standort, deine Nachrichten{{#health}}, deine Gesundheitsdaten{{/health}} und deine E-Mail-Adresse schreiben wir nicht in technische Protokolle.
 
