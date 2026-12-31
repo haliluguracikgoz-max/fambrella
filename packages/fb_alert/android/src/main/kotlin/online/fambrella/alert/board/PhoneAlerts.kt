@@ -189,7 +189,7 @@ internal class PhoneAlerts(
         }
         val card = Cards(core.localized(app)).of(alert, around())
         // The server's own words, until this phone knows better: about its own countdown, an answer, a siren nobody heard.
-        val missed = alert.kind == Kind.Siren && alert.phase == Phase.Quiet
+        val missed = alert.isMissed(clock.now())
         if (message == null || alert.answer != null || missed) {
             builder.setContentTitle(card.title).setContentText(card.line).setStyle(NotificationCompat.BigTextStyle().bigText(card.line))
         }

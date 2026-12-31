@@ -106,6 +106,9 @@ internal data class Alert(
      */
     val isNeutral: Boolean get() = isQuiet && data.obj("neutral") != null
 
+    /** Nobody has heard this siren in time. A quiet one looks for as long as any other as if it rang. */
+    fun isMissed(now: Moment): Boolean = kind == Kind.Siren && phase == Phase.Quiet && !(isQuiet && now - since < sirenMs(data))
+
     /** Whether there is anything about it that belongs into a notification. Whoever is on the way needs the map until the end. */
     val matters: Boolean get() = waits || open || answer?.id == COMING
 
@@ -187,15 +190,20 @@ internal data class Alert(
             )
         }
 
+        private fun sirenMs(data: JsonObject): Long = (data.int("ringSec") ?: 60).coerceIn(5, 180) * 1000L
+
         /** The alert an envelope makes, or null when it is an ordinary notification. */
         fun of(envelope: Envelope, now: Moment): Alert? {
             val data = envelope.data
             val critical = envelope.priority == Priority.Critical
-            fun alert(kind: Kind, key: String, ringMs: Long = RING_MS) = Alert(key, kind, envelope.tag, envelope.raw, now, ringMs)
+            // Next to the danger, or on another device of somebody who has called for help in silence.
+            val quiet = data.bool("quiet") == true
+            fun alert(kind: Kind, key: String, ringMs: Long = RING_MS) =
+                Alert(key, kind, envelope.tag, envelope.raw, now, if (quiet) 0 else ringMs)
             return when (envelope.type) {
                 AlertTypes.SIREN_START ->
-                    alert(Kind.Siren, "siren:${data.text("sirenId")}", (data.int("ringSec") ?: 60).coerceIn(5, 180) * 1000L)
-                AlertTypes.SOS_START -> alert(Kind.Sos, "sos:${data.text("sosId")}", if (data.bool("quiet") == true) 0 else RING_MS)
+                    alert(Kind.Siren, "siren:${data.text("sirenId")}", sirenMs(data))
+                AlertTypes.SOS_START -> alert(Kind.Sos, "sos:${data.text("sosId")}")
                 AlertTypes.TIMER_ALERT -> alert(Kind.Timer, "timer:${data.text("timerId")}")
                 // From the server and from the phone's own alarm: one reminder, held together by the tag.
                 AlertTypes.TIMER_DUE, AlertTypes.REMINDER_TIMER -> if (!critical) null else {
