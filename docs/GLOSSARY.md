@@ -215,20 +215,23 @@ One Spanish for Sevilla, Mexico City and Buenos Aires. Where a word divides them
 | sound a siren | hacer sonar la sirena; "{name} te está buscando" | "{name} te llama": that is a phone call |
 | I'm coming | Voy para allá; about somebody who comes to help or is on a trip: está en camino | Ya voy |
 | on the way without a trip or an SOS | en movimiento | en camino: that is a promise to arrive |
-| somebody is told | Avisamos a {names}, Te avisamos, No avisa a nadie; {names} ya lo sabe | notificar, informar |
+| somebody is told | Ya avisamos a {names}, Te avisamos, No avisa a nadie | notificar, informar; "{names} ya lo sabe": a phone has it, nobody may have looked |
 | start an SOS | Enviar un SOS; Terminar el SOS | Iniciar, activar |
 | emergency call, the button | Llamar al {number}, Llamar a emergencias | Llamada de emergencia |
 | Fambrella, a phone's protection is off | Fambrella está desactivada: the app is "la aplicación"; Desactivar, Activar | desactivado; apagar, encender |
 | still works, still on | El SOS sigue funcionando; Tu SOS sigue activo | one verb for both |
 | the family reaches somebody | contactar: "Tu familia puede contactarte" | localizar |
 | cannot be reached | Sin señal | desconectado: it has a gender |
+| the phone's battery settings | restricciones de batería | límite de batería: that is where charging stops |
 | time runs out | Se acabó el tiempo; hora límite | expiró, venció |
+| closes, renews, starts by itself | automáticamente | solo, sola: also "only" and "alone" |
 | crash | Posible accidente de {name} | {name} tuvo un accidente: we do not know |
 | dose | dosis; the status Tomado, Omitido (el medicamento), the button Ya lo tomé | toma |
-| a dose nobody has answered for | Sin confirmar | sin tomar, olvidada: nobody knows, and a second pill can do harm |
+| a dose nobody has answered for | Sin confirmar; "si una dosis queda sin confirmar" | sin tomar, olvidada, "si se te olvida": nobody knows, and a second pill can do harm |
+| a dose somebody has marked | anotar: Anotado por {name}, "Ya anotaste esta dosis como tomada" | registrar, marcar; "ya se tomó": we only know that it was marked |
 | an arrival nobody saw | llegada sin confirmar | no llegó |
 | how long a medicine lasts | Queda para {n} días; Queda poco | Alcanza, which one says in America only; stock, existencias |
-| calendar entry | evento | cita: a birthday or a dinner is none |
+| calendar entry | evento; when it was deleted: ya no está en el calendario | cita: a birthday or a dinner is none; se canceló: we only know that the entry is gone |
 | school | Escuela | colegio, instituto |
 | shopping cart | carrito | cesta, canasta |
 | no date, "some time" | Sin prisa | Sin fecha |
