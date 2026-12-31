@@ -74,6 +74,7 @@ Umbrella down to 392, lit panel at the end as in the mark. Word mark (88 wide, a
 - The keyboard is open from the start. A likely typing mistake is offered below the field as a link, 48 high, never corrected by itself.
 - Signed in before and signed out: "Tekrar hoş geldin", no arrow, and **SOS** as a ring of 48 (1.5 in `sos`) where the arrow is not. It opens the hold button and works without signing in.
 - Code: six boxes of 60 as one field, always from left to right. The line below says one thing at a time: "Yeni kod 0:42 sonra", then "Gelmedi mi? Spam klasörüne de bak. **Tekrar gönder**". Wrong: the boxes get the error outline and empty themselves, "Bu kod doğru değil, 3 hakkın kaldı" (`triesLeft`); expired or after the fifth wrong try, which the server answers alike: "Bu kod artık geçerli değil. **Yeni kod gönder**". The sixth digit sends, there is no button.
+  - On a day on which too many codes were asked for (`newcomersFrom`), the title says "Hesabın varsa kod e-postanda", and between it and the boxes stands: "Yeniysen 14:30 itibarıyla tekrar dene. Bugün çok fazla kod istendi, şu an yeni hesap açamıyoruz." It says so to everybody, because the page may not say who has an account.
 
 ### `family/name`
 "Ailen sana ne diyor?" / "What does your family call you?" The panel above is what the family will see and changes with every letter; before the first letter the face is empty. Tapping the face or the camera (30, on its lower edge) takes or picks a photo, entirely optional. First name only.
