@@ -1,6 +1,5 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from 'vitest';
-import type { Json } from '../testing/client.ts';
 import { CALLS, requestOf, type Call } from '../testing/calls.ts';
 import { furnish, SCHOOL } from '../testing/furnished.ts';
 import { createKit } from '../testing/kit.ts';
@@ -99,7 +98,7 @@ test('nothing that anybody sends breaks a call', async () => {
         );
       }
     }
-    const body = request.payload as Json | undefined;
+    const body = request.payload;
     if (body === undefined) continue;
     for (const { path, value } of placesIn(JSON.parse(JSON.stringify(body)))) {
       for (const other of insteadOf(value)) {
