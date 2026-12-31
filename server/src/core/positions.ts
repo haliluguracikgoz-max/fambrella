@@ -213,8 +213,14 @@ export function createPositions(ctx: Ctx): Positions {
     // Neither what was recorded meanwhile nor what arrives meanwhile: their connection to the phone is gone.
     const isKept = (viewerId: string, at: Date) =>
       !isCutOff(silences, viewerId, at) && !isCutOff(silences, viewerId, now);
-    /** A gap for them is a gap on the other devices of the person too: those must not show these points. */
-    const themselves = silences.length > 0 ? await ctx.access.memberships(device.userId) : [];
+    /**
+     * A gap for them is a gap on the other devices of the person too: those must not show these points. Not even after
+     * somebody has taken the person out of the family meanwhile.
+     */
+    const themselves =
+      silences.length > 0
+        ? await ctx.db.select({ id: members.id }).from(members).where(eq(members.userId, device.userId))
+        : [];
     const secretParts = (moments: (Date | undefined)[]) =>
       themselves.flatMap(({ id }) => {
         const silence = silences.find((one) => moments.some((at) => at && isCutOff([one], id, at)));
