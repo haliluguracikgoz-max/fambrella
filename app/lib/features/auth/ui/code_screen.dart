@@ -97,6 +97,7 @@ class _CodeScreenState extends ConsumerState<CodeScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final sent = _sent = ref.watch(sentCodeProvider) ?? _sent;
+    final newcomersFrom = sent.newcomersFrom;
     return PopScope(
       // Going back means another address.
       onPopInvokedWithResult: (didPop, _) {
@@ -107,13 +108,27 @@ class _CodeScreenState extends ConsumerState<CodeScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             FbStepTitle(
-              l10n.authCodeTitle,
+              newcomersFrom == null
+                  ? l10n.authCodeTitle
+                  : l10n.authCodeKnownTitle,
               below: LinkedText(
                 l10n.authCodeTo(email: context.format.isolate(sent.email)),
                 style: context.type.body.tinted(context.colors.inkSoft),
                 links: {'change': () => fbGoBack(context)},
               ),
             ),
+            if (newcomersFrom != null) ...[
+              const SizedBox(height: FbSpace.x4),
+              Padding(
+                padding: FbSpace.page,
+                child: Text(
+                  l10n.authCodeNewcomers(
+                    time: context.format.moment(newcomersFrom),
+                  ),
+                  style: context.type.body.tinted(context.colors.ink),
+                ),
+              ),
+            ],
             const SizedBox(height: 28),
             Padding(
               padding: FbSpace.page,

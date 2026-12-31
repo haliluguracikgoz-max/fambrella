@@ -27,6 +27,14 @@
   },
   "authSendCode": "Send code",
   "authCodeTitle": "The code is in your email",
+  "authCodeKnownTitle": "If you have an account, the code is in your email",
+  "@authCodeKnownTitle": {
+    "description": "Instead of authCodeTitle on a day on which very many codes were asked for: only people with an account get one, and we may not say who has one. authCodeNewcomers stands below."
+  },
+  "authCodeNewcomers": "New here? Try again from {time}. Too many codes were requested today, so we can’t open new accounts right now.",
+  "@authCodeNewcomers": {
+    "description": "{time}: 14:30, or tomorrow 03:00."
+  },
   "authCodeTo": "{email} · <change>Change</change>",
   "@authCodeTo": {
     "description": "Below the title: where the code went, and a link to enter another address."

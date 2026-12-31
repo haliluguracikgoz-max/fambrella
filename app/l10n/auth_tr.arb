@@ -15,6 +15,8 @@
   "authDidYouMean": "Bu muydu: <better>{address}</better>",
   "authSendCode": "Kod gönder",
   "authCodeTitle": "Kod e\u2060-\u2060postanda",
+  "authCodeKnownTitle": "Hesabın varsa kod e\u2060-\u2060postanda",
+  "authCodeNewcomers": "Yeniysen {time} itibarıyla tekrar dene. Bugün çok fazla kod istendi, şu an yeni hesap açamıyoruz.",
   "authCodeTo": "{email} · <change>Değiştir</change>",
   "authCodeNext": "Yeni kod {time} sonra",
   "authCodeLate": "Gelmedi mi? Spam klasörüne de bak. <again>Tekrar gönder</again>",
