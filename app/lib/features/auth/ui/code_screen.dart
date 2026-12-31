@@ -117,18 +117,6 @@ class _CodeScreenState extends ConsumerState<CodeScreen> {
                 links: {'change': () => fbGoBack(context)},
               ),
             ),
-            if (newcomersFrom != null) ...[
-              const SizedBox(height: FbSpace.x4),
-              Padding(
-                padding: FbSpace.page,
-                child: Text(
-                  l10n.authCodeNewcomers(
-                    time: context.format.moment(newcomersFrom),
-                  ),
-                  style: context.type.body.tinted(context.colors.ink),
-                ),
-              ),
-            ],
             const SizedBox(height: 28),
             Padding(
               padding: FbSpace.page,
@@ -166,6 +154,19 @@ class _CodeScreenState extends ConsumerState<CodeScreen> {
                       ),
               ),
             ),
+            // Below the boxes: with large words they would be behind the keyboard.
+            if (newcomersFrom != null) ...[
+              const SizedBox(height: FbSpace.x4),
+              Padding(
+                padding: FbSpace.page,
+                child: Text(
+                  l10n.authCodeNewcomers(
+                    time: context.format.moment(newcomersFrom),
+                  ),
+                  style: context.type.body.tinted(context.colors.ink),
+                ),
+              ),
+            ],
           ],
         ),
       ),
