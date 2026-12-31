@@ -301,16 +301,20 @@ One Modern Standard Arabic for Casablanca, Cairo, Amman and Riyadh: short words 
 |---|---|---|
 | SOS | SOS on the button; نداء الاستغاثة, then النداء, only for this; النداء مستمر, انتهى النداء | نداء for a siren or a phone call |
 | silent SOS | استغاثة صامتة | نداء صامت |
+| whom one may tell of a silent SOS | الشرطة أو الإسعاف | خدمات الطوارئ: nobody says that in danger |
 | siren | صفّارة من {name}, صفّارة إلى {names}; تنطلق, تُسمع | ترنّ: that is a phone |
 | both of them, "alert" | التنبيه | |
 | "Don't call, don't text" | لا تتصل ولا ترسل رسالة | لا تراسل |
 | call; connection to our server | اتصال, مكالمة طوارئ; على اتصال بعائلتك | الاتصال alone for the server |
 | tell somebody, was told | سنخبر {names}; وصل الخبر إلى {names} | أخبرنا {name}: also "tell us, {name}" |
+| told by us, nobody may have looked yet | أرسلنا الخبر إلى عائلتك | عائلتك تعرف; وصل الخبر only when a phone has it |
 | told when I come or go | يصل إلى {names} خبر وصولك | يصل خبر وصولك إلى {names}: an arrival at their place |
 | no answer; unreachable; phone off | لا ردّ; الهاتف لا يستجيب; الهاتف مغلق | غير متصل: has a gender |
 | off, stopped | متوقف | متوقّف, مغلق: only the phone is مغلق |
+| Fambrella is off on somebody else's phone | Fambrella متوقف على هاتف {name}, or على الهاتف below the name | على هذا الهاتف: the reader looks at the own one |
 | on the way, late, arrived | في الطريق; تأخّر وصول {name}; {name}: تم الوصول | وصل {name}: has a gender |
 | to set off, a trip | بدء الرحلة | انطلاق: that is the siren |
+| somebody has set off to help | بدأ التحرّك قبل 12 دقيقة | انطلق: a siren, and a man |
 | place: its size | نطاق المكان | |
 | roles, the same for women and men | إدارة العائلة, من المشرفين, شخص بالغ, من كبار العائلة, من 13 إلى 17 سنة, من مقدّمي الرعاية, من المساعدين | مالك, مدير, مسنّ, طفل |
 | leave, delete, be removed from the family | الخروج من مجموعة العائلة, حذف مجموعة العائلة, الإزالة من مجموعة العائلة | حذف العائلة, ترك العائلة: a drama at home |
@@ -324,9 +328,12 @@ One Modern Standard Arabic for Casablanca, Cairo, Amman and Riyadh: short words 
 | alerts about somebody have stopped | التنبيهات بشأن {name} متوقفة | |
 | safety timer: time that is left | أمامك {time} لقول «أنا بخير»، وإلا فسنخبر {names} | خلال {time}: the length arrives as ساعتان |
 | phone settings: missing, fine | إعداد ناقص; الإعدادات سليمة | |
+| a page of the app; the glass | صفحة «حالة الحماية»; شاشة القفل, ملء الشاشة | شاشة for a page |
 | the link to the server drops | انقطع الاتصال, ينقطع الاتصال بالعائلة; الهاتف متصل الآن | على اتصال الآن alone: she is on the phone |
-| a dose that nobody confirmed | ربما فاتت جرعة الساعة {time} | نسيت: a reproach |
+| a dose that nobody confirmed | in a sentence ربما فاتت جرعة الساعة {time}; in a list بلا تأكيد | نسيت: a reproach; لم تؤخذ: nobody knows, and a second tablet is dangerous |
 | pressed by mistake | ضغطت بالخطأ; the title إنذار خاطئ | |
+| to report, to us | إبلاغ; يصل البلاغ إلى فريق Fambrella فقط | إبلاغ for telling the family: that is إخبار |
+| the free days | أيامك المجانية | الفترة التجريبية |
 | without an end | دائمًا | |
 
 - Nobody knows whether Can is he or she. About other people we write nouns (وصول {name}, لا ردّ من {name}, تعديل من {name}), words with one form (في البيت, بأمان, بخير, بحاجة إلى) or what they said in « »: {name}: «ضغطت بالخطأ». A verb never stands beside a name. "This person" is الشخص, masculine as a word.

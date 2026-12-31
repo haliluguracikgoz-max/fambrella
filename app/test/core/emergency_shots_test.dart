@@ -151,7 +151,7 @@ void main() {
       tone: FbAlertTone.danger,
       top: const FbAlertFace(name: 'Zeynep', colorIndex: 2),
       title: switch (context.language) {
-        FbLanguage.ar => 'زينب تحتاج إلى مساعدة',
+        FbLanguage.ar => 'زينب بحاجة إلى مساعدة',
         FbLanguage.de => 'Zeynep braucht Hilfe',
         _ => 'Zeynep yardım istiyor',
       },
