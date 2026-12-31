@@ -506,8 +506,7 @@ describe('somebody who is meant to know stands next to the danger', () => {
 
   describe('and nobody else has heard of it', () => {
     /** With what sound the words came, minutes after the start. */
-    const sounds = (who: TestMember) =>
-      alarms(who).map(({ data }) => (data['neutral'] as Json | undefined)?.sound);
+    const sounds = (who: TestMember) => alarms(who).map(({ notify }) => notify?.sound);
 
     test('his phone sounds after 3 and 10 minutes as with any message, and never again', async () => {
       const { zeynep, can } = await family();
@@ -520,9 +519,11 @@ describe('somebody who is meant to know stands next to the danger', () => {
       await kit.clock.advance('20m');
       expect(sounds(can)).toEqual(['none', 'none', 'default', 'default']);
       // It is still the quiet one: no card, no siren, no name.
-      for (const { data, notify } of alarms(can)) {
-        expect(data).toMatchObject({ quiet: true, neutral: { body: 'Sana bir mesaj var' } });
-        expect(notify).toMatchObject({ sound: 'none' });
+      for (const { data } of alarms(can)) {
+        expect(data).toMatchObject({
+          quiet: true,
+          neutral: { title: 'Fambrella', body: 'Sana bir mesaj var' },
+        });
       }
       // And it does not fill the list in the app.
       expect(await listed(can)).toHaveLength(1);

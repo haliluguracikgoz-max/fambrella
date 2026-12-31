@@ -23293,12 +23293,11 @@
    "coming",
    "comingAt",
    "complete",
-   "name",
-   "phone",
    "quiet",
    "reached",
    "seen",
-   "sosId"
+   "sosId",
+   "unreached"
   ],
   "sos.update": [
    "place",

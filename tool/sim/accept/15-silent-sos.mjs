@@ -59,7 +59,7 @@ export default feature(15, 'Silent SOS', ({ proves, onPhone, explains, also }) =
     await mehmet.phone.goTo(shift(AT.school, 100, 60));
     await ayse.phone.goTo(shift(AT.school, 300, 250));
     await zeynep.phone.sos({ kind: 'silent' });
-    const words = { title: 'Fambrella', body: 'Sana bir mesaj var', sound: 'none' };
+    const words = { title: 'Fambrella', body: 'Sana bir mesaj var' };
     const alert = await gets(mehmet);
     assert.equal(alert.data.quiet, true);
     assert.deepEqual(alert.data.neutral, words);
@@ -79,7 +79,7 @@ export default feature(15, 'Silent SOS', ({ proves, onPhone, explains, also }) =
     await zeynep.phone.goTo(AT.school);
     await mehmet.phone.goTo(shift(AT.school, 100, 60));
     await zeynep.phone.sos({ kind: 'silent' });
-    const sounds = ({ type, data }) => type === 'sos.start' && data.neutral?.sound === 'default';
+    const sounds = ({ type, notify }) => type === 'sos.start' && notify.sound === 'default';
     await world.pass('2.5 min', { step: '30 s' });
     await mehmet.phone.envelopes.none(sounds);
     await world.pass('1 min', { step: '30 s' });

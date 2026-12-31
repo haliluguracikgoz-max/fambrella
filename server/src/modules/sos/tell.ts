@@ -107,7 +107,7 @@ export async function alarm(
   const point = pointOf(sos);
   const isSilent = sos.kind === 'silent';
   const done = best(families, await reactions(ctx, sos));
-  const sound = ifUnheard && !isKnown(done) ? 'default' : 'none';
+  const quietly = ifUnheard && !isKnown(done) ? 'default' : 'none';
   const hasReacted = (userId: string) => ['seen', 'coming'].includes(done.get(userId) ?? '');
 
   const rows = families.flatMap(({ receivers }) =>
@@ -139,7 +139,7 @@ export async function alarm(
         ...alarmText(sos, person, where, now),
         tag: tagOf(sosId),
         link: `/sos/${sosId}`,
-        sound: quiet ? 'none' : 'urgent',
+        sound: quiet ? quietly : 'urgent',
         buttons: isSilent ? [show] : [coming, ...call],
         ttl: LASTS,
         listed: !again,
@@ -149,7 +149,7 @@ export async function alarm(
           phone,
           kind: sos.kind,
           quiet,
-          ...(quiet && { neutral: neutral(ctx, receiver, sound) }),
+          ...(quiet && { neutral: neutral(ctx, receiver) }),
           point,
           place: where && ctx.t(receiver, where.key, where.params),
           startedAt: beganAt(sos),

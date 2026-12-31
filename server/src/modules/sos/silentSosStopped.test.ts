@@ -6,7 +6,7 @@ import { furnish } from '../../testing/furnished.ts';
 import { createKit, type Kit } from '../../testing/kit.ts';
 import { differences, fix, inOrder, north, plain, stories, type Told } from './testing.ts';
 
-type Story = 'stopped long before' | 'made to stop it meanwhile';
+type Story = 'stopped long before' | 'made to stop it meanwhile' | 'signed out from her tablet meanwhile';
 
 /**
  * A silent SOS also works on a phone whose protection is stopped, and stopping it meanwhile does not end the SOS. Ayşe
@@ -21,6 +21,9 @@ async function ayseSees(kit: Kit, story: Story, isSilent: boolean): Promise<Told
   await ayse.post(`/sirens/${family.things.siren}/stop`);
   await ayse.post(`/checkins/${family.things.question}/settle`);
   await zeynep.post(`/trips/${family.things.trip}/end`);
+  const tablet =
+    story === 'signed out from her tablet meanwhile' &&
+    (await kit.user('Zeynep', { email: zeynep.email, kind: 'tablet' }));
   const beat = () => zeynep.phone.beat({ battery: { pct: 34, charging: false } });
   await beat();
   await kit.clock.advance('1m');
@@ -79,7 +82,8 @@ async function ayseSees(kit: Kit, story: Story, isSilent: boolean): Promise<Told
   // Before that nobody can tell a lost connection from one that is slow to answer.
   await goOn('5m');
   const pressedAt = kit.clock.now();
-  if (isSilent && !wasStopped) await stop();
+  if (tablet) await tablet.delete(`/me/devices/${zeynep.phone.deviceId}`);
+  else if (isSilent && !wasStopped) await stop();
   await look('5 minutes later');
   for (const after of ['20m', '30m'] as const) {
     await goOn(after);
@@ -88,7 +92,7 @@ async function ayseSees(kit: Kit, story: Story, isSilent: boolean): Promise<Told
 
   // It is over, and now the phone does what was asked of it.
   if (isSilent) await end(zeynep, id);
-  else if (!wasStopped) {
+  else if (!wasStopped && !tablet) {
     await zeynep.phone.online();
     await beat();
     await stop(pressedAt);
@@ -115,6 +119,16 @@ test('a silent SOS on a phone whose protection was stopped long before', async (
   expect(await compared('stopped long before')).toEqual([]);
 }, 180_000);
 
+// It should be equal: on another day her tablet takes the place of the phone at once, with its own battery and its own last
+// word. During a silent SOS whoever is left out goes on seeing the phone, and after 45 minutes that it cannot be reached.
+test.fails(
+  'a silent SOS on a phone that somebody signs out from her tablet meanwhile',
+  async () => {
+    expect(await compared('signed out from her tablet meanwhile')).toEqual([]);
+  },
+  180_000,
+);
+
 test('it speaks again on another day, or as soon as she starts it', async () => {
   const kit = await createKit();
   const { help, end } = stories(kit);
@@ -132,8 +146,9 @@ test('it speaks again on another day, or as soon as she starts it', async () => 
   };
   await beat(90);
   await pause(true);
-  const before = await seen();
+  await zeynep.phone.offline();
   await kit.clock.advance('2h');
+  const before = await seen();
   const { id } = await help(zeynep, { kind: 'silent', point: fix(north(100)) });
   await beat(40);
   await end(zeynep, id);
