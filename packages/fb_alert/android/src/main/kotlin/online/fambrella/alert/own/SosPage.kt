@@ -156,6 +156,8 @@ internal class SosPages(context: Context) {
         val radioOff: Boolean = false,
         /** Messages the person has to send from the SMS app: first those that were not opened there yet. */
         val byHand: List<Sms> = emptyList(),
+        /** The phone sends messages itself. */
+        val direct: Boolean = true,
     )
 
     private fun s(id: Int, vararg values: Any): String = res.words(id, *values)
@@ -167,7 +169,12 @@ internal class SosPages(context: Context) {
         val people = meant(around)
         return SosPage(
             title = if (early) s(R.string.fb_alert_sos_longer) else many(R.plurals.fb_alert_sos_hold, ((holdMs + 500) / 1000).toInt()),
-            line = if (people.isEmpty()) s(R.string.fb_alert_sos_nobody_line) else s(R.string.fb_alert_sos_goes_to),
+            line = when {
+                people.isEmpty() -> s(R.string.fb_alert_sos_nobody_line)
+                around.setup.members.isNotEmpty() -> s(R.string.fb_alert_sos_goes_to)
+                around.direct -> many(R.plurals.fb_alert_sos_goes_by_text, people.size)
+                else -> s(R.string.fb_alert_sos_goes_by_hand)
+            },
             disc = Disc.Press(holdMs),
             people = people,
             buttons = listOf(Button(s(R.string.fb_alert_emergency_call, around.emergency), Style.Outline, Does.Emergency)),

@@ -176,7 +176,7 @@ internal class AlertPart private constructor(val app: Context) : AlertPort {
     /** What the page of an own SOS needs to know besides it. */
     fun sosAround() = SosPages.Around(
         clock.now(), world.setup(), core.config.value?.summary?.members.orEmpty(), dialler.emergencyNumber(),
-        online = core.device.network.value != null, radioOff = world.radioOff, byHand = driver.byHand.value,
+        online = core.device.network.value != null, radioOff = world.radioOff, byHand = driver.byHand.value, direct = sender.direct,
     )
 
     /** Opens the finished message in the SMS app. Whether the person presses "send" there nobody can tell us. */

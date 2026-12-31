@@ -46,6 +46,11 @@ class SosShotsTest {
         byHand: List<Sms> = emptyList(),
     ) = SosPages.Around(now, setup(members), members, "112", online, radioOff, byHand)
 
+    /** Nobody in the family, [count] emergency contacts. */
+    private fun outside(count: Int, direct: Boolean = true) = SosPages.Around(
+        now, SosSetup(myName = "Zeynep", loudRecipients = List(count) { SmsRecipient(listOf("Selin", "Kemal", "Nermin")[it], "+90 555 000 00 0${it + 1}") }), emptyList(), "112", online = true, direct = direct,
+    )
+
     private fun record(ageSec: Int, people: List<Person> = emptyList(), sms: List<Sms> = emptyList(), accepted: Boolean = people.isNotEmpty()) = SosRecord(
         id = "s", kind = SosKind.Sos, askedAt = Instant.ofEpochMilli(now.wallMs - ageSec * 1000L), began = now + -ageSec * 1000L,
         name = "Zeynep", people = people, sms = sms, accepted = (now + -ageSec * 1000L + 400).takeIf { accepted },
@@ -237,6 +242,19 @@ class SosShotsTest {
         val alone = ended(SosEnd.Safe).copy(alone = true, people = emptyList())
         assertEquals("Ailene güvende olduğunu haber verdik", pages.over(ended(SosEnd.Safe), around()).title)
         for (page in listOf(pages.over(alone, around(emptyList())), pages.over(alone, around(emptyList(), online = false)))) assertEquals("SOS bitti" to null, page.title to page.line)
+    }
+
+    @Test fun `nobody in the family, so nobody reads that the family gets the position`() {
+        with(Glass()) {
+            val pages = SosPages(context)
+            assertEquals("Konumun ailene gider", pages.rest(around(), 2000).line)
+            assertEquals("Acil durum kişine SMS gider", pages.rest(outside(1), 2000).line)
+            assertEquals("2 acil durum kişine SMS gider", pages.rest(outside(2), 2000).line)
+            assertEquals("SMS hazırlarız, sen gönderirsin", pages.rest(outside(2, direct = false), 2000).line)
+            assertEquals("Acil numarayı ara", pages.rest(outside(0), 2000).line)
+            page("rest-outside") { rest(outside(2), 2000) }
+            page("rest-outside-by-hand") { rest(outside(2, direct = false), 2000) }
+        }
     }
 
     @Test fun `with large letters, on a small screen and with a large family`() {

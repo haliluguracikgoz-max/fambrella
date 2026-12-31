@@ -124,7 +124,7 @@ There is no push service of anybody else: if the link is down, a siren does not 
 Google Play forbids code that is only switched off by a server, so what may have to go is left out when building. Each is one `--dart-define`, read by Dart as a constant and by Gradle from the same definition (`dart-defines` project property), so that manifest, resources and screens always agree. All are `true` by default.
 
 - `FB_HEALTH`: medicines, health card, mood with their screens, tiles, channels and texts. Without it the lock-screen card shows only name and emergency contacts.
-- `FB_SEND_SMS`: the `SEND_SMS` permission. Without it the finished message opens in the SMS app.
+- `FB_SEND_SMS`: the `SEND_SMS` permission. Without it the person opens the finished message in the SMS app and sends it there.
 - `FB_SPECIAL_USE`: see above.
 - `FB_BILLING`: the subscription. Without it there is no purchase screen, no billing permission and no word about money anywhere, and the app never closes, whatever the server says about the licence. For tests; the build for the store has it. `RC_KEY`, the public key of RevenueCat, comes the same way and is never in the repository; a release does not build with a key of the Test Store (`test_…`).
 

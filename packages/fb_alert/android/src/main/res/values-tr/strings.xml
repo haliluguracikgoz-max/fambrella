@@ -43,6 +43,11 @@
         <item quantity="other">%1$d\u00A0saniye basılı tut</item>
     </plurals>
     <string name="fb_alert_sos_goes_to">Konumun ailene gider</string>
+    <plurals name="fb_alert_sos_goes_by_text">
+        <item quantity="one">Acil durum kişine SMS gider</item>
+        <item quantity="other">%1$d acil durum kişine SMS gider</item>
+    </plurals>
+    <string name="fb_alert_sos_goes_by_hand">SMS hazırlarız, sen gönderirsin</string>
     <string name="fb_alert_sos_longer">Biraz daha uzun bas</string>
     <string name="fb_alert_sos_ask">SOS başlatılsın mı?</string>
     <string name="fb_alert_sos_own">Kendi SOS butonun</string>

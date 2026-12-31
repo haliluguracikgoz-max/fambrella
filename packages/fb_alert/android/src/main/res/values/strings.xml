@@ -45,6 +45,11 @@
         <item quantity="other">Hold for %1$d\u00A0seconds</item>
     </plurals>
     <string name="fb_alert_sos_goes_to">Your location goes to your family</string>
+    <plurals name="fb_alert_sos_goes_by_text">
+        <item quantity="one">Your emergency contact gets a text</item>
+        <item quantity="other">%1$d emergency contacts get a text</item>
+    </plurals>
+    <string name="fb_alert_sos_goes_by_hand">We write the text, you send it</string>
     <string name="fb_alert_sos_longer">Hold a little longer</string>
     <string name="fb_alert_sos_ask">Start an SOS?</string>
     <string name="fb_alert_sos_own">Your own SOS button</string>
