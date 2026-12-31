@@ -49,7 +49,7 @@
   "sosTextFailed": "لم تُرسل الرسالة النصية، نعيد المحاولة",
   "sosCallPerson": "اتصال",
   "sosCallSomebody": "الاتصال بـ\u00a0{name}",
-  "sosSafeKnown": "عائلتك تعرف أنك بأمان",
+  "sosSafeKnown": "أرسلنا إلى عائلتك أنك بأمان",
   "sosSafeTelling": "نخبر عائلتك الآن أنك بأمان",
   "sosMistake": "ضغطت بالخطأ",
   "sosOver": "انتهى النداء",

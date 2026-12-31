@@ -23,7 +23,7 @@
     <string name="fb_alert_sos_title">\u200f%1$s بحاجة إلى مساعدة</string>
     <string name="fb_alert_silent_title">لا تتصل ولا ترسل رسالة</string>
     <string name="fb_alert_silent_line">استغاثة صامتة من %1$s</string>
-    <string name="fb_alert_coming_told">عائلتك تعرف أنك في الطريق</string>
+    <string name="fb_alert_coming_told">أرسلنا إلى عائلتك أنك في الطريق</string>
     <string name="fb_alert_now">الآن</string>
     <string name="fb_alert_km_away">على بعد %1$s كم</string>
 
@@ -87,8 +87,8 @@
     <string name="fb_alert_safe">أنا بأمان</string>
     <string name="fb_alert_hold">ضغطة مطوّلة</string>
     <string name="fb_alert_mistake">ضغطت بالخطأ</string>
-    <string name="fb_alert_sos_over_safe">عائلتك تعرف أنك بأمان</string>
-    <string name="fb_alert_sos_over_mistake">عائلتك تعرف أن النداء كان بالخطأ</string>
+    <string name="fb_alert_sos_over_safe">أرسلنا إلى عائلتك أنك بأمان</string>
+    <string name="fb_alert_sos_over_mistake">أرسلنا إلى عائلتك أن النداء كان بالخطأ</string>
     <string name="fb_alert_sos_over">انتهى النداء</string>
     <string name="fb_alert_owner_title">تأكيد هويتك</string>
     <string name="fb_alert_text_ready">الرسالة النصية جاهزة</string>

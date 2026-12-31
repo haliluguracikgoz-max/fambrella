@@ -43,7 +43,7 @@
   "medsUndo": "تراجع",
   "medsSeveral": "{n, plural, zero{لا أدوية} one{دواء واحد} two{دواءان} few{{n} أدوية} many{{n} دواءً} other{{n} دواء}}",
   "medsEmptyTitle": "ما أدويتك؟",
-  "medsEmptyBody": "يذكّرك هاتفك في الموعد، وإذا نسيت، يذكّرك المقرّبون منك.",
+  "medsEmptyBody": "يذكّرك هاتفك في الموعد، وإذا فاتت جرعة، يصل الخبر إلى المقرّبين منك.",
   "medsEmptyTitleOther": "ما أدوية {name}؟",
   "medsEmptyBodyOther": "يأتي التذكير على الهاتف في الموعد، وإذا فاتت جرعة، يصل الخبر إلى المقرّبين.",
   "medsNameHint": "اسم الدواء",
