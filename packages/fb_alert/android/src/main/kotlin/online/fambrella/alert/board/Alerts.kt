@@ -111,7 +111,7 @@ internal class Alerts(private val world: AlertWorld, private val scope: Coroutin
                 report(envelope, ReceiptState.Answered)
                 true
             }
-            now.phase == Phase.Quiet -> show(now, call = true)
+            now.phase == Phase.Quiet -> show(now, call = !now.isQuiet)
             else -> {
                 val shown = scope.launch { attempt { show(now, call = true) } }
                 val heard = attempt { world.isHeard() } == true
@@ -188,7 +188,7 @@ internal class Alerts(private val world: AlertWorld, private val scope: Coroutin
     /** What nobody has answered shows itself anew: the way to the own SOS is taken now, or free again. */
     suspend fun callAgain() {
         val alert = state.value.run { sounding ?: top?.takeIf { it.waits } } ?: return
-        attempt { show(alert, call = true) }
+        attempt { show(alert, call = !alert.isQuiet) }
     }
 
     /** The person wants to see this one. */

@@ -82,6 +82,7 @@ const JOBS: Record<Exclude<JobKind, `test.${string}`>, 'ends' | 'goes' | 'stays'
   'review.forget': 'stays',
   'review.renew': 'stays',
   'safety.look': 'stays',
+  'silent.contacts': 'stays',
   'system.cleanup': 'stays',
   // One whose time is not up yet still protects somebody. The others are ended, see `endWhatRuns`.
   'timer.alert': 'stays',

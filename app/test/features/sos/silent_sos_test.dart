@@ -229,6 +229,28 @@ void main() {
       expect(app.path, '${Links.sos('sos-1')}/end');
     });
 
+    testApp('on a phone that is new here it names nobody who was left out', (
+      tester,
+      app,
+    ) async {
+      app
+        ..isNewHere()
+        ..runsSos(
+          kind: SosKind.silent,
+          knows: {'nermin': 'coming', 'zeynep': 'seen'},
+        );
+      await openEnd(tester, app);
+      expect(find.text('Nermin geliyor'), findsOneWidget);
+      expect(find.textContaining('Zeynep'), findsNothing);
+      expect(find.byType(FbSwitchRow), findsNothing);
+      expect(app.server.called('GET $choice'), isEmpty);
+      await tester.tap(find.text('Bitir'));
+      await tester.settle();
+      expect(app.phone.alert.calls, ['confirmOwner', 'endSos sos-1 safe']);
+      // The list behind it goes on saying who has answered.
+      await tester.pump(const Duration(seconds: 2));
+    });
+
     testApp('without internet it names everybody who may not know', (
       tester,
       app,
@@ -310,6 +332,36 @@ void main() {
       await tester.settle();
       expect(app.server.called('PUT $choice'), hasLength(1));
       expect(find.text('Artık ailede değil, SMS alır'), findsNothing);
+    });
+
+    // Whoever reads her mails can sign in as her, and knows the lock of their own phone.
+    testApp('says on a phone that is new here only when it opens', (
+      tester,
+      app,
+    ) async {
+      app.isNewHere();
+      await app.open(tester, path: Links.silentSosPeople);
+      await tester.settle();
+      expect(find.text('Bu liste 3 Ocak tarihinde açılır'), findsOneWidget);
+      expect(find.byType(FbSwitchRow), findsNothing);
+      expect(find.text('Bütün aile'), findsNothing);
+      expect(app.server.called('GET $choice'), isEmpty);
+      // The page before it knows nothing either.
+      app.router.go(Links.silentSos);
+      await tester.settle();
+      expect(app.server.called('GET $choice'), isEmpty);
+      expect(find.text('Kime gider'), findsOneWidget);
+    });
+
+    testApp('says it without internet too, and after a new start', (
+      tester,
+      app,
+    ) async {
+      await app.settings.set('user.silentSosFrom', '2027-01-03T09:00:00.000Z');
+      app.setOnline(false);
+      await app.open(tester, path: Links.silentSosPeople);
+      await tester.settle();
+      expect(find.text('Bu liste 3 Ocak tarihinde açılır'), findsOneWidget);
     });
 
     testApp('the page before it never says what was chosen', (

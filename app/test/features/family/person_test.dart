@@ -163,6 +163,7 @@ void main() {
   ) async {
     app.server
       ..answer('GET /me', {
+        'silentSosFrom': null,
         'user': userJson(),
         'memberships': [membershipJson()],
         'licence': licenceJson(state: 'active', alarmsWhenOff: false),

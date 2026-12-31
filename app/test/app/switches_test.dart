@@ -53,6 +53,7 @@ void main() {
     final ended = licenceJson(state: 'ended');
     app.server
       ..answer('GET /me', {
+        'silentSosFrom': null,
         'user': userJson(),
         'memberships': [membershipJson()],
         'licence': ended,
