@@ -18,7 +18,7 @@
   "@simpleOkTold": {
     "description": "On the same button for three seconds after it has arrived."
   },
-  "simpleOkWaiting": "They’ll know when the internet is back",
+  "simpleOkWaiting": "We’ll tell them when the internet is back",
   "simpleOkUnseen": "Your family will see it later",
   "@simpleOkUnseen": {
     "description": "On the tile “I’m OK” after a tap, in place of “Your family knows”, while Fambrella is off on the phones of everybody else: nobody was told, but it is written down."
