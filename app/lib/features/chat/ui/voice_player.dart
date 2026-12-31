@@ -143,13 +143,9 @@ class VoicePlayer extends ConsumerWidget {
       style: style.tinted(color),
     );
     final time = figure(
-      format.countdown(
-        Duration(
-          seconds: isActive
-              ? playback.position.inSeconds
-              : (total / 1000).round().clamp(1, 1 << 20),
-        ),
-      ),
+      isActive
+          ? format.countdown(Duration(seconds: playback.position.inSeconds))
+          : format.recording(voice.length),
       softColor,
     );
     // Has room for both from the beginning, so that nothing moves aside when it begins

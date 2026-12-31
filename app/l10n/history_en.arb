@@ -1,6 +1,5 @@
 {
   "@@locale": "en",
-  "historyTitle": "Location history",
   "historyPlaces": "{day, select, other{{n, plural, one{{name} was at {n} place} other{{name} was at {n} places}}}}",
   "@historyPlaces": {
     "description": "Title of a day. {day} is today, yesterday or other: say it only where it makes the sentence better, because the chosen day stands above it. {name} is a first name and never takes a suffix"

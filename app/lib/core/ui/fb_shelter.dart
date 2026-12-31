@@ -296,7 +296,9 @@ class _FaceState extends State<_Face> with SingleTickerProviderStateMixin {
             FbShelter._touch,
             Semantics(
               button: widget.onTap != null,
-              label: person.spoken ?? [person.name, ?words].join(', '),
+              label:
+                  person.spoken ??
+                  [person.name, ?words].join(context.format.comma),
               excludeSemantics: true,
               onTap: widget.onTap,
               child: GestureDetector(
