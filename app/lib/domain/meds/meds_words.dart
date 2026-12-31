@@ -202,11 +202,16 @@ class MedsWords {
     for (var i = 0; i < 7; i++) (_format.firstWeekday - 1 + i) % 7 + 1,
   ];
 
-  /// "Pzt". The 1st of January 2024 was a Monday.
-  String weekday(int day) => _format.shortWeekday(DateTime(2024, 1, day));
+  /// "Pzt". Arabic does not shorten its days, and nobody may guess on which of them a
+  /// tablet is taken. The 1st of January 2024 was a Monday.
+  String weekday(int day) {
+    final date = DateTime(2024, 1, day);
+    return _format.language == FbLanguage.ar
+        ? longWeekday(date)
+        : _format.shortWeekday(date);
+  }
 
-  /// The same where seven stand side by side. Arabic does not shorten its days, there it
-  /// is one letter.
+  /// The same where seven stand side by side. In Arabic it is one letter there.
   String narrowWeekday(DateTime day) => switch (_format.language) {
     FbLanguage.ar => DateFormat('ccccc', 'ar').format(day),
     _ => _format.shortWeekday(day),
