@@ -215,6 +215,24 @@ void main() {
       expect(find.textContaining('Siren · '), findsNothing);
     });
 
+    testApp('whoever rings somebody can still call for help themselves', (
+      tester,
+      app,
+    ) async {
+      app.ringsEverywhere();
+      await app.open(tester, path: Links.siren('zeynep'));
+      await tester.settle();
+      final ring = find.byType(SosRing);
+      final place = tester.getCenter(ring);
+      await hold(tester);
+      expect(find.text('Durdur'), findsOneWidget);
+      // At the same place, although there is no way back while it rings.
+      expect(tester.getCenter(ring), place);
+      await tester.tap(ring);
+      await tester.settle();
+      expect(app.path, Links.emergency);
+    });
+
     testApp('a siren that rings already is shown and not sounded again', (
       tester,
       app,

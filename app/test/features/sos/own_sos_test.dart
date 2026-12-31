@@ -158,7 +158,18 @@ void main() {
       await tester.settle();
       expect(find.text('Ailene haber veriliyor'), findsOneWidget);
 
-      app.runsSos(knows: {'mehmet': 'reached'});
+      // One is not the family.
+      app.runsSos(
+        since: const Duration(seconds: 4),
+        knows: {'mehmet': 'reached'},
+      );
+      await tester.settle();
+      expect(find.text('Mehmet: telefonu çalıyor'), findsOneWidget);
+      expect(find.text('Yanıt bekleniyor'), findsOneWidget);
+      // Whoever nobody has spoken of yet is not accused of anything.
+      expect(find.textContaining('ulaşılamadı'), findsNothing);
+
+      app.runsSos(knows: {'mehmet': 'reached', 'nermin': 'reached'});
       await tester.settle();
       expect(find.text('Ailene ulaştı'), findsOneWidget);
 

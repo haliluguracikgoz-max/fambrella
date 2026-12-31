@@ -38,7 +38,7 @@ class SirenNews {
     if (here.isNotEmpty) {
       return here.length > 1 && here.length == people.length
           ? l10n.sirenAllAnswered
-          : l10n.sirenAnswered(names: format.names(here));
+          : l10n.sirenAnswered(n: here.length, names: format.names(here));
     }
     return _any(SirenState.ringing) ? l10n.sirenNoAnswer : l10n.sirenDidNotRing;
   }

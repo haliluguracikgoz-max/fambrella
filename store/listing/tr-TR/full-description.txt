@@ -14,7 +14,7 @@ Sen onu görüyorsan o da seni görür
 Konum karşılıklı paylaşılır. Her üye için ayrı seçersin: tam konum, yaklaşık konum ya da kapalı. Bu ayarı senden başkası değiştiremez. Telefonunda duran bir bildirim, konumunu kaç kişiyle paylaştığını gösterir. Aileye yalnızca davet edilenler katılabilir. Fambrella, birinin nerede olduğuna ondan habersiz bakmak için yapılmadı.
 
 Acil durumda
-• SOS: Düğmeyi 2 saniye basılı tut. Ailendeki herkesin telefonu sessizde bile çalar. SOS boyunca hepsi nerede olduğunu görür, konumunu kapattığın kişiler de.
+• SOS: Butonu 2 saniye basılı tut. Ailendeki herkesin telefonu sessizde bile çalar. SOS boyunca hepsi nerede olduğunu görür, konumunu kapattığın kişiler de.
 • SMS ile SOS: İnternet yoksa, numarası kayıtlı aile üyelerine ve acil durum kişilerine nerede olduğunu yazan bir SMS gider.
 • Sessiz SOS: Telefonundan ses çıkmaz, ekranda hiçbir şey belli olmaz. Kime gideceğini önceden sen seçersin.
 • Güvenlik sayacı: Eve yalnız mı dönüyorsun? Sayacı kur, süre dolunca “İyiyim” demezsen seçtiğin kişilere haber gider.
@@ -22,13 +22,13 @@ Acil durumda
 • Siren: Ailenden birinin telefonunu sessizde bile çaldırır. Kimin çaldırabileceğini herkes kendi seçer.
 
 “Nasılsın?” “İyiyim.”
-Sormak da yanıtlamak da tek dokunuş. Yanıt gelmezse önce o kişinin yakınlarına, sonra bütün aileye haber gider. İstersen Fambrella, telefon gün içinde saatlerce kullanılmaz ve yerinden oynamazsa kendiliğinden sorar.
+Sormak da yanıtlamak da tek dokunuş. Yanıt gelmezse önce o kişinin yakınlarına, sonra bütün aileye haber gider. İstersen Fambrella, telefon gün içinde saatlerce kullanılmazsa ve onunla yürünmezse kendiliğinden sorar.
 
 Günlük hayatta
 • Sohbet: Bütün aileyle ya da baş başa. Yazı, sesli mesaj, hazır yanıtlar.
 • Ortak takvim: Randevular ve doğum günleri. Zamanı gelince hatırlatır.
 • Listeler: Alışveriş ve görevler. Biri işaretleyince herkeste işaretlenir.
-• Büyük butonlu mod: Tek ekran, birkaç büyük düğme.
+• Büyük butonlu mod: Tek sayfa, birkaç büyük buton.
 • Widget: “İyiyim” ve SOS, telefonunun ana ekranında.
 
 7 gün ücretsiz, sonra yıllık abonelik

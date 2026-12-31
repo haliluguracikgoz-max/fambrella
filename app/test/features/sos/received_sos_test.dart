@@ -56,7 +56,7 @@ void main() {
     await tester.tap(find.text('Geliyorum'));
     await tester.settle();
     // Zeynep does not know, so nothing may look as if she did. A call may get through.
-    expect(find.text('Henüz ulaşmadı'), findsOneWidget);
+    expect(find.text('Zeynep henüz bilmiyor'), findsOneWidget);
     expect(find.text('İnternet gelince haber verilecek'), findsOneWidget);
     expect(
       tester.getTopLeft(find.text('Ara')).dx,
@@ -77,7 +77,7 @@ void main() {
       pressed.difference(body.time('at')),
       lessThan(const Duration(seconds: 5)),
     );
-    expect(find.text('Henüz ulaşmadı'), findsNothing);
+    expect(find.text('Zeynep henüz bilmiyor'), findsNothing);
     expect(find.text('Geliyorum'), findsNothing);
     expect(find.text('Yol tarifi'), findsOneWidget);
   });
@@ -97,9 +97,33 @@ void main() {
     await tester.settle();
     // Whoever still wants to come presses it once more.
     expect(find.text('Geliyorum'), findsOneWidget);
-    expect(find.text('Henüz ulaşmadı'), findsNothing);
+    expect(find.text('Zeynep henüz bilmiyor'), findsNothing);
     expect(app.read(outboxProvider).items, isEmpty);
   });
+
+  for (final by in const [Duration(hours: -2), Duration(hours: 2)]) {
+    testApp('a clock that is off by ${by.inHours} h changes no answer', (
+      tester,
+      app,
+    ) async {
+      app
+        ..phoneIsOffBy = by
+        ..phone.core.setClockAhead(-by);
+      app.knowsOf([sosJson(since: const Duration(hours: 3))]);
+      await app.open(tester, path: page);
+      await tester.settle();
+      await tester.tap(find.text('Geliyorum'));
+      await tester.settle();
+      // With the time of the phone the server would refuse it as two hours old, and the
+      // button would come back without a word.
+      final body = app.server.called(respond).last.body! as Json;
+      expect(body['state'], 'coming');
+      expect(
+        body.time('at').difference(shotTime).abs(),
+        lessThan(const Duration(minutes: 1)),
+      );
+    });
+  }
 
   testApp('a silent one says so too, and offers no call', (tester, app) async {
     app.knowsOf([sosJson(kind: 'silent', at: null)]);
@@ -108,7 +132,7 @@ void main() {
     app.setOnline(false);
     await tester.tap(find.text('Geliyorum'));
     await tester.settle();
-    expect(find.text('Henüz ulaşmadı'), findsOneWidget);
+    expect(find.text('Zeynep henüz bilmiyor'), findsOneWidget);
     expect(find.text('Ara'), findsNothing);
   });
 
@@ -192,6 +216,88 @@ void main() {
     expect(app.path, Links.sos('sos-kemal'));
     expect(find.text('Kemal kaza geçirmiş olabilir'), findsOneWidget);
     expect(find.text('Zeynep yardım istiyor'), findsOneWidget);
+  });
+
+  group('whoever reads it may need help too', () {
+    final row = find.text('Bana da yardım lazım');
+
+    testApp('one row leads to the button, which still has to be held', (
+      tester,
+      app,
+    ) async {
+      app.knowsOf([sosJson()]);
+      await app.open(tester, path: page);
+      await tester.settle();
+      expect(
+        tester.getTopLeft(row).dy,
+        greaterThan(tester.getTopLeft(find.text('Acil çağrı')).dy),
+      );
+      await tester.tap(row);
+      await tester.settle();
+      expect(app.path, Links.emergency);
+      expect(find.byType(FbHoldButton), findsOneWidget);
+      expect(app.phone.alert.calls, isEmpty);
+    });
+
+    testApp('also while the page still loads or does not get through', (
+      tester,
+      app,
+    ) async {
+      app.setOnline(false);
+      await app.open(tester, path: page);
+      await tester.settle();
+      expect(row, findsOneWidget);
+    });
+
+    testApp('an own silent SOS takes nothing away: it would show', (
+      tester,
+      app,
+    ) async {
+      app
+        ..knowsOf([sosJson()])
+        ..runsSos(kind: SosKind.silent);
+      await app.open(tester, path: page);
+      await tester.settle();
+      expect(row, findsOneWidget);
+      expect(find.textContaining('SOS açık'), findsNothing);
+    });
+
+    testApp('two in danger at once: each SOS goes on without the other', (
+      tester,
+      app,
+    ) async {
+      app
+        ..knowsOf([sosJson()])
+        ..runsSos(knows: {'zeynep': 'reached', 'mehmet': 'coming'});
+      await app.open(tester, path: page);
+      await tester.settle();
+      // Hers fills the page. The strip leads to the own one, so the row is not needed.
+      expect(find.text('Zeynep yardım istiyor'), findsOneWidget);
+      expect(row, findsNothing);
+      await tester.tap(find.textContaining('SOS açık'));
+      await tester.settle();
+      expect(find.text('Mehmet geliyor'), findsOneWidget);
+      expect(find.byType(FbHoldBar), findsOneWidget);
+
+      // Hers is over: the own one goes on.
+      app.knowsOf([]);
+      app.server.emit('sos.changed', {'id': 'sos-zeynep'});
+      await tester.settle();
+      expect(find.text('Mehmet geliyor'), findsOneWidget);
+      expect(app.phone.alert.calls, isEmpty);
+
+      // And the other way round: she needs help again, and the own one is over.
+      app.knowsOf([sosJson()]);
+      app.server.emit('sos.changed', {'id': 'sos-zeynep'});
+      await tester.settle();
+      app.phone.alert.setSos(null);
+      await tester.settle();
+      app.router.go(Links.home);
+      await tester.settle();
+      expect(find.text('Zeynep yardım istiyor'), findsOneWidget);
+      expect(find.textContaining('SOS açık'), findsNothing);
+      expect(said(app), everyElement('seen'));
+    });
   });
 
   testApp('home shows it until it is over', (tester, app) async {

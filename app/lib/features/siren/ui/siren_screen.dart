@@ -172,10 +172,16 @@ class _SirenScreenState extends ConsumerState<SirenScreen> {
     return RoundStage(
       hasBar: true,
       onBack: () => fbGoBack(context),
-      action: FbIconButton(
-        FbIcons.speakerHigh,
-        label: l10n.sirenTryTitle,
-        onPressed: () => unawaited(_tryHere()),
+      action: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          FbIconButton(
+            FbIcons.speakerHigh,
+            label: l10n.sirenTryTitle,
+            onPressed: () => unawaited(_tryHere()),
+          ),
+          const SosRing(),
+        ],
       ),
       title: problem != null
           ? l10n.sirenDidNotRing
@@ -299,6 +305,8 @@ class _SirenScreenState extends ConsumerState<SirenScreen> {
     return RoundStage(
       hasBar: true,
       onBack: news.isRunning ? null : () => fbGoBack(context),
+      // Whoever rings somebody may need help themselves, and there is no way back yet.
+      action: const SosRing(),
       title: news.title(format),
       line: news.line(format),
       middle: _middle,

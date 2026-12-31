@@ -14,10 +14,11 @@ export const shelter = (k, those, inside, { radius = 150, size = 40, step: wide 
 }).join('')}</div>`;
 };
 
-/** One panel of the umbrella as wide as the phone: whoever calls, asks or needs help stands in it. */
-export const panel = (k, colour, inside, { crest = 440, depth = 44 } = {}) => {
+/** One panel of the umbrella as wide as the phone: whoever calls, asks or needs help stands in it.
+ *  `own`: the small way to one's own SOS, on cards that have no "I need help". It only opens the page to hold. */
+export const panel = (k, colour, inside, { crest = 440, depth = 44, own = false } = {}) => {
   const half = 180, tip = crest + depth, r = (half * half + depth * depth) / (2 * depth);
-  return `<div class="bigpanel" style="height:${tip}px;color:var(--on-${colour})"><svg width="360" height="${tip}" viewBox="0 0 360 ${tip}"><path d="M0 0H360V${tip}A${f1(r)} ${f1(r)} 0 0 0 0 ${tip}Z" fill="var(--${colour})"/></svg><div class="in" style="height:${crest}px">${inside}</div></div>`;
+  return `<div class="bigpanel" style="height:${tip}px;color:var(--on-${colour})"><svg width="360" height="${tip}" viewBox="0 0 360 ${tip}"><path d="M0 0H360V${tip}A${f1(r)} ${f1(r)} 0 0 0 0 ${tip}Z" fill="var(--${colour})"/></svg><div class="in" style="height:${crest}px">${inside}</div>${own ? '<a class="ownsos" data-tap>SOS</a>' : ''}</div>`;
 };
 
 export const css = `
@@ -35,6 +36,7 @@ export const css = `
 .bigpanel > svg { position: absolute; left: 0; top: 0; display: block; }
 .bigpanel > .in { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px 28px 0; text-align: center; text-wrap: balance; }
 .bigpanel .avatar { box-shadow: 0 0 0 4px currentColor; border-radius: 50%; }
+.ownsos { position: absolute; z-index: 2; top: 44px; inset-inline-end: 12px; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; font: 600 15px/20px Figtree, Plex; color: inherit; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, currentColor 40%, transparent); }
 .answers { margin-top: auto; padding: 0 20px 36px; display: flex; flex-direction: column; gap: 12px; }
 .btn.tall { min-height: 72px; border-radius: 20px; font-size: calc(19px*var(--s)); line-height: calc(26px*var(--s)); }
 `;

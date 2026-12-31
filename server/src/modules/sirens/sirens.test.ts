@@ -171,6 +171,16 @@ describe('Zeynep does not hear her phone', () => {
   });
 });
 
+test('a phone answers with its receipt and with the button at the same moment, and Ayşe hears it once', async () => {
+  const { ayse, zeynep } = await kit.family({ members: FAMILY });
+  const { id } = await ring(ayse, [zeynep]);
+  const [siren] = sirensOn(zeynep);
+  await Promise.all([zeynep.phone.press(siren!, 'answer'), zeynep.phone.confirm(siren!, 'answered')]);
+  await kit.settle();
+  expect(await states(ayse, id)).toEqual(['answered']);
+  expect(kit.pushes(ayse, 'siren.answered')).toHaveLength(1);
+});
+
 describe('it ends', () => {
   test('whoever sounded it ends it everywhere, also on a phone that has not heard it yet', async () => {
     const { ayse, mehmet, zeynep, nermin } = await kit.family({ members: FAMILY });

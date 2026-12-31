@@ -9,9 +9,9 @@
       }
     }
   },
-  "protectionMissingMeans": "Until then your family cannot always reach you",
+  "protectionMissingMeans": "Until then, your family cannot always reach you",
   "protectionReady": "Your phone is ready",
-  "protectionReadyMeans": "Your family can reach you at any time",
+  "protectionReadyMeans": "Your family can reach you right now",
   "protectionNoLink": "You are not connected right now",
   "protectionNoLinkMeans": "{why, select, network{It connects by itself once there is internet} other{It tries again by itself in a moment}}",
   "@protectionNoLinkMeans": {
@@ -145,7 +145,7 @@
       }
     }
   },
-  "protectionOfMeans": "Until then you cannot always reach them",
+  "protectionOfMeans": "Until then, you cannot always reach them",
   "protectionOfReady": "{name} can be reached",
   "@protectionOfReady": {
     "placeholders": {
