@@ -90,7 +90,7 @@ class FakeLists {
         itemsOf(list.str('id')).removeWhere(
           (item) => ids.contains(item['id']) && item['doneAt'] != null,
         );
-        return null;
+        return list;
       });
     for (final item in itemsOf(list.str('id'))) {
       _teachItem(list, item);

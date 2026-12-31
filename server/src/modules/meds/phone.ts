@@ -6,7 +6,8 @@ import { AppError } from '../../core/errors.ts';
 import type { Words } from '../../core/notify.ts';
 import { earlier, plus, type Duration } from '../../core/time.ts';
 import { doses } from '../../db/schema/index.ts';
-import { heard, ON_TIME } from './answers.ts';
+import { hasFallenAway, heard, ON_TIME } from './answers.ts';
+import { outcomeOf } from './counted.ts';
 import { answerDoses } from './doses.ts';
 import { byTime, dosesWhere, type MedDose } from './rows.ts';
 import { namesOf } from './tell.ts';
@@ -36,6 +37,9 @@ function token(ctx: Ctx, group: MedDose[], state: 'taken' | 'skipped', until: Da
   );
 }
 
+/** The app makes it itself, see "In the app" in `docs/api/features.md`. */
+const tagOf = (memberId: string, at: Date) => `dose:${memberId}:${at.getTime()}`;
+
 /** One text for one medicine, otherwise a line for each. */
 function details(ctx: Ctx, owner: DeviceOwner, group: MedDose[]): string {
   const lines = group.map(({ med }) => {
@@ -57,8 +61,10 @@ async function ownDoses(ctx: Ctx, owner: DeviceOwner, ...where: Parameters<typeo
 export async function remindersFor(ctx: Ctx, owner: DeviceOwner): Promise<Reminder[]> {
   const now = ctx.clock.now();
   const rows = await ownDoses(ctx, owner, gt(doses.dueAt, plus(now, `-${SHOWN_FOR}`)));
+  // What a journey has taken out of the day ends nothing: it is never asked for.
   const nextOf = ({ dose, med }: MedDose) =>
-    rows.find((row) => row.med.id === med.id && row.dose.dueAt > dose.dueAt)?.dose.dueAt;
+    rows.find((row) => row.med.id === med.id && row.dose.dueAt > dose.dueAt && !hasFallenAway(row.dose))?.dose
+      .dueAt;
   const reminders: Reminder[] = [];
   for (const { id: memberId } of owner.members) {
     const open = rows.filter(
@@ -73,7 +79,9 @@ export async function remindersFor(ctx: Ctx, owner: DeviceOwner): Promise<Remind
         .map((row) => nextOf(row) ?? plus(at, SHOWN_FOR))
         .reduce(earlier, plus(at, SHOWN_FOR));
       if (expiresAt <= now) continue;
-      const id = `dose:${memberId}:${at.getTime()}`;
+      // The same whatever was answered of it: a phone where "Aldım" was pressed without internet must not ring again
+      // because somebody else has ticked off one of them.
+      const id = tagOf(memberId, at);
       reminders.push({
         memberId,
         id,
@@ -134,6 +142,7 @@ export async function nextDoseFor(
     title: write(ctx, owner, namesOf(group.map(({ med }) => med))),
     at: dueAt,
     takenToken: token(ctx, group, 'taken', plus(dueAt, SHOWN_FOR)),
+    tag: tagOf(memberId, dueAt),
   };
 }
 
@@ -143,10 +152,17 @@ export async function onButton(
   { me, payload, at }: ActionCall<'meds.answer'>,
 ): Promise<ActionAnswer> {
   try {
-    await answerDoses(ctx, me, payload.doseIds, { state: payload.state, at });
+    const { doses: answered, left } = await answerDoses(ctx, me, payload.doseIds, {
+      state: payload.state,
+      at,
+    });
+    return await outcomeOf(ctx, me, answered.length, left);
   } catch (error) {
-    // The plan has changed since, or it is far too early. That is an answer, not a failure.
+    // The medicine was deleted meanwhile. That is an answer, not a failure.
     if (!(error instanceof AppError)) throw error;
-    return { message: error.text ?? { key: 'meds.notPlanned' } };
+    return {
+      message: error.text ?? { key: 'meds.notPlanned' },
+      outcome: { counted: false, reason: 'gone' },
+    };
   }
 }

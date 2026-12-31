@@ -11,6 +11,8 @@ export interface Limits {
   take(name: string, key: string, rule: Rule): number;
   /** Throws as `take` would, and counts nothing: for attempts of which only those that go wrong count. */
   check(name: string, key: string, rule: Rule): void;
+  /** Whether `take` would let one more through. Counts nothing. */
+  allows(name: string, key: string, rule: Rule): boolean;
 }
 interface Rule {
   max: number;
@@ -27,10 +29,13 @@ export function createLimits(clock: Clock): Limits {
     for (const [id, bucket] of buckets) if (bucket.full <= now) buckets.delete(id);
   };
 
-  const available = (id: string, now: number, { max, per }: Rule): number => {
-    const perToken = ms(per) / max;
+  const leftOf = (id: string, now: number, { max, per }: Rule): number => {
     const bucket = buckets.get(id);
-    const left = bucket ? Math.min(max, bucket.left + (now - bucket.at) / perToken) : max;
+    return bucket ? Math.min(max, bucket.left + (now - bucket.at) / (ms(per) / max)) : max;
+  };
+  const available = (id: string, now: number, rule: Rule): number => {
+    const perToken = ms(rule.per) / rule.max;
+    const left = leftOf(id, now, rule);
     if (left >= 1) return left;
     const retryAfterSec = Math.ceil(((1 - left) * perToken) / 1000);
     throw new AppError('rate_limited', { details: { retryAfterSec } });
@@ -48,6 +53,7 @@ export function createLimits(clock: Clock): Limits {
     check(name, key, rule) {
       available(`${name}:${key}`, clock.now().getTime(), rule);
     },
+    allows: (name, key, rule) => leftOf(`${name}:${key}`, clock.now().getTime(), rule) >= 1,
   };
 }
 

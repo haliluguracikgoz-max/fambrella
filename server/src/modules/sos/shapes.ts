@@ -77,7 +77,7 @@ export const HelpCall = z.object({
   point: nothingIfBroken(HelpPoint),
   note: z
     .string()
-    .transform((text) => text.trim().slice(0, 500) || null)
+    .transform((text) => text.replaceAll('\0', '').trim().slice(0, 500) || null)
     .nullable()
     .catch(null),
   smsSentTo: z

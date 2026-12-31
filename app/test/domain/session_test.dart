@@ -81,11 +81,9 @@ void main() {
           'terms': (user['consents'] as Json)['terms'],
           'health': null,
         };
-        app.server.answer('GET /me', {
-          'user': user,
-          'memberships': [membershipJson()],
-        });
-        return user;
+        final now = meJson(user: user);
+        app.server.answer('GET /me', now);
+        return now;
       });
       await app.open(tester);
       await app.wait(
@@ -127,7 +125,7 @@ void main() {
       expect(await app.renewIsOffline(tester), isTrue);
       app.setOnline(true);
 
-      app.server.answer('POST /auth/refresh', sessionJson());
+      app.server.answer('POST /auth/refresh', renewedJson());
       expect(await app.renew(tester), 'access');
       expect(app.read(sessionProvider), isA<SignedIn>());
       expect(app.path, Links.home);
@@ -151,7 +149,7 @@ void main() {
       expect(hasTraces(app), isTrue);
 
       // The same person signs in again and finds everything in its place.
-      app.server.answer('POST /auth/refresh', sessionJson());
+      app.server.answer('POST /auth/refresh', renewedJson());
       await app.wait(
         tester,
         app.session.signIn(email: 'ayse@example.com', code: '482913'),
@@ -286,6 +284,7 @@ void main() {
         ..answer('GET /me', {
           'user': userJson(id: 'mehmet'),
           'memberships': <Json>[],
+          'licence': licenceJson(),
         });
       await app.wait(
         tester,

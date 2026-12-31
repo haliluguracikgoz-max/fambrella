@@ -7,6 +7,13 @@ import '../../support/app.dart';
 import 'feed_samples.dart';
 
 void main() {
+  // What a newer server may say one day.
+  FakeServer.invented.addAll([
+    'pet.fed',
+    'garden.watered',
+    'list.done.title: 7',
+  ]);
+
   Future<void> open(
     WidgetTester tester,
     TestApp app, [
@@ -238,7 +245,13 @@ void main() {
     teachFeed(app, [
       entryJson('pet.fed', 9, 0, person: 'can', data: {'name': 'Pamuk'}),
       // A type we know with other data than we know.
-      entryJson('list.done', 8, 0, by: 'ayse', data: {'title': 7}),
+      entryJson(
+        'list.done',
+        8,
+        0,
+        by: 'ayse',
+        data: {'listId': 'market', 'title': 7, 'count': 1},
+      ),
       ...visits('Okul', ['can'], (7, 30), kind: 'school'),
       entryJson('garden.watered', 12, 0, person: 'kemal', day: 29),
     ]);

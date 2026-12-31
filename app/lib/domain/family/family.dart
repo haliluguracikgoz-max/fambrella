@@ -78,6 +78,22 @@ class FamilyState {
         member,
   ];
 
+  /// Whom [member] trusts, in their order: the chosen ones, otherwise the owner, for the
+  /// owner the first adult. Also when the app of that one is off. They see the medicines
+  /// and hear about health.
+  List<Member> closeContactsOf(Member member) =>
+      _inOrder(member.closeContactIds);
+
+  /// Who hears first of an alarm, an empty battery or a phone that cannot be reached: the
+  /// same people. Only when nobody was chosen and the app of that one is off, somebody
+  /// else stands in, who learns nothing about health.
+  List<Member> alarmContactsOf(Member member) =>
+      _inOrder(member.alarmContactIds);
+
+  List<Member> _inOrder(List<String> ids) => [
+    for (final id in ids) ...active.where((member) => member.id == id),
+  ];
+
   // Who may do what, see `visibility.dart`. The server decides; this only keeps away
   // what it would refuse.
 
@@ -161,7 +177,6 @@ final familyProvider = cachedRead<FamilyState>(
   refreshOn: const {
     'family.changed',
     'member.changed',
-    'plan.changed',
     'presence.changed',
     'sos.changed',
   },

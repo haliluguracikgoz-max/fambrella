@@ -105,11 +105,29 @@ describe('during a silent SOS', () => {
     expect(kit.pushes(mehmet, 'dose.taken')).toMatchObject([
       {
         title: 'Nermin ilacını zamanında almış',
-        body: 'Tansiyon ilacı, saat 13:05. Telefonu çevrimdışıydı, haber şimdi geldi.',
+        body: 'Tansiyon ilacı, saat 13:05. Bunu ancak şimdi öğrendik.',
       },
     ]);
     // She had known all the time.
     expect(kit.pushes(ayse, 'dose.taken')).toEqual([]);
+  });
+
+  test('whoever was left out and marks the same dose does not learn that she has done it', async () => {
+    const { ayse, elif, nermin } = await hiding();
+    await kit.clock.to(at('13:05'));
+    const [dose] = await doses(nermin);
+    await answer(nermin, dose, 'taken');
+    await kit.clock.to(at('13:10'));
+    const answered = await answer(elif, dose, 'taken');
+    expect(answered).toMatchObject({ counted: true, by: elif.id });
+    expect(answered).not.toHaveProperty('message');
+    // She herself hears it, and Ayşe, who knows.
+    for (const [person, message] of [
+      [nermin, 'Tansiyon ilacı: Bu dozu zaten alındı olarak işaretledin, saat 13:05.'],
+      [ayse, 'Tansiyon ilacı: Nermin bu dozu zaten alındı olarak işaretledi, saat 13:05.'],
+    ] as const) {
+      expect(await answer(person, dose, 'taken')).toMatchObject({ counted: false, message });
+    }
   });
 
   test('she can take an answer back, and then nothing was held', async () => {

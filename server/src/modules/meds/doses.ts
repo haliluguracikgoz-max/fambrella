@@ -5,10 +5,11 @@ import { AppError } from '../../core/errors.ts';
 import { addDays, daysBetween, earlier, later, localDay, momentOf, plus } from '../../core/time.ts';
 import { doses, meds, type DoseRow, type MedRow } from '../../db/schema/index.ts';
 import { hasAgreed } from '../health/consent.ts';
-import { afterAnswer, heard, isTaken, ON_TIME } from './answers.ts';
+import { afterAnswer, hasFallenAway, heard, isTaken, ON_TIME, whyNot, type Answered } from './answers.ts';
+import type { Left } from './counted.ts';
 import { activeMember, alone, maySee, peopleFor, viewersOf } from './people.ts';
 import { activeMeds, dosesWhere, tidy, type MedDose } from './rows.ts';
-import { afterJourney, dosesBetween, replan, type PlannedDose } from './schedule.ts';
+import { afterJourney, dosesBetween, replan, type Earlier, type PlannedDose } from './schedule.ts';
 import type { Answer, Dose, DoseQuery } from './shapes.ts';
 import { checkStock } from './stock.ts';
 import { tellMissed, tellTaken, writeFeed } from './tell.ts';
@@ -167,12 +168,12 @@ export async function setClock(ctx: Ctx, person: Member, notBefore = ctx.clock.n
   });
 }
 
-export async function onClock(ctx: Ctx, memberId: string, startedAt: Date): Promise<void> {
+export async function onClock(ctx: Ctx, memberId: string): Promise<void> {
   const person = await activeMember(ctx, memberId);
   if (!person || !(await hasAgreed(ctx, person.userId))) return;
   await alone(ctx, memberId, async () => {
     const moved = await followTimezone(ctx, person);
-    const hearing = plus(startedAt, HEAR_FIRST);
+    const hearing = plus(ctx.phones.openSince(), HEAR_FIRST);
     if (ctx.clock.now() >= hearing) await markMissed(ctx, person);
     await writeAhead(ctx, person);
     await checkStock(ctx, person);
@@ -182,26 +183,50 @@ export async function onClock(ctx: Ctx, memberId: string, startedAt: Date): Prom
   });
 }
 
+/** What a journey has taken out of the day. Nobody has answered it, so it has no `at`. */
+const FELL_AWAY = { state: 'skipped', at: null, byId: null } as const;
+
 /** Nine o'clock is where the person is. */
 async function followTimezone(ctx: Ctx, person: Member): Promise<boolean> {
   const now = ctx.clock.now();
-  const coming = await ctx.db
+  const written = await ctx.db
     .select()
     .from(doses)
-    .where(and(eq(doses.memberId, person.id), eq(doses.state, 'open'), gt(doses.dueAt, now)))
+    .where(and(eq(doses.memberId, person.id), gt(doses.dueAt, plus(now, '-8d'))))
     .orderBy(asc(doses.dueAt));
-  const isRight = (dose: DoseRow) =>
-    momentOf(dose.day, dose.time, person.timezone).getTime() === dose.dueAt.getTime();
-  if (coming.every(isRight)) return false;
-  for (const medId of new Set(coming.map((dose) => dose.medId))) {
+  const planned = (dose: DoseRow) => momentOf(dose.day, dose.time, person.timezone);
+  // Whoever flies back, or a phone that was wrong about the clock for a minute, gets back what had fallen away.
+  const isComing = (dose: DoseRow) =>
+    dose.state === 'open'
+      ? later(dose.dueAt, planned(dose)) > now
+      : hasFallenAway(dose) && planned(dose) > now;
+  const coming = written.filter(isComing);
+  const isWrong = (dose: DoseRow) => planned(dose).getTime() !== dose.dueAt.getTime();
+  const medIds = new Set(coming.filter(isWrong).map((dose) => dose.medId));
+  if (medIds.size === 0) return false;
+  for (const medId of medIds) {
     const ofMed = coming.filter((dose) => dose.medId === medId);
-    const { moved, dropped } = afterJourney(ofMed, person.timezone, now);
-    for (const { dose, dueAt } of moved)
-      await ctx.db.update(doses).set({ dueAt }).where(eq(doses.id, dose.id));
-    for (const dose of dropped) await ctx.db.delete(doses).where(eq(doses.id, dose.id));
+    const before = written.filter((dose) => dose.medId === medId && !ofMed.includes(dose));
+    const { moved, dropped } = afterJourney(ofMed, earlierOf(before), person.timezone, now);
+    const changes = [
+      ...moved.map(({ dose, dueAt }) => ({ id: dose.id, to: { dueAt, state: 'open' as const } })),
+      ...dropped.map(({ dose, dueAt }) => ({ id: dose.id, to: { dueAt, ...FELL_AWAY } })),
+    ];
+    for (const { id, to } of changes) await ctx.db.update(doses).set(to).where(eq(doses.id, id));
   }
-  await tellScreens(ctx, person, new Set(coming.map((dose) => dose.medId)));
+  await tellScreens(ctx, person, medIds);
   return true;
+}
+
+/**
+ * The dose before a journey went on. One without an answer may have been taken all the same: its answer is often still
+ * on its way from a phone that was on the plane, and the phone goes on asking for it.
+ */
+function earlierOf(before: DoseRow[]): Earlier | null {
+  const slot = before.at(-1);
+  if (!slot) return null;
+  const taken = before.filter((dose) => dose.state !== 'skipped').map((dose) => dose.at ?? dose.dueAt);
+  return { slot, takenAt: taken.length > 0 ? taken.reduce(later) : null };
 }
 
 async function markMissed(ctx: Ctx, person: Member): Promise<void> {
@@ -249,8 +274,16 @@ async function tellScreens(ctx: Ctx, person: Member, medIds: Set<string>, held =
 
 /* Answers */
 
-/** Answers doses of one person, all of them or none. Those that are no longer in the plan are left out. */
-export async function answerDoses(ctx: Ctx, me: Member, ids: string[], answer: Answer): Promise<Dose[]> {
+/**
+ * Answers doses of one person, each for itself: one of them may have been taken before or have another time by now. Those
+ * that are no longer in the plan are left out. `left` are those for which the answer does not count.
+ */
+export async function answerDoses(
+  ctx: Ctx,
+  me: Member,
+  ids: string[],
+  answer: Answer,
+): Promise<{ doses: Dose[]; left: Left[] }> {
   const [first] = await dosesWhere(ctx, inArray(doses.id, ids), eq(meds.familyId, me.familyId));
   if (!first) throw new AppError('not_found');
   const person = await ctx.access.member(me, first.dose.memberId);
@@ -261,37 +294,32 @@ export async function answerDoses(ctx: Ctx, me: Member, ids: string[], answer: A
     const rows = await dosesWhere(ctx, inArray(doses.id, ids), eq(doses.memberId, person.id));
     // What anybody else says needs no phone of the person.
     const isHeld = me.id === person.id && (await ctx.emergencies.cutOff(person.userId)).size > 0;
+    const known = await asKnownTo(ctx, me, structuredClone(rows));
+    const left: Left[] = [];
     const changed = new Set<string>();
-    for (const row of rows) {
-      const isNew = isHeld ? await hold(ctx, row.dose, answer) : await settle(ctx, me, person, row, answer);
-      if (isNew) changed.add(row.med.id);
+    for (const [i, row] of rows.entries()) {
+      const next = afterAnswer(isHeld ? heard(row.dose, now) : row.dose, answer, now);
+      const why = whyNot(known[i]?.dose ?? row.dose, answer, next, me.id);
+      if (why) left.push({ med: row.med, why });
+      if (typeof next === 'string') continue;
+      if (isHeld) await hold(ctx, row.dose, answer.state, next.at ?? answer.at);
+      else await settle(ctx, me, person, row, next);
+      changed.add(row.med.id);
     }
     if (changed.size > 0) {
       await tellScreens(ctx, person, changed, isHeld);
       await setClock(ctx, person);
       await ctx.deviceConfig.touch([person.userId]);
     }
-    return (await asKnownTo(ctx, me, rows)).map((row) => toDose(row, now));
+    return { doses: (await asKnownTo(ctx, me, rows)).map((row) => toDose(row, now)), left };
   });
 }
 
-/** What the answer makes of the dose, or null when it brings nothing new. */
-function judge(dose: DoseRow, answer: Answer, now: Date) {
-  const next = afterAnswer(dose, answer, now);
-  if (next === 'tooEarly') throw new AppError('conflict', { text: { key: 'meds.tooEarly' } });
-  if (next === 'tooOld') throw new AppError('gone', { text: { key: 'meds.tooOld' } });
-  return next === 'same' ? null : next;
-}
-
-/** Changes `dose` as well. False when the answer brings nothing new. */
-async function hold(ctx: Ctx, dose: DoseRow, answer: Answer): Promise<boolean> {
-  const now = ctx.clock.now();
-  const next = judge(heard(dose, now), answer, now);
-  if (!next) return false;
-  dose.held = { state: answer.state, at: (next.at ?? answer.at).toISOString() };
+/** Changes `dose` as well. */
+async function hold(ctx: Ctx, dose: DoseRow, state: Answer['state'], at: Date): Promise<void> {
+  dose.held = { state, at: at.toISOString() };
   await ctx.db.update(doses).set({ held: dose.held }).where(eq(doses.id, dose.id));
   await lookAgain(ctx, dose.memberId);
-  return true;
 }
 
 const lookAgain = (ctx: Ctx, memberId: string) =>
@@ -315,19 +343,22 @@ export async function onHeld(ctx: Ctx, memberId: string): Promise<void> {
   }
 }
 
-/** Changes `row` as well. False when the answer brings nothing new. */
-async function settle(ctx: Ctx, me: Member, person: Member, row: MedDose, answer: Answer): Promise<boolean> {
+/** Changes `row` as well. */
+async function settle(
+  ctx: Ctx,
+  me: Member,
+  person: Member,
+  row: MedDose,
+  next: Omit<Answered, 'dueAt'>,
+): Promise<void> {
   const { dose, med } = row;
   const now = ctx.clock.now();
-  const next = judge(dose, answer, now);
-  if (!next) return false;
-
   const before = { ...dose };
   Object.assign(dose, next, { byId: next.at ? me.id : null });
   if (isTaken(dose.state) !== isTaken(before.state)) await takeFromBox(ctx, dose, med);
   await ctx.db.update(doses).set(dose).where(eq(doses.id, dose.id));
   await writeFeed(ctx, person, row);
-  if (!isTaken(dose.state)) return true;
+  if (!isTaken(dose.state)) return;
 
   if (!isTaken(before.state)) {
     await ctx.bus.emit('med.taken', {
@@ -358,7 +389,6 @@ async function settle(ctx: Ctx, me: Member, person: Member, row: MedDose, answer
       payload: { memberId: person.id, dueAt: dose.dueAt.getTime() },
     });
   }
-  return true;
 }
 
 /** Taking a dose lowers the stock, taking the answer back puts exactly that back into the box. */

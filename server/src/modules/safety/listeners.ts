@@ -6,7 +6,7 @@ import type { Ctx } from '../../core/ctx.ts';
  * nobody would hear it, so then everybody else does.
  */
 export async function closest(ctx: Ctx, person: Member): Promise<string[]> {
-  const close = await ctx.access.closeContacts(person);
+  const close = await ctx.access.alarmContacts(person);
   const people = close.some(({ offSince }) => !offSince)
     ? close
     : (await ctx.access.family(person.familyId)).filter(({ id }) => id !== person.id);

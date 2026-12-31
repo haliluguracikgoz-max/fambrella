@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { createKit } from '../../testing/kit.ts';
 import { BEHIND_PROXY, createPhones } from './testing.ts';
 
-const kit = await createKit({ env: BEHIND_PROXY });
+const kit = await createKit({ env: { ...BEHIND_PROXY, MAIL_DAILY_LIMIT: 1000 } });
 const { newPhone, screens } = createPhones(kit);
 const wrong = (code: string) => String((Number(code) + 1) % 1_000_000).padStart(6, '0');
 
@@ -117,16 +117,36 @@ describe('somebody who guesses', () => {
     await phone.signIn(email);
   });
 
-  test('gains nothing by asking many times at the same moment', async () => {
+  test('gains nothing by asking many times at the same moment, alone or with many others', async () => {
     const code = await newPhone().code('selin@example.com');
-    const guesses = Array.from({ length: 20 }, () =>
-      newPhone().enter('selin@example.com', wrong(code)).raw(),
-    );
-    const codes = (await Promise.all(guesses)).map((answer) => answer.json().error.code);
+    const guess = async (phones: ReturnType<typeof newPhone>[]) => {
+      const answers = await Promise.all(
+        phones.map((phone) => phone.enter('selin@example.com', wrong(code)).raw()),
+      );
+      const codes = answers.map((answer) => answer.json().error.code);
+      return ['code_invalid', 'code_expired'].map((kind) => codes.filter((one) => one === kind).length);
+    };
 
-    expect(codes.filter((one) => one === 'code_invalid')).toHaveLength(5);
-    expect(codes.filter((one) => one === 'code_expired')).toHaveLength(15);
+    expect(await guess(Array.from({ length: 20 }, () => newPhone({ ip: '192.0.2.1' })))).toEqual([5, 15]);
+    expect(await guess(Array.from({ length: 20 }, () => newPhone()))).toEqual([10, 10]);
     await newPhone().enter('selin@example.com', code).fails('code_expired');
+  });
+
+  test('shuts out nobody but themselves, neither with wrong codes nor by asking for many', async () => {
+    const email = 'zeynep@example.com';
+    const [zeynep, mehmet] = [newPhone(), newPhone()];
+    for (let i = 0; i < 10; i += 1) {
+      await mehmet.code(email);
+      await kit.clock.advance('1m');
+    }
+    await mehmet.app.post('/auth/otp', { email, lang: 'tr' }).fails('rate_limited');
+
+    const code = await zeynep.code(email);
+    for (let i = 0; i < 5; i += 1) await mehmet.enter(email, wrong(code)).fails('code_invalid');
+    await mehmet.enter(email, wrong(code)).fails('code_expired');
+    const { details } = await zeynep.enter(email, wrong(code)).fails('code_invalid');
+    expect(details).toEqual({ triesLeft: 4 });
+    await zeynep.enter(email, code);
   });
 
   test('and reads the mail later comes too late: a code works once', async () => {
@@ -139,14 +159,14 @@ describe('somebody who guesses', () => {
 
   test('cannot fill the mailbox of somebody else, from however many places', async () => {
     const statuses: number[] = [];
-    for (let i = 0; i < 12; i += 1) {
+    for (let i = 0; i < 32; i += 1) {
       const answer = await newPhone().app.post('/auth/otp', { email: 'murat@example.com', lang: 'tr' }).raw();
       statuses.push(answer.statusCode);
       await kit.clock.advance('1m');
     }
-    expect(statuses).toEqual([...Array(10).fill(204), 429, 429]);
+    expect(statuses).toEqual([...Array(30).fill(204), 429, 429]);
 
-    await kit.clock.advance('3h');
+    await kit.clock.advance('1h');
     await newPhone().app.post('/auth/otp', { email: 'murat@example.com', lang: 'tr' });
   });
 

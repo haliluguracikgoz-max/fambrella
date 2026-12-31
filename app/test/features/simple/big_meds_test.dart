@@ -256,6 +256,28 @@ void main() {
     expect(find.text('İlacını aldın mı?'), findsOneWidget);
   });
 
+  testApp(
+    'somebody was quicker: it says who, and does not ask again',
+    me: 'nermin',
+    (tester, app) async {
+      const quicker = 'Göz damlası: Ayşe bu dozu zaten işaretledi, saat 09:31.';
+      bigButtons(app);
+      MedsServer(app, [_dueNow()]).isTakenBefore(
+        'drops-0-0930',
+        by: 'ayse',
+        at: today(9, 31),
+        message: quicker,
+      );
+      await app.open(tester, path: page);
+      await tester.settle();
+      await tester.tap(find.text('Aldım'));
+      await tester.settle();
+      expect(find.text('Zaten işaretlenmiş'), findsOneWidget);
+      expect(find.text(quicker), findsOneWidget);
+      expect(find.text('Kaydedilemedi'), findsNothing);
+    },
+  );
+
   testApp('what was said goes away before the next dose', me: 'nermin', (
     tester,
     app,

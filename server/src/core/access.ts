@@ -76,8 +76,18 @@ export interface Access {
    * SOS, an answer or an "İyiyim": a report must not take away anybody's protection.
    */
   requireNotSuspended(me: Pick<Member, 'suspended'>): void;
-  /** Who hears first when something is wrong: the chosen people, or the owner, or for the owner the first adult. */
+  /**
+   * Whom this member trusts: the chosen people, or the owner, or for the owner the first adult, also when the app of
+   * that one is off. Only they see the medicines, hear of a dose, an empty box or a bad day, stand on the health card
+   * and may ring a phone that only close contacts may ring. For an alarm see `alarmContacts`.
+   */
   closeContacts(member: Member): Promise<Member[]>;
+  /**
+   * Who hears first of an alarm, of an empty battery and of a phone that cannot be reached: the close contacts. When
+   * nobody was chosen and the app of that one is off, the next adult stands in. Nobody has chosen the stand-in, so
+   * nothing about health may go there.
+   */
+  alarmContacts(member: Member): Promise<Member[]>;
   /**
    * What the viewer may see of the other's position, now or of an earlier moment. The answer for every feature that
    * says where somebody is or was. For whoever is left out of a silent SOS it is `none` for that time, also later.
@@ -134,18 +144,26 @@ export function can(me: Member, what: Capability, target?: Target): boolean {
   }
 }
 
-/** The chosen ones who are still there, otherwise the owner; for the owner the first adult. */
-export function pickCloseContacts(member: Member, family: Member[], chosenIds: string[]): Member[] {
+/** The owner, and for the owner the first adult. */
+const firstOf = (others: Member[]): Member | undefined =>
+  others.find((other) => other.role === 'owner') ??
+  others.find((other) => other.role === 'admin' || other.role === 'adult') ??
+  others.find(isGrownUp);
+
+/** See `Access`. `chosenIds` in the order of the person; whoever has left does not count any more. */
+export function pickContacts(
+  member: Member,
+  family: Member[],
+  chosenIds: string[],
+): { close: Member[]; alarm: Member[] } {
   const others = family.filter((other) => other.id !== member.id);
   const chosen = chosenIds.flatMap((id) => others.filter((other) => other.id === id));
-  if (chosen.length > 0) return chosen;
-  const firstOf = (some: Member[]) =>
-    some.find((other) => other.role === 'owner') ??
-    some.find((other) => other.role === 'admin' || other.role === 'adult') ??
-    some.find(isGrownUp);
-  // Somebody has to hear it. Whom the person has chosen we do not replace, but this is our own choice.
-  const first = firstOf(others.filter((other) => !other.offSince)) ?? firstOf(others);
-  return first ? [first] : [];
+  // Whom the person has chosen we do not replace. Everybody else hears it then, see `safety/listeners.ts`.
+  if (chosen.length > 0) return { close: chosen, alarm: chosen };
+  const first = firstOf(others);
+  const standIn = first?.offSince ? firstOf(others.filter((other) => !other.offSince)) : undefined;
+  const only = (one: Member | undefined) => (one ? [one] : []);
+  return { close: only(first), alarm: only(standIn ?? first) };
 }
 
 export function createAccess(ctx: Ctx): Access {
@@ -166,7 +184,21 @@ export function createAccess(ctx: Ctx): Access {
     return member;
   };
 
-  const access: Access = {
+  const contacts = async (member: Member) => {
+    const chosen = await ctx.db
+      .select({ id: closeContacts.contactId })
+      .from(closeContacts)
+      .where(eq(closeContacts.memberId, member.id))
+      .orderBy(asc(closeContacts.position));
+    const family = await load(eq(members.familyId, member.familyId));
+    return pickContacts(
+      member,
+      family,
+      chosen.map(({ id }) => id),
+    );
+  };
+
+  return {
     membership: async (userId, familyId) =>
       only((await load(eq(members.userId, userId), eq(members.familyId, familyId)))[0]),
     memberships: (userId) => load(eq(members.userId, userId)),
@@ -188,23 +220,12 @@ export function createAccess(ctx: Ctx): Access {
     requireNotSuspended({ suspended }) {
       if (suspended) throw new AppError('forbidden', { text: { key: 'common.suspended' } });
     },
-    async closeContacts(member) {
-      const chosen = await ctx.db
-        .select({ id: closeContacts.contactId })
-        .from(closeContacts)
-        .where(eq(closeContacts.memberId, member.id))
-        .orderBy(asc(closeContacts.position));
-      return pickCloseContacts(
-        member,
-        await access.family(member.familyId),
-        chosen.map(({ id }) => id),
-      );
-    },
+    closeContacts: async (member) => (await contacts(member)).close,
+    alarmContacts: async (member) => (await contacts(member)).alarm,
     async locationView(viewer, subject, at = ctx.clock.now()) {
       const { view } = await ctx.shares.sight(viewer, subject, at);
       if (view === 'none' || viewer.userId === subject.userId) return view;
       return isCutOff(await ctx.emergencies.silences(subject.userId), viewer.id, at) ? 'none' : view;
     },
   };
-  return access;
 }

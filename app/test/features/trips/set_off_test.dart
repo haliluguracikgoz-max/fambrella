@@ -220,7 +220,10 @@ void main() {
     await tester.tap(find.text('Yola çık'));
     await tester.settle();
     expect(app.path, '/trips/new');
-    app.server.on(post, (request) => {...mine, ...request.body! as Json});
+    app.server.on(
+      post,
+      (request) => {...mine, 'id': (request.body! as Json)['id']},
+    );
     await tester.tap(find.text('Yola çık'));
     await tester.settle();
     final ids = {

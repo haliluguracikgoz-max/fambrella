@@ -6,26 +6,23 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// The close contacts of [member] as far as they hear anything, and in words what is wrong
-/// with the others: Fambrella is off on their phones. If nobody of them is left, also who
-/// is told instead. That nobody is told at all belongs to the trouble.
+/// Who hears first of an alarm of [member], and in words which close contact does not:
+/// Fambrella is off on their phones. If nobody hears it first, also who is told instead.
+/// That nobody is told at all belongs to the trouble.
 ({List<Member> hearing, String? trouble, String? instead}) closeContactsNow(
   BuildContext context,
   FamilyState family,
   Member member,
 ) {
-  final chosen = [
-    for (final id in member.closeContactIds)
-      ...family.active.where((person) => person.id == id),
-  ];
+  final first = family.alarmContactsOf(member);
   final silent = [
-    for (final person in chosen)
+    for (final person in family.closeContactsOf(member))
       if (person.hearsNothing) person.name,
   ];
-  final instead = _toldInstead(context.l10n, family, member, chosen);
+  final instead = _toldInstead(context.l10n, family, member, first);
   return (
     hearing: [
-      for (final person in chosen)
+      for (final person in first)
         if (!person.hearsNothing) person,
     ],
     trouble: silent.isEmpty
@@ -41,15 +38,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
   );
 }
 
-/// Null as long as one of [chosen] hears it. Otherwise the server tells everybody else, as
+/// Null as long as one of [first] hears it. Otherwise the server tells everybody else, as
 /// far as there is anybody.
 ({String words, bool isGood})? _toldInstead(
   L10n l10n,
   FamilyState family,
   Member member,
-  List<Member> chosen,
+  List<Member> first,
 ) {
-  if (chosen.isEmpty || !chosen.every((person) => person.hearsNothing)) {
+  if (first.isEmpty || !first.every((person) => person.hearsNothing)) {
     return null;
   }
   final hasOthers = family.active.any(
@@ -134,10 +131,17 @@ class _CloseContactsSheetState extends ConsumerState<_CloseContactsSheet>
       children: [
         FbGroup.people(
           footer:
-              _toldInstead(l10n, family, member, [
-                for (final person in people)
-                  if (chosen.contains(person.id)) person,
-              ])?.words ??
+              _toldInstead(
+                l10n,
+                family,
+                member,
+                listEquals(chosen, before)
+                    ? family.alarmContactsOf(member)
+                    : [
+                        for (final person in people)
+                          if (chosen.contains(person.id)) person,
+                      ],
+              )?.words ??
               l10n.closeNobody,
           children: [
             for (final person in people)

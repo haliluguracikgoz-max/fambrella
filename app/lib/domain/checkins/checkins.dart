@@ -46,7 +46,7 @@ Checkin _withOk(Checkin question, OutboxItem item) {
   final said = item.body!;
   final isMeant = said['answer'] == null
       // To the whole family. It answers whatever is open as well.
-      ? question.isOpen && question.toId == said['memberId']
+      ? question.isOpen && question.toId == said['_memberId']
       : item.path.endsWith('/checkins/${question.id}/answer');
   return isMeant
       ? question.withOk(at: said.time('at'), note: said.strOrNull('note'))
@@ -146,8 +146,8 @@ class CheckinActions {
     _lastOk = (id, now);
     return _send('$_path/ok', {
       'id': id,
-      // For `_withOk` above. The server knows it already.
-      'memberId': _ref.read(meProvider)?.id,
+      // Only for `_withOk` above. The server knows it already.
+      '_memberId': _ref.read(meProvider)?.id,
       ...said,
     });
   }

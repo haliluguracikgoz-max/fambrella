@@ -66,7 +66,7 @@ class MedRow extends StatelessWidget {
             ),
             if (med.isWaiting)
               Text(
-                l10n.medsWaitingFor(name: person),
+                l10n.medsWaitingFor(name: words.own(person)),
                 style: t.caption.tinted(c.inkSoft),
               )
             else if (isLarge)

@@ -90,6 +90,9 @@ void main() {
 ```
 
 - `app.server.answer('GET $familyPath/meds', listToJson([…]))` teaches the server, `on(…)` computes an answer, `throw FakeError(409, 'conflict')` refuses, `emit('med.changed')` is a live message, `called(…)` lists what the app sent. `app.setOnline(false)` cuts the internet. `app.phone` is the native side.
+- The fake server is held to the real one: `docs/api/contract.json` lists every call, live message and error, and the test fails when the app asks for something else, sends a body the server would refuse, or is taught an answer the server would never give. Correct whichever side is wrong; never the file, it is written by the server (`npm run contract`). `FakeServer(contract: false)` is only for tests of the way itself, with invented calls.
+- `test/app/real_start_test.dart` starts the app as a phone does, with real files, a real database and a real server on this machine (`test/support/wire.dart`). Whatever is replaced by a stand-in everywhere else needs a test there, or one of its own.
+- `test/core/channels_test.dart` compares every message to the native side with the Kotlin source, and what Kotlin reads from a notification with what the server puts in. `test/core/harness_test.dart` holds `packages/harness/mock-server.mjs`, against which the plugins are proved, to the contract as well.
 - What goes wrong outside: `throw FakePage(404)` is a page that is not ours (the host while the server restarts, a hotel Wi-Fi), `throw LostAnswer()` an answer that never arrives.
 - `testData('…', (time, app) { … })` tests providers without a screen, `pumpFb(tester, (context) => …)` one component. `app.l10n` has the texts.
 - It is always Wednesday, 30 December 2026, 09:41. The family (Ayşe, who holds the phone, Mehmet, Zeynep, Can, Nermin, Kemal) is in `test/support/family.dart`.

@@ -44,7 +44,7 @@
   "familyQr": "Telefon kamerasıyla okutulan davet kodu",
   "familyCodeSpoken": "Kod: {code}",
   "familySend": "Daveti gönder",
-  "familyShareText": "Seni Fambrella’da {family} ailesine davet ediyorum:\\n{url}\\n\\nKod: {code}\\n48 saat geçerli.",
+  "familyShareText": "Seni Fambrella’da {family} ailesine davet ediyorum:\n{url}\n\nKod: {code}\n48 saat geçerli.",
   "familyDetails": "Bilgileri",
   "familyWithdraw": "Daveti geri çek",
   "familyWithdrawTitle": "Davet geri çekilsin mi?",
