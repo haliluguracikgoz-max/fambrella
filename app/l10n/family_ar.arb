@@ -64,7 +64,7 @@
   "familyIsTold": "سيصل خبر أي تغيير إلى {name}",
   "familyPersonGone": "هذا الشخص لم يعد في العائلة",
   "familyAppearHint": "تغيير الاسم والمكان في العائلة واللون",
-  "familyAppearTitle": "{whose, select, mine{كيف تراك العائلة؟} other{كيف ترى العائلة {name}؟}}",
+  "familyAppearTitle": "{whose, select, mine{كيف تراك العائلة؟} other{كيف نعرض {name} للعائلة؟}}",
   "familyAppearName": "الاسم",
   "familyAppearRelation": "{whose, select, mine{مكانك في العائلة، مثل: ماما} other{المكان في العائلة، مثل: الجدّة}}",
   "familyColor": "{index, select, 0{أصفر} 1{برتقالي} 2{أحمر} 3{وردي} 4{بنفسجي} 5{أزرق} 6{فيروزي} other{أخضر}}",

@@ -25,7 +25,7 @@
   "timersNoAnswer": "لا ردّ من {name}",
   "timersTheyStarted": "بدأ المؤقّت",
   "timersLapsed": "مضت 12 ساعة، فانتهى التنبيه",
-  "timersOkWaitsUntil": "{n, plural, zero{إن لم يعد الإنترنت قبل الساعة {time}، فسنخبر {names}} one{إن لم يعد الإنترنت قبل الساعة {time}، فسنخبر {names}} two{إن لم يعد الإنترنت قبل الساعة {time}، فسنخبر {names}} few{إن لم يعد الإنترنت قبل الساعة {time}، فسنخبر {names}} many{إن لم يعد الإنترنت قبل الساعة {time}، فسنخبر {names}} other{إن لم يعد الإنترنت قبل الساعة {time}، فسنخبر {names}}}",
+  "timersOkWaitsUntil": "{n, plural, zero{إن لم يعد الإنترنت قبل الساعة\u00a0{time}، فسنخبر {names}} one{إن لم يعد الإنترنت قبل الساعة\u00a0{time}، فسنخبر {names}} two{إن لم يعد الإنترنت قبل الساعة\u00a0{time}، فسنخبر {names}} few{إن لم يعد الإنترنت قبل الساعة\u00a0{time}، فسنخبر {names}} many{إن لم يعد الإنترنت قبل الساعة\u00a0{time}، فسنخبر {names}} other{إن لم يعد الإنترنت قبل الساعة\u00a0{time}، فسنخبر {names}}}",
   "timersToldOk": "أخبرناهم بأنك بخير",
   "timersNobody": "لا يوجد أحد نخبره بعد",
   "timersNobodyMeans": "ادعُ شخصًا إلى عائلتك كي نخبره عند انتهاء الوقت",

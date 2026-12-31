@@ -41,7 +41,7 @@
   "safetyEveryDay": "كل يوم",
   "safetyFrom": "من أي ساعة؟",
   "safetyTo": "حتى أي ساعة؟",
-  "safetyFirstQuestion": "لن يأتي السؤال الأول قبل الساعة {time} تقريبًا",
+  "safetyFirstQuestion": "لن يأتي السؤال الأول قبل الساعة\u00a0{time} تقريبًا",
   "safetyCounts": "يكفي فتح قفل الهاتف أو حمله أثناء المشي. وإذا استخدمه شخص آخر، فلا يمكننا معرفة ذلك.",
   "safetyMyCounts": "يكفي أن تفتح قفل هاتفك أو تمشي وهو معك. وإذا استخدمه شخص آخر، فلا يمكننا معرفة ذلك.",
   "safetyTooShort": "الفترة التي اخترتها أقصر من {n, plural, zero{ساعة} one{ساعة} two{ساعتين} few{{n} ساعات} many{{n} ساعة} other{{n} ساعة}}",
@@ -76,6 +76,6 @@
   "safetyStopped": "التنبيهات بشأن {name} متوقفة",
   "safetyStoppedWhy": "{why, select, app{Fambrella متوقف على الهاتف. أما نداء الاستغاثة فيصلك كالمعتاد.} other{الحماية متوقفة على الهاتف. أما نداء الاستغاثة فيصلك كالمعتاد.}}",
   "safetyAfterwards": "عندما تعود التنبيهات",
-  "safetyAllOff": "{n, plural, zero{{names}: Fambrella متوقف على الهاتف.} one{{names}: Fambrella متوقف على الهاتف.} two{{names}: Fambrella متوقف على الهاتفين.} few{{names}: Fambrella متوقف على هواتفهم.} many{{names}: Fambrella متوقف على هواتفهم.} other{{names}: Fambrella متوقف على هواتفهم.}}",
-  "safetyFirstOff": "{n, plural, zero{{names}: Fambrella متوقف على الهاتف. اختر شخصًا آخر.} one{{names}: Fambrella متوقف على الهاتف. اختر شخصًا آخر.} two{{names}: Fambrella متوقف على الهاتفين. اختر شخصًا آخر.} few{{names}: Fambrella متوقف على هواتفهم. اختر شخصًا آخر.} many{{names}: Fambrella متوقف على هواتفهم. اختر شخصًا آخر.} other{{names}: Fambrella متوقف على هواتفهم. اختر شخصًا آخر.}}"
+  "safetyAllOff": "{n, plural, zero{{names}: Fambrella متوقف على الهاتف.} one{{names}: Fambrella متوقف على الهاتف.} two{{names}: Fambrella متوقف على الهاتفين.} few{Fambrella متوقف على هواتف {names}.} many{Fambrella متوقف على هواتف {names}.} other{Fambrella متوقف على هواتف {names}.}}",
+  "safetyFirstOff": "{n, plural, zero{{names}: Fambrella متوقف على الهاتف. اختر شخصًا آخر.} one{{names}: Fambrella متوقف على الهاتف. اختر شخصًا آخر.} two{{names}: Fambrella متوقف على الهاتفين. اختر شخصًا آخر.} few{Fambrella متوقف على هواتف {names}. اختر شخصًا آخر.} many{Fambrella متوقف على هواتف {names}. اختر شخصًا آخر.} other{Fambrella متوقف على هواتف {names}. اختر شخصًا آخر.}}"
 }
