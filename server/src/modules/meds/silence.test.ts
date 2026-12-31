@@ -105,7 +105,7 @@ describe('during a silent SOS', () => {
     expect(kit.pushes(mehmet, 'dose.taken')).toMatchObject([
       {
         title: 'Nermin ilacını zamanında almış',
-        body: 'Tansiyon ilacı, saat 13:05. Telefonu çevrimdışıydı, haber şimdi geldi.',
+        body: 'Tansiyon ilacı, saat 13:05. Bunu ancak şimdi öğrendik.',
       },
     ]);
     // She had known all the time.

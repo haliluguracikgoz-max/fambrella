@@ -154,14 +154,17 @@ try {
   await phone.picture('8-medicine');
   say(await phone.words());
 
-  // She had only forgotten to mark it.
+  // She had only forgotten to mark it. While that page is open the phone says nothing, because the page does.
+  await phone.sh('input keyevent HOME');
   await nermin.post(`/doses/${missed.id}`, { state: 'taken', at: missed.dueAt });
   // One message for several medicines: the server waits a minute.
   await world.pass('65 s');
   await phone.shade(true);
   result('and when she marks it, the notification says so', await phone.shows('Nermin ilacını', 30_000) && !(await phone.find('Nermin ilacını almamış görünüyor')));
   await phone.picture('9-corrected');
-  await phone.shade(false);
+  await phone.press('Nermin ilacını');
+  result('… and so does the page behind it', await phone.shows('Kalsiyum', 30_000) && !(await phone.find('alınmamış görünüyor')));
+  await phone.picture('10-taken');
 } catch (error) {
   failed++;
   say(`FAIL ${error.stack}`);
