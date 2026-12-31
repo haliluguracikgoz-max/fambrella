@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- العربية. الشروح والحدود: values/strings.xml. لا فعل ولا صفة بجانب اسم شخص، فقد يكون رجلًا أو امرأة. \u00A0 يربط كلمتين لا يفصل بينهما السطر، وأولها النفي وفعله. -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="ok">أنا بخير</string>
+    <string name="help">أحتاج إلى\u00A0مساعدة</string>
+    <string name="how_are_you">كيف حالك؟</string>
+    <string name="sos">SOS</string>
+
+    <string name="everyone_fine">الجميع بخير</string>
+    <string name="family">العائلة</string>
+    <string name="only_you">أنت أول من انضم. يمكنك دعوة عائلتك من\u00A0هاتفك.</string>
+
+    <string name="state_unreachable">الهاتف لا\u00A0يستجيب</string>
+    <string name="state_phone_off">الهاتف مغلق</string>
+    <string name="state_low_battery">البطارية ضعيفة</string>
+    <string name="state_sos">SOS</string>
+    <string name="state_sos_silent">استغاثة صامتة</string>
+    <string name="state_hidden">الموقع متوقف</string>
+    <string name="state_paused">الحماية متوقفة</string>
+    <string name="paused_body">يمكنك إعادة تشغيلها من\u00A0هاتفك.</string>
+    <string name="person_state"><xliff:g id="name" example="Can">%1$s</xliff:g>: <xliff:g id="state" example="الهاتف مغلق">%2$s</xliff:g></string>
+
+    <string name="place_since"><xliff:g id="place" example="البيت">%1$s</xliff:g>، <xliff:g id="since" example="منذ ساعتين">%2$s</xliff:g></string>
+    <string name="since_now">منذ\u00A0لحظات</string>
+    <plurals name="since_minutes">
+        <item quantity="zero">منذ\u00A0لحظات</item>
+        <item quantity="one">منذ\u00A0دقيقة</item>
+        <item quantity="two">منذ\u00A0دقيقتين</item>
+        <item quantity="few">منذ\u00A0<xliff:g id="n" example="5">%1$d</xliff:g>\u00A0دقائق</item>
+        <item quantity="many">منذ\u00A0<xliff:g id="n" example="12">%1$d</xliff:g>\u00A0دقيقة</item>
+        <item quantity="other">منذ\u00A0<xliff:g id="n" example="100">%1$d</xliff:g>\u00A0دقيقة</item>
+    </plurals>
+    <plurals name="since_hours">
+        <item quantity="zero">منذ\u00A0قليل</item>
+        <item quantity="one">منذ\u00A0ساعة</item>
+        <item quantity="two">منذ\u00A0ساعتين</item>
+        <item quantity="few">منذ\u00A0<xliff:g id="n" example="5">%1$d</xliff:g>\u00A0ساعات</item>
+        <item quantity="many">منذ\u00A0<xliff:g id="n" example="12">%1$d</xliff:g>\u00A0ساعة</item>
+        <item quantity="other">منذ\u00A0<xliff:g id="n" example="100">%1$d</xliff:g>\u00A0ساعة</item>
+    </plurals>
+    <plurals name="since_days">
+        <item quantity="zero">منذ\u00A0ساعات</item>
+        <item quantity="one">منذ\u00A0يوم</item>
+        <item quantity="two">منذ\u00A0يومين</item>
+        <item quantity="few">منذ\u00A0<xliff:g id="n" example="5">%1$d</xliff:g>\u00A0أيام</item>
+        <item quantity="many">منذ\u00A0<xliff:g id="n" example="12">%1$d</xliff:g>\u00A0يومًا</item>
+        <item quantity="other">منذ\u00A0<xliff:g id="n" example="100">%1$d</xliff:g>\u00A0يوم</item>
+    </plurals>
+
+    <string name="seen_now">آخر ظهور قبل\u00A0لحظات</string>
+    <plurals name="seen_minutes">
+        <item quantity="zero">آخر ظهور قبل\u00A0لحظات</item>
+        <item quantity="one">آخر ظهور قبل\u00A0دقيقة</item>
+        <item quantity="two">آخر ظهور قبل\u00A0دقيقتين</item>
+        <item quantity="few">آخر ظهور قبل\u00A0<xliff:g id="n" example="5">%1$d</xliff:g>\u00A0دقائق</item>
+        <item quantity="many">آخر ظهور قبل\u00A0<xliff:g id="n" example="12">%1$d</xliff:g>\u00A0دقيقة</item>
+        <item quantity="other">آخر ظهور قبل\u00A0<xliff:g id="n" example="100">%1$d</xliff:g>\u00A0دقيقة</item>
+    </plurals>
+    <plurals name="seen_hours">
+        <item quantity="zero">آخر ظهور قبل\u00A0قليل</item>
+        <item quantity="one">آخر ظهور قبل\u00A0ساعة</item>
+        <item quantity="two">آخر ظهور قبل\u00A0ساعتين</item>
+        <item quantity="few">آخر ظهور قبل\u00A0<xliff:g id="n" example="5">%1$d</xliff:g>\u00A0ساعات</item>
+        <item quantity="many">آخر ظهور قبل\u00A0<xliff:g id="n" example="12">%1$d</xliff:g>\u00A0ساعة</item>
+        <item quantity="other">آخر ظهور قبل\u00A0<xliff:g id="n" example="100">%1$d</xliff:g>\u00A0ساعة</item>
+    </plurals>
+    <plurals name="seen_days">
+        <item quantity="zero">آخر ظهور قبل\u00A0ساعات</item>
+        <item quantity="one">آخر ظهور قبل\u00A0يوم</item>
+        <item quantity="two">آخر ظهور قبل\u00A0يومين</item>
+        <item quantity="few">آخر ظهور قبل\u00A0<xliff:g id="n" example="5">%1$d</xliff:g>\u00A0أيام</item>
+        <item quantity="many">آخر ظهور قبل\u00A0<xliff:g id="n" example="12">%1$d</xliff:g>\u00A0يومًا</item>
+        <item quantity="other">آخر ظهور قبل\u00A0<xliff:g id="n" example="100">%1$d</xliff:g>\u00A0يوم</item>
+    </plurals>
+
+    <string name="age_now">آخر تحديث قبل\u00A0لحظات</string>
+    <plurals name="age_minutes">
+        <item quantity="zero">آخر تحديث قبل\u00A0لحظات</item>
+        <item quantity="one">آخر تحديث قبل\u00A0دقيقة</item>
+        <item quantity="two">آخر تحديث قبل\u00A0دقيقتين</item>
+        <item quantity="few">آخر تحديث قبل\u00A0<xliff:g id="n" example="5">%1$d</xliff:g>\u00A0دقائق</item>
+        <item quantity="many">آخر تحديث قبل\u00A0<xliff:g id="n" example="12">%1$d</xliff:g>\u00A0دقيقة</item>
+        <item quantity="other">آخر تحديث قبل\u00A0<xliff:g id="n" example="100">%1$d</xliff:g>\u00A0دقيقة</item>
+    </plurals>
+    <plurals name="age_hours">
+        <item quantity="zero">آخر تحديث قبل\u00A0قليل</item>
+        <item quantity="one">آخر تحديث قبل\u00A0ساعة</item>
+        <item quantity="two">آخر تحديث قبل\u00A0ساعتين</item>
+        <item quantity="few">آخر تحديث قبل\u00A0<xliff:g id="n" example="5">%1$d</xliff:g>\u00A0ساعات</item>
+        <item quantity="many">آخر تحديث قبل\u00A0<xliff:g id="n" example="12">%1$d</xliff:g>\u00A0ساعة</item>
+        <item quantity="other">آخر تحديث قبل\u00A0<xliff:g id="n" example="100">%1$d</xliff:g>\u00A0ساعة</item>
+    </plurals>
+    <plurals name="age_days">
+        <item quantity="zero">آخر تحديث قبل\u00A0ساعات</item>
+        <item quantity="one">آخر تحديث قبل\u00A0يوم</item>
+        <item quantity="two">آخر تحديث قبل\u00A0يومين</item>
+        <item quantity="few">آخر تحديث قبل\u00A0<xliff:g id="n" example="5">%1$d</xliff:g>\u00A0أيام</item>
+        <item quantity="many">آخر تحديث قبل\u00A0<xliff:g id="n" example="12">%1$d</xliff:g>\u00A0يومًا</item>
+        <item quantity="other">آخر تحديث قبل\u00A0<xliff:g id="n" example="100">%1$d</xliff:g>\u00A0يوم</item>
+    </plurals>
+
+    <string name="percent"><xliff:g id="n" example="76">%1$d</xliff:g>%%</string>
+    <string name="battery_spoken">البطارية <xliff:g id="n" example="76">%1$d</xliff:g> في المئة</string>
+    <string name="battery_charging_spoken">البطارية <xliff:g id="n" example="76">%1$d</xliff:g> في المئة، قيد الشحن</string>
+
+    <string name="phone_away">هاتفك غير\u00A0متصل</string>
+    <string name="phone_away_body">يجب تشغيل البلوتوث في\u00A0هاتفك وإبقاؤه قريبًا\u00A0منك.</string>
+    <string name="loading">لحظات وتظهر عائلتك\u00A0هنا</string>
+    <string name="no_data_title">هاتفك لا\u00A0يستجيب</string>
+    <string name="no_data_body">بعد فتح Fambrella على\u00A0هاتفك، يمكنك إعادة المحاولة.</string>
+    <string name="retry">إعادة المحاولة</string>
+    <string name="no_app_title">لا\u00A0يوجد Fambrella على\u00A0هاتفك</string>
+    <string name="no_app_body">الساعة وتطبيق الهاتف يعملان\u00A0معًا.</string>
+    <string name="no_app_button">تثبيت على\u00A0هاتفك</string>
+    <string name="signed_out_title">يجب تسجيل الدخول على\u00A0هاتفك</string>
+    <string name="signed_out_body">بعد ذلك تظهر عائلتك هنا.</string>
+    <string name="open_on_phone">فتح على\u00A0هاتفك</string>
+    <string name="closed_title">Fambrella متوقف</string>
+    <string name="closed_short">متوقف</string>
+    <string name="closed_unseen">لا\u00A0تراك عائلتك</string>
+    <string name="no_sos">SOS لا\u00A0يعمل. في الطوارئ اتصل بالرقم\u00A0<xliff:g id="number" example="112">%1$s</xliff:g></string>
+    <string name="call_from_phone">اتصال من\u00A0هاتفك</string>
+
+    <string name="allow_title">التنبيهات متوقفة</string>
+    <string name="allow_body">من\u00A0دونها قد يفوتك نداء استغاثة أو صفّارة إنذار أو\u00A0سؤال «كيف\u00A0حالك؟».</string>
+    <string name="allow_button">السماح</string>
+
+    <string name="sos_hint">اضغط مطوّلًا لمدة\u00A0ثانيتين</string>
+    <string name="sos_holding">لا\u00A0ترفع إصبعك</string>
+    <string name="sos_released">النداء لم\u00A0يُرسل. اضغط مطوّلًا لمدة\u00A0ثانيتين.</string>
+    <string name="sos_silent">استغاثة صامتة</string>
+    <string name="sos_silent_body">بلا\u00A0صوت ولا\u00A0اهتزاز ولا\u00A0أثر على\u00A0الشاشة</string>
+    <string name="sos_silent_tip">طريقة أسرع: الضغط بإصبعين على\u00A0الشاشة لمدة\u00A0ثانيتين والتطبيق مفتوح.</string>
+    <string name="sos_silent_end">لمعرفة من\u00A0وصله النداء أو\u00A0لإنهائه، يمكنك فتح Fambrella على\u00A0هاتفك والضغط على\u00A0«استغاثة\u00A0صامتة».</string>
+    <string name="call_emergency">مكالمة طوارئ\u00A0<xliff:g id="number" example="112">%1$s</xliff:g></string>
+
+    <string name="sos_sending">جارٍ إرسال النداء</string>
+    <string name="sos_sent">تم إرسال النداء إلى\u00A0عائلتك</string>
+    <string name="sos_sms">تم إرسال النداء برسائل نصية</string>
+    <string name="sos_nobody_yet">سيظهر هنا من\u00A0شاهد النداء ومن\u00A0في\u00A0الطريق إليك.</string>
+    <string name="sos_waiting">النداء لم\u00A0يُرسل بعد</string>
+    <string name="sos_waiting_body">هاتفك غير\u00A0متصل. سيُرسل النداء فور عودة الاتصال.</string>
+    <string name="sos_no_answer_body">هاتفك لا\u00A0يستجيب. الساعة\u00A0تعيد المحاولة.</string>
+    <string name="sos_refused_body">لم\u00A0يستطع هاتفك إرسال النداء. الساعة\u00A0تعيد المحاولة.</string>
+    <string name="reach_coming">في\u00A0الطريق إليك</string>
+    <string name="reach_seen">تمت المشاهدة</string>
+    <string name="reach_reached">وصل النداء</string>
+    <string name="reach_sms">أُرسلت رسالة نصية</string>
+    <string name="reach_unreached">لم\u00A0يصل النداء</string>
+    <string name="im_safe">أنا بأمان</string>
+    <string name="by_mistake">ضغطت بالخطأ</string>
+    <string name="sos_cancel">إلغاء النداء</string>
+    <string name="sos_end_on_phone">إنهاء النداء من\u00A0هاتفك</string>
+    <string name="sos_end_title">إنهاء النداء؟</string>
+    <string name="sos_end_body">عائلتك ستعرف أنك\u00A0بأمان.</string>
+    <string name="sos_ending">جارٍ إنهاء النداء</string>
+    <string name="sos_ending_away">عائلتك لا\u00A0تعرف\u00A0بعد، وستعرف أنك\u00A0بأمان فور عودة الاتصال بهاتفك.</string>
+
+    <string name="done_ok">أرسلنا الخبر إلى\u00A0عائلتك</string>
+    <string name="done_asked">تم إرسال السؤال</string>
+    <string name="done_help">أرسلنا الخبر إلى\u00A0المقرّبين\u00A0منك</string>
+    <string name="done_answered">تم الإرسال</string>
+    <string name="done_coming">أرسلنا إلى\u00A0عائلتك أنك في\u00A0الطريق</string>
+    <string name="done_opened">تم الفتح على\u00A0هاتفك</string>
+    <string name="done_call">يجب الضغط على زر\u00A0الاتصال في\u00A0هاتفك</string>
+    <string name="done_sos_over">انتهى النداء</string>
+    <string name="done_sos_dropped">النداء لم\u00A0يُرسل إلى\u00A0أحد</string>
+    <string name="fail_no_phone">لم\u00A0ينجح\u00A0الأمر. هاتفك غير\u00A0متصل.</string>
+    <string name="fail_no_answer">لم\u00A0يستجب هاتفك. يمكنك إعادة المحاولة.</string>
+    <string name="fail">لم\u00A0ينجح\u00A0الأمر. يمكنك إعادة المحاولة.</string>
+
+    <string name="alert_siren">صفّارة من\u00A0<xliff:g id="name" example="Mehmet">%1$s</xliff:g></string>
+    <string name="im_here">أنا هنا</string>
+    <string name="alert_sos"><xliff:g id="name" example="Ayşe">%1$s</xliff:g> بحاجة إلى\u00A0مساعدة</string>
+    <string name="alert_silent_title">لا\u00A0تتصل ولا\u00A0ترسل رسالة</string>
+    <string name="alert_sos_silent">استغاثة صامتة من\u00A0<xliff:g id="name" example="Ayşe">%1$s</xliff:g></string>
+    <string name="im_coming">أنا في\u00A0الطريق</string>
+    <string name="show_map">فتح الخريطة على\u00A0هاتفك</string>
+    <string name="alert_checkin">سؤال من <xliff:g id="name" example="Ayşe">%1$s</xliff:g></string>
+    <string name="are_you_ok">هل أنت بخير؟</string>
+    <string name="alert_timer">انتهى الوقت</string>
+    <string name="alert_timer_body">إذا لم\u00A0يصل ردّك، فسيتم إخبار المقرّبين\u00A0منك.</string>
+    <string name="alert_timer_people">إذا لم\u00A0يصل ردّك، فسيتم إخبار <xliff:g id="names" example="Ayşe وMehmet">%1$s</xliff:g>.</string>
+    <string name="alert_safe"><xliff:g id="name" example="Ayşe">%1$s</xliff:g> بأمان</string>
+    <string name="close">إغلاق</string>
+
+    <string name="channel_alerts">تنبيهات عاجلة</string>
+    <string name="channel_quiet">تنبيهات صامتة</string>
+    <string name="channel_sos">نداء استغاثة منك</string>
+
+    <string name="tile_name">عائلتي</string>
+    <string name="tile_description">أحوال العائلة، مع زر «أنا\u00A0بخير» وزر\u00A0SOS</string>
+    <string name="complication_name">كيف حال عائلتي؟</string>
+    <string name="tile_sending">جارٍ الإرسال</string>
+    <string name="tile_failed">لم\u00A0يُرسل</string>
+
+    <string name="spoken_send_sos">إرسال نداء استغاثة</string>
+    <string name="spoken_open_sos">فتح صفحة نداء الاستغاثة</string>
+    <string name="spoken_open_person">فتح التفاصيل</string>
+    <string name="spoken_open_app">فتح Fambrella</string>
+    <plurals name="spoken_fine">
+        <item quantity="zero"><xliff:g id="fine" example="0">%1$d</xliff:g> من أصل <xliff:g id="all" example="5">%2$d</xliff:g> في عائلتك بخير</item>
+        <item quantity="one">فرد واحد من أصل <xliff:g id="all" example="5">%2$d</xliff:g> في عائلتك بخير</item>
+        <item quantity="two">فردان من أصل <xliff:g id="all" example="5">%2$d</xliff:g> في عائلتك بخير</item>
+        <item quantity="few"><xliff:g id="fine" example="4">%1$d</xliff:g> أفراد من أصل <xliff:g id="all" example="5">%2$d</xliff:g> في عائلتك بخير</item>
+        <item quantity="many"><xliff:g id="fine" example="12">%1$d</xliff:g> فردًا من أصل <xliff:g id="all" example="15">%2$d</xliff:g> في عائلتك بخير</item>
+        <item quantity="other"><xliff:g id="fine" example="100">%1$d</xliff:g> فرد من أصل <xliff:g id="all" example="120">%2$d</xliff:g> في عائلتك بخير</item>
+    </plurals>
+</resources>
