@@ -102,6 +102,15 @@ class TheirPage extends StatelessWidget {
     final isWell = timer.status == TimerStatus.done;
     final told = _told(context);
     final point = seen?.point;
+    final place = point == null || seen?.place == null
+        ? null
+        : FbTimeRow(
+            time: format.clock(point.at),
+            title: seen!.place!,
+            state: FbTimeState.past,
+          );
+    final isSeenSince =
+        point != null && point.at.isAfter(timer.alertedAt ?? timer.endsAt);
     return FbPage(
       title: isWell
           ? l10n.timersIsOk(name: name)
@@ -159,13 +168,10 @@ class TheirPage extends StatelessWidget {
             title: l10n.timersTimeIsUp,
             state: FbTimeState.past,
           ),
+          // In the order in which it happened.
+          if (!isSeenSince) ?place,
           ?told,
-          if (point != null && seen?.place != null)
-            FbTimeRow(
-              time: format.clock(point.at),
-              title: seen!.place!,
-              state: FbTimeState.past,
-            ),
+          if (isSeenSince) ?place,
           if (timer.finishedAt case final at?)
             FbTimeRow(
               time: format.clock(at),

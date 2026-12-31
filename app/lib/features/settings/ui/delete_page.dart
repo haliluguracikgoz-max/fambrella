@@ -109,7 +109,7 @@ class _DeletePageState extends ConsumerState<DeletePage> {
                   if (FbBuild.health) (FbIcons.pill, l10n.settingsDeleteHealth),
                   (FbIcons.siren, l10n.settingsDeleteSos),
                 ],
-                if (runsTimer) (FbIcons.timer, l10n.timersEndsToo),
+                if (runsTimer) (FbIcons.timer, l10n.timersEndsPoint),
                 if (paysOn)
                   (FbIcons.creditCard, l10n.settingsDeleteSubscription),
               ],

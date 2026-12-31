@@ -35,5 +35,7 @@
   "timersShowOnMap": "Auf der Karte ansehen",
   "timersIsOk": "{name} geht’s gut",
   "timersQuote": "„{note}“",
-  "timersEndsToo": "Auch dein Sicherheits-Timer endet dann, und niemand bekommt Bescheid."
+  "timersEndsToo": "Auch dein Sicherheits-Timer endet dann, und niemand bekommt Bescheid.",
+  "timersEndsPoint": "Auch dein Sicherheits-Timer endet dann, und niemand bekommt Bescheid",
+  "timersStrip": "Sicherheits-Timer · {time}"
 }

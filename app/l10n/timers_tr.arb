@@ -35,5 +35,7 @@
   "timersShowOnMap": "Haritada göster",
   "timersIsOk": "{name} iyi",
   "timersQuote": "“{note}”",
-  "timersEndsToo": "Güvenlik sayacın da kapanır, kimseye haber verilmez."
+  "timersEndsToo": "Güvenlik sayacın da kapanır, kimseye haber verilmez.",
+  "timersEndsPoint": "Güvenlik sayacın da kapanır, kimseye haber verilmez",
+  "timersStrip": "Güvenlik sayacı · {time}"
 }

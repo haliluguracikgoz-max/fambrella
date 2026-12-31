@@ -35,5 +35,7 @@
   "timersShowOnMap": "Ver no mapa",
   "timersIsOk": "{name} está bem",
   "timersQuote": "“{note}”",
-  "timersEndsToo": "Seu temporizador de segurança também é encerrado, e não avisaremos ninguém."
+  "timersEndsToo": "Seu temporizador de segurança também é encerrado, e não avisaremos ninguém.",
+  "timersEndsPoint": "Seu temporizador de segurança também é encerrado, e não avisaremos ninguém",
+  "timersStrip": "Temporizador de segurança · {time}"
 }

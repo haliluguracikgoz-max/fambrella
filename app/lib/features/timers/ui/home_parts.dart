@@ -146,15 +146,19 @@ RunningStrip? timerStrip(WidgetRef ref) {
   final personal = elsewhere.firstOrNull;
   if (personal == null) return null;
   final PersonalTimer(:timer, :around, :isMine) = personal;
-  String words(FbFormat format) {
+  String words(FbFormat format, {bool isSpoken = false}) {
     final l10n = format.l10n;
     if (!isMine) {
       final name = around.member(timer.memberId)!.name;
       return l10n.timersNoAnswer(name: format.isolate(name));
     }
-    return timer.phaseAt(format.now) == TimerPhase.running
+    if (timer.phaseAt(format.now) != TimerPhase.running) {
+      return l10n.timersTimeIsUp;
+    }
+    final left = timer.endsAt.difference(format.now);
+    return isSpoken
         ? l10n.timersTitle
-        : l10n.timersTimeIsUp;
+        : l10n.timersStrip(time: format.countdown(left));
   }
 
   return RunningStrip(
@@ -162,6 +166,7 @@ RunningStrip? timerStrip(WidgetRef ref) {
     label: words,
     spoken: (l10n) => words(
       FbFormat(FbLanguage.fromLocale(Locale(l10n.localeName)), l10n: l10n),
+      isSpoken: true,
     ),
     path: Links.timer(timer.id),
   );

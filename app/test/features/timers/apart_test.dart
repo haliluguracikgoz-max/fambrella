@@ -34,7 +34,7 @@ void main() {
     await tester.settle();
 
     // The strip under the clock is the way to it, there is no map and no "Bugün".
-    await tester.tap(find.text('Güvenlik sayacı'));
+    await tester.tap(find.textContaining('Güvenlik sayacı ·'));
     await tester.settle();
     expect(app.path, Links.timer('timer'));
     expect(
@@ -48,7 +48,7 @@ void main() {
     await tester.tap(button('Tamam'));
     await tester.settle();
     expect(app.path, withoutFamily);
-    expect(find.text('Güvenlik sayacı'), findsNothing);
+    expect(find.textContaining('Güvenlik sayacı ·'), findsNothing);
   });
 
   testApp('nobody of the chosen is left: the close contacts stand there', (
@@ -121,7 +121,10 @@ void main() {
           tells: ['ayse', 'mehmet'],
           started: const Duration(minutes: 33),
           alerted: const Duration(minutes: 1),
-          told: [toldJson('ayse', const Duration(minutes: 1))],
+          told: [
+            toldJson('ayse', const Duration(minutes: 1)),
+            toldJson('mehmet', const Duration(minutes: 1)),
+          ],
         ),
         me: 'ayse',
         people: ['ayse', 'mehmet'],
@@ -140,6 +143,11 @@ void main() {
     await tester.settle();
     expect(app.path, Links.timer('timer'));
     expect(find.text('Moda, Kadıköy'), findsOneWidget);
+    // Seen a minute before they were told, so it stands above that.
+    expect(
+      tester.getTopLeft(find.text('Moda, Kadıköy')).dy,
+      lessThan(tester.getTopLeft(find.text('Sen ve Mehmet haber aldınız')).dy),
+    );
     expect(button('Ara'), findsOneWidget);
     expect(button(app.l10n.sosDirections), findsOneWidget);
     // There is no map with them on it.
@@ -152,7 +160,7 @@ void main() {
       ..personalTimers([mine()]);
     await app.open(tester, path: Links.settings);
     await tester.settle();
-    expect(find.text('Güvenlik sayacı'), findsNothing);
+    expect(find.textContaining('Güvenlik sayacı ·'), findsNothing);
   });
 
   group('before it ends by their own hand, the page says so:', () {
@@ -205,13 +213,13 @@ void main() {
       app.server.personalTimers([mine()]);
       await app.open(tester, path: '${Links.settings}/delete');
       await tester.settle();
-      expect(find.text(sentence), findsOneWidget);
+      expect(find.text(app.l10n.timersEndsPoint), findsOneWidget);
     });
 
     testApp('deleting the account without a timer', (tester, app) async {
       await app.open(tester, path: '${Links.settings}/delete');
       await tester.settle();
-      expect(find.text(sentence), findsNothing);
+      expect(find.text(app.l10n.timersEndsPoint), findsNothing);
     });
   });
 }
