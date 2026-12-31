@@ -95,10 +95,19 @@ internal data class Alert(
     val isDiscreet: Boolean get() = isSilentSos || heldBack || isQuiet
 
     /**
-     * This person is so close to whoever has called for help that the danger may stand next to them, too. The phone does
-     * not ring, does not light up, and says nothing about it before it is unlocked.
+     * It comes without a sound, a vibration or light. Everything on the other devices of somebody who has called for help
+     * in silence comes like this, and looks as on any other day.
      */
     val isQuiet: Boolean get() = data.bool("quiet") == true
+
+    /**
+     * This person is so close to whoever has called for help that the danger may stand next to them, too. Then the phone
+     * also says nothing about it before it is unlocked.
+     */
+    val isNeutral: Boolean get() = isQuiet && data.obj("neutral") != null
+
+    /** Nobody has heard this siren in time. A quiet one looks for as long as any other as if it rang. */
+    fun isMissed(now: Moment): Boolean = kind == Kind.Siren && phase == Phase.Quiet && !(isQuiet && now - since < sirenMs(data))
 
     /** Whether there is anything about it that belongs into a notification. Whoever is on the way needs the map until the end. */
     val matters: Boolean get() = waits || open || answer?.id == COMING
@@ -181,6 +190,8 @@ internal data class Alert(
             )
         }
 
+        private fun sirenMs(data: JsonObject): Long = (data.int("ringSec") ?: 60).coerceIn(5, 180) * 1000L
+
         /** The alert an envelope makes, or null when it is an ordinary notification. */
         fun of(envelope: Envelope, now: Moment): Alert? {
             val data = envelope.data
@@ -191,7 +202,7 @@ internal data class Alert(
                 Alert(key, kind, envelope.tag, envelope.raw, now, if (quiet) 0 else ringMs)
             return when (envelope.type) {
                 AlertTypes.SIREN_START ->
-                    alert(Kind.Siren, "siren:${data.text("sirenId")}", (data.int("ringSec") ?: 60).coerceIn(5, 180) * 1000L)
+                    alert(Kind.Siren, "siren:${data.text("sirenId")}", sirenMs(data))
                 AlertTypes.SOS_START -> alert(Kind.Sos, "sos:${data.text("sosId")}")
                 AlertTypes.TIMER_ALERT -> alert(Kind.Timer, "timer:${data.text("timerId")}")
                 // From the server and from the phone's own alarm: one reminder, held together by the tag.

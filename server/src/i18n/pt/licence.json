@@ -1,5 +1,5 @@
 {
-  "trialEnds": "Seu teste termina: {until}",
+  "trialEnds": "Seus dias grátis terminam: {until}",
   "subscriptionEnds": "Sua assinatura termina: {until}",
   "yearEnds": "Seu ano termina: {until}",
   "endingBody": "Depois disso, o Fambrella será desativado neste celular. Sua família não verá onde você está, e você não receberá lembretes. O SOS continuará funcionando.",

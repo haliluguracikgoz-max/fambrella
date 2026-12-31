@@ -7,7 +7,6 @@ import online.fambrella.alert.Moment
 import online.fambrella.alert.R
 import online.fambrella.alert.board.Alert
 import online.fambrella.alert.board.Alert.Kind
-import online.fambrella.alert.board.Alert.Phase
 import online.fambrella.alert.board.Alert.Reply
 import online.fambrella.alert.board.AlertBoard
 import online.fambrella.alert.card.Card.Button
@@ -146,7 +145,7 @@ internal class Cards(context: Context) {
 
     private fun siren(alert: Alert, around: Around): Card {
         val name = alert.data.text("fromName") ?: alert.message?.notify?.face?.name.orEmpty()
-        val missed = alert.phase == Phase.Quiet
+        val missed = alert.isMissed(around.now)
         return Card(
             alert.key, danger = false, Head.Person(face(alert, name)),
             if (missed) s(R.string.fb_alert_siren_missed, name) else alert.message?.notify?.title ?: s(R.string.fb_alert_siren_title, name),

@@ -42,6 +42,19 @@
             tools:ignore="DiscouragedApi,LockedOrientationActivity"
             tools:targetApi="27" />
 
+        <!-- The same page for what must not be seen above the lock screen: Android asks for the lock before it opens it. -->
+        <activity
+            android:name="online.fambrella.alert.card.NeutralActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation"
+            android:directBootAware="true"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleInstance"
+            android:screenOrientation="portrait"
+            android:taskAffinity=""
+            android:theme="@style/fb_alert_full"
+            tools:ignore="DiscouragedApi,LockedOrientationActivity" />
+
         <!-- The SOS of this phone: the button to hold, then who knows about it. Not singleInstance, because the question
              for the phone's own lock has to come back to it. -->
         <activity

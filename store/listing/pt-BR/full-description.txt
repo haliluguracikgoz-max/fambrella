@@ -1,4 +1,4 @@
-A família toda debaixo do mesmo guarda-chuva: vocês compartilham a localização entre si, dizem “Estou bem” com um toque e sabem na hora se alguém precisa de ajuda. 7 dias grátis, depois uma assinatura anual por pessoa.
+A família toda debaixo do mesmo guarda-chuva: vocês compartilham a localização entre si, dizem “Estou bem” com um toque e sabem na hora se alguém precisa de ajuda. 7 dias grátis; depois, cada pessoa paga uma vez por ano.
 
 O Fambrella não substitui os serviços de emergência nem os chama por você. Em uma emergência, ligue primeiro para eles: no Brasil, 190 (polícia), 192 (Samu) ou 193 (bombeiros).
 
@@ -22,7 +22,7 @@ Em uma emergência
 • Sirene: faz um celular da família tocar alto, mesmo no silencioso. Cada pessoa decide quem pode fazer isso no celular dela.
 
 “Tudo bem?” “Estou bem.”
-Um toque pergunta, outro responde. Sem resposta, o app avisa as pessoas de confiança e depois a família toda. Se você quiser, ele também pergunta sozinho quando um celular passa horas parado e sem uso durante o dia.
+Um toque pergunta, outro responde. Sem resposta, o app avisa as pessoas de confiança e depois a família toda. Se você quiser, o app também pergunta sozinho quando alguém passa horas do dia sem usar o celular nem andar com ele.
 
 No dia a dia
 • Conversas: em família ou em particular. Textos, áudios e respostas prontas.
@@ -32,10 +32,10 @@ No dia a dia
 • Widgets: “Estou bem” e SOS na tela inicial.
 
 7 dias grátis, depois uma assinatura anual
-Nos primeiros 7 dias, tudo está incluído, sem cartão. Depois, cada pessoa da família precisa da própria assinatura, adolescentes também. Ela se renova todo ano no Google Play, até você cancelar lá. Se você tem de 13 a 17 anos, paga uma única vez por um ano. O preço aparece na sua moeda antes do pagamento. Sem assinatura, o SOS continua funcionando, e os SOS e as sirenes da família ainda chegam até você. O resto deixa de funcionar.
+Nos primeiros 7 dias, tudo está incluído, sem cartão. Depois, cada pessoa da família paga pelo próprio uso, adolescentes também. A assinatura se renova todo ano no Google Play, até você cancelar lá. Se você tem de 13 a 17 anos, paga uma única vez por um ano. O preço aparece na sua moeda antes do pagamento. Sem assinatura, o SOS continua funcionando, e os SOS e as sirenes da família ainda chegam até você. O resto deixa de funcionar.
 
 É bom saber
-• A partir de 13 anos. Quem cria a família no app precisa ter 18.
+• A partir de 13 anos. Só quem tem 18 anos ou mais pode criar o grupo da família.
 • Os alertas dependem da rede e das configurações do celular. A tela “Status da proteção” mostra o que falta.
 • O app fica conectado para alertar na hora. Mostra isso em uma notificação e gasta um pouco de bateria.
 • Sem anúncios. Nunca vendemos seus dados. Exporte ou apague tudo quando quiser.

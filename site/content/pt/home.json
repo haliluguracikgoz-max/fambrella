@@ -5,7 +5,7 @@
   },
   "hero": {
     "title": "A família toda debaixo do mesmo guarda-chuva.",
-    "text": "Assim você sabe que está todo mundo bem. E, em uma emergência, a família inteira é avisada ao mesmo tempo.",
+    "text": "Dê uma olhada e veja se está todo mundo bem. Em uma emergência, a família inteira é avisada ao mesmo tempo.",
     "pick": "Toque em alguém da família",
     "people": [
       { "name": "Lourdes", "says": "{{#health}}{name} tomou o remédio da manhã às 8h30{{/health}}{{^health}}{name} colocou limão na lista de compras{{/health}}" },
@@ -61,8 +61,8 @@
     "figure": { "from": "Renata pergunta", "question": "Tudo bem?", "ok": "Estou bem", "help": "Preciso de ajuda" },
     "items": [
       { "title": "Se a resposta não vier", "text": "Primeiro, a pergunta é repetida. Depois são avisadas as pessoas de confiança e, por fim, a família inteira." },
-      { "only": "health", "title": "Remédios", "text": "O lembrete toca na hora certa, mesmo sem internet. Se uma dose não for tomada ou a caixa estiver acabando, as pessoas de confiança também ficam sabendo." },
-      { "title": "Inatividade", "text": "Ative se quiser. Se o celular passar horas parado e sem uso durante o dia, ele pergunta se está tudo bem. Sem resposta, avisa as pessoas de confiança." },
+      { "only": "health", "title": "Remédios", "text": "O lembrete toca na hora certa, mesmo sem internet. Se uma dose ficar sem confirmação ou a caixa estiver acabando, avisamos também as pessoas de confiança." },
+      { "title": "Inatividade", "text": "Ative se quiser. Se alguém passar horas do dia sem usar o celular nem andar com ele, perguntamos primeiro a essa pessoa se está tudo bem. Sem resposta, avisamos as pessoas de confiança." },
       { "title": "{{#health}}Ficha médica{{/health}}{{^health}}Ficha de emergência{{/health}}", "text": "{{#health}}Tipo sanguíneo, alergias{{/health}}{{^health}}Nome{{/health}} e contatos de emergência. Se a pessoa quiser, também na tela de bloqueio." },
       { "title": "Modo simples", "text": "Para quem não se dá muito bem com celular: uma só tela, com poucos botões grandes. Sem menu, sem mapa." }
     ]
@@ -85,11 +85,11 @@
   },
   "price": {
     "only": "billing",
-    "title": "Os primeiros 7 dias são grátis.",
+    "title": "Os primeiros 7 dias são grátis.",
     "text": "Com todos os recursos e sem pedir cartão. Depois, 4,99 dólares americanos por ano para cada conta; o Google Play mostra o preço exato na sua moeda. A assinatura vale em todo celular em que você entrar com o mesmo e-mail."
   },
   "end": {
     "title": "Guarde um lugar para a sua família.",
-    "text": "Uma pessoa cria a família e convida as outras por link ou código."
+    "text": "Uma pessoa adulta cria o grupo da família e convida todo mundo por link ou código."
   }
 }

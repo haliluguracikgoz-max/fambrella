@@ -10,7 +10,7 @@ updated: 2026-12-30
 
 ### Por que a localização de alguém não aparece ou não atualiza? {#old-location}
 
-O celular dessa pessoa pode estar desligado ou sem internet, ou ela pode ter desativado a localização. Se você desativou a sua para essa pessoa, também não vê a dela. Quando uma localização tem mais de 5 minutos, o app mostra ao lado há quanto tempo ela foi recebida.
+O celular dessa pessoa pode estar desligado ou sem internet, ou ela pode ter desativado a localização. Se você desativou a sua para essa pessoa, também não vê a dela. Quando uma localização tem mais de 5 minutos, o app mostra ao lado há quanto tempo ela foi recebida. Se ficarmos 45 minutos sem sinal do celular, aparece “Sem contato”: a bateria pode ter acabado, ou a pessoa pode estar em um lugar sem rede. Só isso não quer dizer que algo tenha acontecido com ela.
 
 Se o celular estiver ligado, peça que a pessoa abra a tela **Status da proteção**, na aba **Menu**. Se faltar alguma configuração, ela aparece ali, e um toque resolve.
 
@@ -28,15 +28,15 @@ Se o seu celular estiver desligado ou sem internet, os alertas da família só c
 
 ### Por que a notificação do Fambrella fica sempre ali? {#notification}
 
-Ela mostra que seu celular está conectado à sua família e quantas pessoas podem ver sua localização. Fica sempre ali para que sua localização nunca seja compartilhada sem você perceber. Se você tirar a notificação da tela, o compartilhamento continua.
+Ela mostra que seu celular está conectado à sua família e quantas pessoas podem ver sua localização. Fica sempre ali para que sua localização não seja compartilhada sem você perceber. Se você tirar a notificação da tela, o compartilhamento continua.
 
 Se quiser parar por completo a localização e os alertas, desative a proteção no fim da tela **Status da proteção**. Sua família vê que ela está desativada. Se precisar, você ainda pode enviar um SOS.
 
 ### Por que meu celular pergunta se estou bem? {#are-you-ok}
 
-Se a inatividade estiver ativada e seu celular passar horas sem uso durante o dia, perguntamos se você está bem. Também perguntamos quando você se atrasa em um trajeto. Toque em “Estou bem” e a pergunta se encerra. Sem resposta, perguntamos de novo mais alto, depois avisamos suas pessoas de confiança e, por fim, toda a família.
+Se o recurso de inatividade estiver ativado e você passar horas do dia sem usar o celular, perguntamos se você está bem. Também perguntamos se, em um trajeto, já passou da hora em que você ia chegar. Toque em “Estou bem”, e a pergunta é encerrada. Sem resposta, perguntamos de novo, mais alto. Depois avisamos suas pessoas de confiança ou, em um trajeto, quem estiver acompanhando você. Por último, avisamos toda a família.
 
-Basta desbloquear o celular, andar com ele ou tocar no Fambrella. Ir de carro e falar ao telefone não contam. Se outra pessoa usar o celular, não temos como saber. O número de horas se escolhe na aba **Menu**, em **Segurança**. Se alguém da sua família anda devagar ou com andador, basta desbloquear o celular uma vez antes que essas horas acabem.
+Para contar como uso, basta desbloquear o celular, andar com ele ou mexer no Fambrella. Andar de carro e falar ao telefone não contam. Se outra pessoa usar o celular, não temos como saber. Você escolhe o número de horas na aba **Menu**, em **Segurança**. Se alguém da sua família anda devagar ou com andador, basta desbloquear o celular uma vez antes que essas horas acabem.
 
 ## SOS e sirene {#sos}
 
@@ -48,7 +48,7 @@ Quando o perigo passar, segure “Estou em segurança” por 2 segundos. Se voc
 
 ### O SOS funciona sem internet? O SMS é cobrado? {#sos-sms}
 
-{{#sms}}Sim, funciona. Se o seu celular não conseguir se conectar ao nosso servidor em 8 segundos, ele envia um SMS para os números da família e dos contatos de emergência salvos no app. A mensagem traz seu nome, a hora e um link que mostra onde você está.{{/sms}}{{^sms}}Sim, por SMS. Se o seu celular não conseguir se conectar ao nosso servidor, aparece uma mensagem pronta. Com um toque, você envia essa mensagem para os números da família e dos contatos de emergência salvos no app. A mensagem traz seu nome, a hora e um link que mostra onde você está.{{/sms}} Por isso, adicione com antecedência seus contatos de emergência e peça que cada pessoa da família adicione o próprio número.
+{{#sms}}Sim, funciona. Se o seu celular não conseguir se conectar ao nosso servidor em 8 segundos, ele envia um SMS para os números da família e dos contatos de emergência salvos no app. A mensagem traz seu nome, a hora e um link que mostra onde você está. Se o celular de alguém da família não tocar, essa pessoa também recebe um SMS; se ninguém responder, seus contatos de emergência também recebem.{{/sms}}{{^sms}}Sim, por SMS. Se o seu celular não conseguir se conectar ao nosso servidor, aparece uma mensagem pronta. Com um toque, você envia essa mensagem para os números da família e dos contatos de emergência salvos no app. A mensagem traz seu nome, a hora e um link que mostra onde você está.{{/sms}} Por isso, adicione com antecedência seus contatos de emergência e peça que cada pessoa da família adicione o próprio número.
 
 O SMS sai pela sua linha, e a operadora pode cobrar por ele. O Fambrella só envia SMS em caso de SOS.
 
@@ -84,13 +84,13 @@ Se o celular antigo não está mais com você, abra **Aparelhos**, em **Ajustes*
 
 ### Como adiciono ou removo alguém da família? {#members}
 
-Só o admin principal (quem criou a família) e os outros admins podem fazer isso. Na lista de membros da família, toque em **Convidar alguém**. Depois, envie o link, mostre o QR code ou diga o código de seis letras e números. O convite vale por 48 horas e só pode ser usado uma vez.
+Quem cria o grupo da família precisa ter 18 anos ou mais; quem tem de 13 a 17 anos entra por convite. Só o admin principal e os outros admins podem adicionar ou remover membros. Na lista de membros da família, toque em **Convidar alguém**. Depois, envie o link, mostre o QR code ou diga o código de seis letras e números. O convite vale por 48 horas e só pode ser usado uma vez.
 
-Para remover alguém, toque no nome da pessoa na lista, depois nos três pontos e em **Remover da família**. Ela recebe um aviso. Qualquer pessoa também pode sair da família por conta própria; se for o admin principal, precisa antes passar a administração para outra pessoa.
+Para remover alguém, toque no nome da pessoa na lista, depois nos três pontos e em **Remover do grupo**. Essa pessoa recebe um aviso. Qualquer pessoa também pode sair da família por conta própria; se for o admin principal, precisa antes passar a administração para outra pessoa.
 
 ### Como apago ou denuncio uma mensagem? {#messages}
 
-Mantenha o dedo sobre a mensagem. Se for sua, escolha **Apagar para todos**: no lugar dela aparece “Esta mensagem foi apagada”. Se a mensagem de outra pessoa incomoda você, escolha **Denunciar**. A denúncia chega só a nós, e nunca dizemos quem enviou.
+Mantenha o dedo sobre a mensagem. Se for sua, escolha **Apagar para todos**: ela é apagada em todos os celulares, e no lugar aparece “Esta mensagem foi apagada”. Se a mensagem de outra pessoa incomodar você, escolha **Denunciar**. Só a equipe do Fambrella recebe a denúncia, e não dizemos quem denunciou.
 
 Podemos remover uma mensagem, uma gravação ou uma foto que não respeite as regras; no lugar dela aparece “Esta mensagem foi removida”. Se você não quer que alguém escreva para você em particular, escolha **Bloquear** nas opções da conversa. SOS, sirene e localização continuam como estão.
 

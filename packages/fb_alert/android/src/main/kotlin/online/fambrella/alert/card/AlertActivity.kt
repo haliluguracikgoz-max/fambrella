@@ -8,12 +8,12 @@ import android.net.Uri
 import android.os.Bundle
 import android.view.KeyEvent
 import androidx.core.view.ViewCompat
-import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.yield
 import online.fambrella.alert.board.Alert
 import online.fambrella.alert.board.AlertBoard
@@ -30,8 +30,11 @@ import online.fambrella.core.WithoutPerson
 /**
  * The card of the most urgent alert, above the lock screen and everything else. It only shows what the board says:
  * whatever is pressed goes there, and the screen follows. When there is no card left, it ends.
+ *
+ * Of a neutral alert it shows nothing, on an unlocked phone neither: that opens only when somebody touches its
+ * notification, see [NeutralActivity].
  */
-internal class AlertActivity : FullScreen(), WithoutPerson {
+internal open class AlertActivity : FullScreen(), WithoutPerson {
     private lateinit var view: CardView
     private lateinit var cards: Cards
     private var shown: Card? = null
@@ -72,32 +75,31 @@ internal class AlertActivity : FullScreen(), WithoutPerson {
     /** Opened from a notification, perhaps with one of its buttons. */
     private suspend fun take(intent: Intent) {
         val key = intent.data?.schemeSpecificPart ?: return
-        if (alerts.board.value[key]?.isQuiet == true && !unlocked()) return
+        if (behindLock && !unlocked()) return
         val press = Press.of(intent) ?: return alerts.picked(key)
         // The dialler and the question for the lock need a screen that is there.
         yield()
         press(key, press)
     }
 
-    /** Asks the person to unlock the phone, and says whether they did. */
-    private suspend fun unlocked(): Boolean {
-        if (!isLocked()) return true
-        // The question for the lock needs a screen that is there.
-        yield()
-        val answer = CompletableDeferred<Boolean>()
-        part.dialler.unlocked(this, otherwise = { answer.complete(false) }) { answer.complete(true) }
-        return answer.await()
-    }
+    /** Android asks for the lock before it opens such a page. But that takes a moment to go, and not every maker asks. */
+    private suspend fun unlocked(): Boolean = withTimeoutOrNull(UNLOCKING_MS) {
+        while (isLocked()) delay(LOOK_MS)
+        true
+    } ?: false
+
+    /** What of the board may be seen here and now. */
+    private fun mine(board: AlertBoard) = if (behindLock && !isLocked()) board else board.inPublic()
 
     private fun render(board: AlertBoard) {
-        val card = cards.top(if (isLocked()) board.inPublic() else board, part.around()) ?: return finishAndRemoveTask()
+        val card = cards.top(mine(board), part.around()) ?: return finishAndRemoveTask()
         if (part.front === this) part.cardSeen()
         shine(board.sounding != null)
         if (card == shown) return
         val another = card.key != shown?.key || card.title != shown?.title
         shown = card
-        // Before anything of it can be seen.
-        aboveLock(board[card.key]?.isQuiet != true)
+        // A siren may come while the neutral page is open, and fills the screen as always. Before anything can be seen.
+        if (behindLock) aboveLock(board[card.key]?.isNeutral != true)
         view.show(card, ::photo) { press(card.key, it) }
         isFilled = true
         // A screen reader reads the title of what has just appeared.
@@ -115,7 +117,7 @@ internal class AlertActivity : FullScreen(), WithoutPerson {
     override fun onStop() {
         super.onStop()
         // Whoever unlocks the phone next may not be alone. It opens again only when somebody touches its notification.
-        if (alerts.board.value[shown?.key]?.isQuiet == true) finishAndRemoveTask()
+        if (alerts.board.value[shown?.key]?.isNeutral == true) finishAndRemoveTask()
     }
 
     private fun photo(face: Face, sizePx: Int, use: (android.graphics.Bitmap) -> Unit) {
@@ -152,7 +154,7 @@ internal class AlertActivity : FullScreen(), WithoutPerson {
 
     /** Puts the card away. Not while a siren looks for this phone, nor during a countdown: nobody may do that by accident. */
     override fun back() {
-        val top = alerts.board.value.top ?: return super.back()
+        val top = mine(alerts.board.value).top ?: return super.back()
         if (top.phase != Alert.Phase.Ringing || !Tune.of(top.kind).insists) alerts.closed(top.key)
     }
 
@@ -167,9 +169,11 @@ internal class AlertActivity : FullScreen(), WithoutPerson {
 
     companion object {
         private const val REFRESH_MS = 30_000L
+        private const val UNLOCKING_MS = 10_000L
+        private const val LOOK_MS = 50L
         private val VOLUME = setOf(KeyEvent.KEYCODE_VOLUME_UP, KeyEvent.KEYCODE_VOLUME_DOWN, KeyEvent.KEYCODE_VOLUME_MUTE)
 
-        private fun intent(context: Context): Intent = Intent(context, AlertActivity::class.java)
+        private fun intent(context: Context, page: Class<out AlertActivity> = AlertActivity::class.java): Intent = Intent(context, page)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_USER_ACTION)
 
         /** Shows the card now. Only possible while a screen of the app is visible. */
@@ -180,7 +184,14 @@ internal class AlertActivity : FullScreen(), WithoutPerson {
             val intent = intent(context)
             key?.let { intent.setData(Uri.fromParts("fb", it, press?.let { "$place" })) }
             press?.putInto(intent)
-            return PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+            return pending(context, intent)
         }
+
+        /** Shows the neutral alert of [key], after the lock of the phone. */
+        fun neutral(context: Context, key: String): PendingIntent =
+            pending(context, intent(context, NeutralActivity::class.java).setData(Uri.fromParts("fb", key, null)))
+
+        private fun pending(context: Context, intent: Intent) =
+            PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
     }
 }

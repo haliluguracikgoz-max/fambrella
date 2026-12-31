@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Phosphor Icons, device-mobile (regular), MIT license -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M16.5 1.5H7.5Q6.56 1.5 5.91 2.16Q5.25 2.81 5.25 3.75V20.25Q5.25 21.19 5.91 21.84Q6.56 22.5 7.5 22.5H16.5Q17.44 22.5 18.09 21.84Q18.75 21.19 18.75 20.25V3.75Q18.75 2.81 18.09 2.16Q17.44 1.5 16.5 1.5ZM6.75 6H17.25V18H6.75ZM7.5 3H16.5Q16.8 3 17.03 3.22Q17.25 3.45 17.25 3.75V4.5H6.75V3.75Q6.75 3.45 6.97 3.22Q7.2 3 7.5 3ZM16.5 21H7.5Q7.2 21 6.97 20.78Q6.75 20.55 6.75 20.25V19.5H17.25V20.25Q17.25 20.55 17.03 20.78Q16.8 21 16.5 21Z" />
+</vector>
