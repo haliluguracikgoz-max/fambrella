@@ -55,9 +55,9 @@ async function picture(name) {
 }
 
 /** What this part of the app has written down since [since], as pairs of the phone's time and words. */
-async function noted(since, pattern = /./) {
-  const all = (await adb(['logcat', '-d', '-v', 'epoch', '-s', 'FbAlert:V'])).split('\n');
-  return all.map((l) => l.match(/^\s*(\d+\.\d+) .*? FbAlert\s*: (.*)$/)).filter(Boolean)
+async function noted(since, pattern = /./, tag = 'FbAlert') {
+  const all = (await adb(['logcat', '-d', '-v', 'epoch', '-s', `${tag}:V`])).split('\n');
+  return all.map((l) => l.match(new RegExp(`^\\s*(\\d+\\.\\d+) .*? ${tag}\\s*: (.*)$`))).filter(Boolean)
     .map(([, at, words]) => [Math.round(Number(at) * 1000), words]).filter(([at, words]) => at >= since && pattern.test(words));
 }
 
@@ -1055,6 +1055,75 @@ const steps = {
       await takeBack();
       await sleep(8000);
     }
+  },
+
+  /**
+   * The protection is stopped, and without freedom from the battery limits Android lets nobody start a service in the
+   * background. An own SOS from the open app, from the widget and from the lock lives on with the screen dark, also when
+   * the process dies meanwhile.
+   */
+  async stopped() {
+    const service = async () => /isForeground=true/.test(await sh(`dumpsys activity services ${APP}`));
+    const places = async () => (await calls('/device/locations')).flatMap((c) => c.body?.points ?? []).length;
+    const links = async () => (await mock('state')).links.length;
+    const inApp = async () => {
+      const button = async () => (await screen(true)).find((n) => n.text === 'SOS');
+      for (let i = 0; i < 9 && !(await button()); i++) await sh('input swipe 540 1700 540 900 300');
+      const hit = await button();
+      if (hit) await sh(`input tap ${hit.x} ${hit.y}`);
+    };
+    const onPage = async () => {
+      await until(async () => (await front()).includes('SosActivity'), 8000);
+      await hold('SOS', 2300);
+    };
+    await pin(false);
+    await unlock();
+    await home();
+    await placeWidget('SOS');
+    await sh(`dumpsys deviceidle whitelist -${APP}`);
+    await pin(true);
+    for (const [way, ask] of [
+      ['in the open app', inApp],
+      ['from the widget', async () => { await home(); await sleep(1000); await tapWidget('SOS'); await onPage(); }],
+      ['from the lock', async () => { await lay(); await touchTile('SOS'); await onPage(); }],
+    ]) {
+      await unlock();
+      await open('harness/pause');
+      result(`stopped, an SOS ${way}: no service before`, await until(async () => !(await service()), 20_000, 1000));
+      const [placesBefore, before] = [await places(), (await calls('/device/sos')).length];
+      const since = await phoneTime();
+      await ask();
+      result('… the server has it', !!(await until(async () => (await calls('/device/sos')).length > before, 10_000)));
+      result('… the service runs', !!(await until(service, 5000)));
+      await sh('input keyevent SLEEP');
+      const opened = await links();
+      let [last, silent, without] = [await places(), 0, 0];
+      for (const end = Date.now() + 180_000; Date.now() < end;) {
+        // A phone in a bag that is carried away.
+        await adb(['emu', 'geo', 'fix', String(29 + Math.random() / 100), '41.05']);
+        await sleep(15_000);
+        const now = await places();
+        silent = now === last ? silent + 1 : 0;
+        last = now;
+        if (!(await service())) without++;
+        say(`  dark: ${now - placesBefore} positions, ${await links() - opened} new connections, service ${without ? `missing ${without} times` : 'there'}`);
+      }
+      result('… dark for three minutes: the service stays', without === 0);
+      result('… and the positions go on', silent < 3 && last > placesBefore + 3);
+      await kill();
+      const died = Date.now();
+      const back = await until(service, 90_000, 1000);
+      say(`  after the process has died: service back after ${back ? Date.now() - died : null} ms`);
+      result('… the process dies: a position arrives again', !!(await until(async () => {
+        await adb(['emu', 'geo', 'fix', String(29 + Math.random() / 100), '41.05']);
+        return (await places()) > last;
+      }, 60_000, 3000)));
+      for (const [at, words] of await noted(since, /service/, 'fb_core')) say(`  ${at - since} ms: ${words}`);
+      await mock('send', { template: 'sos.end', sosId: (await mock('state')).sos?.id });
+      await sleep(3000);
+    }
+    await sh(`dumpsys deviceidle whitelist +${APP}`);
+    await open('harness/resume');
   },
 
   /** Without a licence Fambrella is off on this phone. An SOS works all the same, unless the server is set otherwise. */
