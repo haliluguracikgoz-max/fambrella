@@ -65,7 +65,14 @@ const RunningSos = z.object({
   startedAt: Time,
 });
 const Recipients = z.array(z.object({ name: z.string(), phone: z.string() }));
-const NextDose = z.object({ doseId: Id, title: z.string(), at: Time, takenToken: z.string() });
+/** `tag` is the one of its reminder: the phone ends that as soon as somebody presses here, also without internet. */
+const NextDose = z.object({
+  doseId: Id,
+  title: z.string(),
+  at: Time,
+  takenToken: z.string(),
+  tag: z.string(),
+});
 
 export const DeviceConfig = z.object({
   version: z.number().int(),

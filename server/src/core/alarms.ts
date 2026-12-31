@@ -178,7 +178,7 @@ export function createAlarms(ctx: Ctx): Alarms {
   ): Promise<Member[]> => {
     const everybody = then ? await ctx.access.everybody(person.familyId) : [];
     const these = (ids: string[]) => everybody.filter((member) => ids.includes(member.id));
-    if (circle === 'close') return then ? these(then.close) : ctx.access.closeContacts(person);
+    if (circle === 'close') return then ? these(then.close) : ctx.access.alarmContacts(person);
     const family = then ? these(then.family) : await ctx.access.family(person.familyId);
     if (circle === 'family') return family;
     return family.filter((member) => (circle === 'carers' ? isCarer(member) : firstIds?.includes(member.id)));

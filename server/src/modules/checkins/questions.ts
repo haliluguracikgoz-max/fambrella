@@ -233,7 +233,7 @@ export async function present(ctx: Ctx, me: Member, questions: Question[]): Prom
   for (const person of people) {
     const { escalation } = await settingsOf(ctx, person.id);
     const reachable = await isReachable(ctx, person, me);
-    const close = (await ctx.access.closeContacts(person)).map((contact) => contact.id);
+    const close = (await ctx.access.alarmContacts(person)).map((contact) => contact.id);
     for (const question of questions.filter((one) => one.toId === person.id)) {
       const { id, toId, askedAt, louderAt, closeAt, familyAt, followerIds, told } = question;
       const { state, endedBy, endedAt, nextStepAt, answerNote } = asKnown(question, known.get(toId), me);

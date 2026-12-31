@@ -37,7 +37,7 @@ export async function leave(ctx: Ctx, member: Member, how: Departure): Promise<v
 async function goOn(ctx: Ctx, timer: Timer, person: Member, family: Member[]): Promise<void> {
   const others = family.filter(({ id }) => id !== person.id);
   const idsOf = (some: Member[]) => some.map(({ id }) => id);
-  const then = { closeIds: idsOf(await ctx.access.closeContacts(person, family)), familyIds: idsOf(others) };
+  const then = { closeIds: idsOf(await ctx.access.alarmContacts(person, family)), familyIds: idsOf(others) };
   await ctx.db.update(timers).set(then).where(eq(timers.id, timer.id));
   // Leaving has closed the view of whoever may be on their way.
   await letSee(ctx, timer, helpersOf(timer));
@@ -107,5 +107,5 @@ async function wasToHear(
   if (chosenIds(timer).includes(gone.id)) return true;
   const then = peopleThen(timer, person);
   if (then) return then.close.includes(gone.id);
-  return (await ctx.access.closeContacts(person, family)).some(({ id }) => id === gone.id);
+  return (await ctx.access.alarmContacts(person, family)).some(({ id }) => id === gone.id);
 }

@@ -17,7 +17,7 @@ Used by native code with the device token. Everything here works while the app i
 | `POST /device/sos/:id/end` | `{reason: 'safe'\|'mistake'}` | 204. The phone has asked for its own lock before, if it has one. `mistake` still counts up to 10 minutes after `safe`, and whoever got the SOS is told; every other second end changes nothing |
 | `POST /device/ok` | `{at}` | sends "İyiyim" to every family of the user, answers open questions and ends a safety timer that is due or alerted. While an SOS of the person is open, nobody who knows of it is told, also not by `POST /ok`: they would take it for the all-clear, and that needs the phone's own lock |
 | `POST /device/checkins` | `{id, memberIds}` | asks "Nasılsın?", for the watch; `{items: Checkin[]}` |
-| `POST /device/actions` | `{token, at, input?}` | `{ok: true, message?}`; repeating is harmless; 410 `gone` when it is too late. A token only works from a device of the person it was made for |
+| `POST /device/actions` | `{token, at, input?}` | `{ok: true, message?, counted?, reason?, dueAt?, at?, by?}`; `counted` and what follows only from the buttons of a dose, see [Medication](features.md); repeating is harmless and gets the first answer again; 410 `gone` when it is too late. A token only works from a device of the person it was made for |
 | `POST /device/receipts` | `{items: [{id, state: 'delivered'\|'shown'\|'ringing'\|'answered'\|'failed', at}]}` | 204 |
 | `GET /device/ws` | WebSocket, same header | the link, see below |
 | `GET /device/envelopes` | - | `{items: Envelope[]}`, everything not confirmed yet; for the moments when the link cannot be opened. For the same reason the answers to `heartbeat` and `locations` over HTTP carry up to 20 waiting `envelopes` |
@@ -65,7 +65,7 @@ Summary = {
   question: { checkinId, fromMemberId: string|null, fromName, askedAt, okToken, helpToken } | null,
               // from: who asked first; fromMemberId is null for an automatic question
   sos: [{ sosId, memberId, name, kind, startedAt }],
-  nextDose: { doseId, title, at, takenToken } | null
+  nextDose: { doseId, title, at, takenToken, tag } | null   // tag: of its reminder, which ends on the phone when the token is pressed
 }
 ```
 
@@ -83,7 +83,7 @@ Summary = {
 
 **Changing the configuration.** The version goes up only when something in it really changed, and once a day, because `reminders` reach only 7 days ahead. Changes that matter now (tracking, live, geofences, SOS, reminders, a question, a person's `state`) are announced with `config.changed`. When only place, battery or age in `summary` changed, the version goes up at most every 10 minutes and is not announced; the phone sees it with its next sign of life. Otherwise every step of one person would make every phone of the family fetch everything.
 
-**Reminders.** A safety timer has two of them, for the warning 2 minutes before the end and for the end itself (`urgent`, with the tag of `timer.due`), so that both ring without internet. One stays in `reminders` until it is answered or expired. One that disappears is cancelled on the phone, with its repetitions. An answer to one ends every planned one with the same `tag`, also without internet.
+**Reminders.** A safety timer has two of them, for the warning 2 minutes before the end and for the end itself (`urgent`, with the tag of `timer.due`), so that both ring without internet. One stays in `reminders` until it is answered or expired. One that disappears is cancelled on the phone, with its repetitions. One that comes again under its id with other words changes what lies on the phone, without a sound. An answer to one ends every planned one with the same `tag`, also without internet.
 
 **Pictures.** `photoUrl` of our own API must also answer to the device token, because native code loads it without a user session.
 

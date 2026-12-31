@@ -395,6 +395,9 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
         ready.await()
         // It would wait for whoever signs in here next.
         if (!prefs.signedIn) return SIGNED_OUT
+        // "Taken" on the widget or the watch. Without internet no new plan would stop the reminder, and whoever is asked
+        // once more may take it twice.
+        config.value?.summary?.nextDose?.endedBy(token, now())?.let(reminders::done)
         val help = button == HELP_BUTTON
         if (help && sosIdOfHelp(token) in prefs.helped) return helpAgain()
         val key = "${if (help) HELP + sosIdOfHelp(token) else ACTION + Press.keyOf(token)}|${tag.orEmpty()}"
@@ -703,6 +706,7 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
 
             override fun ring(envelope: Envelope) = inbox.receiveLocal(envelope)
             override suspend fun lay(envelope: Envelope) = notifier.lay(envelope)
+            override suspend fun reword(envelope: Envelope) = notifier.reword(envelope)
             override suspend fun remove(tag: String) = notifier.remove(tag)
         },
     )

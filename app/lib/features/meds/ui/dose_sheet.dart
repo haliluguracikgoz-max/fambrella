@@ -31,6 +31,11 @@ class _DoseSheet extends ConsumerWidget {
     final by = dose.by == null
         ? null
         : ref.watch(memberProvider(dose.by!))?.name;
+    final why = dose.fellAway
+        ? l10n.medsFellAway
+        : by == null
+        ? null
+        : l10n.medsMarkedBy(name: by);
 
     void choose(DoseAnswer answer, {DateTime? at}) {
       Navigator.of(context).pop();
@@ -97,11 +102,11 @@ class _DoseSheet extends ConsumerWidget {
             ),
             title: words.state(dose),
           ),
-        if (by != null)
+        if (why != null)
           Padding(
             padding: FbSpace.page.copyWith(top: 8),
             child: Text(
-              l10n.medsMarkedBy(name: by),
+              why,
               style: context.type.caption.tinted(context.colors.inkSoft),
             ),
           ),

@@ -298,6 +298,31 @@ void main() {
     expect(find.text('Ailen görecek'), findsOneWidget);
   });
 
+  testApp('nor does it say that they are told when their app is off', (
+    tester,
+    app,
+  ) async {
+    app.server.answer(
+      'GET $familyPath',
+      familyJson(
+        change: {
+          'ayse': {
+            'closeContactIds': ['mehmet'],
+            'alarmContactIds': ['kemal'],
+          },
+          'mehmet': {'presence': presenceJson('paused', off: true)},
+        },
+      ),
+    );
+    teachMoods(app, answered: false);
+    onlyMoodToday(app);
+    await app.open(tester, path: Links.today);
+    await tester.settle();
+    await tester.tap(face('Kötü'));
+    await tester.settle();
+    expect(find.text('Ailen görecek'), findsOneWidget);
+  });
+
   testApp('the week: everybody with their sentence, me last', (
     tester,
     app,

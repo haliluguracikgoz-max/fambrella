@@ -7,7 +7,7 @@ List<Member> peopleOf(SafetyTimer timer, FamilyState family) {
   final chosen = activeOf(timer.alertIds, family);
   if (chosen.isNotEmpty) return chosen;
   final person = family.member(timer.memberId);
-  return person == null ? const [] : firstToHear(family, person);
+  return person == null ? const [] : family.alarmContactsOf(person);
 }
 
 List<Member> activeOf(Iterable<String> ids, FamilyState family) => [

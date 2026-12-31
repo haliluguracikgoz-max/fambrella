@@ -107,7 +107,7 @@ export async function around(
   if (chosen.length > 0) return { person, family, chosen, first: chosen };
   const close = then
     ? family.filter(({ id }) => then.close.includes(id))
-    : await ctx.access.closeContacts(person);
+    : await ctx.access.alarmContacts(person);
   return { person, family, chosen, first: close.length > 0 ? close : family };
 }
 

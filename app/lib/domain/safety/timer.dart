@@ -130,7 +130,7 @@ class PersonalTimer {
       colorIndex: person.integer('colorIndex'),
       photoUrl: person.strOrNull('photoUrl'),
       phone: person.strOrNull('phone'),
-      closeContactIds: id == json.str('memberId') ? first : const [],
+      alarmContactIds: id == json.str('memberId') ? first : const [],
     );
     return PersonalTimer(
       timer: SafetyTimer.fromJson(json),
