@@ -218,6 +218,7 @@ Restarted with a PIN and never opened, and then in deep sleep (`prove.mjs reboot
 | | Before the PIN is typed | In deep sleep |
 | --- | --- | --- |
 | A siren, an SOS of somebody else | shown in less than a second | shown in less than a second, and it goes on sleeping |
+| Nobody can reach it for | 44 s: Android starts in 35, the line stands 9 s later, and a siren sent meanwhile is shown 1 s after that | |
 | First position after the start | 11 s, from Android itself | |
 | Somebody drives away | noticed after 35 s | noticed after 34 s |
 | An own silent SOS | first position after 4 s | |

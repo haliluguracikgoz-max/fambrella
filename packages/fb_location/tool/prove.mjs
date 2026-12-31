@@ -864,7 +864,13 @@ const steps = {
     const drive = leave([HOME[0] + 0.008, HOME[1]], CAR);
     await seeMoving('… somebody drives away with it', since, 60);
     await drive;
-    await describe('by car without Google', since, Date.now());
+    const there = Date.now();
+    // On the way it sends several at a time.
+    await position(there, (p) => p.motion === 'still', 180_000);
+    const { points, hole } = (await describe('by car without Google', since, there)) ?? {};
+    result('… positions on the way', (points?.length ?? 0) >= 5);
+    result('… the longest time without one', hole, 60, ' s');
+    seeStaying('… it stands', await arrived(since), there, Date.now(), where(there).at, true);
     await showNotes(since);
     say(await sh('pm enable com.google.android.gms'));
     await putHome();
