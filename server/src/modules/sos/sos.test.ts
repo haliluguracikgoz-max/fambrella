@@ -328,7 +328,7 @@ describe('who has heard it', () => {
     await kit.clock.advance('50s');
     const [alarm] = alarms(mehmet);
     if (!alarm) throw new Error('No alarm');
-    expect(await mehmet.phone.press(alarm, 'coming')).toBe('Zeynep geldiğini bilecek');
+    expect(await mehmet.phone.press(alarm, 'coming')).toBe('Zeynep geldiğini bizden duyacak');
     expect(reach(zeynep)).toMatchObject({ coming: [mehmet.id], unreached: [] });
     expect(received(pocket).at(-1)).toMatchObject({ type: 'cancel', data: { tag: `sos:${id}` } });
     expect(received(mehmet).filter(({ type }) => type === 'cancel')).toEqual([]);

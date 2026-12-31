@@ -19,7 +19,7 @@
   "checkinsFamilyToldLater": "İnternet gelince ailene haber verilecek",
   "checkinsFamilyUnseen": "Ailen sonra görecek",
   "checkinsHasHeard": "{n, plural, other{{names} haber aldı}}",
-  "checkinsHasNotHeard": "{n, plural, other{{names} henüz bilmiyor}}",
+  "checkinsHasNotHeard": "{n, plural, other{{names} henüz haber almadı}}",
   "checkinsSentLater": "Yanıtın internet gelince kendiliğinden gider",
   "checkinsGlad": "İyi olduğuna sevindik",
   "checkinsNobodyTold": "Kimseye haber gitmedi",

@@ -56,7 +56,7 @@ void main() {
     await tester.tap(find.text('Geliyorum'));
     await tester.settle();
     // Zeynep does not know, so nothing may look as if she did. A call may get through.
-    expect(find.text('Zeynep henüz bilmiyor'), findsOneWidget);
+    expect(find.text('Zeynep henüz haber almadı'), findsOneWidget);
     expect(find.text('İnternet gelince haber verilecek'), findsOneWidget);
     expect(
       tester.getTopLeft(find.text('Ara')).dx,
@@ -77,7 +77,7 @@ void main() {
       pressed.difference(body.time('at')),
       lessThan(const Duration(seconds: 5)),
     );
-    expect(find.text('Zeynep henüz bilmiyor'), findsNothing);
+    expect(find.text('Zeynep henüz haber almadı'), findsNothing);
     expect(find.text('Geliyorum'), findsNothing);
     expect(find.text('Yol tarifi'), findsOneWidget);
   });
@@ -97,7 +97,7 @@ void main() {
     await tester.settle();
     // Whoever still wants to come presses it once more.
     expect(find.text('Geliyorum'), findsOneWidget);
-    expect(find.text('Zeynep henüz bilmiyor'), findsNothing);
+    expect(find.text('Zeynep henüz haber almadı'), findsNothing);
     expect(app.read(outboxProvider).items, isEmpty);
   });
 
@@ -132,7 +132,7 @@ void main() {
     app.setOnline(false);
     await tester.tap(find.text('Geliyorum'));
     await tester.settle();
-    expect(find.text('Zeynep henüz bilmiyor'), findsOneWidget);
+    expect(find.text('Zeynep henüz haber almadı'), findsOneWidget);
     expect(find.text('Ara'), findsNothing);
   });
 

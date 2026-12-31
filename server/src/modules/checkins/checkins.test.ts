@@ -572,7 +572,7 @@ describe('nobody answers', () => {
       await kemal.phone.online();
       for (const one of [mehmet, kemal]) {
         expect(reads(one, 'checkin.over')).toEqual([
-          'Nermin artık ailede değil | “Nasılsın?” sorusu yanıtsız kapandı.',
+          'Nermin artık Fambrella ailende değil | “Nasılsın?” sorusu yanıtsız kapandı.',
         ]);
         expect(last(one, 'checkin.over')).toMatchObject({
           priority: 'high',

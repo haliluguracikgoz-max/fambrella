@@ -383,7 +383,7 @@ describe('removing somebody', () => {
   test('is said to everybody with who did it, and to the person that no SOS arrives there any more', async () => {
     const { ayse, mehmet, can } = await everyRole();
     await mehmet.delete(`/members/${can.id}`);
-    expect(messages(ayse)).toEqual(['Can artık ailede değil: Aileden çıkaran: Mehmet.']);
+    expect(messages(ayse)).toEqual(['Can artık Fambrella ailende değil: Aileden çıkaran: Mehmet.']);
     expect(messages(mehmet)).toEqual([]);
     expect(messages(can)).toEqual([
       'Yılmaz ailesinden çıkarıldın: SOS artık kimseye ulaşmıyor. Yeniden korunmak için bir aileye katıl ya da kendi aileni kur.',

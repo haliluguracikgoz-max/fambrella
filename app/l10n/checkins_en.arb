@@ -31,7 +31,7 @@
     "description": "After “I’m OK”, in place of “Your family knows”, while Fambrella is off or stopped on the phones of everybody else: nobody was told, but it is written down. The same words as simpleOkUnseen."
   },
   "checkinsHasHeard": "{n, plural, one{{names} has been told} other{{names} have been told}}",
-  "checkinsHasNotHeard": "{n, plural, one{{names} doesn’t know yet} other{{names} don’t know yet}}",
+  "checkinsHasNotHeard": "{n, plural, one{We haven’t told {names} yet} other{We haven’t told {names} yet}}",
   "checkinsSentLater": "Your answer goes out by itself once there is internet",
   "checkinsGlad": "We’re glad you’re OK",
   "checkinsNobodyTold": "Nobody was told",

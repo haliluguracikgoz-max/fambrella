@@ -49,6 +49,6 @@
   "hides": "{name} is silently asking for help. Don't call, don't text, don't ask.",
   "tooOld": "This question is more than a day old.",
   "off": "Fambrella is off on {name}'s phone, so your question won't get there. Call instead.",
-  "gone": "{name} is no longer in the family",
+  "gone": "{name} is no longer in your family on Fambrella",
   "goneBody": "The question “{question}” closed without an answer."
 }

@@ -118,7 +118,7 @@
     <string name="sos_end_title">SOS beenden?</string>
     <string name="sos_end_body">Deine Familie erfährt, dass du in Sicherheit bist.</string>
     <string name="sos_ending">SOS wird beendet</string>
-    <string name="sos_ending_away">Deine Familie weiß das noch\u00A0nicht. Sie erfährt es, sobald dein Handy verbunden ist.</string>
+    <string name="sos_ending_away">Wir haben deiner Familie noch\u00A0nicht Bescheid gegeben. Das\u00A0passiert, sobald dein Handy verbunden ist.</string>
 
     <string name="done_ok">Deine Familie hat\u00A0Bescheid bekommen</string>
     <string name="done_asked">Frage gesendet</string>

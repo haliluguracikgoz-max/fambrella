@@ -31,11 +31,11 @@
   "alertGoesOn": "Güvenlik sayacının uyarısı sürüyor",
   "alertGoesOnBody": "Artık ailede değilsin ama {who} haber aldı. İyiysen şimdi söyle.",
   "othersTitle": "Güvenlik sayacında değişiklik",
-  "othersHear": "{name} artık ailede değil. “İyiyim” demezsen {who} haber alacak.",
-  "othersTold": "{name} artık ailede değil. “İyiyim” demediğin için {who} haber aldı. İyiysen şimdi söyle.",
+  "othersHear": "{name} artık Fambrella ailende değil. “İyiyim” demezsen {who} haber alacak.",
+  "othersTold": "{name} artık Fambrella ailende değil. “İyiyim” demediğin için {who} haber aldı. İyiysen şimdi söyle.",
   "stoppedTitle": "Güvenlik sayacın kapandı",
   "stoppedLeft": "Artık ailede değilsin, bu yüzden kimseye haber verilmeyecek.",
   "stoppedNobody": "Ailede senden başka kimse kalmadı, haber verebileceğimiz biri yok.",
-  "leftTitle": "{name} artık ailede değil",
+  "leftTitle": "{name} artık Fambrella ailende değil",
   "leftBody": "“İyiyim” demedi, güvenlik sayacı da kapandı. Haber almadıysan hemen ara."
 }

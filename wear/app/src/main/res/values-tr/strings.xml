@@ -118,7 +118,7 @@
     <string name="sos_end_title">SOS bitsin mi?</string>
     <string name="sos_end_body">Ailen güvende olduğunu öğrenecek.</string>
     <string name="sos_ending">SOS bitiriliyor</string>
-    <string name="sos_ending_away">Ailen bittiğini henüz bilmiyor. Telefonun bağlanınca öğrenecek.</string>
+    <string name="sos_ending_away">Ailene bittiğini henüz haber vermedik. Telefonun bağlanınca haber vereceğiz.</string>
 
     <string name="done_ok">Ailene haber verildi</string>
     <string name="done_asked">Soru gönderildi</string>

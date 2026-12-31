@@ -6,7 +6,7 @@
   "@silentLater": "Answer on a phone that was signed in on less than seven days ago, instead of who gets a silent SOS. The same for everybody, whether they have chosen somebody or not. {time}: a day and a time.",
   "silentLater": "This phone was signed in on a short time ago. This list opens here on {time}.",
   "consentNeeded": "We need your consent for this first.",
-  "suspended": "We've limited your account after a report: no messages, questions, sirens or invitations, and no writing in lists or the calendar. SOS and all your protection still work. If this is a mistake, write to support@fambrella.online.",
+  "suspended": "We've limited your account after a report: no messages, questions, sirens or invitations, and no writing in lists or the calendar. SOS and the rest of your protection still work. If this is a mistake, write to support@fambrella.online.",
   "removedTitle": "You were removed from {family}",
   "deletedTitle": "{family} was deleted",
   "sosReachesNobody": "{alone, select, yes {An SOS no longer reaches anybody. Join a family or set up your own to be protected again.} other {An SOS no longer reaches anybody in this family.}}"

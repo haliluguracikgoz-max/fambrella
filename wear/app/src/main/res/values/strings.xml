@@ -147,7 +147,7 @@
     <string name="sos_end_title">End the SOS?</string>
     <string name="sos_end_body">Your family will be told you’re safe.</string>
     <string name="sos_ending">Ending the SOS</string>
-    <string name="sos_ending_away">Your family doesn’t\u00A0know yet. As soon as your phone connects, they’ll be told you’re safe.</string>
+    <string name="sos_ending_away">We haven’t told your family\u00A0yet. As soon as your phone connects, we’ll tell them you’re\u00A0safe.</string>
 
     <!-- A short word after something was done, for 2 seconds in the middle of the screen -->
     <string name="done_ok">We’ve told your family</string>

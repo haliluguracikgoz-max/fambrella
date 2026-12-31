@@ -127,7 +127,7 @@
     <string name="sos_end_title">¿Terminar el SOS?</string>
     <string name="sos_end_body">Tu familia sabrá que estás a salvo.</string>
     <string name="sos_ending">Terminando el SOS</string>
-    <string name="sos_ending_away">Tu familia aún no&#160;sabe que estás a salvo. Lo sabrá en cuanto tu teléfono se conecte.</string>
+    <string name="sos_ending_away">Aún no\u00A0hemos avisado a tu familia de que estás a\u00A0salvo. Lo haremos en cuanto tu teléfono se conecte.</string>
 
     <string name="done_ok">Ya avisamos a\u00A0tu\u00A0familia</string>
     <string name="done_asked">Pregunta enviada</string>

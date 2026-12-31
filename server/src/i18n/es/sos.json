@@ -18,7 +18,7 @@
   "coming": "Voy para allá",
   "call": "Llamar",
   "show": "Ver ubicación",
-  "comingDone": "{name} sabrá que vas para allá",
+  "comingDone": "Avisaremos a {name} de que vas para allá",
   "over": "Este SOS ya terminó",
   "safeTitle": "{name} está a salvo",
   "safeBody": "El SOS terminó. Lo confirmó personalmente.",

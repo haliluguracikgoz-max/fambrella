@@ -3,7 +3,7 @@
   "homeDirections": "الاتجاهات",
   "homeOffline": "لا يوجد إنترنت، قد تكون المواقع قديمة",
   "homeCentre": "توسيط الخريطة",
-  "homeGone": "هذا الشخص لم يعد في العائلة",
+  "homeGone": "هذا الشخص لم يعد في مجموعة العائلة",
   "homeMe": "{spot, select, home{أنت في البيت} school{أنت في المدرسة} work{أنت في العمل} moving{أنت في الطريق} other{أنت هنا}}",
   "homeMeUnknown": "موقعك غير معروف",
   "homeAskEverybody": "إرسال «كيف حالك؟» إلى الجميع",

@@ -62,7 +62,7 @@
   "familySmsMissing": "SMS sind nicht erlaubt",
   "familySmsMissingMeans": "Ohne Internet erreicht dein SOS diese Personen nicht von selbst",
   "familyIsTold": "{name} bekommt Bescheid, wenn du etwas änderst",
-  "familyPersonGone": "Diese Person ist nicht mehr in der Familie",
+  "familyPersonGone": "Diese Person ist nicht mehr in deiner Familie auf Fambrella",
   "familyAppearHint": "Name, Platz in der Familie und Farbe ändern",
   "familyAppearTitle": "{whose, select, mine{Wie möchtest du erscheinen?} other{Wie soll {name} erscheinen?}}",
   "familyAppearName": "Name",

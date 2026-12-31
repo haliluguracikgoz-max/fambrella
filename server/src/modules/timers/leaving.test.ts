@@ -308,7 +308,7 @@ describe('the person leaves by themselves', () => {
     kit.clear();
     await leave(can);
     expect(reads(mehmet, 'timer.over')).toEqual([
-      'Can artık ailede değil | “İyiyim” demedi, güvenlik sayacı da kapandı. Haber almadıysan hemen ara.',
+      'Can artık Fambrella ailende değil | “İyiyim” demedi, güvenlik sayacı da kapandı. Haber almadıysan hemen ara.',
     ]);
     expect(last(mehmet, 'timer.over').notify?.tag).toBe(`timer:${id}:1`);
     expect(reads(can, 'timer.over')).toEqual([stopped]);
@@ -323,7 +323,7 @@ describe('the person leaves by themselves', () => {
     await deleteAccount(can);
     await mehmet.phone.online();
     expect(reads(mehmet, 'timer.over')).toEqual([
-      'Can artık ailede değil | “İyiyim” demedi, güvenlik sayacı da kapandı. Haber almadıysan hemen ara.',
+      'Can artık Fambrella ailende değil | “İyiyim” demedi, güvenlik sayacı da kapandı. Haber almadıysan hemen ara.',
     ]);
     expect(last(mehmet, 'timer.over').notify?.link).toBe('/home');
     expect(kit.pushes(can)).toEqual([]);
@@ -373,7 +373,7 @@ describe('somebody who was chosen is no longer in the family', () => {
 
       expect(reads(nermin, 'timer.who')).toEqual([
         'Güvenlik sayacında değişiklik | ' +
-          'Mehmet artık ailede değil. “İyiyim” demezsen Kemal haber alacak.',
+          'Mehmet artık Fambrella ailende değil. “İyiyim” demezsen Kemal haber alacak.',
       ]);
       const { reminders } = await nermin.phone.get('/config');
       expect(reminders.at(-1).body).toBe('“İyiyim” demezsen Kemal haber alacak.');
@@ -391,7 +391,7 @@ describe('somebody who was chosen is no longer in the family', () => {
     kit.clear();
     await leave(kemal);
     expect(reads(nermin, 'timer.who')).toEqual([
-      'Güvenlik sayacında değişiklik | Kemal artık ailede değil. “İyiyim” demezsen Ayşe haber alacak.',
+      'Güvenlik sayacında değişiklik | Kemal artık Fambrella ailende değil. “İyiyim” demezsen Ayşe haber alacak.',
     ]);
     await kit.clock.advance('32m');
     expect(alertsTo(ayse)).toHaveLength(1);
@@ -424,7 +424,7 @@ describe('somebody who was chosen is no longer in the family', () => {
     expect(alertsTo(ayse, kemal)).toEqual(['Kemal < Güvenlik sayacı doldu, saat 12:30']);
     expect(reads(nermin, 'timer.who')).toEqual([
       'Güvenlik sayacında değişiklik | ' +
-        'Mehmet artık ailede değil. “İyiyim” demediğin için Kemal haber aldı. İyiysen şimdi söyle.',
+        'Mehmet artık Fambrella ailende değil. “İyiyim” demediğin için Kemal haber aldı. İyiysen şimdi söyle.',
     ]);
     await kit.clock.advance('1m');
     expect(alertsTo(ayse)).toEqual([]);

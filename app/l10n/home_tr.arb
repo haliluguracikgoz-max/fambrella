@@ -3,7 +3,7 @@
   "homeDirections": "Yol tarifi",
   "homeOffline": "İnternet yok, konumlar eski olabilir",
   "homeCentre": "Haritayı ortala",
-  "homeGone": "Bu kişi artık ailede değil",
+  "homeGone": "Bu kişi artık Fambrella ailende değil",
   "homeMe": "{spot, select, home{Evdesin} school{Okuldasın} work{İştesin} moving{Yoldasın} other{Buradasın}}",
   "homeMeUnknown": "Konumun bilinmiyor",
   "homeAskEverybody": "Herkese “Nasılsın?” diye sor",

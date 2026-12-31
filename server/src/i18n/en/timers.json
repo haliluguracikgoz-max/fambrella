@@ -31,11 +31,11 @@
   "alertGoesOn": "Your safety timer alert is still on",
   "alertGoesOnBody": "You're no longer in the family, but we've told {who}. If you're OK, say so now.",
   "othersTitle": "A change to your safety timer",
-  "othersHear": "{name} is no longer in the family. If you don't say “I'm OK”, {who} will be told.",
-  "othersTold": "{name} is no longer in the family. You didn't say “I'm OK”, so we've told {who}. If you're OK, say so now.",
+  "othersHear": "{name} is no longer in your family on Fambrella. If you don't say “I'm OK”, {who} will be told.",
+  "othersTold": "{name} is no longer in your family on Fambrella. You didn't say “I'm OK”, so we've told {who}. If you're OK, say so now.",
   "stoppedTitle": "Your safety timer has stopped",
   "stoppedLeft": "You're no longer in the family, so nobody will be told if you don't answer.",
   "stoppedNobody": "There's nobody else left in the family we could tell.",
-  "leftTitle": "{name} is no longer in the family",
+  "leftTitle": "{name} is no longer in your family on Fambrella",
   "leftBody": "They never said “I'm OK”, and their safety timer has stopped. If you haven't heard from them, call now."
 }

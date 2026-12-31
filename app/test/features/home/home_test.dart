@@ -493,7 +493,7 @@ void main() {
       app,
     ) async {
       await open(tester, app, lit: 'stranger');
-      expect(find.text('Bu kişi artık ailede değil'), findsOneWidget);
+      expect(find.text('Bu kişi artık Fambrella ailende değil'), findsOneWidget);
       expect(app.read(litMemberProvider), isNull);
       await tester.pumpAndSettle(const Duration(seconds: 6));
     });
@@ -509,7 +509,7 @@ void main() {
       light(app, 'elif');
       await tester.pumpAndSettle();
       expect(app.read(litMemberProvider), 'elif');
-      expect(find.text('Bu kişi artık ailede değil'), findsNothing);
+      expect(find.text('Bu kişi artık Fambrella ailende değil'), findsNothing);
     });
 
     testApp('who is invited waits on the page of the family', (

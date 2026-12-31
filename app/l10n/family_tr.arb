@@ -62,7 +62,7 @@
   "familySmsMissing": "SMS izni eksik",
   "familySmsMissingMeans": "İnternet yoksa SOS’un onlara kendiliğinden gitmez",
   "familyIsTold": "Bir şey değiştirirsen {name} haber alır",
-  "familyPersonGone": "Bu kişi artık ailede değil",
+  "familyPersonGone": "Bu kişi artık Fambrella ailende değil",
   "familyAppearHint": "adı, ailedeki yeri ve rengi değiştir",
   "familyAppearTitle": "{whose, select, mine{Ailen seni nasıl görsün?} other{{name} nasıl görünsün?}}",
   "familyAppearName": "Ad",

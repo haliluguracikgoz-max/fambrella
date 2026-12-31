@@ -18,7 +18,7 @@
   "coming": "Geliyorum",
   "call": "Ara",
   "show": "Konumu göster",
-  "comingDone": "{name} geldiğini bilecek",
+  "comingDone": "{name} geldiğini bizden duyacak",
   "over": "Bu SOS bitti",
   "safeTitle": "{name} güvende",
   "safeBody": "SOS bitti, güvende olduğunu kendisi bildirdi.",

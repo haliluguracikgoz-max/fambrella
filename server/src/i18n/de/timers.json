@@ -31,11 +31,11 @@
   "alertGoesOn": "Der Alarm deines Sicherheits-Timers läuft weiter",
   "alertGoesOnBody": "Du bist nicht mehr in der Familie, aber wir haben {who} Bescheid gegeben. Wenn alles gut ist, sag es jetzt.",
   "othersTitle": "Änderung bei deinem Sicherheits-Timer",
-  "othersHear": "{name} ist nicht mehr in der Familie. Tippe auf „Mir geht’s gut“, sonst geben wir {who} Bescheid.",
-  "othersTold": "{name} ist nicht mehr in der Familie. Du hast nicht geantwortet, deshalb haben wir {who} Bescheid gegeben. Wenn alles gut ist, sag es jetzt.",
+  "othersHear": "{name} ist nicht mehr in deiner Familie auf Fambrella. Tippe auf „Mir geht’s gut“, sonst geben wir {who} Bescheid.",
+  "othersTold": "{name} ist nicht mehr in deiner Familie auf Fambrella. Du hast nicht geantwortet, deshalb haben wir {who} Bescheid gegeben. Wenn alles gut ist, sag es jetzt.",
   "stoppedTitle": "Dein Sicherheits-Timer ist beendet",
   "stoppedLeft": "Du bist nicht mehr in der Familie. Wenn du nicht antwortest, erfährt es niemand.",
   "stoppedNobody": "In der Familie ist sonst niemand mehr, dem wir Bescheid geben könnten.",
-  "leftTitle": "{name} ist nicht mehr in der Familie",
+  "leftTitle": "{name} ist nicht mehr in deiner Familie auf Fambrella",
   "leftBody": "Es kam kein „Mir geht’s gut“, und der Sicherheits-Timer ist beendet. Wenn du noch nichts gehört hast, ruf jetzt an."
 }

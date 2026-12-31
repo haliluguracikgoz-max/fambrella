@@ -18,7 +18,7 @@
   "coming": "J’arrive",
   "call": "Appeler",
   "show": "Voir la position",
-  "comingDone": "{name} saura que vous arrivez",
+  "comingDone": "Nous disons à {name} que vous arrivez",
   "over": "Ce SOS est terminé",
   "safeTitle": "{name} est en sécurité",
   "safeBody": "Son message : « Je suis en sécurité ». Le SOS est terminé.",

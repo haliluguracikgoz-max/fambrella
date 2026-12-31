@@ -107,7 +107,7 @@
   "familySmsMissing": "Text messages are not allowed",
   "familySmsMissingMeans": "Without internet, your SOS won’t go to them by itself",
   "familyIsTold": "{name} is told when you change something",
-  "familyPersonGone": "This person is no longer in the family",
+  "familyPersonGone": "This person is no longer in your family on Fambrella",
   "familyAppearHint": "change name, place in the family and colour",
   "@familyAppearHint": {
     "description": "A screen reader adds it to \"double-tap to\"."

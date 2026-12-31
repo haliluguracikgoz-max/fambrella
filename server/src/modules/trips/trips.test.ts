@@ -576,7 +576,7 @@ describe('whoever leaves the family', () => {
       await ayse.phone.online();
       for (const one of [ayse, mehmet]) {
         expect(news(one)).toEqual([
-          'Zeynep artık ailede değil | Yolculuğu bitti, konumunu artık görmüyorsun.',
+          'Zeynep artık Fambrella ailende değil | Yolculuğu bitti, konumunu artık görmüyorsun.',
         ]);
       }
       expect(kit.pushes(zeynep, 'trip.own')).toMatchObject([
@@ -597,7 +597,7 @@ describe('whoever leaves the family', () => {
     expect(kit.pushes(zeynep, 'trip.own')).toMatchObject([{ title: 'Ayşe seni görüyor' }]);
     await zeynep.get(`/trips/${back.id}`).fails('not_found');
     expect(news(zeynep)).toEqual([
-      'Mehmet artık ailede değil | Yolculuğu bitti, konumunu artık görmüyorsun.',
+      'Mehmet artık Fambrella ailende değil | Yolculuğu bitti, konumunu artık görmüyorsun.',
     ]);
     expect(await ayse.get(`/trips/${trip.id}`)).toMatchObject({ followerIds: [ayse.id], status: 'active' });
   });

@@ -7,7 +7,7 @@
   "left": "{name} left the family",
   "leftBody": "You no longer see each other's location.",
   "@removed": "An admin has removed {name}. Never say it as if it were a punishment.",
-  "removed": "{name} is no longer in the family",
+  "removed": "{name} is no longer in your family on Fambrella",
   "@removedBy": "Text below it. {name} is the admin.",
   "removedBy": "Removed by {name}.",
   "@reliedOn": "Text below \"left\" or \"removed\", for somebody who had chosen that person as a close contact. {names} are those who hear first from now on, {count} how many.",

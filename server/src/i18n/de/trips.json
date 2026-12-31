@@ -43,6 +43,6 @@
   "youClosed": "Dein Weg hat sich von selbst beendet",
   "theyKnowNoArrival": "{count, plural, one {Keine Ankunft erkannt, {names} hat Bescheid bekommen} other {Keine Ankunft erkannt, {names} haben Bescheid bekommen}}",
   "followerOff": "{name}: Fambrella ist auf dem Handy aus. Wähle eine andere Person.",
-  "gone": "{name} ist nicht mehr in der Familie",
+  "gone": "{name} ist nicht mehr in deiner Familie auf Fambrella",
   "goneBody": "Der Weg ist beendet, und du siehst den Standort nicht mehr."
 }

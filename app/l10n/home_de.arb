@@ -3,7 +3,7 @@
   "homeDirections": "Route",
   "homeOffline": "Kein Internet, die Standorte können veraltet sein",
   "homeCentre": "Karte zentrieren",
-  "homeGone": "Diese Person ist nicht mehr in der Familie",
+  "homeGone": "Diese Person ist nicht mehr in deiner Familie auf Fambrella",
   "homeMe": "{spot, select, home{Du bist zu Hause} school{Du bist in der Schule} work{Du bist bei der Arbeit} moving{Du bist unterwegs} other{Du bist hier}}",
   "homeMeUnknown": "Dein Standort ist unbekannt",
   "homeAskEverybody": "Alle fragen: „Alles gut?“",

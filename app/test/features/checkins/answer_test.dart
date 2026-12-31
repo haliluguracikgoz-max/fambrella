@@ -95,7 +95,7 @@ void main() {
     await tester.settle();
     await tester.tap(find.text('İyiyim'));
     await tester.settle();
-    expect(find.text('Mehmet henüz bilmiyor'), findsOneWidget);
+    expect(find.text('Mehmet henüz haber almadı'), findsOneWidget);
     expect(
       find.text('Yanıtın internet gelince kendiliğinden gider'),
       findsOneWidget,
@@ -125,7 +125,7 @@ void main() {
     expect(find.text('Yardım lazım'), findsOneWidget);
     await tester.pump(const Duration(milliseconds: 1500));
     await tester.settle();
-    expect(find.text('Mehmet henüz bilmiyor'), findsOneWidget);
+    expect(find.text('Mehmet henüz haber almadı'), findsOneWidget);
     await tester.pump(const Duration(seconds: 2));
     await tester.settle();
     expect(find.text('Mehmet haber aldı'), findsOneWidget);

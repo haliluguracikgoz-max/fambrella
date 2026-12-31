@@ -43,6 +43,6 @@
   "youClosed": "Yolculuk kapandı",
   "theyKnowNoArrival": "Varışın görülmedi, {names} haber aldı",
   "followerOff": "{name}: Fambrella telefonunda kapalı. Başka birini seç.",
-  "gone": "{name} artık ailede değil",
+  "gone": "{name} artık Fambrella ailende değil",
   "goneBody": "Yolculuğu bitti, konumunu artık görmüyorsun."
 }

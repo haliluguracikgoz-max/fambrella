@@ -17,7 +17,7 @@
   "checkinsFamilyToldLater": "Avisaremos a tu familia en cuanto haya internet",
   "checkinsFamilyUnseen": "Tu familia lo verá más tarde",
   "checkinsHasHeard": "{n, plural, one{Ya avisamos a {names}} other{Ya avisamos a {names}}}",
-  "checkinsHasNotHeard": "{n, plural, one{{names} aún no lo sabe} other{{names} aún no lo saben}}",
+  "checkinsHasNotHeard": "{n, plural, one{Aún no hemos avisado a {names}} other{Aún no hemos avisado a {names}}}",
   "checkinsSentLater": "Tu respuesta se enviará en cuanto haya internet",
   "checkinsGlad": "Nos alegra que estés bien",
   "checkinsNobodyTold": "No se avisó a nadie",

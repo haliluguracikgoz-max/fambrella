@@ -82,7 +82,7 @@
   "sosEndedBy": "{name} terminó el SOS",
   "sosRanOut": "El SOS se cerró después de 12 horas",
   "sosNobodyEnded": "Nadie lo terminó",
-  "sosWhoKnows": "Quién recibe este aviso",
+  "sosWhoKnows": "A quién hemos avisado",
   "sosTellNobody": "No se lo digas a nadie, ni siquiera en la familia. Solo a los servicios de emergencia.",
   "sosCrashTitle": "Probar la alerta de accidente",
   "sosCrashBody": "Tu teléfono suena muy fuerte y vibra durante 30 segundos. No avisa a nadie.",

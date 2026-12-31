@@ -364,7 +364,7 @@ void main() {
       )
       ..emit('member.changed', {'memberId': 'kemal'});
     await tester.settle();
-    expect(find.text('Bu kişi artık ailede değil'), findsOneWidget);
+    expect(find.text('Bu kişi artık Fambrella ailende değil'), findsOneWidget);
     expect(find.byTooltip(app.l10n.coreMore), findsNothing);
   });
 

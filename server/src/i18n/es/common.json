@@ -5,7 +5,7 @@
   "nobodyChosen": "Elige al menos a una persona o a un contacto. Si no, un SOS silencioso no llegaría a nadie.",
   "silentLater": "Se inició sesión en este teléfono hace poco. Esta lista se abrirá aquí: {time}.",
   "consentNeeded": "Para esto necesitamos primero tu consentimiento.",
-  "suspended": "Tu cuenta está limitada por una denuncia: no puedes enviar mensajes, preguntas, sirenas ni invitaciones, ni escribir en las listas ni en el calendario. El SOS y toda tu protección siguen funcionando. Si es un error, escribe a support@fambrella.online.",
+  "suspended": "Tu cuenta está limitada por una denuncia: no puedes enviar mensajes, preguntas, sirenas ni invitaciones, ni escribir en las listas ni en el calendario. El SOS y el resto de tu protección siguen funcionando. Si es un error, escribe a support@fambrella.online.",
   "removedTitle": "Ya no estás en «{family}»",
   "deletedTitle": "«{family}» ya no está en Fambrella",
   "sosReachesNobody": "{alone, select, yes {Un SOS ya no llega a nadie. Únete a una familia o crea la tuya para recuperar tu protección.} other {Un SOS ya no llega a nadie en esta familia.}}"

@@ -6,7 +6,7 @@
   "@homeCentre": {
     "description": "Button on the map after somebody has moved it: back to the person, or to the whole family."
   },
-  "homeGone": "This person is no longer in the family",
+  "homeGone": "This person is no longer in your family on Fambrella",
   "homeMe": "{spot, select, home{You are at home} school{You are at school} work{You are at work} moving{You are on the move} other{You are here}}",
   "@homeMe": {
     "description": "The title when somebody taps their own face. “You are here”: at a spot without a name, or at a place the family named itself; its name stands below.",

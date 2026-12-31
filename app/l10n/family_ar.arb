@@ -62,7 +62,7 @@
   "familySmsMissing": "لم يُسمح بالرسائل النصية",
   "familySmsMissingMeans": "من دون إنترنت لن يصل نداء استغاثتك إليهم تلقائيًا",
   "familyIsTold": "سيصل خبر أي تغيير إلى {name}",
-  "familyPersonGone": "هذا الشخص لم يعد في العائلة",
+  "familyPersonGone": "هذا الشخص لم يعد في مجموعة العائلة",
   "familyAppearHint": "تغيير الاسم والمكان في العائلة واللون",
   "familyAppearTitle": "{whose, select, mine{كيف تراك العائلة؟} other{كيف نعرض {name} للعائلة؟}}",
   "familyAppearName": "الاسم",

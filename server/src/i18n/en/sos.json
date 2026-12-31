@@ -25,7 +25,7 @@
   "coming": "I'm coming",
   "call": "Call",
   "show": "Show location",
-  "comingDone": "{name} will know you're coming",
+  "comingDone": "We'll tell {name} you're coming",
   "over": "This SOS is over",
   "safeTitle": "{name} is safe",
   "safeBody": "The SOS is over. They confirmed it themselves.",

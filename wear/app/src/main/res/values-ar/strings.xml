@@ -154,7 +154,7 @@
     <string name="sos_end_title">إنهاء النداء؟</string>
     <string name="sos_end_body">عائلتك ستعرف أنك\u00A0بأمان.</string>
     <string name="sos_ending">جارٍ إنهاء النداء</string>
-    <string name="sos_ending_away">عائلتك لا\u00A0تعرف\u00A0بعد، وستعرف أنك\u00A0بأمان فور عودة الاتصال بهاتفك.</string>
+    <string name="sos_ending_away">لم\u00A0نخبر عائلتك بعد. سنخبرها أنك\u00A0بأمان فور عودة الاتصال بهاتفك.</string>
 
     <string name="done_ok">أرسلنا الخبر إلى\u00A0عائلتك</string>
     <string name="done_asked">تم إرسال السؤال</string>

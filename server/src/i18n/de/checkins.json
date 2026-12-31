@@ -49,6 +49,6 @@
   "hides": "{name} bittet still um Hilfe. Nicht anrufen, nicht schreiben, nicht nachfragen.",
   "tooOld": "Diese Frage ist mehr als einen Tag alt.",
   "off": "{name}: Fambrella ist auf dem Handy aus, deine Frage kommt nicht an. Ruf an.",
-  "gone": "{name} ist nicht mehr in der Familie",
+  "gone": "{name} ist nicht mehr in deiner Familie auf Fambrella",
   "goneBody": "Die Frage „{question}“ wurde ohne Antwort geschlossen."
 }
