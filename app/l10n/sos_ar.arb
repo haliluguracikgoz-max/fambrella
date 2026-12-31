@@ -68,7 +68,7 @@
   "sosMayHaveCrashed": "حادث محتمل: {name}",
   "sosDontCall": "لا تتصل ولا ترسل رسالة",
   "sosComing": "أنا في الطريق",
-  "sosComingWaits": "سيصل الخبر عند عودة الإنترنت",
+  "sosComingWaits": "سنرسل الخبر عند عودة الإنترنت",
   "sosDirections": "الاتجاهات",
   "sosLocationToRead": "الموقع: {at}",
   "sosLocationAt": "الموقع ({when}): {at}",

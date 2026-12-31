@@ -20,7 +20,7 @@
   "tripsSeeYou": "{n, plural, zero{يصل موقعك الآن إلى {names}} one{يصل موقعك الآن إلى {names}} two{يصل موقعك الآن إلى {names}} few{يصل موقعك الآن إلى {names}} many{يصل موقعك الآن إلى {names}} other{يصل موقعك الآن إلى {names}}}",
   "tripsEnd": "إنهاء الرحلة",
   "tripsYouArrived": "وصلت بالسلامة",
-  "tripsTheyKnow": "{n, plural, zero{وصل الخبر إلى {names}} one{وصل الخبر إلى {names}} two{وصل الخبر إلى {names}} few{وصل الخبر إلى {names}} many{وصل الخبر إلى {names}} other{وصل الخبر إلى {names}}}",
+  "tripsTheyKnow": "{n, plural, zero{أرسلنا الخبر إلى {names}} one{أرسلنا الخبر إلى {names}} two{أرسلنا الخبر إلى {names}} few{أرسلنا الخبر إلى {names}} many{أرسلنا الخبر إلى {names}} other{أرسلنا الخبر إلى {names}}}",
   "tripsYouEnded": "أنهيت الرحلة",
   "tripsNobodyLeft": "لم يعد أحد يرى موقعك",
   "tripsYouClosed": "انتهت الرحلة",
