@@ -60,7 +60,7 @@
   "onboardingNotifyTitle": "Para sua família conseguir falar com você",
   "onboardingNotifyBody": "Com as notificações desativadas, SOS, sirene e “Tudo bem?” não chegam a este celular.",
   "onboardingNotifyYes": "Permitir notificações",
-  "onboardingBatteryTitle": "Para funcionar também com o celular no bolso",
+  "onboardingBatteryTitle": "Para funcionar com o celular no bolso",
   "onboardingBatteryBody": "O Fambrella fica conectado ao nosso servidor para que um SOS ou uma sirene chegue em segundos. Para isso, ele precisa funcionar sem restrições de bateria. Você vê uma notificação enquanto ele está conectado e pode parar isso em Status da proteção.",
   "onboardingBatteryYes": "Tirar restrições de bateria",
   "onboardingSmsTitle": "Sem internet, vai por SMS",
