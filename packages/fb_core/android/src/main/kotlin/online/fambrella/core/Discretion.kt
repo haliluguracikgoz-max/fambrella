@@ -18,8 +18,9 @@ import kotlinx.serialization.json.put
  * Keeps a silent SOS out of everything that others can see at a glance: the widgets and the watch. They show what would
  * stand there without it, from the second it begins until some minutes after its end, also after a restart in between.
  *
- * One's own interrupts a stopped protection, but it goes on looking stopped, and what is known of the family stays as
- * old as it was. A question that comes meanwhile waits, because perhaps somebody asks who has heard of the SOS.
+ * One's own interrupts a stopped protection, but it goes on looking stopped, see [FbCoreApi.looksPaused], and what is
+ * known of the family stays as old as it was. So it does from the moment when the person stops it meanwhile. A question
+ * that comes meanwhile waits, because perhaps somebody asks who has heard of the SOS.
  *
  * Whoever may know of somebody else's suddenly learns more about them than they share on other days: where they are,
  * since when, how full their battery is. Here they look as they did before.
@@ -31,7 +32,7 @@ import kotlinx.serialization.json.put
  */
 class Discretion private constructor(private val core: FbCoreApi) {
     class Sight internal constructor(
-        /** In the place of [FbCoreApi.paused]. */
+        /** The same as [FbCoreApi.looksPaused]. */
         val paused: Boolean,
         /** In the place of [DeviceConfig.summary]. A silent SOS is still in its `sos`; whoever is in there gets no call. */
         val summary: Summary?,
@@ -59,7 +60,7 @@ class Discretion private constructor(private val core: FbCoreApi) {
     /** Somebody else with one, as they looked before it. */
     private data class Kept(val member: JsonObject, val time: Time)
 
-    private data class State(val stopped: Boolean = false, val own: Own? = null, val others: Map<String, Kept> = emptyMap())
+    private data class State(val own: Own? = null, val others: Map<String, Kept> = emptyMap())
 
     private val turn = Mutex()
     private var state: State? = null
@@ -76,8 +77,7 @@ class Discretion private constructor(private val core: FbCoreApi) {
 
     /** What may be shown at the moment [now]. To be asked for every picture, because this remembers what was in it. */
     suspend fun look(now: Instant = core.now()): Sight = turn.withLock {
-        // Read in this order: an SOS sets `quiet` first and ends the pause last.
-        val paused = core.paused.value
+        val paused = core.looksPaused.value
         val quiet = core.ports.alert?.quiet?.value == true
         val sos = core.ports.alert?.sos?.value
         val runs = quiet || sos?.kind == SosKind.Silent
@@ -90,6 +90,7 @@ class Discretion private constructor(private val core: FbCoreApi) {
         }
         val before = state ?: read()
         val own = when {
+            // An SOS sets `quiet` first, and the rest a moment later.
             runs -> Own(Time(sos?.startedAt ?: before.own?.time?.from ?: now), if (before.own == null) still else before.own.still)
             // One that has become loud is for everybody to see.
             sos != null -> null
@@ -97,17 +98,22 @@ class Discretion private constructor(private val core: FbCoreApi) {
         }?.takeIf { it.time.at(now) != null }
         val family = config?.summary?.raw
         val (members, others) = members(family, before.others, now)
-        val next = State(if (own == null && sos == null) paused else before.stopped, own, others)
-        if (own == null) still = Still(family?.withoutEmpty(), heardAt).takeIf { paused }
-        val asStopped = own?.still?.takeIf { next.stopped }
+        val seen = when {
+            family == null || own == null && members == family.objects("members") -> family
+            else -> family.with("members" to JsonArray(members), "question" to (family.obj("question")?.takeUnless { own?.time.hides(it) } ?: JsonNull))
+        }
+        val asSeen = if (paused) own?.still ?: Still(seen?.withoutEmpty(), heardAt) else null
+        if (own == null) still = asSeen
+        val asStopped = asSeen.takeIf { own != null }
+        val next = State(own?.copy(still = asSeen), others)
         if (next != before) write(next)
         state = next
         Sight(
-            paused = if (own == null) paused else next.stopped,
+            paused = paused,
             summary = when {
                 asStopped != null -> asStopped.family?.withAlarms(family)?.let(::Summary)
-                family == null || own == null && members == family.objects("members") -> config?.summary
-                else -> Summary(family.with("members" to JsonArray(members), "question" to (family.obj("question")?.takeUnless { own?.time.hides(it) } ?: JsonNull)))
+                seen === family -> config?.summary
+                else -> seen?.let(::Summary)
             },
             // Where nobody hears of an SOS any more, the red button would change in the very minute in which it ends.
             canCall = config?.alarms != false || own != null,
@@ -188,7 +194,6 @@ class Discretion private constructor(private val core: FbCoreApi) {
         val file = quietly { core.storage.read(FILE) }?.decodeToString()?.let(::parseJsonObject) ?: return State()
         fun JsonObject.span() = time("b")?.let { Time(it, time("c")) }
         return State(
-            stopped = file.bool("a") ?: false,
             own = file.obj("d")?.let { one ->
                 val family = one.obj("a")
                 val heardAt = one.time("f")
@@ -204,7 +209,6 @@ class Discretion private constructor(private val core: FbCoreApi) {
     private suspend fun write(state: State) {
         fun span(time: Time) = JsonObject(mapOf("b" to time.from.toJson(), "c" to time.until.toJson()))
         val file = buildJsonObject {
-            put("a", state.stopped)
             state.own?.let { put("d", span(it.time).with("a" to (it.still?.family ?: JsonNull), "f" to it.still?.heardAt.toJson())) }
             put("e", JsonArray(state.others.values.map { span(it.time).with("a" to it.member) }))
         }

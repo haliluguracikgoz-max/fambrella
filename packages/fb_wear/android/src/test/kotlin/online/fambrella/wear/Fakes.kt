@@ -61,7 +61,7 @@ internal class FakeCore(
     override val session = MutableStateFlow<DeviceSession?>(DeviceSession("https://api.example.com", "d-1", "token", "tr"))
     override val config = MutableStateFlow<DeviceConfig?>(config(FAMILY))
     override val link = MutableStateFlow(LinkState(connected = true, since = START, heardAt = START))
-    override val paused = MutableStateFlow(false)
+    override val looksPaused = MutableStateFlow(false)
     override val leaving = MutableStateFlow(false)
     override val envelopes = MutableSharedFlow<Envelope>(extraBufferCapacity = 64)
     override val appVisible = MutableStateFlow(false)
@@ -130,7 +130,7 @@ internal class FakeCore(
         it.session.value = session.value
         it.config.value = config.value
         it.link.value = link.value
-        it.paused.value = paused.value
+        it.looksPaused.value = looksPaused.value
         it.ports.alert = ports.alert
     }
 

@@ -16,14 +16,14 @@
     <!-- Siren -->
     <string name="fb_alert_siren_title">%1$s sana sesleniyor</string>
     <string name="fb_alert_siren_missed">%1$s sana seslendi</string>
-    <string name="fb_alert_siren_answered">%1$s burada olduğunu biliyor</string>
+    <string name="fb_alert_siren_answered">%1$s yanıtını görecek</string>
     <string name="fb_alert_waits_for_connection">Bağlantı gelince haber verilecek</string>
 
     <!-- Somebody else needs help -->
     <string name="fb_alert_sos_title">%1$s yardım istiyor</string>
     <string name="fb_alert_silent_title">Arama, mesaj atma</string>
     <string name="fb_alert_silent_line">%1$s sessizce yardım istiyor</string>
-    <string name="fb_alert_coming_told">Ailen geldiğini biliyor</string>
+    <string name="fb_alert_coming_told">Ailene geldiğini haber verdik</string>
     <string name="fb_alert_now">Şimdi</string>
     <string name="fb_alert_km_away">%1$s km uzakta</string>
 
@@ -72,8 +72,8 @@
     <string name="fb_alert_safe">Güvendeyim</string>
     <string name="fb_alert_hold">Basılı tut</string>
     <string name="fb_alert_mistake">Yanlışlıkla bastım</string>
-    <string name="fb_alert_sos_over_safe">Ailen güvende olduğunu biliyor</string>
-    <string name="fb_alert_sos_over_mistake">Ailen yanlışlıkla bastığını biliyor</string>
+    <string name="fb_alert_sos_over_safe">Ailene güvende olduğunu haber verdik</string>
+    <string name="fb_alert_sos_over_mistake">Ailene yanlışlıkla bastığını haber verdik</string>
     <string name="fb_alert_sos_over">SOS bitti</string>
     <string name="fb_alert_owner_title">Sen olduğunu doğrula</string>
     <string name="fb_alert_text_ready">SMS hazır</string>
