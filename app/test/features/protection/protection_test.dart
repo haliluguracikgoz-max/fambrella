@@ -35,7 +35,7 @@ void main() {
       );
       await open(tester, app);
       expect(find.text('Telefonun hazır'), findsWidgets);
-      expect(find.text('Ailen sana her an ulaşabilir'), findsOneWidget);
+      expect(find.text('Ailen sana şu an ulaşabilir'), findsOneWidget);
       expect(find.text('Şu an bağlı'), findsOneWidget);
       expect(find.text('3 gündür'), findsOneWidget);
       await tester.tap(find.text('Sireni dene'));

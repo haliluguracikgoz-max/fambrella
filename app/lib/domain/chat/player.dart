@@ -110,7 +110,8 @@ class Player extends AutoDisposeFamilyNotifier<Playback, String> {
   Future<String> _file(String id, String? mediaId) async {
     final own = await ref.read(recordingsProvider).find(id);
     if (own != null) return own.path;
-    return (await ref.read(mediaProvider).file('/media/$mediaId')).path;
+    final media = ref.read(mediaProvider);
+    return (await media.file('/v1/media/$mediaId', ending: '.m4a')).path;
   }
 
   Loudspeaker _open() {

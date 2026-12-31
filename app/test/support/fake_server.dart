@@ -154,9 +154,11 @@ class FakeServer implements HttpClientAdapter {
         error: const SocketException('offline'),
       );
     }
+    final path = options.uri.path;
     final request = FakeRequest(
       options.method,
-      options.uri.path.replaceFirst('/v1', ''),
+      // The real one knows nothing outside of it either.
+      path.startsWith('/v1/') ? path.substring(3) : 'not below /v1: $path',
       options.uri.queryParameters,
       _bodyOf(options.data),
       (options.headers['Authorization'] as String?)?.replaceFirst(

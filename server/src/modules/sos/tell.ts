@@ -17,7 +17,7 @@ import { alarmText, endedBy, endText, type Ending } from './words.ts';
 
 /** After this time it ends by itself. */
 export const LASTS = '12h';
-/** An alarm takes a moment to ring. Before that, "nobody heard it" would be wrong. */
+/** An alarm takes a moment to ring. Before that nobody is reported as not reached. Good news never waits. */
 export const REPORT_AFTER = '10s';
 
 /** With whom to tell. The one that the person joined first is in front: their phone knows its people. */
@@ -149,12 +149,15 @@ export async function alarm(ctx: Ctx, { sos }: Emergency, families: Alerted[], a
   }
 }
 
-/** Says to the phone in danger who knows by now. It sends an SMS to those nobody could reach. */
+/**
+ * Says to the phone in danger who knows by now: at once when the first phone rings, and on every change. The report that
+ * comes after `REPORT_AFTER` in any case is `complete`: it also names those nobody could reach, who get an SMS.
+ */
 export async function report(ctx: Ctx, emergency: Emergency): Promise<void> {
   const { sos } = emergency;
   const now = ctx.clock.now();
   const running = await ctx.emergencies.running(sos.userId);
-  if (now < plus(sos.alertedAt, REPORT_AFTER) || running?.sosId !== sos.id || !running.deviceId) return;
+  if (running?.sosId !== sos.id || !running.deviceId) return;
   const families = await openFamilies(ctx, emergency);
   const states = best(families, await reactions(ctx, sos));
   // Whoever joined the family since then was not told and is not among them; they find it in the app.
@@ -164,6 +167,8 @@ export async function report(ctx: Ctx, emergency: Emergency): Promise<void> {
   const idsOf = (wanted: Reaction) =>
     people.filter(({ state }) => state === wanted).map(({ member }) => member.id);
   const coming = idsOf('coming');
+  const complete = now >= plus(sos.alertedAt, REPORT_AFTER);
+  if (!complete && people.every(({ state }) => state === 'told')) return;
   await ctx.link.send([sos.userId], {
     type: 'sos.reach',
     priority: 'high',
@@ -176,8 +181,9 @@ export async function report(ctx: Ctx, emergency: Emergency): Promise<void> {
       seen: idsOf('seen'),
       coming,
       comingAt: await pressedAt(ctx, sos, coming),
+      complete,
       unreached: people
-        .filter(({ state }) => state === 'told')
+        .filter(({ state }) => complete && state === 'told')
         .map(({ member }) => ({ memberId: member.id, name: member.displayName, phone: member.phone })),
     },
   });

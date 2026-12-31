@@ -472,6 +472,8 @@ A face changes with 200 ms, coming moves in with the soft spring. Tapping a face
 
 **One panel of the umbrella as wide as the phone** (full-screen alerts over the lock screen, built by `n-alert`): the panel hangs down to 55 % of the height, its arch 44 deep, tips at the edges of the screen; with a single button it hangs down to 65 %. In it, centred: the face of 112 with a ring of 4 in the text colour, the answer as `display` in at most two balanced lines, one line in `heading` 500. Under the arch the answers: 72 high, radius 20, `heading`, 12 apart, 36 from the lower edge, the likely one first. **Red panel: somebody is in danger. Yellow panel: somebody asks for you.** There is no third kind. The panel breathes slower than once a second, with reduced motion it stands still. Everything else on the screen is empty.
 
+**The way to one's own button, on two of these cards**: somebody else's SOS (loud and silent) and the siren have a small ring "SOS" at the top end, below the clock: 48, 1.5 wide, the text colour of the panel at 40 %, 12 from the edge. It opens one's own `sos/rest` to hold and starts nothing. On a locked phone the card covers everything, and whoever sits in the same car must not have to look for the button. "İyi misin?" and `sos/crash` do not have it, because "Yardım lazım" stands there already.
+
 ### `sos/rest-first`, `sos/practice`: the first visit
 
 - **The first visit shows the real button, at once.** Somebody may open this tab for the first time in a real emergency; nothing may stand between them and the button, no practice, no explanation, no question.
@@ -488,7 +490,7 @@ A face changes with 200 ms, coming moves in with the soft spring. Tapping a face
 ### `sos/running`, `sos/running-sms`: does somebody know?
 
 - The composition of `sos/rest` stays where it is; the disc is no longer a button, so it loses its fill: `sosSoft`, a ring of 4, the time since the start in 64 px tabular figures, "SOS açık" below. The ring breathes.
-- The title is always the best news so far: "Gönderiliyor", "Ailene ulaştı", "Nermin gördü" or "3 kişi gördü", "Ayşe geliyor" or "2 kişi geliyor". Its line: "4 dakika uzakta", from two minutes after the start on "13 dakika uzakta, 12 dk önce yola çıktı" / "13 minutes away, set off 12 min ago": the first number comes from where the helper is now, the second says that it is not a fresh promise. Without internet: "SMS gönderiliyor", then "SMS gitti". If nobody was reached after 20 s: "Henüz kimseye ulaşılamadı", and the line sends you to the red button.
+- The title is always the best news so far: "Gönderiliyor", "Nermin: telefonu çalıyor" / "Nermin’s phone is ringing" as long as it is only one of several (its line: whoever answers appears here), "Ailene ulaştı", "Nermin gördü" or "3 kişi gördü", "Ayşe geliyor" or "2 kişi geliyor". Its line: "4 dakika uzakta", from two minutes after the start on "13 dakika uzakta, 12 dk önce yola çıktı" / "13 minutes away, set off 12 min ago": the first number comes from where the helper is now, the second says that it is not a fresh promise. Without internet: "SMS gönderiliyor", then "SMS gitti". If nobody was reached after 20 s: "Henüz kimseye ulaşılamadı", and the line sends you to the red button.
 - "Acil çağrı 112" is the one filled button. "Güvendeyim" has to be **held** for 2 s, the button fills from the start side, then the phone asks for its own lock, if it has one; a short tap turns its label into "Basılı tut" for 3 s. Afterwards a toast says "Ailen güvende olduğunu biliyor" with "Yanlışlıkla bastım" as its action.
 - No tab bar. Android's back leaves the page, the SOS goes on: a red strip "SOS açık · 1:24" under the clock of every screen leads back.
 - Never an error message here. What does not work is said as what happens instead.
@@ -548,8 +550,8 @@ Red panel, a ring of 200 (10 wide) that empties in 30 s, the number in 88 px. "�
 
 | State | Title and line, tr | en |
 |---|---|---|
-| something is missing | 2 ayar eksik / Böyle kalırsa ailen sana her zaman ulaşamaz | 2 settings missing / Until then your family cannot always reach you |
-| all is well | Telefonun hazır / Ailen sana her an ulaşabilir | Your phone is ready / Your family can reach you at any time |
+| something is missing | 2 ayar eksik / Böyle kalırsa ailen sana her zaman ulaşamaz | 2 settings missing / Until then, your family cannot always reach you |
+| all is well | Telefonun hazır / Ailen sana şu an ulaşabilir | Your phone is ready / Your family can reach you right now |
 | no connection | Şu an bağlı değilsin / İnternet gelince kendiliğinden bağlanır | You are not connected right now / It connects by itself once there is internet |
 | stopped | Koruma kapalı / Ailen sana ulaşamaz, SOS yine çalışır | Protection is off / Your family cannot reach you, SOS still works |
 
@@ -800,6 +802,7 @@ One row per list: icon, name, the first three things that are open, how many at 
 
 ### `chat/record`: while the finger is down
 The talk fades to 32 %, the microphone grows to 84 and is **the one lit thing**. Time as `heading`, the waveform of the real voice next to it, below it "Vazgeçmek için kaydır" with an arrow to the start side. Let go: sent. Slide up to the lock (a white disc of 44, 12 above): hands free, the lock becomes a stop, "Gönder" and "Sil" appear. At 1:50 the time turns to `warn`, at 2:00 it sends itself. Too short (below 1 s): "Konuşurken basılı tut". Playing: 1x, 1.5x, 2x by tapping the length.
+- **Cut off** (a call, another app, the page left): it is not sent and not lost. "Kayıt burada kesildi" with "Gönder" and "Sil" stands in the place of the field, also after Android has closed the app, for seven days.
 - **Microphone refused**: a sheet "Sesli mesaj için mikrofon gerekir", "Ayarı aç" leads to Android's page of the app and "Kapat" back to the field. Whoever comes back with the permission reads that it can be held now.
 
 ### `chat/first`
