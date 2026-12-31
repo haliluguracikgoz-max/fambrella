@@ -58,6 +58,21 @@ void main() {
     expectWholeWords(tester);
   });
 
+  testWidgets('a word that is wider than any page may shrink, not break', (
+    tester,
+  ) async {
+    const long = 'Benachrichtigungseinstellungen';
+    Widget title(BuildContext context) => Text(long, style: context.type.title);
+    await pump(
+      tester,
+      Builder(builder: (context) => FbWholeWords(child: title(context))),
+      width: 320,
+    );
+    expectWholeWords(tester);
+    await pump(tester, Builder(builder: title), width: 320);
+    expect(() => expectWholeWords(tester), complains('is broken inside'));
+  });
+
   testWidgets('words that wrap between each other are fine', (tester) async {
     await pump(
       tester,

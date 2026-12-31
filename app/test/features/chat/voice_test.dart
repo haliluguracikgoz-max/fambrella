@@ -16,8 +16,9 @@ final _toZeynep = '${conversation(_zeynep)}/messages';
 void _testVoice(
   String description,
   Future<void> Function(WidgetTester tester, TestApp app, FakeMicrophone mic)
-  body,
-) => testApp(description, (tester, app) async {
+  body, {
+  Look look = Look.tr,
+}) => testApp(description, look: look, (tester, app) async {
   usePhoneFolder();
   final mic = FakeMicrophone();
   teachChat(app);
@@ -214,6 +215,54 @@ void main() {
     expect(find.byType(TextField), findsOne);
     expect(app.server.called('POST $familyPath/media'), isEmpty);
   });
+
+  for (final language in FbLanguage.values) {
+    for (final scale in [1.0, 2.0]) {
+      _testVoice(
+        'with free hands both words are whole, ${language.code} x$scale',
+        look: Look(language: language, textScale: scale),
+        (tester, app, mic) async {
+          final finger = await holdDown(
+            tester,
+            _microphone(app),
+            const Duration(seconds: 1),
+          );
+          mic.hear([...wave, ...wave]);
+          await finger.moveBy(const Offset(0, -80));
+          await finger.up();
+          await tester.pump(const Duration(seconds: 1));
+          expect(_stage(app), RecorderStage.handsFree);
+
+          void expectRoomFor(String said) {
+            final all = textsOnScreen(tester);
+            final delete = all.singleWhere(
+              (text) => text.words == app.l10n.coreDelete,
+            );
+            final other = all.singleWhere((text) => text.words == said);
+            for (final text in [delete, other]) {
+              expect(text.brokenWord, isNull);
+              expect(
+                text.size,
+                greaterThanOrEqualTo(text.styleSize * scale - 0.1),
+                reason: text.words,
+              );
+            }
+            expect(delete.area.overlaps(other.area), isFalse);
+            final circle = tester.getRect(
+              find.bySemanticsLabel(app.l10n.chatSend),
+            );
+            expect(other.area.overlaps(circle), isFalse);
+            expect(other.area.bottom, lessThanOrEqualTo(800));
+          }
+
+          expectRoomFor(app.l10n.chatSend);
+          mic.hear(List.filled(Recorder.silentAfter, 0));
+          await tester.pump(const Duration(seconds: 4));
+          expectRoomFor(app.l10n.chatHearsNothing);
+        },
+      );
+    }
+  }
 
   _testVoice('at two minutes it is sent, whatever the finger does', (
     tester,

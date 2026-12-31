@@ -12,6 +12,23 @@ double widthOf(
   String words,
   TextStyle style, {
   TextScaler? scaler,
+}) => _sizeOf(context, words, style, scaler: scaler).width;
+
+/// How high [words] are on lines of [width], in the text size of the phone.
+double heightOf(
+  BuildContext context,
+  String words,
+  TextStyle style, {
+  required double width,
+}) => _sizeOf(context, words, style, width: width).height;
+
+/// On one line, unless a [width] is given.
+Size _sizeOf(
+  BuildContext context,
+  String words,
+  TextStyle style, {
+  TextScaler? scaler,
+  double? width,
 }) {
   final painter = TextPainter(
     text: TextSpan(
@@ -22,11 +39,11 @@ double widthOf(
     ),
     textDirection: Directionality.of(context),
     textScaler: scaler ?? MediaQuery.textScalerOf(context),
-    maxLines: 1,
-  )..layout();
-  final width = painter.width;
+    maxLines: width == null ? 1 : null,
+  )..layout(maxWidth: width ?? double.infinity);
+  final size = painter.size;
   painter.dispose();
-  return width;
+  return size;
 }
 
 /// One text size for [words] that share a row, as a factor: that of the phone, or the

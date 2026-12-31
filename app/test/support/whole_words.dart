@@ -7,25 +7,49 @@ import 'package:flutter_test/flutter_test.dart';
 ///
 /// Runs after every picture.
 void expectWholeWords(WidgetTester tester) {
-  final problems = [
-    for (final text in textsOnScreen(tester)) ?_problemOf(text),
-  ];
+  final problems = wordsWithoutRoom(tester);
   if (problems.isEmpty) return;
   fail('Words have too little room.\n\n${problems.join('\n')}');
 }
 
-String? _problemOf(TextOnScreen text) {
+/// What is a picture of something and not there to be read in this size.
+const _smallOnPurpose = {
+  // The health card as the other one gets it, above the button that sends it.
+  'SharedCard',
+};
+
+/// One sentence for every text on the screen that [expectWholeWords] does not accept.
+List<String> wordsWithoutRoom(WidgetTester tester) {
+  final small = {
+    for (final element in tester.allElements)
+      if (_smallOnPurpose.contains('${element.widget.runtimeType}'))
+        element.renderObject,
+  };
+  final page =
+      tester.view.physicalSize.width / tester.view.devicePixelRatio - 40;
+  return [
+    for (final text in textsOnScreen(tester, except: small))
+      // One letter is the sign of a face and grows with it.
+      if (text.words.length > 1) ?_problemOf(text, page),
+  ];
+}
+
+String? _problemOf(TextOnScreen text, double page) {
   if (text.brokenWord case final word?) {
     return '"$word" is broken inside, on a line of ${text.room.round()}: '
         '"${text.words}"';
   }
-  if (text.size >= text.styleSize - 0.05) return null;
+  if (text.size >= text.styleSize - 0.05 || text.isWiderThan(page)) return null;
   return '"${text.words}" is drawn in ${text.size.toStringAsFixed(1)} instead '
       'of ${text.styleSize}';
 }
 
-/// Every text that is painted and at least partly on the screen.
-List<TextOnScreen> textsOnScreen(WidgetTester tester) {
+/// Every text that is painted and at least partly on the screen, without what is inside
+/// of [except].
+List<TextOnScreen> textsOnScreen(
+  WidgetTester tester, {
+  Set<RenderObject?> except = const {},
+}) {
   final screen =
       Offset.zero & (tester.view.physicalSize / tester.view.devicePixelRatio);
   final found = <TextOnScreen>[];
@@ -35,7 +59,7 @@ List<TextOnScreen> textsOnScreen(WidgetTester tester) {
       if (text.words.isNotEmpty && text.area.overlaps(screen)) found.add(text);
     }
     object.visitChildren((child) {
-      if (object.paintsChild(child)) look(child);
+      if (object.paintsChild(child) && !except.contains(child)) look(child);
     });
   }
 
@@ -77,6 +101,14 @@ class TextOnScreen {
 
   /// The size of the letters on the screen.
   double get size => _paragraph.textScaler.scale(styleSize) * _shrunk;
+
+  /// Whether one of its words has no room on a line of [width] even at the usual text
+  /// size. It then has to be drawn smaller, wherever it stands.
+  bool isWiderThan(double width) =>
+      _paragraph.getMinIntrinsicWidth(double.infinity) *
+          styleSize /
+          _paragraph.textScaler.scale(styleSize) >
+      width;
 
   /// The first word that goes on in the next line. A line may end behind a hyphen.
   String? get brokenWord {

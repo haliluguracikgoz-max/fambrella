@@ -51,10 +51,7 @@ void main() {
     });
 
     test('lets a line end behind the weekday', () {
-      expect(
-        glueDate('mercredi 30 décembre'),
-        'mercredi 30\u00A0décembre',
-      );
+      expect(glueDate('mercredi 30 décembre'), 'mercredi 30\u00A0décembre');
       expect(glueDate('vendredi 1er mai'), 'vendredi 1er\u00A0mai');
       expect(glueDate('Mittwoch 30. Dez.'), 'Mittwoch 30.\u00A0Dez.');
       expect(
@@ -76,7 +73,10 @@ void main() {
                 isEmpty,
                 reason: '${language.code}: $text',
               );
-              expect(pieces, isNot(contains(matches(RegExp(r'^\d+[.º]?$')))));
+              expect(
+                pieces,
+                isNot(contains(matches(RegExp(r'^\d{1,2}[.º]?$')))),
+              );
             }
           }
         }

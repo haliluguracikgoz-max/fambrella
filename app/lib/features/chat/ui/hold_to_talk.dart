@@ -209,6 +209,11 @@ class _Listening extends ConsumerWidget {
   /// Where the words end, a little away from the circle and what the finger covers.
   static const _end = 8 + _circle + 28;
 
+  /// The button "Delete" stands on the margin with its sign: what it has beside its word,
+  /// and where it begins.
+  static const _besideDelete = 14 + 20 + 6 + 14;
+  static const _delete = 6.0;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.colors;
@@ -224,7 +229,32 @@ class _Listening extends ConsumerWidget {
     final second = scaler.scale(t.caption.fontSize!) * t.caption.height!;
     final middle = 12 + first + 4 + second / 2;
     final reach = math.max(48, 2 * second).toDouble();
-    final height = math.max(middle + second / 2 + 14, middle + reach / 2);
+
+    // What one reads beside "Delete" once the finger is gone. When one line is too short
+    // for both, it goes below: beside the circle that sends.
+    final said = now.hearsNothing ? l10n.chatHearsNothing : l10n.chatSend;
+    final style = now.hearsNothing ? t.caption.tinted(c.warn) : t.label;
+    final isBelow =
+        isHandsFree &&
+        _delete +
+                _besideDelete +
+                widthOf(context, l10n.coreDelete, t.label) +
+                widthOf(context, said, style) +
+                _end >
+            MediaQuery.sizeOf(context).width;
+    // Alone on its line it may be the stronger one, as it is meant.
+    final alone = now.hearsNothing ? style : t.heading;
+    final high = heightOf(
+      context,
+      said,
+      alone,
+      width: MediaQuery.sizeOf(context).width - FbSpace.margin - _end,
+    );
+    // Its middle is that of the circle.
+    final low = math.max(8, 4 + _circle / 2 - high / 2).toDouble();
+    final height = isBelow
+        ? middle + reach / 2 + high + low
+        : math.max(middle + second / 2 + 14, middle + reach / 2);
 
     final time = Text(
       context.format.countdown(Duration(seconds: now.length.inSeconds)),
@@ -289,7 +319,7 @@ class _Listening extends ConsumerWidget {
           ),
         ),
         PositionedDirectional(
-          start: isHandsFree ? 6 : FbSpace.margin,
+          start: isHandsFree ? _delete : FbSpace.margin,
           end: _end,
           bottom: safe + height - middle - reach / 2,
           height: reach,
@@ -302,23 +332,18 @@ class _Listening extends ConsumerWidget {
                       dense: true,
                       onPressed: talking.discard,
                     ),
-                    Expanded(
-                      child: now.hearsNothing
-                          ? hint
-                          : ExcludeSemantics(
-                              child: FbWholeWords(
-                                child: Text(
-                                  l10n.chatSend,
-                                  textAlign: TextAlign.end,
-                                  style: t.label,
-                                ),
-                              ),
-                            ),
-                    ),
+                    if (!isBelow) Expanded(child: _Said(said, style, now)),
                   ],
                 )
               : Align(alignment: AlignmentDirectional.centerStart, child: hint),
         ),
+        if (isBelow)
+          PositionedDirectional(
+            start: FbSpace.margin,
+            end: _end,
+            bottom: safe + low,
+            child: _Said(said, alone, now),
+          ),
         PositionedDirectional(
           end: 26,
           bottom: safe + 98,
@@ -336,6 +361,21 @@ class _Listening extends ConsumerWidget {
       ],
     );
   }
+}
+
+/// What one reads beside the circle. A screen reader hears "Send" from the circle itself.
+class _Said extends StatelessWidget {
+  const _Said(this.words, this.style, this.now);
+
+  final String words;
+  final TextStyle style;
+  final RecorderState now;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    excluding: !now.hearsNothing,
+    child: Text(words, textAlign: TextAlign.end, style: style),
+  );
 }
 
 /// The last seconds, as loud as they were. The newest is on the right.

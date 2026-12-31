@@ -396,9 +396,11 @@ class _PlacePickerState extends ConsumerState<PlacePicker>
   /// leaves too little room for both, the sentence scrolls.
   Widget _withoutMap(BuildContext context, EdgeInsets padding, Widget button) =>
       Padding(
-        padding:
-            padding.copyWith(left: 0, right: 0) +
-            FbSpace.page.copyWith(bottom: FbSpace.x4),
+        padding: padding.copyWith(
+          left: FbSpace.margin,
+          right: FbSpace.margin,
+          bottom: padding.bottom + FbSpace.x4,
+        ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           spacing: FbSpace.x4,

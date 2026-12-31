@@ -15,6 +15,12 @@ class BigCall extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final people = ref.watch(callableProvider);
+    // A long or large name needs its room. The title says that this page is for calling.
+    final hasSign =
+        context.textScale <= 1.3 &&
+        people.every(
+          (member) => BigFaceTile.hasRoomBeside(context, member.name, _sign),
+        );
     return BigPage(
       title: l10n.simpleCallTitle,
       child: people.isEmpty
@@ -27,23 +33,29 @@ class BigCall extends ConsumerWidget {
           : FbLiveBuilder(
               builder: (_) => BigTiles([
                 for (final member in people)
-                  _PersonTile(member, key: ValueKey(member.id)),
+                  _PersonTile(
+                    member,
+                    hasSign: hasSign,
+                    key: ValueKey(member.id),
+                  ),
               ], highest: 140),
             ),
     );
   }
 }
 
+/// The size of the telephone at the end of a tile.
+const _sign = 28.0;
+
 class _PersonTile extends ConsumerWidget {
-  const _PersonTile(this.member, {super.key});
+  const _PersonTile(this.member, {required this.hasSign, super.key});
 
   final Member member;
+  final bool hasSign;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    // A large name needs its room. The title says that this page is for calling.
-    final hasSign = context.textScale <= 1.3;
     final where = _whereabouts(
       member,
       ref.watch(wordsProvider)(member, context.format),
@@ -73,7 +85,7 @@ class _PersonTile extends ConsumerWidget {
               ],
             ),
       end: hasSign
-          ? Icon(FbIcons.phone, size: 28, semanticLabel: l10n.simpleCall)
+          ? Icon(FbIcons.phone, size: _sign, semanticLabel: l10n.simpleCall)
           : null,
       onTap: () => unawaited(call()),
     );
