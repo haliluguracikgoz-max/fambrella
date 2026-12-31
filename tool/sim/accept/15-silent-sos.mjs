@@ -175,7 +175,11 @@ export default feature(15, 'Silent SOS', ({ proves, onPhone, explains, also }) =
     await world.pass('46 min', { step: '11.5 min' });
     assert.equal((await onTablet(zeynep, tablet, world)).presence.state, 'unreachable');
 
+    // She is at the park when it ends. That may be seen from then on, but not that she was at the library before.
+    await zeynep.phone.goTo(AT.park);
+    await soon(async () => near((await sosOf(mehmet, id)).point, AT.park), { within: '11 s' });
     await zeynep.phone.safe();
+    await world.pass('2 min');
     await zeynep.phone.goTo(AT.park);
     await soon(async () => near((await onTablet(zeynep, tablet, world)).point, AT.park), { within: '20 s' });
     const after = await onTablet(zeynep, tablet, world);
