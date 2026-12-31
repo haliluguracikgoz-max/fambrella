@@ -219,7 +219,20 @@ Restarted with a PIN and never opened, and then in deep sleep (`prove.mjs reboot
 | Somebody drives away | noticed after 35 s | noticed after 34 s |
 | An own silent SOS | first position after 4 s | |
 | Counts as "used the phone" | nothing, until the PIN is typed; that counts | |
-| Google's geofences | **none.** Arrivals and departures are only seen by moving positions. 24 s after the PIN they are watched again | they tell it as always |
+| Google's geofences | **none**, because Google Play services do not work then. Arrivals and departures come only from moving positions, and nothing of ours can change that. 24 s after the PIN they are watched again | they tell it as always |
+
+A phone that may not look, lying in the dark (`prove.mjs access sos`). Each time somebody then drove 450 metres with it, and it claimed no place and no crossing:
+
+| | The server knows after | The phone says |
+| --- | --- | --- |
+| Location switched off | less than a second | "Bu telefonda konum kapalı" |
+| Switched on again | less than a second, a position after 29 s | |
+| Allowed only while the app is open | 3 s, Android ends the process for it | "Konumun yalnızca uygulama açıkken paylaşılıyor"; with the app open there are positions |
+| Allowed only roughly | 3 s | "Yaklaşık konumun 3 kişiyle paylaşılıyor", a position said to be 2000 m wide (no drive here) |
+| Not allowed at all | 6 s | "Konum izni yok, nerede olduğunu kimse göremiyor" |
+| Allowed again | 2 s, a good position after 33 s, once the app was opened | |
+
+A silent SOS on a phone whose position nobody may see: first position after 4 s, then one every 5 s, none after it is over, and not one word of ours changes.
 
 ### Not proven yet: what only a real phone can show about location
 
