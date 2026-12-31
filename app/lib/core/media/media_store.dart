@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -18,15 +19,19 @@ class MediaStore {
   final Future<Directory> Function() _folder;
   final _running = <String, Future<File>>{};
 
-  /// The file behind an address of our server.
-  Future<File> file(String url) =>
-      _running[url] ??= _file(url).whenComplete(() => _running.remove(url));
+  /// The file behind an address of our server, which begins with `/v1/` or is a whole one.
+  /// [ending] is for those whose address does not say what they are: iPhones play nothing
+  /// without one.
+  Future<File> file(String url, {String? ending}) =>
+      _running[url] ??= _file(url, ending).whenComplete(() {
+        // Without a word about it to `whenComplete`: it would wait for itself.
+        unawaited(_running.remove(url));
+      });
 
-  Future<File> _file(String url) async {
+  Future<File> _file(String url, String? ending) async {
     final folder = await _folder();
-    final target = File(
-      p.join(folder.path, '${_name(url)}${p.extension(Uri.parse(url).path)}'),
-    );
+    final end = ending ?? p.extension(Uri.parse(url).path);
+    final target = File(p.join(folder.path, '${_name(url)}$end'));
     if (target.existsSync()) return target;
     final bytes = await _download(url);
     folder.createSync(recursive: true);
