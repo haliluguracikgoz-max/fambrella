@@ -49,15 +49,19 @@ class DatabaseCacheStore implements CacheStore {
   Future<void> clear() => _database.db.delete('cache');
 }
 
+/// For tests. Like the database it takes only what JSON can carry.
 class MemoryCacheStore implements CacheStore {
-  final _entries = <String, CacheEntry>{};
+  final _entries = <String, ({String json, DateTime at})>{};
 
   @override
-  Future<CacheEntry?> read(String key) async => _entries[key];
+  Future<CacheEntry?> read(String key) async => switch (_entries[key]) {
+    final entry? => (json: jsonDecode(entry.json) as Object?, at: entry.at),
+    null => null,
+  };
 
   @override
   Future<void> write(String key, Object? json, DateTime at) async =>
-      _entries[key] = (json: json, at: at);
+      _entries[key] = (json: jsonEncode(json), at: at);
 
   @override
   Future<void> remove(String key) async => _entries.remove(key);

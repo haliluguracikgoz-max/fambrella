@@ -37,7 +37,7 @@ void main() {
   late ApiClient api;
 
   setUp(() {
-    server = FakeServer();
+    server = FakeServer(contract: false);
     tokens = _Tokens();
     api = ApiClient(
       base: Uri.parse('https://api.example.com'),

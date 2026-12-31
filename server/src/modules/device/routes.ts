@@ -7,7 +7,7 @@ import { deviceRoutes, type App } from '../../core/http.ts';
 import { LINK_HEADER } from '../../core/link/index.ts';
 import { Envelope, Protection, Receipts } from '../../core/link/protocol.ts';
 import { batteryNews } from '../../core/phones.ts';
-import { Battery, Id, LocPoint, Nothing, Time, Timezone } from '../../core/shapes.ts';
+import { Battery, Id, LocPoint, Nothing, Time, Timezone, typed } from '../../core/shapes.ts';
 import { phoneTime, plus } from '../../core/time.ts';
 import { RINGERS } from '../../db/schema/index.ts';
 
@@ -142,7 +142,8 @@ export async function routes(app: App, ctx: Ctx): Promise<void> {
     const Press = z.object({
       token: z.string().max(4096),
       at: Time,
-      input: z.string().trim().max(1000).optional(),
+      // A notification takes any length. The button knows how much of it fits.
+      input: typed.max(20_000).optional(),
     });
     const Pressed = z.object({
       ok: z.literal(true),

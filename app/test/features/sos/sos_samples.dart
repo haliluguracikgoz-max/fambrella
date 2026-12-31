@@ -81,15 +81,8 @@ Json sosJson({
   };
 }
 
-Json _pointJson(GeoPoint at, String when) => {
-  'at': when,
-  'lat': at.lat,
-  'lng': at.lng,
-  'accuracy': 9.0,
-  'motion': 'walking',
-  'source': 'sos',
-  'mock': false,
-};
+Json _pointJson(GeoPoint at, String when) =>
+    pointJson(at, when: when, accuracy: 9, motion: 'walking', source: 'sos');
 
 const _way = [
   GeoPoint(40.9836, 29.0268),
@@ -138,7 +131,7 @@ extension Emergencies on TestApp {
       final id = sos.str('id');
       server
         ..answer('GET /me/sos/$id', sos)
-        ..answer('POST $familyPath/sos/$id/respond', null);
+        ..answer('POST $familyPath/sos/$id/respond', sos);
     }
   }
 

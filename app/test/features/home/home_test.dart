@@ -123,20 +123,7 @@ void main() {
       const next = GeoPoint(41.0530, 29.0350);
       app.server
         ..answer('GET $familyPath/locations', locationsWith({'mehmet': next}))
-        ..emit('location.updated', {
-          'memberId': 'mehmet',
-          'point': {
-            'at': ago(Duration.zero),
-            'lat': next.lat,
-            'lng': next.lng,
-            'accuracy': 9.0,
-            'motion': 'vehicle',
-            'source': 'moving',
-            'mock': false,
-          },
-          'approximate': false,
-          'radiusM': null,
-        });
+        ..emit('location.updated', movedJson('mehmet', next, source: 'moving'));
       await tester.pumpAndSettle();
       expect(middle(tester).distanceTo(next), lessThan(60));
     });

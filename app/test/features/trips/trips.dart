@@ -62,7 +62,7 @@ extension TripsServer on FakeServer {
         request.query['memberId'],
         request.query['status'],
       );
-      return listToJson([
+      return pageJson([
         for (final trip in trips)
           if ((who == null || trip['memberId'] == who) &&
               (status == null ||

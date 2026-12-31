@@ -59,5 +59,6 @@ void _twoFamilies(TestApp app) {
   app.server.answer('GET /me', {
     'user': userJson(),
     'memberships': memberships,
+    'licence': licenceJson(),
   });
 }

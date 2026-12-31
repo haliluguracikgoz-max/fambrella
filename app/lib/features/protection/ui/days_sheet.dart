@@ -60,7 +60,9 @@ class _DaysSheetState extends ConsumerState<_DaysSheet> with FbSending {
   Future<void> _try() async {
     setState(() => _isSent = false);
     final isSent = await send(
-      () => ref.read(apiProvider).sendNow('POST', '/protection/test'),
+      () => ref
+          .read(apiProvider)
+          .sendNow('POST', '${ref.read(familyPathProvider)}/protection/test'),
     );
     if (isSent && mounted) setState(() => _isSent = true);
   }
