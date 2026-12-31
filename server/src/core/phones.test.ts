@@ -215,7 +215,7 @@ test('a word of a phone whose account is being deleted at this moment is neither
   const known = { id: can.phone.deviceId, userId: can.userId };
   const words = [
     () => ctx.phones.heard(known, { batteryPct: 40 }),
-    () => ctx.phones.poweredOff(known, clock.now()),
+    () => ctx.phones.poweredOff(known, clock.now(), null),
     () => ctx.phones.pause(known, { at: clock.now(), paused: true }),
   ];
   const outside = AsyncLocalStorage.snapshot();

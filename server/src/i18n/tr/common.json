@@ -2,6 +2,7 @@
   "buttonExpired": "Bu butonun süresi dolmuş. Uygulamayı açıp oradan devam et.",
   "fileTooLarge": "Bu dosya çok büyük. Daha küçük bir dosya seç.",
   "fileNotSupported": "Bu dosya türünü açamıyoruz.",
+  "sentALot": "Son 24 saatte çok fazla dosya gönderdin. {kind, select, voice {{time} itibarıyla yeniden sesli mesaj gönderebilirsin.} other {{time} itibarıyla yeni bir fotoğraf ekleyebilirsin.}}",
   "nobodyChosen": "En az bir kişi seç. Yoksa sessiz SOS kimseye ulaşmaz.",
   "silentLater": "Bu telefona yeni giriş yapıldı. Bu liste burada {time} itibarıyla açılır.",
   "consentNeeded": "Bunun için önce onay vermen gerekiyor.",
