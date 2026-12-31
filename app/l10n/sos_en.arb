@@ -71,7 +71,7 @@
   "sosTryRunning": "Practice",
   "sosTryDone": "This is how it works",
   "sosTryNobody": "Nobody was told",
-  "sosTryNear": "In a silent SOS, phones close by don’t ring. They only say “You have a message”. If you see that, open it right away.",
+  "sosTryNear": "In a silent SOS, phones close by don’t ring. They only say “You have a new message”. If you see that, open it right away.",
   "@sosTryNear": {
     "description": "At the end of the practice, for the day on which somebody else needs help. The words in quotation marks are those of \"neutral\" in the server's sos.json: they have to be the same."
   },
@@ -136,6 +136,10 @@
   "sosNobodySaw": "Nobody has seen it yet",
   "sosNamesComing": "{n, plural, =1{{names} is coming} other{{names} are coming}}",
   "sosNamesSaw": "{n, plural, =1{{names} has seen it} other{{names} have seen it}}",
+  "sosNamesNear": "{n, plural, =1{{names} is near you and was told silently} other{{names} are near you and were told silently}}",
+  "@sosNamesNear": {
+    "description": "On the page that ends a silent SOS, on a line of its own below who comes and who has seen it. Their phones did not ring, because the danger may stand next to them too. For somebody who looks over the shoulder the page is about a list, so it says neither SOS nor alarm nor danger."
+  },
   "sosWhoFromNow": "Who may see it from now on?",
   "sosWhoFromNowChild": "Admins are told when you turn it off.",
   "sosTextStays": "The text message that was sent stays in the messages on your phone. You can delete it there.",

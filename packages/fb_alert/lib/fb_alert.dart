@@ -96,6 +96,7 @@ class SosProgress {
     this.reached = const [],
     this.seen = const [],
     this.coming = const [],
+    this.near = const [],
     this.unreached = const [],
   });
 
@@ -111,6 +112,7 @@ class SosProgress {
     reached: _texts(json['reached']),
     seen: _texts(json['seen']),
     coming: _texts(json['coming']),
+    near: _texts(json['near']),
     unreached: [
       for (final e in json['unreached'] as List<dynamic>? ?? const [])
         SosUnreached.fromJson(e as Map<String, dynamic>),
@@ -138,6 +140,11 @@ class SosProgress {
 
   /// Member ids who said that they are coming.
   final List<String> coming;
+
+  /// Member ids who are close by during a silent SOS, as the server last said.
+  /// Their phones were told without a sound, because the danger may stand next
+  /// to them, too, and this phone writes them no message.
+  final List<String> near;
 
   /// Those the server has tried and not reached. Empty for as long as the
   /// server itself is not reached; then [sms] says who can be called.

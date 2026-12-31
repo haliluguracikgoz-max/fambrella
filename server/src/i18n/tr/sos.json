@@ -5,7 +5,7 @@
   "silentTitle": "Arama, mesaj atma",
   "silentBody": "{name} sessiz SOS gönderdi. Bunu yalnızca bu bildirimi alanlar biliyor, acil yardım ekipleri dışında kimseye söyleme.",
   "silentLateBody": "{name} sessiz SOS gönderdi, saat {time}. Bunu yalnızca bu bildirimi alanlar biliyor, acil yardım ekipleri dışında kimseye söyleme.",
-  "neutral": "Sana bir mesaj var",
+  "neutral": "Yeni bir mesajın var",
   "noPosition": "Konumu henüz bilinmiyor",
   "onTheMap": "Konumu haritada",
   "atPlace": "{place}",

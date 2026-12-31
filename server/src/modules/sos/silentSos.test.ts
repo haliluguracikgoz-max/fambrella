@@ -485,8 +485,8 @@ describe('somebody who is meant to know stands next to the danger', () => {
     for (const type of ['sos.start', 'sos.end']) {
       const words = [can, john].flatMap((one) => kit.pushes(one, type).map(({ data }) => data));
       expect(words).toMatchObject([
-        { quiet: true, neutral: { title: 'Fambrella', body: 'Sana bir mesaj var' } },
-        { quiet: true, neutral: { title: 'Fambrella', body: 'You have a message' } },
+        { quiet: true, neutral: { title: 'Fambrella', body: 'Yeni bir mesajın var' } },
+        { quiet: true, neutral: { title: 'Fambrella', body: 'You have a new message' } },
       ]);
       expect(kit.pushes(ayse, type)[0]?.data).not.toHaveProperty('neutral');
     }
@@ -522,7 +522,7 @@ describe('somebody who is meant to know stands next to the danger', () => {
       for (const { data } of alarms(can)) {
         expect(data).toMatchObject({
           quiet: true,
-          neutral: { title: 'Fambrella', body: 'Sana bir mesaj var' },
+          neutral: { title: 'Fambrella', body: 'Yeni bir mesajın var' },
         });
       }
       // And it does not fill the list in the app.

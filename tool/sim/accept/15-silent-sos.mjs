@@ -53,13 +53,13 @@ export default feature(15, 'Silent SOS', ({ proves, onPhone, explains, also }) =
     }
   });
 
-  proves('Phones of the family within about 200 m make no sound and light up nothing, because the danger may stand next to them too: until they are unlocked they only say "Sana bir mesaj var", without a name, and the page behind it says everything.', async ({ household }) => {
+  proves('Phones of the family within about 200 m make no sound and light up nothing, because the danger may stand next to them too: until they are unlocked they only say "Yeni bir mesajın var", without a name, and the page behind it says everything.', async ({ household }) => {
     const { ayse, mehmet, zeynep, nermin } = await household(FAMILY);
     await zeynep.phone.goTo(AT.school);
     await mehmet.phone.goTo(shift(AT.school, 100, 60));
     await ayse.phone.goTo(shift(AT.school, 300, 250));
     await zeynep.phone.sos({ kind: 'silent' });
-    const words = { title: 'Fambrella', body: 'Sana bir mesaj var' };
+    const words = { title: 'Fambrella', body: 'Yeni bir mesajın var' };
     const alert = await gets(mehmet);
     assert.equal(alert.data.quiet, true);
     assert.deepEqual(alert.data.neutral, words);
