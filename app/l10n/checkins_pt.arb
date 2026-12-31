@@ -17,7 +17,7 @@
   "checkinsFamilyToldLater": "Vamos avisar sua família assim que a internet voltar",
   "checkinsFamilyUnseen": "Sua família vai ver depois",
   "checkinsHasHeard": "{n, plural, one{Avisamos {names}} other{Avisamos {names}}}",
-  "checkinsHasNotHeard": "{n, plural, one{{names} ainda não sabe} other{{names} ainda não sabem}}",
+  "checkinsHasNotHeard": "{n, plural, one{Ainda não avisamos {names}} other{Ainda não avisamos {names}}}",
   "checkinsSentLater": "Sua resposta vai sozinha assim que a internet voltar",
   "checkinsGlad": "Que bom que você está bem",
   "checkinsNobodyTold": "Ninguém foi avisado",
