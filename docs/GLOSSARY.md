@@ -310,13 +310,15 @@ One Modern Standard Arabic for Casablanca, Cairo, Amman and Riyadh: short words 
 | both of them, "alert" | التنبيه | |
 | "Don't call, don't text" | لا تتصل ولا ترسل رسالة | لا تراسل |
 | call; connection to our server | اتصال, مكالمة طوارئ; على اتصال بعائلتك | الاتصال alone for the server |
-| tell somebody, was told | سنخبر {names}; وصل الخبر إلى {names} | أخبرنا {name}: also "tell us, {name}" |
+| tell somebody, was told | سنخبر {names}; أرسلنا الخبر إلى {names} | أخبرنا {name}: also "tell us, {name}" |
 | told by us, nobody may have looked yet | أرسلنا الخبر إلى عائلتك | عائلتك تعرف; وصل الخبر only when a phone has it |
 | told when I come or go | يصل إلى {names} خبر وصولك | يصل خبر وصولك إلى {names}: an arrival at their place |
 | no answer; unreachable; phone off | لا ردّ; الهاتف لا يستجيب; الهاتف مغلق | غير متصل: has a gender |
 | off, stopped | متوقف | متوقّف, مغلق: only the phone is مغلق |
 | Fambrella is off on somebody else's phone | Fambrella متوقف على هاتف {name}, or على الهاتف below the name | على هذا الهاتف: the reader looks at the own one |
 | on the way, late, arrived | في الطريق; تأخّر وصول {name}; {name}: تم الوصول | وصل {name}: has a gender |
+| you have arrived | وصلت إلى وجهتك | وصلت بالسلامة: a wish, and we do not know it |
+| on the way to help | في الطريق للمساعدة | في الطريق إليك on a page that helpers read too |
 | to set off, a trip | بدء الرحلة | انطلاق: that is the siren |
 | somebody has set off to help | بدأ التحرّك قبل 12 دقيقة | انطلق: a siren, and a man |
 | place: its size | نطاق المكان | |
