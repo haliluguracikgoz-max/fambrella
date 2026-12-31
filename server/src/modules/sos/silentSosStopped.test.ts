@@ -1,0 +1,125 @@
+import { randomUUID } from 'node:crypto';
+import { expect, test } from 'vitest';
+import type { Duration } from '../../core/time.ts';
+import { CALLS, requestOf } from '../../testing/calls.ts';
+import { furnish } from '../../testing/furnished.ts';
+import { createKit, type Kit } from '../../testing/kit.ts';
+import { differences, fix, inOrder, north, plain, stories, type Told } from './testing.ts';
+
+type Story = 'stopped long before' | 'made to stop it meanwhile';
+
+/**
+ * A silent SOS also works on a phone whose protection is stopped, and stopping it meanwhile does not end the SOS. Ayşe
+ * is left out and may be the one who has made Zeynep stop it. She sees a phone that is stopped, or one that has lost its
+ * connection and is stopped once it is back, and nothing else: everything she can ask for and is told, for a day.
+ */
+async function ayseSees(kit: Kit, story: Story, isSilent: boolean): Promise<Told[]> {
+  const { help, end, received } = stories(kit);
+  const family = await furnish(kit, 'bizim');
+  const { ayse, zeynep, mehmet } = family.people;
+  await zeynep.put(`/members/${zeynep.id}/silent-sos`, { to: [mehmet.id], contacts: 'all' });
+  await ayse.post(`/sirens/${family.things.siren}/stop`);
+  await ayse.post(`/checkins/${family.things.question}/settle`);
+  await zeynep.post(`/trips/${family.things.trip}/end`);
+  const beat = () => zeynep.phone.beat({ battery: { pct: 34, charging: false } });
+  await beat();
+  await kit.clock.advance('1m');
+
+  const told: Told[] = [];
+  const look = async (when: string) => {
+    // A phone that comes back only to say that it is stopped may look well for a second. The last word counts.
+    const presence = new Map(
+      kit
+        .events(ayse)
+        .filter(({ type }) => type === 'presence.changed')
+        .map(({ type, data }) => [data['memberId'], { type, data }]),
+    );
+    const heard = [
+      ...received(ayse).map(({ type, notify, data }) => ({ type, notify, data })),
+      ...kit
+        .events(ayse)
+        .filter(({ type }) => type !== 'presence.changed')
+        .map(({ type, data }) => ({ type, data })),
+      ...presence.values(),
+    ].map((one) => plain(JSON.stringify(one), family));
+    told.push({ what: `what she is told, ${when}`, answer: '', heard: heard.toSorted() });
+    for (const call of CALLS.filter(({ route }) => route.startsWith('GET /v1/families/'))) {
+      const { request } = requestOf(call, family.things);
+      const { statusCode, body } = await kit.app.inject({ ...request, headers: await ayse.user.bearer() });
+      const answer = inOrder(plain(`${statusCode} ${body}`, family));
+      told.push({ what: `${call.route}, ${when}`, answer, heard: [] });
+    }
+    kit.clear();
+  };
+
+  const stop = (at = kit.clock.now()) => zeynep.phone.post('/pause', { at: at.toISOString(), paused: true });
+  const wasStopped = story === 'stopped long before';
+  if (wasStopped) {
+    await stop();
+    await zeynep.phone.offline();
+    await kit.clock.advance('2h');
+  }
+  kit.clear();
+
+  const id = randomUUID();
+  if (isSilent) {
+    await help(zeynep, { id, kind: 'silent', point: fix(north(100)) });
+    if (wasStopped) await zeynep.phone.online();
+  } else if (!wasStopped) await zeynep.phone.offline();
+  await zeynep.screen.close();
+
+  let metres = 100;
+  const goOn = async (after: Duration) => {
+    await kit.clock.advance(after);
+    metres += 300;
+    if (!isSilent) return;
+    await zeynep.phone.at(north(metres), { source: 'live' });
+    await beat();
+  };
+  // Before that nobody can tell a lost connection from one that is slow to answer.
+  await goOn('5m');
+  const pressedAt = kit.clock.now();
+  if (isSilent && !wasStopped) await stop();
+  await look('5 minutes later');
+  for (const after of ['20m', '30m'] as const) {
+    await goOn(after);
+    await look(`${after} after that`);
+  }
+
+  // It is over, and now the phone does what was asked of it.
+  if (isSilent) await end(zeynep, id);
+  else if (!wasStopped) {
+    await zeynep.phone.online();
+    await beat();
+    await stop(pressedAt);
+  }
+  if (isSilent || !wasStopped) await zeynep.phone.offline();
+  for (const after of ['1m', '1h', '1d'] as const) {
+    await kit.clock.advance(after);
+    await look(`${after} after the end`);
+  }
+  return told;
+}
+
+const compared = async (story: Story) => {
+  const silent = await ayseSees(await createKit(), story, true);
+  const lost = await ayseSees(await createKit(), story, false);
+  return differences(silent, lost);
+};
+
+test('a silent SOS on a phone whose protection somebody makes her stop meanwhile', async () => {
+  expect(await compared('made to stop it meanwhile')).toEqual([]);
+}, 180_000);
+
+/**
+ * Expected to fail until this is repaired, and turns red by itself when it is. Then `.fails` has to go, and with it
+ * this sentence. During the SOS there is no trace, but from its end on Ayşe reads that the phone was heard just now,
+ * although it has been stopped for hours.
+ */
+test.fails(
+  'a silent SOS on a phone whose protection was stopped long before',
+  async () => {
+    expect(await compared('stopped long before')).toEqual([]);
+  },
+  180_000,
+);
