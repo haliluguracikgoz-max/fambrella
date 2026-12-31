@@ -66,7 +66,7 @@
   "sosMayHaveCrashed": "{name} pode ter sofrido um acidente",
   "sosDontCall": "Não ligue nem mande mensagem",
   "sosComing": "Estou indo",
-  "sosComingWaits": "Vamos avisar que você está indo quando a internet voltar",
+  "sosComingWaits": "Seu “Estou indo” vai quando a internet voltar",
   "sosDirections": "Como chegar",
   "sosLocationToRead": "Localização: {at}",
   "sosLocationAt": "Localização, {when}: {at}",

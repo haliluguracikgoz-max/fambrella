@@ -1,7 +1,7 @@
 {
   "joined": "{name} entrou na família",
   "seesYou": "{mode, select, precise {Se essa pessoa ativar a localização, também vai ver exatamente onde você está.} approximate {Se essa pessoa ativar a localização, também vai ver mais ou menos onde você está.} other {Essa pessoa só vai ver onde você está se você compartilhar sua localização.}}",
-  "left": "{name} saiu da família",
+  "left": "{name} saiu do grupo da família",
   "leftBody": "Vocês não compartilham mais a localização.",
   "removed": "{name} não está mais no grupo da família",
   "removedBy": "Quem removeu foi {name}.",

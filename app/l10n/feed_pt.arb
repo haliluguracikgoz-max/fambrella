@@ -49,7 +49,7 @@
   "feedEventNewDay": "Nova data: {day}",
   "feedEventRemoved": "Saiu do calendário",
   "feedJoined": "{n, plural, one{Entrou na família} other{Entraram na família}}",
-  "feedMemberLeft": "Saiu da família",
+  "feedMemberLeft": "Saiu do grupo da família",
   "feedMemberRemoved": "Não está mais no grupo da família",
   "feedNewRole": "{role, select, owner{Agora é admin principal} admin{Agora é admin} adult{Agora está como pessoa adulta} elder{Agora está como familiar de mais idade} child{Agora está na faixa de 13 a 17 anos} caregiver{Agora ajuda a cuidar da família} other{Tem uma nova função}}",
   "feedPlaceAdded": "{n, plural, one{Novo lugar} other{{n} novos lugares}}"

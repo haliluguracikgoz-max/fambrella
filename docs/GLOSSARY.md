@@ -287,6 +287,8 @@ Written for Recife and Porto Alegre, and every sentence is understood at once in
 | sound the siren | Tocar a sirene; a sirene toca | Acionar, Disparar |
 | the role of somebody | função | papel: "mudou seu papel na família" is a family drama |
 | delete the family, hand it over, removed from it | apagar o grupo da família, passar a administração, não está mais no grupo | apagar a família: slang for killing; não faz mais parte da família: what one says when disowning somebody |
+| somebody left the family in Fambrella | {name} saiu do grupo da família, não está mais no grupo da família | saiu da família, não está mais na família: beside "não disse “Estou bem”" it sounds like a death or a separation |
+| a calendar entry somebody deleted | saiu do calendário, apagado por {name} | cancelado: we only know that the entry is gone, and somebody might not go to the doctor |
 | X sees you | vê onde você está, vê sua localização; "Visível para 5 pessoas" where the line is short | vê você: a question of eyesight |
 | we remind you | avisamos você, vamos avisar você | lembramos você: also "we remember you" |
 | a phone that cannot be reached | Sem contato com o celular de Ayşe | Ayşe: celular sem contato: a label, not a sentence |
