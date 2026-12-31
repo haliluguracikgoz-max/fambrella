@@ -222,6 +222,7 @@ export function createPhones(ctx: Ctx): Phones {
     },
 
     async heard(device, news = {}) {
+      const { id: deviceId, userId } = device;
       const now = ctx.clock.now();
       if (Object.keys(news).length === 0) {
         // The answer to every ping comes through here, so the usual case is one small write.
@@ -238,27 +239,31 @@ export function createPhones(ctx: Ctx): Phones {
         if (rowCount) return;
       }
       const { lastActivityAt, protection } = news;
-      const { old } = await change(device.id, (before) => ({
-        ...news,
-        ...(protection && { protectionAt: now }),
-        ...(lastActivityAt && {
-          lastActivityAt: later(lastActivityAt, before?.lastActivityAt ?? lastActivityAt),
-        }),
-        poweredOffAt: null,
-        unreachableSince: null,
-      }));
-      const wasAway = Boolean(old?.unreachableSince ?? old?.poweredOffAt);
-      if (!old || wasAway) await watch(device.id);
-      const looksDifferent = (['batteryPct', 'batteryCharging', 'ringer'] as const).some(
-        (name) => news[name] !== undefined && news[name] !== old?.[name],
-      );
-      if (old && !wasAway && !looksDifferent) return;
-      if (!(await phones.isMain(device))) return;
-      const { id: deviceId, userId } = device;
-      if (wasAway) {
-        await ctx.bus.emit('device.back', { userId, deviceId, at: now, seenBy: await seenBy(userId) });
-      }
-      await ctx.presence.changed(userId);
+      // Together or not at all: a phone that counts as back and is not watched would never be missed again.
+      const looksDifferent = await ctx.db.transaction(async () => {
+        const { old } = await change(deviceId, (before) => ({
+          ...news,
+          ...(protection && { protectionAt: now }),
+          ...(lastActivityAt && {
+            lastActivityAt: later(lastActivityAt, before?.lastActivityAt ?? lastActivityAt),
+          }),
+          poweredOffAt: null,
+          unreachableSince: null,
+        }));
+        const wasAway = Boolean(old?.unreachableSince ?? old?.poweredOffAt);
+        if (!old || wasAway) await watch(deviceId);
+        if (wasAway && (await phones.isMain(device))) {
+          await ctx.bus.emit('device.back', { userId, deviceId, at: now, seenBy: await seenBy(userId) });
+        }
+        return (
+          !old ||
+          wasAway ||
+          (['batteryPct', 'batteryCharging', 'ringer'] as const).some(
+            (name) => news[name] !== undefined && news[name] !== old[name],
+          )
+        );
+      });
+      if (looksDifferent && (await phones.isMain(device))) await ctx.presence.changed(userId);
     },
 
     async inTimezone(device, timezone) {
