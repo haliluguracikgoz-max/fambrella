@@ -707,6 +707,7 @@
          "sound": {
           "type": "string",
           "enum": [
+           "none",
            "soft",
            "urgent"
           ]
