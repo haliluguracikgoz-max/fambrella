@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import '../../support/app.dart';
+import '../../support/safety.dart';
 
 /// The server as somebody meets it who comes for the first time: it knows nothing but
 /// what the test has done so far. For a test that begins after signing in, leave out
@@ -22,16 +23,10 @@ class Newcomer {
         user = {...user, 'email': body['email']};
         return {...sessionJson(), 'user': user, 'isNewUser': true};
       })
-      ..on(
-        'GET /me',
-        (_) => {
-          'user': user,
-          'memberships': _memberships,
-          'licence': licenceJson(),
-        },
-      )
+      ..on('GET /me', (_) => meJson(user: user, memberships: _memberships))
       ..on('PATCH /me', (request) {
-        return user = {...user, ...request.body! as Json};
+        user = {...user, ...request.body! as Json};
+        return meJson(user: user, memberships: _memberships);
       })
       ..on('POST /families', (request) {
         final body = request.body! as Json;
@@ -151,10 +146,7 @@ class Newcomer {
       ..answer('GET $path/members/$me/emergency-contacts', listToJson([]))
       ..on(
         'GET $path/members/$me/safety',
-        (_) => {
-          'inactivity': {'enabled': true},
-          'siren': {'allow': siren ?? 'family'},
-        },
+        (_) => safetyJson(siren: siren ?? 'family'),
       )
       ..on('PUT $path/members/$me/safety', (request) {
         final body = request.body! as Json;
@@ -164,25 +156,12 @@ class Newcomer {
       })
       ..on(
         'GET $path/shares',
-        (_) => listToJson([
-          for (final other in who)
-            if (other != me)
-              {
-                'memberId': other,
-                'mine': {
-                  'mode': shares[other] ?? 'off',
-                  'chosen': shares.containsKey(other),
-                  'temp': null,
-                },
-                'theirs': {'mode': 'precise'},
-                'visible': (shares[other] ?? 'off') != 'off',
-              },
-        ]),
+        (_) => sharesJson(me: me, who: who, answers: shares),
       );
     for (final other in who) {
       _app.server.on('PUT $path/shares/$other', (request) {
-        shares[other] = (request.body! as Json).str('mode');
-        return null;
+        final mode = shares[other] = (request.body! as Json).str('mode');
+        return shareWithJson(other, mine: shareJson(mode));
       });
     }
     return family;

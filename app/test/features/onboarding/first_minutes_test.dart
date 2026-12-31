@@ -261,8 +261,8 @@ void main() {
     );
     for (final id in everybody) {
       app.server.on('PUT $familyPath/shares/$id', (request) {
-        answers[id] = (request.body! as Json).str('mode');
-        return null;
+        final mode = answers[id] = (request.body! as Json).str('mode');
+        return shareWithJson(id, mine: shareJson(mode));
       });
     }
     await app.open(tester);
@@ -293,14 +293,9 @@ void main() {
     }) => testData(description, me: me, (time, app) {
       app.server.answer(
         'GET $familyPath/shares',
-        listToJson([
+        sharesOf([
           for (final MapEntry(:key, value: (mode, :chosen)) in mine.entries)
-            {
-              'memberId': key,
-              'mine': {'mode': mode, 'chosen': chosen, 'temp': null},
-              'theirs': {'mode': 'precise'},
-              'visible': mode != 'off',
-            },
+            shareWithJson(key, mine: shareJson(mode, chosen: chosen)),
         ]),
       );
       final open = app.container.listen(openSharingProvider, (_, _) {});

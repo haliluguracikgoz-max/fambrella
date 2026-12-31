@@ -90,7 +90,7 @@ void main() {
       jsonEncode(listToJson(memberships)),
     );
     app.server
-      ..answer('GET /me', {'user': userJson(), 'memberships': memberships})
+      ..answer('GET /me', meJson(memberships: memberships))
       ..answer('GET /families/parents', {
         ...familyJson(who: ['ayse', 'nermin', 'kemal']),
         'family': {'id': 'parents', 'name': 'Annemler'},

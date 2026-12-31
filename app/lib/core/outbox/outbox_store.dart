@@ -77,6 +77,7 @@ class DatabaseOutboxStore implements OutboxStore {
   Future<void> clear() => _database.db.delete('outbox');
 }
 
+/// For tests. Like the database it takes only what JSON can carry.
 class MemoryOutboxStore implements OutboxStore {
   final _items = <String, OutboxItem>{};
 
@@ -84,7 +85,11 @@ class MemoryOutboxStore implements OutboxStore {
   Future<List<OutboxItem>> all() async => _items.values.toList();
 
   @override
-  Future<void> save(OutboxItem item) async => _items[item.id] = item;
+  Future<void> save(OutboxItem item) async => _items[item.id] = item.copyWith(
+    body: DatabaseOutboxStore._object(
+      item.body == null ? null : jsonEncode(item.body),
+    ),
+  );
 
   @override
   Future<void> remove(String id) async => _items.remove(id);

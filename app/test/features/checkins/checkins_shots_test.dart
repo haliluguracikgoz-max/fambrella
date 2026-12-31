@@ -245,9 +245,7 @@ void main() {
         'GET $familyPath',
         familyJson(
           change: {
-            'mehmet': {
-              'presence': {'state': 'paused', 'off': true},
-            },
+            'mehmet': {'presence': presenceJson('paused', off: true)},
           },
         ),
       ),
