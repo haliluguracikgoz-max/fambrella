@@ -22,7 +22,7 @@
   "calendarLastDay": "Último dia",
   "calendarReminder": "Lembrete",
   "calendarWhenRemind": "Quando você quer o lembrete?",
-  "calendarRemindHour": "O lembrete chega às {time}.",
+  "calendarRemindHour": "O lembrete chega às\u00A0{time}.",
   "calendarBefore": "{time} antes",
   "calendarAtStart": "na hora marcada",
   "calendarSameDay": "no próprio dia",

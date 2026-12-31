@@ -49,6 +49,6 @@
   "hides": "{name} está pedindo ajuda em silêncio. Não ligue, não mande mensagem, não pergunte nada.",
   "tooOld": "Esta pergunta já tem mais de um dia.",
   "off": "O Fambrella está desativado no celular de {name}, e sua pergunta não vai chegar. Ligue.",
-  "gone": "{name} não está mais na família",
+  "gone": "{name} não está mais no grupo da família",
   "goneBody": "A pergunta “{question}” foi encerrada sem resposta."
 }

@@ -125,9 +125,9 @@
     <string name="sos_cancel">Cancelar SOS</string>
     <string name="sos_end_on_phone">Encerrar no celular</string>
     <string name="sos_end_title">Encerrar o SOS?</string>
-    <string name="sos_end_body">Sua família vai saber que você está em segurança.</string>
+    <string name="sos_end_body">Vamos avisar sua família que você está em segurança.</string>
     <string name="sos_ending">Encerrando o SOS</string>
-    <string name="sos_ending_away">Sua família ainda não sabe que acabou. Assim que seu celular se conectar, ela será avisada.</string>
+    <string name="sos_ending_away">Ainda não\u00A0avisamos sua família que o SOS acabou. Vamos avisar assim que seu celular se conectar.</string>
 
     <string name="done_ok">Avisamos sua\u00A0família</string>
     <string name="done_asked">Pergunta enviada</string>
@@ -139,7 +139,7 @@
     <string name="done_sos_over">SOS encerrado</string>
     <string name="done_sos_dropped">O SOS não foi para ninguém</string>
     <string name="fail_no_phone">Não deu certo. Seu celular está desconectado.</string>
-    <string name="fail_no_answer">Seu celular não responde. Tente de novo.</string>
+    <string name="fail_no_answer">Seu celular não\u00A0respondeu. Tente de novo.</string>
     <string name="fail">Não deu certo. Tente de novo.</string>
 
     <string name="alert_siren"><xliff:g id="name" example="Mehmet">%1$s</xliff:g> está chamando você</string>

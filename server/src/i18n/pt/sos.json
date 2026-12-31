@@ -18,7 +18,7 @@
   "coming": "Estou indo",
   "call": "Ligar",
   "show": "Ver localização",
-  "comingDone": "{name} vai saber que você está indo",
+  "comingDone": "Vamos avisar {name} que você está indo",
   "over": "Este SOS já terminou",
   "safeTitle": "{name} está em segurança",
   "safeBody": "O SOS terminou. A própria pessoa confirmou.",
@@ -45,5 +45,5 @@
   "mailMap": "Ver no mapa",
   "mailOpen": "Abrir no Fambrella",
   "mailWhy": "Você recebeu este e-mail porque está na mesma família que {name} no Fambrella.",
-  "exportSilent": "Por segurança, os registros de SOS silencioso e a escolha de quem o recebe nunca aparecem na exportação de ninguém. Esta frase é igual para todos, haja registros ou não."
+  "exportSilent": "Por segurança, os registros de SOS silencioso e a escolha de quem o recebe não aparecem na exportação de ninguém. Esta frase é igual para todos, haja registros ou não."
 }

@@ -35,6 +35,6 @@
   "keepsUnreachable": "Se perdermos o contato com seu celular à noite, não avisamos ninguém.",
   "test": "As notificações funcionam",
   "testBody": "Esta mensagem de teste veio do servidor.",
-  "hoursDoNotFit": "O período que você escolheu tem menos de {hours, plural, one {# hora} other {# horas}}. Aumente o período ou escolha um tempo de espera menor.",
+  "hoursDoNotFit": "O período que você escolheu tem menos de {hours, plural, one {# hora} other {# horas}}. Escolha um período maior ou menos horas sem atividade.",
   "stepsOutOfOrder": "Primeiro perguntamos de novo, depois avisamos as pessoas de confiança e, por último, toda a família. Escolha os tempos nessa ordem."
 }
