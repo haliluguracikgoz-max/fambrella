@@ -1,3 +1,4 @@
+import 'package:fambrella/features/chat/data/drafts.dart';
 import 'package:fambrella/features/chat/ui/line_view.dart';
 import 'package:fambrella/features/chat/ui/message_list.dart';
 import 'package:fambrella/features/chat/ui/talk_bar.dart';
@@ -265,6 +266,11 @@ void main() {
     await tester.settle();
     expect(find.text(app.l10n.chatWaiting), findsNothing);
     expect(_foot(app.l10n.chatFailed), findsOne);
+    app.router.go(Links.messages);
+    await tester.settle();
+    expect(find.text(app.l10n.chatFailed), findsOne, reason: 'the list too');
+    app.router.push(Links.chat(_zeynep)).ignore();
+    await tester.settle();
 
     // "Fetch me from the station" must not appear a day later as if it were said now.
     app.setOnline(true);
@@ -275,6 +281,62 @@ void main() {
     expect(app.server.called('POST $_toZeynep'), hasLength(1));
     expect(_foot(app.l10n.chatFailed), findsNothing);
     expect(_foot(app.l10n.chatSent), findsOne);
+  });
+
+  testApp('after a day of waiting it can also be thrown away', (
+    tester,
+    app,
+  ) async {
+    teachChat(app);
+    await _open(tester, app, _zeynep);
+    app.setOnline(false);
+    await tester.pump();
+    await _write(tester, app, 'Bekliyorum');
+    await tester.pump(const Duration(hours: 24, minutes: 1));
+    await tester.settle();
+    await tester.longPress(find.text('Bekliyorum', findRichText: true));
+    await tester.settle();
+    expect(find.text(app.l10n.coreRetry), findsOne);
+    await tester.tap(find.text(app.l10n.coreDelete));
+    await tester.settle();
+    app.setOnline(true);
+    await tester.pump(const Duration(seconds: 3));
+    await tester.settle();
+    expect(find.text('Bekliyorum', findRichText: true), findsNothing);
+    expect(app.read(unsentProvider(_zeynep)), isEmpty);
+    expect(app.server.called('POST $_toZeynep'), isEmpty);
+  });
+
+  testApp('it had arrived, only the answer never came: nothing has failed', (
+    tester,
+    app,
+  ) async {
+    teachChat(app);
+    await _open(tester, app, _zeynep);
+    app.server.on('POST $_toZeynep', (_) => throw const LostAnswer());
+    await _write(tester, app, 'Uçak kalkıyor');
+    final message = app.server.called('POST $_toZeynep').single.body! as Json;
+    app.setOnline(false);
+    await tester.pump(const Duration(hours: 24, minutes: 1));
+    app.setOnline(true);
+    await tester.pump(const Duration(seconds: 3));
+    await tester.settle();
+    expect(app.read(unsentProvider(_zeynep)).single.isRefused, isTrue);
+
+    arrive(
+      app,
+      messageJson(
+        message.str('id'),
+        to: _zeynep,
+        from: 'ayse',
+        at: at(9, 41),
+        body: 'Uçak kalkıyor',
+      ),
+    );
+    await tester.settle();
+    expect(app.read(unsentProvider(_zeynep)), isEmpty);
+    expect(_foot(app.l10n.chatFailed), findsNothing);
+    expect(find.text('Uçak kalkıyor', findRichText: true), findsOne);
   });
 
   testApp('what my other phone writes appears here as my own', (
@@ -541,6 +603,9 @@ void main() {
       findsOne,
       reason: 'the list says so',
     );
+    // As after a restart: only what is written on the phone is still there.
+    app.container.invalidate(draftProvider(withAyse('can')));
+    await tester.settle();
     app.router.push(Links.chat(withAyse('can'))).ignore();
     await tester.settle();
     expect(find.widgetWithText(TextField, 'Yarın saat'), findsOne);

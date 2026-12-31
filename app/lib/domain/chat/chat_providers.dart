@@ -210,10 +210,23 @@ class TimelineNotifier
     });
     ref.onDispose(events.cancel);
     _onMessage(ref, _arrived);
+    listenSelf((_, next) => _settle(next.valueOrNull?.value));
     return _answer.load();
   }
 
   Future<void> refresh() => _answer.refresh();
+
+  /// A message whose answer got lost has arrived after all, whatever this phone thought
+  /// of it when it was too late to try again.
+  void _settle(Timeline? timeline) {
+    if (timeline == null) return;
+    final outbox = ref.read(outboxProvider);
+    final failed = outbox.items.where((item) => !item.isWaiting).toList();
+    for (final item in failed) {
+      final hasArrived = timeline.messages.any((one) => one.id == item.id);
+      if (hasArrived) unawaited(outbox.discard(item.id));
+    }
+  }
 
   void _arrived(ChatMessage message) {
     if (message.conversationId != arg) return;
