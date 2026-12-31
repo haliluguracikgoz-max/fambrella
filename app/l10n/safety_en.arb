@@ -121,7 +121,7 @@
     }
   },
   "safetyCrash": "If you have a crash",
-  "safetyCrashThen": "Without an answer for 30 seconds an SOS starts",
+  "safetyCrashThen": "Without an answer for 30 seconds, an SOS starts",
   "safetyMyStillOff": "If you do not move by day",
   "safetyMyStill": "{n, plural, =1{If you do not move for 1 hour by day} other{If you do not move for {n} hours by day}}",
   "@safetyMyStill": {
