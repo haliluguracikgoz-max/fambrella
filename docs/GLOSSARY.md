@@ -349,7 +349,7 @@ One Modern Standard Arabic for Casablanca, Cairo, Amman and Riyadh: short words 
 | phone settings: missing, fine | إعداد ناقص; الإعدادات سليمة | |
 | a page of the app; the glass | صفحة «حالة الحماية»; شاشة القفل, ملء الشاشة | شاشة for a page |
 | the link to the server drops | انقطع الاتصال, ينقطع الاتصال بالعائلة; الهاتف متصل الآن | على اتصال الآن alone: she is on the phone |
-| a dose that nobody confirmed | in a sentence ربما فاتت جرعة الساعة {time}; in a list بلا تأكيد | نسيت: a reproach; لم تؤخذ: nobody knows, and a second tablet is dangerous |
+| a dose that nobody confirmed | in a sentence ربما فاتت جرعة الساعة {time}; in a list بلا تأكيد; when we tell somebody إذا بقيت جرعة بلا تأكيد | نسيت: a reproach; لم تؤخذ: nobody knows, and a second tablet is dangerous |
 | pressed by mistake | ضغطت بالخطأ; the title إنذار خاطئ | |
 | to report, to us | إبلاغ; يصل البلاغ إلى فريق Fambrella فقط | إبلاغ for telling the family: that is إخبار |
 | the free days | أيامك المجانية | الفترة التجريبية |

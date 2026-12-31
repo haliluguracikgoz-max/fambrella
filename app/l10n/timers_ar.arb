@@ -21,7 +21,7 @@
   "timersOkWaits": "ما زالت «أنا بخير» بانتظار الإرسال",
   "timersStopped": "توقّف المؤقّت",
   "timersWeTold": "انتهى الوقت، ونخبرهم الآن",
-  "timersSayOk": "كلمة «أنا بخير» تصل إليهم جميعًا",
+  "timersSayOk": "إذا قلت «أنا بخير»، نخبرهم جميعًا",
   "timersNoAnswer": "لا ردّ من {name}",
   "timersTheyStarted": "بدأ المؤقّت",
   "timersLapsed": "مضت 12 ساعة، فانتهى التنبيه",
