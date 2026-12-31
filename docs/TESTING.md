@@ -58,6 +58,7 @@ For the last walk through the whole app. The sentences are those that `family` c
 - **core**: `node packages/harness/prove.mjs <harness.apk> …`
 - **location**: `node packages/fb_location/tool/prove.mjs <harness.apk> …`
 - **app**: the app itself on the phone of `tool/phone.sh`, with `node tool/sim/family.mjs` as its family
+- **medicine**: `node tool/sim/on-phone/medicine.mjs <app-debug.apk>`, the finished app with the real server
 - **test**: a widget test below `app/test/`. It shows what a page says, so no phone is needed.
 
 All times are UTC, on the virtual phone, from 30 December 2026 on; after midnight the day stands with them. "Right" means every line of that step. The logs and pictures are not in the repository. The fall of a phone, a real SIM and a real night are in [NATIVE.md](NATIVE.md), "Not proven yet".
@@ -65,8 +66,9 @@ All times are UTC, on the virtual phone, from 30 December 2026 on; after midnigh
 | | Sentence | Shown by | Last seen |
 |---|---|---|---|
 | 0 | *Critical*: sound and full screen, silent or not | alert `silent dnd dark` | `dnd` 15:35 right. `silent` 15:50: at full volume, but 2.5 s late, and Android's list of players did not call it an alarm. `dark` 15:52 right, 16:10 not |
+| 0 | The page of devices with the new one lit, the banner on the home screen | test `features/settings/devices_test.dart` | no phone needed |
 | 1 | Positions older than 5 minutes show their age | test `domain/person_words_test.dart`, app | 20:46 to 20:59 right |
-| 2 | The page of a medicine says who is told, no page says that it was forgotten | test `features/meds/hearers_test.dart` | no phone needed |
+| 2 | The page of a medicine says who is told, no page says that it was forgotten | test `features/meds/hearers_test.dart`; the reminder itself: medicine | no phone needed for the page. The reminder in the finished app: pictures of 31 December 01:34, the written result of that turn is missing |
 | 3 | The siren at full volume, silent, Do Not Disturb, with a card | alert `silent dnd awake killed again twice call` | 09:07 to 15:50, right except the 2.5 s above. Never seen: vibration, flashing |
 | 3 | Who may sound it is asked in the first minutes | test `features/onboarding/first_minutes_test.dart` | no phone needed |
 | 4 | "Danger" shows the emergency number first | test `features/chat/people_test.dart` | no phone needed |
