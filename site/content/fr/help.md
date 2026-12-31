@@ -10,7 +10,7 @@ updated: 2026-12-30
 
 ### Pourquoi la position de quelqu’un est-elle absente ou pas à jour ? {#old-location}
 
-Son téléphone est peut-être éteint ou sans Internet. Ou bien cette personne a masqué sa position. Si vous lui masquez la vôtre, vous ne voyez pas la sienne non plus. Quand une position date de plus de 5 minutes, l’application indique à côté il y a combien de temps nous l’avons reçue. Si son téléphone ne nous donne aucun signe pendant 45 minutes, elle affiche « Injoignable » : la batterie est peut-être vide, ou il n’y a pas de réseau. À lui seul, ce mot ne veut pas dire qu’il est arrivé quelque chose à cette personne.
+Son téléphone est peut-être éteint ou sans Internet. Ou bien cette personne a masqué sa position. Si vous lui masquez la vôtre, vous ne voyez pas la sienne non plus. Quand une position date de plus de 5 minutes, l’application indique à côté il y a combien de temps nous l’avons reçue. Si nous ne recevons aucun signal de son téléphone pendant 45 minutes, elle affiche « Injoignable » : la batterie est peut-être vide, ou il n’y a pas de réseau. À lui seul, ce mot ne veut pas dire qu’il est arrivé quelque chose à cette personne.
 
 Si son téléphone est allumé, demandez-lui d’ouvrir **État de la protection** dans l’onglet **Menu**. S’il manque un réglage, cette page l’indique, et un geste suffit pour le corriger.
 
