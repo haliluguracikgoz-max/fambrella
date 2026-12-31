@@ -107,9 +107,11 @@ class FbRow extends StatelessWidget {
         if (note case final note?) ...[
           // In the same color two sentences without a full stop would run into one.
           if (subtitleColor == null) const SizedBox(height: FbSpace.x2),
-          Text(
-            format.standing(note),
-            style: t.caption.tabular.tinted(c.inkSoft),
+          FbWholeWords(
+            child: Text(
+              format.standing(note),
+              style: t.caption.tabular.tinted(c.inkSoft),
+            ),
           ),
         ],
       ],
@@ -286,7 +288,12 @@ class FbChoiceRow extends StatelessWidget {
                 children: [
                   FbWholeWords(child: Text(title, style: t.body)),
                   if (subtitle != null)
-                    Text(subtitle!, style: t.caption.tinted(c.inkSoft)),
+                    FbWholeWords(
+                      child: Text(
+                        subtitle!,
+                        style: t.caption.tinted(c.inkSoft),
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -338,7 +345,9 @@ class FbPoints extends StatelessWidget {
                 children: [
                   _OnFirstLine(style: style, child: Icon(icon)),
                   Expanded(
-                    child: LinkedText(words, links: links, style: style),
+                    child: FbWholeWords(
+                      child: LinkedText(words, links: links, style: style),
+                    ),
                   ),
                 ],
               ),
@@ -427,7 +436,9 @@ class FbGroup extends StatelessWidget {
         if (footer != null)
           Padding(
             padding: FbSpace.page.copyWith(top: 8),
-            child: Text(footer!, style: t.caption.tinted(c.inkSoft)),
+            child: FbWholeWords(
+              child: Text(footer!, style: t.caption.tinted(c.inkSoft)),
+            ),
           ),
       ],
     );

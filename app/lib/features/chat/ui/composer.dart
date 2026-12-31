@@ -395,25 +395,23 @@ class _AboveRecording extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsetsDirectional.only(start: 6, end: 20),
-    child: Row(
-      children: [
-        FbButton.quiet(
-          context.l10n.coreDelete,
-          icon: FbIcons.trash,
-          dense: true,
-          onPressed: onDiscard,
-        ),
-        const SizedBox(width: FbSpace.item),
-        Expanded(
-          child: isCut
-              ? Text(
-                  context.l10n.chatInterrupted,
-                  textAlign: TextAlign.end,
-                  style: context.type.caption.tinted(context.colors.inkSoft),
-                )
-              : const SizedBox.shrink(),
-        ),
-      ],
+    child: FbBeside(
+      words: FbButton.quiet(
+        context.l10n.coreDelete,
+        icon: FbIcons.trash,
+        dense: true,
+        onPressed: onDiscard,
+      ),
+      end: isCut
+          ? Padding(
+              // On its own line it begins at the margin, like the button's sign.
+              padding: const EdgeInsetsDirectional.only(start: 14),
+              child: Text(
+                context.l10n.chatInterrupted,
+                style: context.type.caption.tinted(context.colors.inkSoft),
+              ),
+            )
+          : null,
     ),
   );
 }

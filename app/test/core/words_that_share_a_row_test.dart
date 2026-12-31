@@ -38,7 +38,7 @@ void main() {
     return labels;
   }
 
-  double sizeOf(WidgetTester tester, String label) => tester
+  TextScaler scalerOf(WidgetTester tester, String label) => tester
       .renderObject<RenderParagraph>(
         find.descendant(
           of: find.text(label),
@@ -46,8 +46,10 @@ void main() {
           matchRoot: true,
         ),
       )
-      .textScaler
-      .scale(13);
+      .textScaler;
+
+  double sizeOf(WidgetTester tester, String label) =>
+      scalerOf(tester, label).scale(13);
 
   group('the words of the tab bar', () {
     for (final language in FbLanguage.values) {
@@ -156,10 +158,127 @@ void main() {
             );
           }
           expect(sizes, hasLength(1), reason: 'x$textScale');
-          expect(sizes.single, greaterThanOrEqualTo(11));
+          expect(sizes.single, greaterThanOrEqualTo(13));
           expectTouchable(tester);
         }
       });
+    }
+
+    testWidgets('get rows of two when one is long', (tester) async {
+      const long = ['Alles gut?', 'Nachricht', 'Anrufen', 'Wegbeschreibung'];
+      await pumpFb(
+        tester,
+        (context) => Scaffold(
+          body: FbRoundActions(
+            actions: [
+              for (final label in long)
+                FbRoundAction(
+                  icon: FbIcons.phone,
+                  label: label,
+                  onPressed: () {},
+                ),
+            ],
+          ),
+        ),
+      );
+      double top(String label) => tester.getTopLeft(find.text(label)).dy;
+      expect(top(long[0]), top(long[1]));
+      expect(top(long[2]), greaterThan(top(long[0])));
+      expect(top(long[2]), top(long[3]));
+      expectWholeWords(tester);
+      expectTouchable(tester);
+    });
+  });
+
+  group('choices of which one is active', () {
+    Future<void> pump(
+      WidgetTester tester,
+      List<String> labels, {
+      double textScale = 1,
+      ValueChanged<int>? onChanged,
+    }) => pumpFb(
+      tester,
+      (context) => Scaffold(
+        body: Padding(
+          padding: FbSpace.page,
+          child: Column(
+            children: [
+              FbSegments<int>(
+                options: {for (final (i, label) in labels.indexed) i: label},
+                value: 0,
+                onChanged: onChanged ?? (_) {},
+              ),
+            ],
+          ),
+        ),
+      ),
+      look: Look(textScale: textScale),
+    );
+
+    testWidgets('stand side by side while their words fit', (tester) async {
+      for (final textScale in [1.0, 2.0]) {
+        await pump(tester, ['Tam', 'Yaklaşık', 'Kapalı'], textScale: textScale);
+        final rects = [
+          for (final label in ['Tam', 'Yaklaşık', 'Kapalı'])
+            tester.getRect(find.text(label)),
+        ];
+        expect(rects[0].right, lessThan(rects[1].left));
+        expect(rects[0].center.dy, closeTo(rects[1].center.dy, 0.6));
+        expect(rects[1].center.dy, closeTo(rects[2].center.dy, 0.6));
+        expectWholeWords(tester);
+      }
+    });
+
+    testWidgets('go below each other before a word gets small', (tester) async {
+      const long = ['Genau', 'Ungefähr', 'Ausgeschaltet'];
+      for (final textScale in [1.0, 2.0]) {
+        final chosen = <int>[];
+        await pump(tester, long, textScale: textScale, onChanged: chosen.add);
+        final rects = [
+          for (final label in long) tester.getRect(find.text(label)),
+        ];
+        expect(rects[0].bottom, lessThan(rects[1].top));
+        expect(rects[1].bottom, lessThan(rects[2].top));
+        expect(scalerOf(tester, long[2]).scale(15), 15 * textScale);
+        await tester.tap(find.text(long[2]));
+        expect(chosen, [2]);
+        expectTouchable(tester);
+      }
+    });
+  });
+
+  testWidgets('a panel gives its words wide lines before small letters', (
+    tester,
+  ) async {
+    const title = '„Mir geht’s gut“ ist noch nicht gesendet';
+    const line =
+        'Bist du bis 10:07 Uhr nicht online, bekommen Mehmet und Nermin '
+        'Bescheid';
+    for (final textScale in [1.0, 2.0]) {
+      await pumpFb(
+        tester,
+        (context) => FbAlertPage(
+          tone: FbAlertTone.question,
+          title: title,
+          line: line,
+          actions: [
+            for (final label in ['Mir geht’s gut', '15 Minuten länger'])
+              FbButton(label, tall: true, onPressed: () {}),
+          ],
+        ),
+        look: Look(language: FbLanguage.de, textScale: textScale),
+      );
+      final page = tester.getRect(find.byType(FbAlertPage));
+      final first = tester.getRect(find.byType(FbButton).first);
+      final texts = textsOnScreen(tester);
+      for (final words in [title, line]) {
+        final text = texts.singleWhere((text) => text.words == words);
+        expect(text.size, greaterThanOrEqualTo(text.styleSize));
+        expect(text.area.bottom, lessThan(first.top));
+        // Not a narrow column in the middle.
+        expect(text.area.width, greaterThan(page.width * 0.6), reason: words);
+      }
+      expectWholeWords(tester);
     }
   });
 }

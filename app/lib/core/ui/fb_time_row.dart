@@ -148,7 +148,12 @@ class FbTimeRow extends StatelessWidget {
           ),
         ),
         if (detail != null)
-          Text(format.standing(detail!), style: t.caption.tinted(c.inkSoft)),
+          FbWholeWords(
+            child: Text(
+              format.standing(detail!),
+              style: t.caption.tinted(c.inkSoft),
+            ),
+          ),
       ],
     );
     final isFaces = trailing is FbAvatarStack;

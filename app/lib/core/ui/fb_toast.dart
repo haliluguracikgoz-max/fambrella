@@ -2,6 +2,7 @@ import 'package:fambrella/core/theme/fb_theme.dart';
 import 'package:fambrella/core/ui/fb_in_front.dart';
 import 'package:fambrella/core/ui/fb_tap.dart';
 import 'package:fambrella/core/ui/fb_undisturbed.dart';
+import 'package:fambrella/core/ui/fb_whole_words.dart';
 import 'package:flutter/material.dart';
 
 /// Around the app: says when only the page in front may show a message.
@@ -109,7 +110,11 @@ class _ToastState extends State<_Toast> {
             Icon(widget.icon, size: 20, color: color),
             const SizedBox(width: 10),
           ],
-          Flexible(child: Text(widget.text, style: t.body.tinted(color))),
+          Flexible(
+            child: FbWholeWords(
+              child: Text(widget.text, style: t.body.tinted(color)),
+            ),
+          ),
         ],
       ),
     );

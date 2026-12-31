@@ -12,23 +12,28 @@ void expectWholeWords(WidgetTester tester) {
   fail('Words have too little room.\n\n${problems.join('\n')}');
 }
 
-/// What is a picture of something and not there to be read in this size.
-const _smallOnPurpose = {
+/// What is drawn as a whole, in the size there is room for. Its words may get smaller with
+/// it, but are not broken either.
+const _drawings = {
   // The health card as the other one gets it, above the button that sends it.
   'SharedCard',
+  // The round thing with the faces around it.
+  'FbShelter',
+  // What turns away on a wheel gets narrower.
+  'ListWheelViewport',
 };
 
 /// One sentence for every text on the screen that [expectWholeWords] does not accept.
 List<String> wordsWithoutRoom(WidgetTester tester) {
-  final small = {
+  final drawings = {
     for (final element in tester.allElements)
-      if (_smallOnPurpose.contains('${element.widget.runtimeType}'))
+      if (_drawings.contains('${element.widget.runtimeType}'))
         element.renderObject,
   };
   final page =
       tester.view.physicalSize.width / tester.view.devicePixelRatio - 40;
   return [
-    for (final text in textsOnScreen(tester, except: small))
+    for (final text in textsOnScreen(tester, drawings: drawings))
       // One letter is the sign of a face and grows with it.
       if (text.words.length > 1) ?_problemOf(text, page),
   ];
@@ -44,27 +49,32 @@ String? _problemOf(TextOnScreen text, double page) {
     return '"$word" is broken inside, on a line of ${text.room.round()}: '
         '"${text.words}"';
   }
-  if (text.size >= text.styleSize - 0.05 || text.isWiderThan(page)) return null;
+  if (text.isDrawing ||
+      text.size >= text.styleSize - 0.05 ||
+      text.isWiderThan(page)) {
+    return null;
+  }
   return '"${text.words}" is drawn in ${text.size.toStringAsFixed(1)} instead '
       'of ${text.styleSize}';
 }
 
-/// Every text that is painted and at least partly on the screen, without what is inside
-/// of [except].
+/// Every text that is painted and at least partly on the screen. What is inside of
+/// [drawings] says so.
 List<TextOnScreen> textsOnScreen(
   WidgetTester tester, {
-  Set<RenderObject?> except = const {},
+  Set<RenderObject?> drawings = const {},
 }) {
   final screen =
       Offset.zero & (tester.view.physicalSize / tester.view.devicePixelRatio);
   final found = <TextOnScreen>[];
-  void look(RenderObject object) {
+  void look(RenderObject object, {bool isDrawing = false}) {
     if (object is RenderParagraph && object.hasSize) {
-      final text = TextOnScreen._(object);
+      final text = TextOnScreen._(object, isDrawing: isDrawing);
       if (text.words.isNotEmpty && text.area.overlaps(screen)) found.add(text);
     }
     object.visitChildren((child) {
-      if (object.paintsChild(child) && !except.contains(child)) look(child);
+      if (!object.paintsChild(child)) return;
+      look(child, isDrawing: isDrawing || drawings.contains(child));
     });
   }
 
@@ -73,7 +83,7 @@ List<TextOnScreen> textsOnScreen(
 }
 
 class TextOnScreen {
-  TextOnScreen._(this._paragraph)
+  TextOnScreen._(this._paragraph, {required this.isDrawing})
     : words = _paragraph.text
           .toPlainText(
             includeSemanticsLabels: false,
@@ -87,6 +97,9 @@ class TextOnScreen {
   final RenderParagraph _paragraph;
   final Matrix4 _toScreen;
   final String words;
+
+  /// It is part of something that is drawn larger and smaller as a whole.
+  final bool isDrawing;
 
   late final Rect area = MatrixUtils.transformRect(
     _toScreen,
@@ -127,8 +140,11 @@ class TextOnScreen {
       final boxes = _paragraph.getBoxesForSelection(
         TextSelection(baseOffset: word.start, extentOffset: word.end),
       );
-      final lines = {for (final box in boxes) box.top.round()};
-      if (lines.length > 1) return word[0];
+      // A letter from another font has a box of another height on the same line.
+      final high = _paragraph.textScaler.scale(styleSize);
+      if (boxes.any((box) => box.bottom - boxes.first.bottom > high * 0.7)) {
+        return word[0];
+      }
     }
     return null;
   }

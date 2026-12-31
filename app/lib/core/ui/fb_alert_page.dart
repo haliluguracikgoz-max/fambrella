@@ -5,6 +5,7 @@ import 'package:fambrella/core/ui/fb_avatar.dart';
 import 'package:fambrella/core/ui/fb_page.dart';
 import 'package:fambrella/core/ui/fb_whole_words.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 
 /// There is no third kind.
@@ -199,13 +200,7 @@ class _FbPanelPageState extends State<FbPanelPage>
                                     _Arch.depthFor(space.maxWidth) + 12,
                                   ),
                                   child: Center(
-                                    child: FittedBox(
-                                      fit: BoxFit.scaleDown,
-                                      child: SizedBox(
-                                        width: space.maxWidth - 56,
-                                        child: widget.child,
-                                      ),
-                                    ),
+                                    child: _Fitted(child: widget.child),
                                   ),
                                 ),
                               ),
@@ -273,6 +268,79 @@ class FbAlertFace extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// Draws the child smaller when it is higher than the panel. It then gets wider lines in
+/// return, so that large text loses as little of its size as possible.
+class _Fitted extends SingleChildRenderObjectWidget {
+  const _Fitted({required Widget super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderFitted();
+}
+
+class _RenderFitted extends RenderProxyBox {
+  double _scale = 1;
+  Matrix4 get _transform => Matrix4.diagonal3Values(_scale, _scale, 1);
+
+  /// Lays the child out so that it is as wide as the panel when drawn in [scale], and
+  /// says how high it then is.
+  double _heightIn(double scale) {
+    child!.layout(
+      BoxConstraints.tightFor(width: constraints.maxWidth / scale),
+      parentUsesSize: true,
+    );
+    return child!.size.height * scale;
+  }
+
+  @override
+  void performLayout() {
+    final room = constraints.maxHeight;
+    _scale = 1;
+    if (_heightIn(1) > room) {
+      var (low, high) = (0.1, 1.0);
+      while (high - low > 0.01) {
+        final middle = (low + high) / 2;
+        if (_heightIn(middle) > room) {
+          high = middle;
+        } else {
+          low = middle;
+        }
+      }
+      _scale = low;
+      _heightIn(low);
+    }
+    size = constraints.constrain(child!.size * _scale);
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    if (_scale == 1) {
+      layer = null;
+      super.paint(context, offset);
+    } else {
+      layer = context.pushTransform(
+        needsCompositing,
+        offset,
+        _transform,
+        super.paint,
+        oldLayer: layer as TransformLayer?,
+      );
+    }
+  }
+
+  @override
+  void applyPaintTransform(RenderObject child, Matrix4 transform) =>
+      transform.multiply(_transform);
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      result.addWithPaintTransform(
+        transform: _transform,
+        position: position,
+        hitTest: (result, position) =>
+            super.hitTestChildren(result, position: position),
+      );
 }
 
 /// The panel: straight sides, an arch below whose tips stand at the edges.
