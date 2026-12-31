@@ -1,9 +1,6 @@
 import 'dart:async';
 
-import 'package:fambrella/features/timers/data/timer.dart';
 import 'package:fambrella/modules/modules.dart';
-
-const _queue = 'timers';
 
 /// An SOS that begins or ends changes what one may know of the timer of somebody else.
 const _refreshOn = {'timer.changed', 'sos.changed'};
@@ -17,8 +14,8 @@ final timersProvider = cachedRead<List<SafetyTimer>>(
   decode: (json) => readList(json, SafetyTimer.fromJson),
   refreshOn: _refreshOn,
   unsent: Unsent(
-    _queue,
-    (timers, item) => [for (final one in timers) _withOk(one, item)],
+    timersQueue,
+    (timers, item) => [for (final one in timers) timerWithOk(one, item)],
   ),
 );
 
@@ -28,11 +25,22 @@ final timerProvider = cachedReadBy<SafetyTimer, String>(
       ReadRequest('${ref.watch(familyPathProvider)}/timers/$id'),
   decode: (json) => SafetyTimer.fromJson(json! as Json),
   refreshOn: _refreshOn,
-  unsent: (_) => const Unsent(_queue, _withOk),
+  unsent: (_) => const Unsent(timersQueue, timerWithOk),
 );
 
-SafetyTimer _withOk(SafetyTimer timer, OutboxItem item) =>
-    item.path.endsWith('/timers/${timer.id}/done') ? timer.withOk() : timer;
+/// One timer that does not belong to the family on screen.
+final personalTimerProvider = cachedReadBy<PersonalTimer, String>(
+  request: (_, id) => ReadRequest('/me/timers/$id'),
+  decode: (json) => PersonalTimer.fromJson(json! as Json),
+  refreshOn: const {..._refreshOn, 'location.updated'},
+  // Where somebody else is does not matter here.
+  patch: (timer, event) =>
+      event.type == 'location.updated' &&
+          event.data.strOrNull('memberId') != timer.timer.memberId
+      ? timer
+      : null,
+  unsent: (_) => const Unsent(timersQueue, timerPersonWithOk),
+);
 
 final timerActionsProvider = Provider(TimerActions.new);
 
@@ -42,7 +50,9 @@ class TimerActions {
 
   final Ref _ref;
 
-  String get _path => '${_ref.read(familyPathProvider)}/timers';
+  /// By person: "İyiyim" may still wait on this phone when somebody else has taken them
+  /// out of the family, and is needed then as much as before.
+  static String _pathOf(SafetyTimer timer) => '/me/timers/${timer.id}';
 
   /// It runs only once the server has it. Trying again with the same [requestId] never
   /// starts a second one.
@@ -57,7 +67,7 @@ class TimerActions {
           .read(apiProvider)
           .sendNow(
             'POST',
-            _path,
+            '${_ref.read(familyPathProvider)}/timers',
             body: {
               'id': requestId,
               'minutes': minutes,
@@ -80,7 +90,7 @@ class TimerActions {
           .read(apiProvider)
           .sendNow(
             'POST',
-            '$_path/${timer.id}/extend',
+            '${_pathOf(timer)}/extend',
             body: {'minutes': minutes, 'endsAt': timeToJson(timer.endsAt)},
           );
     } finally {
@@ -110,9 +120,9 @@ class TimerActions {
     arrived.future.ignore();
     try {
       await outbox.add(
-        queue: _queue,
+        queue: timersQueue,
         method: 'POST',
-        path: '$_path/${timer.id}/done',
+        path: '${_pathOf(timer)}/done',
         id: id,
       );
       // The phone itself reminds as well, also without internet.
@@ -139,6 +149,12 @@ class TimerActions {
     }
     if (_ref.exists(timerProvider(id))) {
       unawaited(_ref.read(timerProvider(id).notifier).refresh());
+    }
+    if (_ref.exists(personalTimersProvider)) {
+      unawaited(_ref.read(personalTimersProvider.notifier).refresh());
+    }
+    if (_ref.exists(personalTimerProvider(id))) {
+      unawaited(_ref.read(personalTimerProvider(id).notifier).refresh());
     }
   }
 }

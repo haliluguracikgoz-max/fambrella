@@ -38,6 +38,8 @@ declare module '../../core/jobs.ts' {
 declare module '../../core/alarms.ts' {
   interface AlarmPayloads {
     'checkin.unanswered': { checkinId: string };
+    /** The last step, which rings. */
+    'checkin.last': { checkinId: string };
     'checkin.help': { checkinId: string; first: string[] };
   }
 }

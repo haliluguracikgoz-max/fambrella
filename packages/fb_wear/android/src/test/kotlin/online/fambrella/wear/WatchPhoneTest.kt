@@ -119,7 +119,7 @@ class WatchPhoneTest {
     fun `without a watch nothing is written, and one that gets our app has everything at once`() = test {
         watches.mine = emptyList()
         val phone = phone()
-        core.paused.value = true
+        core.looksPaused.value = true
         settle()
         assertEquals(0, writes())
         watches.mine = listOf(Watch("w1", inReach = true))
@@ -182,7 +182,7 @@ class WatchPhoneTest {
         phone()
         core.link.value = LinkState(connected = false, since = START, heardAt = START)
         advanceTimeBy(Duration.ofHours(1).toMillis())
-        core.paused.value = true
+        core.looksPaused.value = true
         settle()
         assertEquals("2026-12-30T09:12:00.000Z", summary?.updatedAt)
     }
@@ -215,11 +215,11 @@ class WatchPhoneTest {
         core.config.value = FakeCore.config(FakeCore.FAMILY.replaceFirst("{", """{ "off": true,"""))
         settle()
         assertEquals(emptyList(), summary?.members)
-        core.paused.value = true
+        core.looksPaused.value = true
         core.config.value = FakeCore.off(alarms = false)
         settle()
         assertEquals(listOf(true, true, false), summary?.run { listOf(signedIn, off, alarms) })
-        core.paused.value = false
+        core.looksPaused.value = false
         core.config.value = withPhoto("https://example.com/1")
         settle()
         assertEquals(before, summary)
@@ -259,14 +259,13 @@ class WatchPhoneTest {
 
     @Test
     fun `a stopped protection looks stopped and as old as before during an own silent SOS, after it, and after a restart`() = test {
-        core.paused.value = true
+        core.looksPaused.value = true
         core.link.value = LinkState(connected = false, since = START, heardAt = START)
         val phone = phone()
         val before = assertNotNull(summary)
         assertEquals(MemberState.PAUSED, before.members.last().state)
         delay(Duration.ofHours(2).toMillis())
         alert.startSos(SosKind.Silent, id = "s-1", at = core.now())
-        core.paused.value = false
         core.link.value = LinkState(connected = true, since = core.now(), heardAt = core.now())
         core.config.value = FakeCore.config(FakeCore.FAMILY.replace("\"Ev\"", "\"Park\"").replace("09:09:20", "11:11:50"))
         settle()
@@ -281,9 +280,25 @@ class WatchPhoneTest {
         assertEquals(before, summary?.copy(mySos = null))
         alert.endSos("s-1", SosEnd.Safe)
         settle()
-        core.paused.value = true
-        settle()
         assertEquals(before, summary)
+    }
+
+    @Test
+    fun `who stops the protection during an own silent SOS sees that on the watch at once, and nothing when it is over`() = test {
+        phone()
+        alert.startSos(SosKind.Silent, id = "s-1", at = core.now())
+        settle()
+        core.looksPaused.value = true
+        settle()
+        val stopped = assertNotNull(summary)
+        assertEquals(MemberState.PAUSED, stopped.members.last().state)
+        core.link.value = LinkState(connected = true, since = core.now(), heardAt = core.now())
+        core.config.value = FakeCore.config(FakeCore.FAMILY.replace("\"Ev\"", "\"Park\"").replace("09:09:20", "11:11:50"))
+        settle()
+        assertEquals(stopped, summary)
+        alert.endSos("s-1", SosEnd.Safe)
+        settle()
+        assertEquals(stopped.copy(mySos = null), summary)
     }
 
     @Test

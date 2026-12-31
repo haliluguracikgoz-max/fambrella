@@ -3,8 +3,10 @@ import { index, jsonb, pgTable, primaryKey, text, uuid } from 'drizzle-orm/pg-co
 import { at, choice, oneOf } from '../columns.ts';
 import { families, members } from './families.ts';
 
-/** Who is told, one after the other: the people chosen for it, the close contacts, everybody. */
-export const CIRCLES = ['first', 'close', 'family'] as const;
+/**
+ * Who is told, one after the other: the people chosen for it, the close contacts, the admins and caregivers, everybody.
+ */
+export const CIRCLES = ['first', 'close', 'carers', 'family'] as const;
 export type Circle = (typeof CIRCLES)[number];
 /** Who is told while the person is in a silent SOS: those who know of it, or only those who were left out. */
 export const DURING_SILENT_SOS = ['known', 'leftOut'] as const;

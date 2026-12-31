@@ -57,5 +57,7 @@
   "theyKnow": "{count, plural, one {{names} was told} other {{names} were told}}",
   "youClosed": "Trip closed",
   "theyKnowNoArrival": "{count, plural, one {No arrival was seen, {names} was told} other {No arrival was seen, {names} were told}}",
-  "followerOff": "Fambrella is off on {name}'s phone. Choose somebody else."
+  "followerOff": "Fambrella is off on {name}'s phone. Choose somebody else.",
+  "gone": "{name} is no longer in the family",
+  "goneBody": "Their trip has ended, and you can't see their location any more."
 }

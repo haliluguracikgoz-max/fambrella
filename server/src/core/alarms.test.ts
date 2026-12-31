@@ -1,8 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import { beforeEach, describe, expect, test } from 'vitest';
+import { closeContacts } from '../db/schema/index.ts';
 import { createKit, type TestMember } from '../testing/kit.ts';
 import type { Member } from './access.ts';
-import type { AlarmRound } from './alarms.ts';
+import type { AlarmRound, AlarmText, PeopleThen } from './alarms.ts';
 import type { FbModule } from './ctx.ts';
 
 /** What the handler was asked for, by the name of the alarm. */
@@ -11,11 +12,13 @@ let rounds: { name: string; circle: string; to: string[]; spared: string[] }[] =
 let disturb: (round: AlarmRound) => Promise<void> | void = () => {};
 let isOver = false;
 let isQuiet = false;
+/** Set when the person has been taken out of the family. */
+let peopleThen: PeopleThen | null = null;
 
 const alarmTest: FbModule = {
   name: 'alarm-test',
   register(_app, ctx) {
-    ctx.alarms.handle('test.alarm', async ({ name }, round) => {
+    const tell = async ({ name }: { name: string }, round: AlarmRound): Promise<AlarmText | null> => {
       const { person, receivers, spared, circle } = round;
       const names = (people: Member[]) => people.map((one) => one.displayName).toSorted();
       rounds.push({ name, circle, to: names(receivers), spared: names(spared) });
@@ -30,6 +33,11 @@ const alarmTest: FbModule = {
         tag: `alarm:${name}`,
         data: { name, quiet: isQuiet },
       };
+    };
+    ctx.alarms.handle('test.alarm', tell);
+    ctx.alarms.handle('test.slow', tell, {
+      circles: ['close', 'carers', 'family'],
+      peopleThen: async () => peopleThen,
     });
   },
 };
@@ -42,6 +50,7 @@ beforeEach(() => {
   disturb = () => {};
   isOver = false;
   isQuiet = false;
+  peopleThen = null;
 });
 
 /** Can is a child, so his close contact is the owner. */
@@ -50,15 +59,20 @@ const home = () =>
     members: { ayse: 'owner', mehmet: 'adult', zeynep: 'adult', can: 'child' },
   });
 const keyOf = (person: TestMember, name: string) => `${person.familyId}:${name}`;
-const raise = async (person: TestMember, name: string, more: { first?: TestMember[] } = {}) => {
-  await kit.ctx.alarms.raise({
-    kind: 'test.alarm',
+const raise = async (
+  person: TestMember,
+  name: string,
+  more: { first?: TestMember[]; kind?: 'test.alarm' | 'test.slow' } = {},
+) => {
+  const told = await kit.ctx.alarms.raise({
+    kind: more.kind ?? 'test.alarm',
     key: keyOf(person, name),
     payload: { name },
     about: await person.me(),
     ...(more.first && { first: more.first.map((one) => one.id) }),
   });
   await kit.settle();
+  return told;
 };
 const alarms = (who: { phone: TestMember['phone'] }) => kit.pushes(who).map((push) => push.title);
 
@@ -137,6 +151,81 @@ describe('circles', () => {
     isOver = true;
     await clock.advance('1m');
     expect(alarms(mehmet)).toEqual([]);
+  });
+
+  test('says who was told at once, and nobody the second time', async () => {
+    const { ayse, can } = await home();
+    expect(await raise(can, 'told')).toEqual([ayse.id]);
+    expect(await raise(can, 'told')).toEqual([]);
+  });
+});
+
+describe('admins and caregivers before everybody else', () => {
+  /** Kemal's close contact is Zeynep. */
+  const large = async () => {
+    const family = await kit.family({
+      members: {
+        ayse: 'owner',
+        mehmet: 'admin',
+        zeynep: 'adult',
+        kemal: 'elder',
+        elif: 'caregiver',
+        can: 'child',
+      },
+    });
+    const { kemal, zeynep } = family;
+    await kit.ctx.db.insert(closeContacts).values({ memberId: kemal.id, contactId: zeynep.id, position: 1 });
+    return family;
+  };
+  const slowly = (person: TestMember, name: string) => raise(person, name, { kind: 'test.slow' });
+
+  test('they come after 20 seconds, and have 5 minutes before the children hear of it', async () => {
+    const { ayse, mehmet, zeynep, elif, kemal, can } = await large();
+    for (const one of [ayse, mehmet, zeynep, elif]) await one.phone.offline();
+    await slowly(kemal, 'silent');
+    await clock.advance('20s');
+    await clock.advance('4m');
+    expect(alarms(can)).toEqual([]);
+    await clock.advance('1m');
+    expect(alarms(can)).toEqual(['silent']);
+    expect(rounds.map(({ circle, to }) => [circle, ...to])).toEqual([
+      ['close', 'Zeynep'],
+      ['carers', 'Ayşe', 'Elif', 'Mehmet'],
+      ['family', 'Can'],
+    ]);
+  });
+
+  test('one of them who is reached is enough', async () => {
+    const { ayse, mehmet, zeynep, elif, kemal, can } = await large();
+    for (const one of [ayse, mehmet, zeynep]) await one.phone.offline();
+    await slowly(kemal, 'heard');
+    await clock.advance('30m');
+    expect(alarms(elif)).toEqual(['heard']);
+    expect(alarms(can)).toEqual([]);
+  });
+
+  test('told something new with the same tag, only the new counts', async () => {
+    const { zeynep, elif, kemal } = await large();
+    await slowly(kemal, 'again');
+    await clock.advance('1s');
+    expect(await kit.ctx.alarms.reached('alarm:again', [zeynep.id, elif.id])).toEqual(new Set([zeynep.id]));
+    await kit.ctx.alarms.countAnew('alarm:again', [zeynep.id]);
+    expect(await kit.ctx.alarms.reached('alarm:again', [zeynep.id])).toEqual(new Set());
+    await kit.ctx.alarms.stop('test.slow', keyOf(kemal, 'again'));
+  });
+
+  test('of somebody who was taken out of the family, those who were around them then', async () => {
+    const { ayse, mehmet, zeynep, elif, kemal, can } = await large();
+    for (const one of [ayse, zeynep]) await one.phone.offline();
+    peopleThen = { close: [zeynep.id], family: [zeynep.id, ayse.id, can.id] };
+    await slowly(kemal, 'then');
+    await clock.advance('10m');
+    expect(rounds.map(({ circle, to }) => [circle, ...to])).toEqual([
+      ['close', 'Zeynep'],
+      ['carers', 'Ayşe'],
+      ['family', 'Can'],
+    ]);
+    for (const one of [mehmet, elif]) expect(alarms(one)).toEqual([]);
   });
 });
 

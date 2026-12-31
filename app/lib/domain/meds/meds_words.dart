@@ -204,18 +204,10 @@ class MedsWords {
 
   /// "Pzt". Arabic does not shorten its days, and nobody may guess on which of them a
   /// tablet is taken. The 1st of January 2024 was a Monday.
-  String weekday(int day) {
-    final date = DateTime(2024, 1, day);
-    return _format.language == FbLanguage.ar
-        ? longWeekday(date)
-        : _format.shortWeekday(date);
-  }
+  String weekday(int day) => _format.shortWeekday(DateTime(2024, 1, day));
 
-  /// The same where seven stand side by side. In Arabic it is one letter there.
-  String narrowWeekday(DateTime day) => switch (_format.language) {
-    FbLanguage.ar => DateFormat('ccccc', 'ar').format(day),
-    _ => _format.shortWeekday(day),
-  };
+  /// The same where seven stand side by side.
+  String narrowWeekday(DateTime day) => _format.columnWeekday(day);
 
   String sentence(String text) => _format.sentence(text);
 

@@ -1,5 +1,8 @@
 import 'package:collection/collection.dart';
-import 'package:fambrella/modules/modules.dart';
+import 'package:fambrella/core/api/json.dart';
+import 'package:fambrella/core/native/native.dart';
+import 'package:fambrella/domain/checkins/checkin.dart';
+import 'package:fambrella/domain/family/family.dart';
 import 'package:flutter/foundation.dart';
 
 enum TimerStatus { running, due, done, cancelled, alerted }
@@ -102,6 +105,62 @@ class SafetyTimer {
     finishedAt: finishedAt,
     saidOk: true,
   );
+}
+
+/// A timer by person and not by family. Whoever was taken out of the family keeps theirs,
+/// and nobody there is known to this phone any more, so it says itself who is who.
+@immutable
+class PersonalTimer {
+  const PersonalTimer({
+    required this.timer,
+    required this.around,
+    this.point,
+    this.place,
+  });
+
+  factory PersonalTimer.fromJson(Json json) {
+    final first = [
+      for (final one in json.list('people', (one) => one))
+        if (one.flag('first')) one.str('memberId'),
+    ];
+    Member member(String id, Json person) => Member(
+      id: id,
+      name: person.str('name'),
+      role: Role.adult,
+      colorIndex: person.integer('colorIndex'),
+      photoUrl: person.strOrNull('photoUrl'),
+      phone: person.strOrNull('phone'),
+      alarmContactIds: id == json.str('memberId') ? first : const [],
+    );
+    return PersonalTimer(
+      timer: SafetyTimer.fromJson(json),
+      around: FamilyState(
+        id: '',
+        name: '',
+        myId: json.str('me'),
+        members: [
+          json.object('person', (one) => member(json.str('memberId'), one)),
+          ...json.list('people', (one) => member(one.str('memberId'), one)),
+        ],
+      ),
+      point: json.objectOrNull('point', LocPoint.fromJson),
+      place: json.strOrNull('place'),
+    );
+  }
+
+  final SafetyTimer timer;
+
+  /// Only the people of this timer: whose it is, and who hears of it.
+  final FamilyState around;
+
+  /// Where the person is, for whoever was chosen and alerted.
+  final LocPoint? point;
+  final String? place;
+
+  bool get isMine => timer.memberId == around.myId;
+
+  PersonalTimer withTimer(SafetyTimer timer) =>
+      PersonalTimer(timer: timer, around: around, point: point, place: place);
 }
 
 extension Timers on List<SafetyTimer> {

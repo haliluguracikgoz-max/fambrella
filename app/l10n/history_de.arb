@@ -1,6 +1,5 @@
 {
   "@@locale": "de",
-  "historyTitle": "Standortverlauf",
   "historyPlaces": "{day, select, other{{n, plural, one{{name} war an {n} Ort} other{{name} war an {n} Orten}}}}",
   "historyMyPlaces": "{day, select, other{{n, plural, one{Du warst an {n} Ort} other{Du warst an {n} Orten}}}}",
   "historyAlways": "{day, select, today{{place, select, home{{name} war heute die ganze Zeit zu Hause} school{{name} war heute die ganze Zeit in der Schule} other{{name} war heute die ganze Zeit bei der Arbeit}}} other{{place, select, home{{name} war den ganzen Tag zu Hause} school{{name} war den ganzen Tag in der Schule} other{{name} war den ganzen Tag bei der Arbeit}}}}",

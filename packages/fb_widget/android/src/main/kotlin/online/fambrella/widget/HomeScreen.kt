@@ -52,7 +52,7 @@ internal class HomeScreen(private val context: Context, private val core: FbCore
         core.scope.launch { core.leaving.collect { if (it) calls.forget() } }
         core.scope.launch(start = CoroutineStart.UNDISPATCHED) { core.envelopes.collect { if (calls.heard(it)) signals.trySend(Unit) } }
         // Whoever closes the app sees the widgets next, perhaps in a language that was chosen just now.
-        for (flow in listOf(core.session, core.leaving, core.config, core.link, core.paused, core.appVisible, presses.last)) follow(flow)
+        for (flow in listOf(core.session, core.leaving, core.config, core.link, core.looksPaused, core.appVisible, presses.last)) follow(flow)
         // Android runs this after the last plugin has started.
         core.scope.launch(Dispatchers.Main) { started.complete(Unit) }
         core.scope.launch {

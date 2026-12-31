@@ -1,4 +1,3 @@
-import 'package:fambrella/features/timers/data/timer.dart';
 import 'package:fambrella/features/timers/ui/parts.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';

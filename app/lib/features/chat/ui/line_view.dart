@@ -233,9 +233,7 @@ class _Bubble extends ConsumerWidget {
     if (sent != null && voice.mediaId == null) {
       return _Trace(l10n.chatVoiceGone, onHold: onHold);
     }
-    final length = Duration(
-      seconds: math.max(1, (voice.length.inMilliseconds / 1000).round()),
-    );
+    final length = FbFormat.recorded(voice.length);
     return _shape(
       c,
       Semantics(
