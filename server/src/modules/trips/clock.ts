@@ -1,14 +1,16 @@
 import { eq, type SQL } from 'drizzle-orm';
 import type { Member } from '../../core/access.ts';
+import { askedElsewhere } from '../../core/asking.ts';
 import type { Ctx } from '../../core/ctx.ts';
 import { plus } from '../../core/time.ts';
 import { trips } from '../../db/schema/index.ts';
 import { finish, tellEnd } from './ending.ts';
-import { tellFollowers } from './news.ts';
+import { tellFollowers, tellTraveller } from './news.ts';
 import { knownTo, withoutWord } from './seen.ts';
 import {
   announce,
-  idsOf,
+  askAbout,
+  elsewhere,
   knowing,
   listenFrom,
   SILENT,
@@ -21,8 +23,8 @@ import {
 
 /**
  * `trip` is as whoever hears of it now knows it, `truth` as it is. They differ when the trip has ended during a silent
- * SOS: for `trip.followers`, who were left out of it, the clock goes on as if nothing had been heard, and nobody else
- * notices.
+ * SOS: for `trip.followers`, who were left out of it, and for the other devices of the traveller the clock goes on as if
+ * nothing had been heard, and nobody else notices.
  */
 async function byTheClock(
   ctx: Ctx,
@@ -42,7 +44,11 @@ async function byTheClock(
       const known = member && (await knownTo(ctx, member, truth));
       if (known && (!known.endedAt || known.endedBy === 'time')) followers.push(follower);
     }
-    if (followers.length > 0) {
+    const isOpenElsewhere = async () => {
+      const known = await askedElsewhere(traveller.userId, () => knownTo(ctx, traveller, truth));
+      return known !== null && (!known.endedAt || known.endedBy === 'time');
+    };
+    if (followers.length > 0 || (truth.missedEnd && (await isOpenElsewhere()))) {
       await fn({ ...withoutWord(truth, ctx.clock.now()), followers }, traveller, truth);
     }
   });
@@ -64,21 +70,21 @@ export const listen = (ctx: Ctx, id: string): Promise<void> =>
 
 export const beLate = (ctx: Ctx, id: string): Promise<void> =>
   byTheClock(ctx, eq(trips.id, id), async (trip, traveller, truth) => {
-    const { familyId, memberId, destName, awaitedAt } = trip;
+    const { awaitedAt } = trip;
     if (!awaitedAt || truth.status === 'late') return;
     const next: Running = { ...trip, status: 'late' };
     if (!truth.endedAt) await ctx.db.update(trips).set({ status: 'late' }).where(eq(trips.id, id));
     announce(ctx, next, await knowing(ctx, next));
     await tellFollowers(ctx, traveller, next, 'overdue');
+    // The whole family may see the question. While somebody must not know that there is this trip, nobody asks: those who
+    // know of it know of the silent SOS as well, and `catchUp` asks afterwards.
+    const cutOff = await ctx.emergencies.cutOff(traveller.userId);
+    for (const member of await ctx.access.family(trip.familyId)) {
+      if (!cutOff.has(member.id)) continue;
+      if (!(await ctx.emergencies.knownFrom(member, traveller, truth.startedAt))) return;
+    }
     // Also if it is over in truth: a late trip about which nobody asks would be a trace, and so would a missing name.
-    await ctx.bus.emit('trip.late', {
-      tripId: id,
-      familyId,
-      memberId,
-      followerIds: idsOf(truth),
-      destName,
-      dueAt: awaitedAt,
-    });
+    await askAbout(ctx, truth, awaitedAt);
   });
 
 /** They have been asked whether they are OK, and everybody on the trip can read what becomes of it. */
@@ -100,8 +106,18 @@ export const noteAnswer = (ctx: Ctx, checkinId: string, at: Date): Promise<void>
 
 /** Nobody ended it, and it must not show for ever where somebody is. */
 export const expire = (ctx: Ctx, id: string): Promise<void> =>
-  byTheClock(ctx, eq(trips.id, id), (trip, traveller, truth) =>
-    truth.endedAt
-      ? tellEnd(ctx, traveller, trip)
-      : finish(ctx, trip, traveller, { status: 'ended', at: ctx.clock.now(), by: 'time' }),
-  );
+  byTheClock(ctx, eq(trips.id, id), async (trip, traveller, truth) => {
+    if (!truth.endedAt) {
+      return finish(ctx, trip, traveller, { status: 'ended', at: ctx.clock.now(), by: 'time' });
+    }
+    await tellEnd(ctx, traveller, trip, truth.missedEnd ? await elsewhere(ctx, traveller) : []);
+    if (!truth.missedEnd) return;
+    const silences = await ctx.emergencies.silences(traveller.userId);
+    await tellTraveller(
+      ctx,
+      traveller,
+      trip,
+      'closed',
+      silences.flatMap(({ callers }) => callers),
+    );
+  });

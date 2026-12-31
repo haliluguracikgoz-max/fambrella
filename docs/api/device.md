@@ -53,7 +53,7 @@ DeviceConfig = {
 HealthCard = { name, birthDate, bloodType, allergies: string[], conditions: string[], notes,
                medicines: [{ name, dose }], contacts: [{ name, phone, relation }] }
 
-Reminder = { id, at, kind: 'dose'|'event'|'mood'|'timer', title, body, channel, link, tag, sound: 'soft'|'urgent', repeatEveryMin: number|null,
+Reminder = { id, at, kind: 'dose'|'event'|'mood'|'timer', title, body, channel, link, tag, sound: 'none'|'soft'|'urgent', repeatEveryMin: number|null,
              repeatUntil: time|null, expiresAt, actions: Action[] }   // after repeatUntil it lies there silently with its buttons until expiresAt
 
 Summary = {
@@ -162,7 +162,11 @@ Texts arrive ready in the receiver's language. Native code shows `notify` as it 
 
 **When the phone sends SMS.** To everybody in `smsRecipients` (`silentSmsRecipients` for a silent SOS): when the server has not answered after `serverTimeoutMs` or has refused, when there is nobody it could tell, when 20 s after the start no `sos.reach` has come or it names nobody as reached, and when nobody has reacted 3 minutes after the start (`seen` and `coming` empty): a phone that rings unheard is no help. If some were reached, 20 s after the start only to the `unreached` who have a number, and, when no report with `complete: true` has arrived by then, to everybody on the list but those named as reached (after 15 s without one the phone asks with `POST /device/sos`); not at all for a silent SOS, because a sent SMS stays in the message list of the phone. Every number once per SOS. When no SMS can go out either, the screen says plainly that nobody knows yet and offers the emergency number. During a silent SOS neither this nor the finished message appears; who knows stands only on the page from which it is ended.
 
-**During a silent SOS** the devices of the person get only `config.changed`, `live.start`, `live.end`, `sos.reach` and `cancel`, all without `notify`. Everything else waits until it is over, also on their other devices. Their own `summary` and `state` say nothing about it; only `sos.activeId` does, on the device it was started on. What their other devices show meanwhile: `features.md`, "Silent SOS".
+**During a silent SOS** two things hold for the devices of the person:
+- **The phone that called** gets only `config.changed`, `live.start`, `live.end`, `sos.reach`, `sos.end` and `cancel`, all without `notify`. Everything else waits until it is over.
+- **Every other device of theirs** gets everything at once, as on any other day: a tablet that stays empty next to somebody who has just written would be a trace. But nothing makes a sound or vibrates there, not even a siren, because the person may have it with them where they are hiding. Every `notify` has `sound: 'none'` and every `data` has `quiet: true`, also for something `critical`: the card comes, but silently. The `reminders` in the configuration have `sound: 'none'`. Nothing of the SOS itself (`sos.reach`, `sos.end`, `live.*`) ever reaches such a device.
+
+What a sender sees is what they would see without the SOS: a message has arrived when the tablet has it, and a siren counts by the main device. The person's own `summary` and `state` say nothing about the SOS on any device; only `sos.activeId` does, on the one it was started on. What the other devices show meanwhile and afterwards: `features.md`, "Silent SOS".
 
 Notification channels: `sos`, `siren`, `checkin`, `safety`, `arrivals`, `meds`, `chat`, `calendar`, `lists`, `mood`, `family`, `service` (ongoing), `health` (lock-screen card).
 

@@ -1,5 +1,6 @@
-import { and, eq, exists, gte, inArray, or, sql } from 'drizzle-orm';
+import { and, eq, exists, gte, inArray, isNull, or, sql } from 'drizzle-orm';
 import type { Member } from '../../core/access.ts';
+import { askedElsewhere } from '../../core/asking.ts';
 import type { BusEvents } from '../../core/bus.ts';
 import type { Ctx } from '../../core/ctx.ts';
 import { AppError } from '../../core/errors.ts';
@@ -10,11 +11,14 @@ import type { Trip } from './shapes.ts';
 import { tellStart } from './start.ts';
 import {
   announce,
+  askAbout,
   during,
+  elsewhere,
   hearing,
   idsOf,
   isRunning,
   knowing,
+  secretly,
   watch,
   withFollowers,
   type Running,
@@ -30,7 +34,10 @@ export async function finish(ctx: Ctx, trip: Running, traveller: Member, end: En
   // Whoever is left out of a silent SOS must not notice that the phone still says something. For them the trip goes
   // on, unless the time is up, because the clock says that and not the phone.
   const isUp = end.status === 'ended' && end.by === 'time';
-  const over = await close(ctx, trip, traveller.userId, end, isUp ? idsOf(trip) : await hearing(ctx, trip));
+  const isNews = !isUp && !(end.status === 'ended' && end.by === 'nobody');
+  const known = isUp ? idsOf(trip) : await hearing(ctx, trip);
+  const missedEnd = isNews && (await secretly(ctx, traveller)) !== null;
+  const over = await close(ctx, trip, traveller.userId, end, known, missedEnd);
   await tellEnd(ctx, traveller, over, [memberId]);
   const event = { tripId, familyId, memberId, followerIds: idsOf(trip), destName, at };
   if (end.status === 'arrived') {
@@ -44,17 +51,23 @@ export async function finish(ctx: Ctx, trip: Running, traveller: Member, end: En
   await ctx.bus.emit('trip.ended', { ...event, by });
 }
 
-/** `known`: the followers who may know it now. */
-async function close(ctx: Ctx, trip: Running, userId: string, end: End, known: string[]): Promise<Running> {
+/** `known`: the followers who may know it now. `missedEnd`: other devices of the traveller may not. */
+async function close(
+  ctx: Ctx,
+  trip: Running,
+  userId: string,
+  end: End,
+  known: string[],
+  missedEnd = false,
+): Promise<Running> {
   const { status, at } = end;
-  const over = { status, endedAt: at, endedBy: end.status === 'ended' ? end.by : null };
+  const over = { status, endedAt: at, endedBy: end.status === 'ended' ? end.by : null, missedEnd };
   await ctx.db.update(trips).set(over).where(eq(trips.id, trip.id));
   await ctx.live.end(userId, `trip:${trip.id}`);
   const missed = idsOf(trip).filter((id) => !known.includes(id));
-  if (missed.length > 0) {
-    const theirs = and(eq(tripFollowers.tripId, trip.id), inArray(tripFollowers.memberId, missed));
-    await ctx.db.update(tripFollowers).set({ missedEnd: true }).where(theirs);
-  } else await putAway(ctx, trip, at);
+  const isMissed = sql<boolean>`${tripFollowers.memberId} = any(${sql.param(missed)}::uuid[])`;
+  await ctx.db.update(tripFollowers).set({ missedEnd: isMissed }).where(eq(tripFollowers.tripId, trip.id));
+  if (missed.length === 0 && !missedEnd) await putAway(ctx, trip, at);
   return { ...trip, ...over };
 }
 
@@ -73,7 +86,8 @@ export async function tellEnd(
 ): Promise<void> {
   const { id: tripId, familyId, memberId, status, destName, endedAt, endedBy } = trip;
   if (!endedAt) return;
-  const evenFrozen = endedBy === 'time';
+  // The clock says it, or that nobody follows any more. Neither is a word of the phone.
+  const evenFrozen = endedBy === 'time' || endedBy === 'nobody';
   const readers = evenFrozen ? await knowing(ctx, trip) : await hearing(ctx, trip);
   const line = {
     familyId,
@@ -87,7 +101,8 @@ export async function tellEnd(
   const data = { tripId, name: destName };
   if (status === 'arrived') await ctx.feed.add({ ...line, type: 'trip.arrived', data });
   else if (endedBy) await ctx.feed.add({ ...line, type: 'trip.ended', data: { ...data, by: endedBy } });
-  announce(ctx, trip, readers);
+  const themselves = evenFrozen ? [memberId] : await ctx.emergencies.readers(memberId, [memberId]);
+  announce(ctx, trip, readers, themselves);
   await tellFollowers(
     ctx,
     traveller,
@@ -100,7 +115,9 @@ export async function tellEnd(
 export async function endTrip(ctx: Ctx, me: Member, id: string): Promise<Trip> {
   const trip = await tripOf(ctx, me, id);
   if (trip.memberId !== me.id) throw new AppError('forbidden');
-  await during(ctx, and(eq(trips.id, id), isRunning), (running, traveller) =>
+  if (trip.endedAt) return trip;
+  // Also if it is over in truth, and this device of theirs must not say so: what is ended here all may know.
+  await during(ctx, and(eq(trips.id, id), or(isRunning, trips.missedEnd)), (running, traveller) =>
     finish(ctx, running, traveller, { status: 'ended', at: ctx.clock.now(), by: 'traveller' }),
   );
   return tripOf(ctx, me, id);
@@ -136,6 +153,17 @@ export async function forget(ctx: Ctx, { id: memberId, familyId, userId }: Membe
   });
 }
 
+/**
+ * For whoever was left out it begins only now, and nobody sets off for a time that has passed. The next position says when
+ * they are expected. A time that the traveller has chosen stays.
+ */
+async function awaitAnew(ctx: Ctx, trip: Running): Promise<Running> {
+  if (trip.dueAt || !trip.awaitedAt || trip.awaitedAt > ctx.clock.now()) return trip;
+  const change = { status: 'active' as const, awaitedAt: null, etaAt: null };
+  await ctx.db.update(trips).set(change).where(eq(trips.id, trip.id));
+  return { ...trip, ...change };
+}
+
 /** A silent SOS of the traveller is over. Whoever was left out of it hears now which trips have begun or ended. */
 export async function catchUp(
   ctx: Ctx,
@@ -143,6 +171,10 @@ export async function catchUp(
 ): Promise<void> {
   const travellers = await ctx.access.memberships(userId);
   await ctx.db.transaction(async (tx) => {
+    const theirs = inArray(
+      trips.memberId,
+      travellers.map((traveller) => traveller.id),
+    );
     const missedSomething = exists(
       tx
         .select({ one: sql`1` })
@@ -158,33 +190,41 @@ export async function catchUp(
     const rows = await tx
       .select()
       .from(trips)
-      .where(
-        and(
-          inArray(
-            trips.memberId,
-            travellers.map((traveller) => traveller.id),
-          ),
-          or(isRunning, gte(trips.endedAt, from)),
-          missedSomething,
-        ),
-      )
+      .where(and(theirs, or(isRunning, gte(trips.endedAt, from)), missedSomething))
       .for('update');
-    for (const trip of await withFollowers(ctx, rows)) {
-      const traveller = travellers.find((member) => member.id === trip.memberId);
+    for (const row of await withFollowers(ctx, rows)) {
+      const traveller = travellers.find((member) => member.id === row.memberId);
       if (!traveller) continue;
-      if (trip.endedAt) await putAway(ctx, trip, trip.endedAt);
+      if (row.endedAt) await putAway(ctx, row, row.endedAt);
+      const isNew = !row.endedAt && (row.missedStart || row.followers.some((one) => one.missedStart));
+      const trip = isNew ? await awaitAnew(ctx, row) : row;
       const family = await ctx.access.family(trip.familyId);
       const missed = trip.followers.filter(
         (one) => memberIds.includes(one.memberId) && (trip.endedAt ? one.missedEnd : one.missedStart),
       );
       const [member] = family.filter(({ id }) => missed.some(({ memberId }) => memberId === id));
-      const known = member && (await knownTo(ctx, member, trip));
+      // Their other devices have missed the same.
+      const isMissed = trip.endedAt ? trip.missedEnd : trip.missedStart;
+      const others = isMissed ? await elsewhere(ctx, traveller) : [];
+      const known = member
+        ? await knownTo(ctx, member, trip)
+        : others.length > 0 && (await askedElsewhere(userId, () => knownTo(ctx, traveller, trip)));
       if (!known) continue;
-      const theirs: Running = { ...known, followers: missed };
+      const news: Running = { ...known, followers: missed };
       if (!trip.endedAt) {
         await watch(ctx, traveller, trip);
-        await tellStart(ctx, traveller, theirs);
-      } else if (known.endedBy !== 'time') await tellEnd(ctx, traveller, theirs);
+        await tellStart(ctx, traveller, news, others);
+        if (isMissed) await showTraveller(ctx, traveller, trip);
+      } else if (known.endedBy !== 'time') {
+        await tellEnd(ctx, traveller, news, others);
+        if (isMissed) await clearTraveller(ctx, traveller, trip);
+      }
+    }
+    // Still late, and nobody has asked, see `beLate`.
+    const isUnasked = and(eq(trips.status, 'late'), isNull(trips.checkinId), gte(trips.startedAt, from));
+    const unasked = await tx.select().from(trips).where(and(theirs, isUnasked));
+    for (const trip of await withFollowers(ctx, unasked)) {
+      if (trip.awaitedAt) await askAbout(ctx, trip, trip.awaitedAt);
     }
   });
 }

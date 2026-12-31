@@ -96,32 +96,55 @@ class _SilentEndPageState extends ConsumerState<SilentEndPage> {
         ),
         body: leftOut == null
             ? const FbSkeletonRows(count: 2)
-            : leftOut.isEmpty
-            ? const SizedBox.shrink()
-            : FbGroup.people(
-                title: l10n.sosWhoFromNow,
-                footer: leftOut.any((one) => one.tellsAdmins)
-                    ? l10n.sosWhoFromNowChild
-                    : null,
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  for (final one in leftOut)
-                    FbSwitchRow(
-                      leading: MemberAvatar(one.member, showState: false),
-                      title: context.format.isolate(one.member.name),
-                      value: !_off.contains(one.member.id),
-                      onChanged: _isBusy
-                          ? null
-                          : (isOn) => setState(
-                              () => isOn
-                                  ? _off.remove(one.member.id)
-                                  : _off.add(one.member.id),
-                            ),
+                  if (leftOut.isNotEmpty) _fromNowOn(leftOut),
+                  // Whoever takes the phone could read it there. This is the moment in which
+                  // it can go.
+                  if (sos != null && _hasTexted(sos))
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+                      child: Text(
+                        l10n.sosTextStays,
+                        style: context.type.caption.tinted(
+                          context.colors.inkSoft,
+                        ),
+                      ),
                     ),
                 ],
               ),
       ),
     );
   }
+
+  /// Everybody who was left out, with a switch.
+  Widget _fromNowOn(List<LeftOut> leftOut) => FbGroup.people(
+    title: context.l10n.sosWhoFromNow,
+    footer: leftOut.any((one) => one.tellsAdmins)
+        ? context.l10n.sosWhoFromNowChild
+        : null,
+    children: [
+      for (final one in leftOut)
+        FbSwitchRow(
+          leading: MemberAvatar(one.member, showState: false),
+          title: context.format.isolate(one.member.name),
+          value: !_off.contains(one.member.id),
+          onChanged: _isBusy
+              ? null
+              : (isOn) => setState(
+                  () => isOn
+                      ? _off.remove(one.member.id)
+                      : _off.add(one.member.id),
+                ),
+        ),
+    ],
+  );
+
+  /// Whether a text message of it may lie in the messages of this phone.
+  bool _hasTexted(SosProgress sos) => sos.sms.any(
+    (one) => one.state != SosSmsState.none && one.state != SosSmsState.waiting,
+  );
 
   /// "Nermin geliyor, Kemal ve Zeynep gördü"
   String _whoKnows(BuildContext context, SosProgress sos) {

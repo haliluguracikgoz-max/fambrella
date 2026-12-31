@@ -572,7 +572,8 @@ describe('during a silent SOS', () => {
   };
   const feed = async (who: TestMember) => (await who.get('/feed')).items.map(({ type }: Json) => type);
 
-  test('whoever is left out hears nothing of what the person does, but is reminded as always', async () => {
+  // The calendar itself shows it to everybody. A message or a line that did not come would tell them of the silent SOS.
+  test('whoever is left out hears of what the person does, and is reminded, as always', async () => {
     const { ayse, mehmet, nermin } = await kit.family({
       members: { ayse: 'owner', mehmet: 'adult', nermin: 'elder' },
     });
@@ -582,10 +583,10 @@ describe('during a silent SOS', () => {
 
     await callsQuietly(nermin, [mehmet]);
     await nermin.post('/events', { ...swimming(), memberIds: [ayse.id, mehmet.id] });
-    expect(texts(mehmet)).toHaveLength(1);
-    expect(texts(ayse)).toEqual([]);
-    expect(await feed(mehmet)).toEqual(['event.added', 'event.added']);
-    expect(await feed(ayse)).toEqual(['event.added']);
+    for (const one of [mehmet, ayse]) {
+      expect(texts(one)).toHaveLength(1);
+      expect(await feed(one)).toEqual(['event.added', 'event.added']);
+    }
     expect(await rings(ayse)).toEqual(before);
   });
 });
