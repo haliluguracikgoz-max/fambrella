@@ -27,6 +27,8 @@ export const Code = z
 
 export const CodeRequest = z.object({ email: EmailAddress, lang: z.enum(LANGS) });
 export type CodeRequest = z.output<typeof CodeRequest>;
+/** A time: only people with an account get a code now, and somebody new from then on. */
+export const CodeSent = z.object({ newcomersFrom: Time.nullable() });
 
 export const SignIn = z.object({
   email: EmailAddress,

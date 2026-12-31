@@ -11081,7 +11081,26 @@
     "additionalProperties": false
    },
    "answers": {
-    "204": null
+    "200": {
+     "type": "object",
+     "properties": {
+      "newcomersFrom": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date-time"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      }
+     },
+     "required": [
+      "newcomersFrom"
+     ],
+     "additionalProperties": false
+    }
    }
   },
   "POST /auth/refresh": {

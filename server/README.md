@@ -131,7 +131,7 @@ Of the variables in `.env.example` those marked with `*` are needed, and these a
 | ------------------------------------- | ------------ | ---------------------------------------------------------------------------------------- |
 | `APP_ENV`                             | `production` | the same: the image takes itself for production unless this says something else          |
 | `HOST`                                | `::`         | the website does not reach the server where the private network has only IPv6            |
-| `CLIENT_IP_HEADER`                    | `x-real-ip`  | everybody shares one limit, because all calls seem to come from the proxy                |
+| `CLIENT_IP_HEADER`                    | `x-real-ip`  | the server does not start: all callers would share one limit                             |
 | `RAILWAY_DEPLOYMENT_DRAINING_SECONDS` | `15`         | the old version is killed at once. It takes up to 13 seconds to finish what it has begun |
 
 When the database is away the server goes on: phones and screens that ask get a 500, and it works again a moment after the database does. `/health` says no only after five minutes of it, so that a short outage does not cut off every phone as well. It also starts without one and waits for it. An error nobody expected ends one request, one connection or one job, and stands in the log with its reason. Only what nobody caught anywhere ends the server, because then nothing can be trusted any more; Railway starts it anew.

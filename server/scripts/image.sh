@@ -26,6 +26,7 @@ settings=(
   --env SECRET=only-for-this-image-on-this-machine
   --env LICENCE_SECRET=only-for-this-image-on-this-machine
   --env API_URL=http://localhost:8787
+  --env CLIENT_IP_HEADER=x-real-ip
   --env RESEND_API_KEY=none
   --env S3_ENDPOINT=http://localhost --env S3_BUCKET=none
   --env S3_ACCESS_KEY_ID=none --env S3_SECRET_ACCESS_KEY=none
@@ -59,7 +60,7 @@ fi
 start() {
   docker rm --force fb-server >/dev/null
   docker run --detach --name fb-server --publish 8787:8787 "${settings[@]}" --env APP_ENV=development \
-    --env RESEND_API_KEY= --env S3_BUCKET= --env MEDIA_DIR=/files --volume fb-files:/files --user root --env CLIENT_IP_HEADER=x-real-ip \
+    --env RESEND_API_KEY= --env S3_BUCKET= --env MEDIA_DIR=/files --volume fb-files:/files --user root \
     --env "DATABASE_URL=postgres://postgres:image@fb-db/$1" fambrella-server >/dev/null
   for _ in $(seq 30); do health >/dev/null && return || sleep 1; done
 }

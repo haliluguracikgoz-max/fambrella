@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { createKit } from '../testing/kit.ts';
 import type { FbModule } from './ctx.ts';
 import { callerOf, publicRoutes } from './http.ts';
-import { networkOf } from './limits.ts';
+import { neighboursOf, networkOf } from './limits.ts';
 
 const who: FbModule = {
   name: 'who',
@@ -32,6 +32,11 @@ test('a household counts as one: an IPv4 address, or the network of an IPv6 addr
   expect(networkOf('2001:db8:1:2::9')).toBe('2001:db8:1:2');
   expect(networkOf('2001:db8::1')).toBe('2001:db8:0:0');
   expect(networkOf('::1')).toBe('0:0:0:0');
+});
+
+test('neighbours share the beginning of their address', () => {
+  expect(neighboursOf(networkOf('203.0.113.9'))).toBe('203.0.113');
+  expect(neighboursOf(networkOf('2001:db8:1:2:3:4:5:6'))).toBe('2001:db8:1');
 });
 
 test('whoever calls is named by the proxy in front of us, and by nobody else', async () => {

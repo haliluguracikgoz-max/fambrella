@@ -3,7 +3,7 @@ import { callerOf, publicRoutes, type App } from '../../core/http.ts';
 import { Nothing } from '../../core/shapes.ts';
 import { reviewAccount, sendCode } from './codes.ts';
 import { deleteByCode } from './deletion.ts';
-import { AuthResult, CodeRequest, Deletion, RefreshToken, SignIn, Tokens } from './shapes.ts';
+import { AuthResult, CodeRequest, CodeSent, Deletion, RefreshToken, SignIn, Tokens } from './shapes.ts';
 import { signIn } from './signIn.ts';
 import { renew, signOut } from './tokens.ts';
 
@@ -13,12 +13,12 @@ const TRIES = { max: 30, per: '10m' } as const;
 
 export async function routes(app: App, ctx: Ctx): Promise<void> {
   await publicRoutes(app, (routes) => {
-    routes.post('/auth/otp', { schema: { body: CodeRequest, response: { 204: Nothing } } }, async (req) => {
+    routes.post('/auth/otp', { schema: { body: CodeRequest, response: { 200: CodeSent } } }, async (req) => {
       // Nothing is sent to these, so there is nothing to limit, and all of them may sit behind one address.
-      if (reviewAccount(ctx, req.body.email)) return;
+      if (reviewAccount(ctx, req.body.email)) return { newcomersFrom: null };
       const caller = callerOf(ctx, req);
       ctx.limits.take('auth.otp', caller, CODES);
-      await sendCode(ctx, req.body, caller);
+      return sendCode(ctx, req.body, caller);
     });
 
     routes.post('/auth/verify', { schema: { body: SignIn, response: { 200: AuthResult } } }, async (req) => {

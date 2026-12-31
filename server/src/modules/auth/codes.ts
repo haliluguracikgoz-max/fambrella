@@ -5,6 +5,7 @@ import type { ReviewAccount } from '../../core/env.ts';
 import { AppError } from '../../core/errors.ts';
 import { plus } from '../../core/time.ts';
 import { otpCodes, type OtpCode } from '../../db/schema/index.ts';
+import { hasAccount, noRoomUntil } from './newcomers.ts';
 import type { CodeRequest } from './shapes.ts';
 
 /** The only place where a code by e-mail is made and checked. */
@@ -32,11 +33,19 @@ const hash = (ctx: Ctx, ...parts: string[]) =>
 export const reviewAccount = (ctx: Ctx, email: string): ReviewAccount | undefined =>
   ctx.env.REVIEW_ACCOUNTS.find((account) => account.email === email);
 
-/** Everything is the same for an address nobody has an account with, so no answer tells which one that is. */
-export async function sendCode(ctx: Ctx, { email, lang }: CodeRequest, caller: string): Promise<void> {
+/**
+ * Everything is the same for an address nobody has an account with, so no answer tells which one that is. When too
+ * many ask, only people with an account get a code. Then it says to everybody when somebody new will get one.
+ */
+export async function sendCode(
+  ctx: Ctx,
+  { email, lang }: CodeRequest,
+  caller: string,
+): Promise<{ newcomersFrom: Date | null }> {
+  await ctx.mailer.requireRoom('otp');
   const emailHash = hash(ctx, email);
   const code = randomCode('0123456789', 6);
-  const id = await ctx.db.transaction(async (tx) => {
+  const { id, newcomersFrom } = await ctx.db.transaction(async (tx) => {
     // Two taps at the same moment send one mail.
     await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${`otp:${emailHash}`}, 0))`);
     const now = ctx.clock.now();
@@ -50,31 +59,45 @@ export async function sendCode(ctx: Ctx, { email, lang }: CodeRequest, caller: s
     if (wait > 0) throw new AppError('rate_limited', { details: { retryAfterSec: Math.ceil(wait / 1000) } });
     ctx.limits.take('auth.codes', `${emailHash} ${caller}`, CODES);
     ctx.limits.take('auth.address', emailHash, CODES_OF_ALL);
+    const newcomersFrom = await noRoomUntil(ctx, caller);
     const [row] = await tx
       .insert(otpCodes)
       .values({ emailHash, codeHash: hash(ctx, email, code), createdAt: now, expiresAt: plus(now, LIFE) })
       .returning({ id: otpCodes.id });
     if (!row) throw new Error('No code was stored');
-    return row.id;
+    return { id: row.id, newcomersFrom };
   });
-  try {
-    await ctx.mailer.send({
-      kind: 'otp',
-      to: email,
-      reader: { lang, timezone: 'UTC' },
-      key: `otp:${id}`,
-      subject: { key: 'auth.codeSubject', params: { code } },
-      preview: { key: 'auth.codePreview' },
-      title: { key: 'auth.codeTitle' },
-      paragraphs: [{ key: 'auth.codeBody' }],
-      code,
-      notes: [{ key: 'auth.codeNote' }],
-    });
-  } catch (error) {
-    // Nobody has to wait for the pause after a mail that never left.
-    await ctx.db.delete(otpCodes).where(eq(otpCodes.id, id));
-    throw error;
+  const send = async () => {
+    try {
+      await ctx.mailer.send({
+        kind: 'otp',
+        to: email,
+        reader: { lang, timezone: 'UTC' },
+        key: `otp:${id}`,
+        subject: { key: 'auth.codeSubject', params: { code } },
+        preview: { key: 'auth.codePreview' },
+        title: { key: 'auth.codeTitle' },
+        paragraphs: [{ key: 'auth.codeBody' }],
+        code,
+        notes: [{ key: 'auth.codeNote' }],
+      });
+    } catch (error) {
+      // Nobody has to wait for the pause after a mail that never left.
+      await ctx.db.delete(otpCodes).where(eq(otpCodes.id, id));
+      throw error;
+    }
+  };
+  if (!newcomersFrom) await send();
+  // Not waited for: how long the answer takes would tell who has an account.
+  // Why a mail did not leave the mailer has already logged.
+  else if (await hasAccount(ctx, email)) {
+    ctx.background.add(
+      send().catch((error: unknown) => {
+        if (!(error instanceof AppError)) throw error;
+      }),
+    );
   }
+  return { newcomersFrom };
 }
 
 /**
