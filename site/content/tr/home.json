@@ -61,7 +61,7 @@
     "figure": { "from": "Ayşe soruyor", "question": "Nasılsın?", "ok": "İyiyim", "help": "Yardım lazım" },
     "items": [
       { "title": "Yanıt gelmezse", "text": "Soru önce tekrarlanır. Sonra o kişinin yakınlarına, en son bütün aileye haber gider." },
-      { "only": "health", "title": "İlaçlar", "text": "İnternet yokken bile saatinde hatırlatır. Doz kaçarsa ya da ilaç azalırsa yakınlarına haber gider." },
+      { "only": "health", "title": "İlaçlar", "text": "İnternet yokken bile saatinde hatırlatır. İşaretlenmeyen bir doz olursa ya da ilaç azalırsa yakınlarına haber gider." },
       { "title": "Hareketsizlik", "text": "İstersen aç. Telefon gün içinde saatlerce kullanılmazsa ve onunla yürünmezse önce sahibine sorar, yanıt gelmezse yakınlarına haber verir." },
       { "title": "{{#health}}Sağlık{{/health}}{{^health}}Acil durum{{/health}} kartı", "text": "{{#health}}Kan grubu, alerjiler{{/health}}{{^health}}Ad{{/health}} ve acil durum kişileri. Sahibi isterse kilit ekranında da görünür." },
       { "title": "Büyük butonlu mod", "text": "Telefonla arası iyi olmayanlar için tek ekran, birkaç büyük buton. Menü yok, harita yok." }
