@@ -5,7 +5,7 @@
   },
   "hero": {
     "title": "Die ganze Familie unter einem Schirm.",
-    "text": "Du weißt, dass es allen gut geht. Und im Notfall bekommen alle im selben Moment Bescheid.",
+    "text": "Auf einen Blick siehst du, ob es allen gut geht. Und im Notfall bekommen alle sofort Bescheid.",
     "pick": "Tippe auf jemanden aus der Familie",
     "people": [
       { "name": "Selma", "says": "{{#health}}{name} hat ihre Morgentablette genommen{{/health}}{{^health}}{name} hat Zitronen auf die Liste gesetzt{{/health}}" },
@@ -62,7 +62,7 @@
     "items": [
       { "title": "Wenn keine Antwort kommt", "text": "Erst wird noch einmal gefragt. Dann bekommen die Vertrauenspersonen Bescheid, zuletzt die ganze Familie." },
       { "only": "health", "title": "Medikamente", "text": "Das Handy erinnert pünktlich, auch ohne Internet. Wurde ein Medikament nicht genommen oder ist die Packung fast leer, erfahren es auch die Vertrauenspersonen." },
-      { "title": "Wenn sich nichts rührt", "text": "Wenn ihr das einschaltet, fragt ein Handy nach, sobald es tagsüber stundenlang weder bewegt noch benutzt wurde. Bleibt die Antwort aus, bekommen die Vertrauenspersonen Bescheid." },
+      { "title": "Wenn sich nichts rührt", "text": "Schalte es ein, wenn du magst. Wird ein Handy tagsüber stundenlang nicht benutzt und hat es auch niemand beim Gehen dabei, fragt es zuerst bei der Person selbst nach. Bleibt die Antwort aus, bekommen die Vertrauenspersonen Bescheid." },
       { "title": "{{#health}}Notfallpass{{/health}}{{^health}}Notfallkarte{{/health}}", "text": "{{#health}}Blutgruppe, Allergien{{/health}}{{^health}}Name{{/health}} und Notfallkontakte, auf Wunsch auch auf dem Sperrbildschirm." },
       { "title": "Einfache Ansicht", "text": "Für alle, denen ein Handy sonst zu viel ist: ein Bildschirm, ein paar große Knöpfe. Kein Menü, keine Karte." }
     ]
@@ -90,6 +90,6 @@
   },
   "end": {
     "title": "Unter dem Schirm ist noch Platz.",
-    "text": "Eine Person gründet die Familie und lädt die anderen mit einem Link oder einem Code ein."
+    "text": "Eine erwachsene Person gründet die Familie und lädt die anderen mit einem Link oder einem Code ein."
   }
 }

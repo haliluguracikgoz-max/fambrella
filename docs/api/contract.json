@@ -7923,6 +7923,599 @@
     }
    }
   },
+  "GET /me/timers": {
+   "answers": {
+    "200": {
+     "type": "object",
+     "properties": {
+      "items": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string",
+          "format": "uuid"
+         },
+         "memberId": {
+          "type": "string",
+          "format": "uuid"
+         },
+         "note": {
+          "type": [
+           "string",
+           "null"
+          ]
+         },
+         "alertIds": {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "format": "uuid"
+          }
+         },
+         "startedAt": {
+          "type": "string",
+          "format": "date-time"
+         },
+         "endsAt": {
+          "type": "string",
+          "format": "date-time"
+         },
+         "graceSec": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+         },
+         "status": {
+          "type": "string",
+          "enum": [
+           "running",
+           "due",
+           "done",
+           "cancelled",
+           "alerted"
+          ]
+         },
+         "alertedAt": {
+          "anyOf": [
+           {
+            "type": "string",
+            "format": "date-time"
+           },
+           {
+            "type": "null"
+           }
+          ]
+         },
+         "told": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "memberId": {
+             "type": "string",
+             "format": "uuid"
+            },
+            "at": {
+             "type": "string",
+             "format": "date-time"
+            },
+            "reachedAt": {
+             "anyOf": [
+              {
+               "type": "string",
+               "format": "date-time"
+              },
+              {
+               "type": "null"
+              }
+             ]
+            }
+           },
+           "required": [
+            "memberId",
+            "at",
+            "reachedAt"
+           ],
+           "additionalProperties": false
+          }
+         },
+         "finishedAt": {
+          "anyOf": [
+           {
+            "type": "string",
+            "format": "date-time"
+           },
+           {
+            "type": "null"
+           }
+          ]
+         },
+         "me": {
+          "type": "string",
+          "format": "uuid"
+         },
+         "person": {
+          "type": "object",
+          "properties": {
+           "name": {
+            "type": "string"
+           },
+           "colorIndex": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+           },
+           "photoUrl": {
+            "type": [
+             "string",
+             "null"
+            ]
+           },
+           "phone": {
+            "type": [
+             "string",
+             "null"
+            ]
+           }
+          },
+          "required": [
+           "name",
+           "colorIndex",
+           "photoUrl",
+           "phone"
+          ],
+          "additionalProperties": false
+         },
+         "people": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "memberId": {
+             "type": "string",
+             "format": "uuid"
+            },
+            "name": {
+             "type": "string"
+            },
+            "colorIndex": {
+             "type": "integer",
+             "minimum": -9007199254740991,
+             "maximum": 9007199254740991
+            },
+            "first": {
+             "type": "boolean"
+            }
+           },
+           "required": [
+            "memberId",
+            "name",
+            "colorIndex",
+            "first"
+           ],
+           "additionalProperties": false
+          }
+         },
+         "point": {
+          "anyOf": [
+           {
+            "type": "object",
+            "properties": {
+             "lat": {
+              "type": "number",
+              "minimum": -90,
+              "maximum": 90
+             },
+             "lng": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180
+             },
+             "at": {
+              "type": "string",
+              "format": "date-time"
+             },
+             "accuracy": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000000
+             },
+             "speed": {
+              "type": [
+               "number",
+               "null"
+              ]
+             },
+             "heading": {
+              "type": [
+               "number",
+               "null"
+              ]
+             },
+             "altitude": {
+              "type": [
+               "number",
+               "null"
+              ]
+             },
+             "motion": {
+              "type": "string",
+              "enum": [
+               "still",
+               "walking",
+               "vehicle",
+               "unknown"
+              ]
+             },
+             "source": {
+              "type": "string",
+              "enum": [
+               "live",
+               "moving",
+               "still",
+               "geofence",
+               "sos",
+               "manual"
+              ]
+             },
+             "mock": {
+              "type": "boolean"
+             }
+            },
+            "required": [
+             "lat",
+             "lng",
+             "at",
+             "accuracy",
+             "speed",
+             "heading",
+             "altitude",
+             "motion",
+             "source",
+             "mock"
+            ],
+            "additionalProperties": false
+           },
+           {
+            "type": "null"
+           }
+          ]
+         },
+         "place": {
+          "type": [
+           "string",
+           "null"
+          ]
+         }
+        },
+        "required": [
+         "id",
+         "memberId",
+         "note",
+         "alertIds",
+         "startedAt",
+         "endsAt",
+         "graceSec",
+         "status",
+         "alertedAt",
+         "told",
+         "finishedAt",
+         "me",
+         "person",
+         "people",
+         "point",
+         "place"
+        ],
+        "additionalProperties": false
+       }
+      }
+     },
+     "required": [
+      "items"
+     ],
+     "additionalProperties": false
+    }
+   }
+  },
+  "GET /me/timers/:id": {
+   "path": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid"
+     }
+    },
+    "required": [
+     "id"
+    ],
+    "additionalProperties": false
+   },
+   "answers": {
+    "200": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "type": "string",
+       "format": "uuid"
+      },
+      "memberId": {
+       "type": "string",
+       "format": "uuid"
+      },
+      "note": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "alertIds": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "uuid"
+       }
+      },
+      "startedAt": {
+       "type": "string",
+       "format": "date-time"
+      },
+      "endsAt": {
+       "type": "string",
+       "format": "date-time"
+      },
+      "graceSec": {
+       "type": "integer",
+       "minimum": -9007199254740991,
+       "maximum": 9007199254740991
+      },
+      "status": {
+       "type": "string",
+       "enum": [
+        "running",
+        "due",
+        "done",
+        "cancelled",
+        "alerted"
+       ]
+      },
+      "alertedAt": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date-time"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "told": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "memberId": {
+          "type": "string",
+          "format": "uuid"
+         },
+         "at": {
+          "type": "string",
+          "format": "date-time"
+         },
+         "reachedAt": {
+          "anyOf": [
+           {
+            "type": "string",
+            "format": "date-time"
+           },
+           {
+            "type": "null"
+           }
+          ]
+         }
+        },
+        "required": [
+         "memberId",
+         "at",
+         "reachedAt"
+        ],
+        "additionalProperties": false
+       }
+      },
+      "finishedAt": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date-time"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "me": {
+       "type": "string",
+       "format": "uuid"
+      },
+      "person": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "colorIndex": {
+         "type": "integer",
+         "minimum": -9007199254740991,
+         "maximum": 9007199254740991
+        },
+        "photoUrl": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "phone": {
+         "type": [
+          "string",
+          "null"
+         ]
+        }
+       },
+       "required": [
+        "name",
+        "colorIndex",
+        "photoUrl",
+        "phone"
+       ],
+       "additionalProperties": false
+      },
+      "people": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "memberId": {
+          "type": "string",
+          "format": "uuid"
+         },
+         "name": {
+          "type": "string"
+         },
+         "colorIndex": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+         },
+         "first": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "memberId",
+         "name",
+         "colorIndex",
+         "first"
+        ],
+        "additionalProperties": false
+       }
+      },
+      "point": {
+       "anyOf": [
+        {
+         "type": "object",
+         "properties": {
+          "lat": {
+           "type": "number",
+           "minimum": -90,
+           "maximum": 90
+          },
+          "lng": {
+           "type": "number",
+           "minimum": -180,
+           "maximum": 180
+          },
+          "at": {
+           "type": "string",
+           "format": "date-time"
+          },
+          "accuracy": {
+           "type": "number",
+           "minimum": 0,
+           "maximum": 1000000
+          },
+          "speed": {
+           "type": [
+            "number",
+            "null"
+           ]
+          },
+          "heading": {
+           "type": [
+            "number",
+            "null"
+           ]
+          },
+          "altitude": {
+           "type": [
+            "number",
+            "null"
+           ]
+          },
+          "motion": {
+           "type": "string",
+           "enum": [
+            "still",
+            "walking",
+            "vehicle",
+            "unknown"
+           ]
+          },
+          "source": {
+           "type": "string",
+           "enum": [
+            "live",
+            "moving",
+            "still",
+            "geofence",
+            "sos",
+            "manual"
+           ]
+          },
+          "mock": {
+           "type": "boolean"
+          }
+         },
+         "required": [
+          "lat",
+          "lng",
+          "at",
+          "accuracy",
+          "speed",
+          "heading",
+          "altitude",
+          "motion",
+          "source",
+          "mock"
+         ],
+         "additionalProperties": false
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "place": {
+       "type": [
+        "string",
+        "null"
+       ]
+      }
+     },
+     "required": [
+      "id",
+      "memberId",
+      "note",
+      "alertIds",
+      "startedAt",
+      "endsAt",
+      "graceSec",
+      "status",
+      "alertedAt",
+      "told",
+      "finishedAt",
+      "me",
+      "person",
+      "people",
+      "point",
+      "place"
+     ],
+     "additionalProperties": false
+    }
+   }
+  },
   "GET /media/:id": {
    "path": {
     "type": "object",
@@ -18907,6 +19500,915 @@
     }
    }
   },
+  "POST /me/timers/:id/cancel": {
+   "path": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid"
+     }
+    },
+    "required": [
+     "id"
+    ],
+    "additionalProperties": false
+   },
+   "answers": {
+    "200": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "type": "string",
+       "format": "uuid"
+      },
+      "memberId": {
+       "type": "string",
+       "format": "uuid"
+      },
+      "note": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "alertIds": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "uuid"
+       }
+      },
+      "startedAt": {
+       "type": "string",
+       "format": "date-time"
+      },
+      "endsAt": {
+       "type": "string",
+       "format": "date-time"
+      },
+      "graceSec": {
+       "type": "integer",
+       "minimum": -9007199254740991,
+       "maximum": 9007199254740991
+      },
+      "status": {
+       "type": "string",
+       "enum": [
+        "running",
+        "due",
+        "done",
+        "cancelled",
+        "alerted"
+       ]
+      },
+      "alertedAt": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date-time"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "told": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "memberId": {
+          "type": "string",
+          "format": "uuid"
+         },
+         "at": {
+          "type": "string",
+          "format": "date-time"
+         },
+         "reachedAt": {
+          "anyOf": [
+           {
+            "type": "string",
+            "format": "date-time"
+           },
+           {
+            "type": "null"
+           }
+          ]
+         }
+        },
+        "required": [
+         "memberId",
+         "at",
+         "reachedAt"
+        ],
+        "additionalProperties": false
+       }
+      },
+      "finishedAt": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date-time"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "me": {
+       "type": "string",
+       "format": "uuid"
+      },
+      "person": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "colorIndex": {
+         "type": "integer",
+         "minimum": -9007199254740991,
+         "maximum": 9007199254740991
+        },
+        "photoUrl": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "phone": {
+         "type": [
+          "string",
+          "null"
+         ]
+        }
+       },
+       "required": [
+        "name",
+        "colorIndex",
+        "photoUrl",
+        "phone"
+       ],
+       "additionalProperties": false
+      },
+      "people": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "memberId": {
+          "type": "string",
+          "format": "uuid"
+         },
+         "name": {
+          "type": "string"
+         },
+         "colorIndex": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+         },
+         "first": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "memberId",
+         "name",
+         "colorIndex",
+         "first"
+        ],
+        "additionalProperties": false
+       }
+      },
+      "point": {
+       "anyOf": [
+        {
+         "type": "object",
+         "properties": {
+          "lat": {
+           "type": "number",
+           "minimum": -90,
+           "maximum": 90
+          },
+          "lng": {
+           "type": "number",
+           "minimum": -180,
+           "maximum": 180
+          },
+          "at": {
+           "type": "string",
+           "format": "date-time"
+          },
+          "accuracy": {
+           "type": "number",
+           "minimum": 0,
+           "maximum": 1000000
+          },
+          "speed": {
+           "type": [
+            "number",
+            "null"
+           ]
+          },
+          "heading": {
+           "type": [
+            "number",
+            "null"
+           ]
+          },
+          "altitude": {
+           "type": [
+            "number",
+            "null"
+           ]
+          },
+          "motion": {
+           "type": "string",
+           "enum": [
+            "still",
+            "walking",
+            "vehicle",
+            "unknown"
+           ]
+          },
+          "source": {
+           "type": "string",
+           "enum": [
+            "live",
+            "moving",
+            "still",
+            "geofence",
+            "sos",
+            "manual"
+           ]
+          },
+          "mock": {
+           "type": "boolean"
+          }
+         },
+         "required": [
+          "lat",
+          "lng",
+          "at",
+          "accuracy",
+          "speed",
+          "heading",
+          "altitude",
+          "motion",
+          "source",
+          "mock"
+         ],
+         "additionalProperties": false
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "place": {
+       "type": [
+        "string",
+        "null"
+       ]
+      }
+     },
+     "required": [
+      "id",
+      "memberId",
+      "note",
+      "alertIds",
+      "startedAt",
+      "endsAt",
+      "graceSec",
+      "status",
+      "alertedAt",
+      "told",
+      "finishedAt",
+      "me",
+      "person",
+      "people",
+      "point",
+      "place"
+     ],
+     "additionalProperties": false
+    }
+   }
+  },
+  "POST /me/timers/:id/done": {
+   "path": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid"
+     }
+    },
+    "required": [
+     "id"
+    ],
+    "additionalProperties": false
+   },
+   "answers": {
+    "200": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "type": "string",
+       "format": "uuid"
+      },
+      "memberId": {
+       "type": "string",
+       "format": "uuid"
+      },
+      "note": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "alertIds": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "uuid"
+       }
+      },
+      "startedAt": {
+       "type": "string",
+       "format": "date-time"
+      },
+      "endsAt": {
+       "type": "string",
+       "format": "date-time"
+      },
+      "graceSec": {
+       "type": "integer",
+       "minimum": -9007199254740991,
+       "maximum": 9007199254740991
+      },
+      "status": {
+       "type": "string",
+       "enum": [
+        "running",
+        "due",
+        "done",
+        "cancelled",
+        "alerted"
+       ]
+      },
+      "alertedAt": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date-time"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "told": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "memberId": {
+          "type": "string",
+          "format": "uuid"
+         },
+         "at": {
+          "type": "string",
+          "format": "date-time"
+         },
+         "reachedAt": {
+          "anyOf": [
+           {
+            "type": "string",
+            "format": "date-time"
+           },
+           {
+            "type": "null"
+           }
+          ]
+         }
+        },
+        "required": [
+         "memberId",
+         "at",
+         "reachedAt"
+        ],
+        "additionalProperties": false
+       }
+      },
+      "finishedAt": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date-time"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "me": {
+       "type": "string",
+       "format": "uuid"
+      },
+      "person": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "colorIndex": {
+         "type": "integer",
+         "minimum": -9007199254740991,
+         "maximum": 9007199254740991
+        },
+        "photoUrl": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "phone": {
+         "type": [
+          "string",
+          "null"
+         ]
+        }
+       },
+       "required": [
+        "name",
+        "colorIndex",
+        "photoUrl",
+        "phone"
+       ],
+       "additionalProperties": false
+      },
+      "people": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "memberId": {
+          "type": "string",
+          "format": "uuid"
+         },
+         "name": {
+          "type": "string"
+         },
+         "colorIndex": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+         },
+         "first": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "memberId",
+         "name",
+         "colorIndex",
+         "first"
+        ],
+        "additionalProperties": false
+       }
+      },
+      "point": {
+       "anyOf": [
+        {
+         "type": "object",
+         "properties": {
+          "lat": {
+           "type": "number",
+           "minimum": -90,
+           "maximum": 90
+          },
+          "lng": {
+           "type": "number",
+           "minimum": -180,
+           "maximum": 180
+          },
+          "at": {
+           "type": "string",
+           "format": "date-time"
+          },
+          "accuracy": {
+           "type": "number",
+           "minimum": 0,
+           "maximum": 1000000
+          },
+          "speed": {
+           "type": [
+            "number",
+            "null"
+           ]
+          },
+          "heading": {
+           "type": [
+            "number",
+            "null"
+           ]
+          },
+          "altitude": {
+           "type": [
+            "number",
+            "null"
+           ]
+          },
+          "motion": {
+           "type": "string",
+           "enum": [
+            "still",
+            "walking",
+            "vehicle",
+            "unknown"
+           ]
+          },
+          "source": {
+           "type": "string",
+           "enum": [
+            "live",
+            "moving",
+            "still",
+            "geofence",
+            "sos",
+            "manual"
+           ]
+          },
+          "mock": {
+           "type": "boolean"
+          }
+         },
+         "required": [
+          "lat",
+          "lng",
+          "at",
+          "accuracy",
+          "speed",
+          "heading",
+          "altitude",
+          "motion",
+          "source",
+          "mock"
+         ],
+         "additionalProperties": false
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "place": {
+       "type": [
+        "string",
+        "null"
+       ]
+      }
+     },
+     "required": [
+      "id",
+      "memberId",
+      "note",
+      "alertIds",
+      "startedAt",
+      "endsAt",
+      "graceSec",
+      "status",
+      "alertedAt",
+      "told",
+      "finishedAt",
+      "me",
+      "person",
+      "people",
+      "point",
+      "place"
+     ],
+     "additionalProperties": false
+    }
+   }
+  },
+  "POST /me/timers/:id/extend": {
+   "path": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid"
+     }
+    },
+    "required": [
+     "id"
+    ],
+    "additionalProperties": false
+   },
+   "body": {
+    "type": "object",
+    "properties": {
+     "minutes": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 720
+     },
+     "endsAt": {
+      "type": "string",
+      "format": "date-time"
+     }
+    },
+    "required": [
+     "minutes"
+    ],
+    "additionalProperties": false
+   },
+   "answers": {
+    "200": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "type": "string",
+       "format": "uuid"
+      },
+      "memberId": {
+       "type": "string",
+       "format": "uuid"
+      },
+      "note": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "alertIds": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "uuid"
+       }
+      },
+      "startedAt": {
+       "type": "string",
+       "format": "date-time"
+      },
+      "endsAt": {
+       "type": "string",
+       "format": "date-time"
+      },
+      "graceSec": {
+       "type": "integer",
+       "minimum": -9007199254740991,
+       "maximum": 9007199254740991
+      },
+      "status": {
+       "type": "string",
+       "enum": [
+        "running",
+        "due",
+        "done",
+        "cancelled",
+        "alerted"
+       ]
+      },
+      "alertedAt": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date-time"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "told": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "memberId": {
+          "type": "string",
+          "format": "uuid"
+         },
+         "at": {
+          "type": "string",
+          "format": "date-time"
+         },
+         "reachedAt": {
+          "anyOf": [
+           {
+            "type": "string",
+            "format": "date-time"
+           },
+           {
+            "type": "null"
+           }
+          ]
+         }
+        },
+        "required": [
+         "memberId",
+         "at",
+         "reachedAt"
+        ],
+        "additionalProperties": false
+       }
+      },
+      "finishedAt": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date-time"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "me": {
+       "type": "string",
+       "format": "uuid"
+      },
+      "person": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "colorIndex": {
+         "type": "integer",
+         "minimum": -9007199254740991,
+         "maximum": 9007199254740991
+        },
+        "photoUrl": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "phone": {
+         "type": [
+          "string",
+          "null"
+         ]
+        }
+       },
+       "required": [
+        "name",
+        "colorIndex",
+        "photoUrl",
+        "phone"
+       ],
+       "additionalProperties": false
+      },
+      "people": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "memberId": {
+          "type": "string",
+          "format": "uuid"
+         },
+         "name": {
+          "type": "string"
+         },
+         "colorIndex": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+         },
+         "first": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "memberId",
+         "name",
+         "colorIndex",
+         "first"
+        ],
+        "additionalProperties": false
+       }
+      },
+      "point": {
+       "anyOf": [
+        {
+         "type": "object",
+         "properties": {
+          "lat": {
+           "type": "number",
+           "minimum": -90,
+           "maximum": 90
+          },
+          "lng": {
+           "type": "number",
+           "minimum": -180,
+           "maximum": 180
+          },
+          "at": {
+           "type": "string",
+           "format": "date-time"
+          },
+          "accuracy": {
+           "type": "number",
+           "minimum": 0,
+           "maximum": 1000000
+          },
+          "speed": {
+           "type": [
+            "number",
+            "null"
+           ]
+          },
+          "heading": {
+           "type": [
+            "number",
+            "null"
+           ]
+          },
+          "altitude": {
+           "type": [
+            "number",
+            "null"
+           ]
+          },
+          "motion": {
+           "type": "string",
+           "enum": [
+            "still",
+            "walking",
+            "vehicle",
+            "unknown"
+           ]
+          },
+          "source": {
+           "type": "string",
+           "enum": [
+            "live",
+            "moving",
+            "still",
+            "geofence",
+            "sos",
+            "manual"
+           ]
+          },
+          "mock": {
+           "type": "boolean"
+          }
+         },
+         "required": [
+          "lat",
+          "lng",
+          "at",
+          "accuracy",
+          "speed",
+          "heading",
+          "altitude",
+          "motion",
+          "source",
+          "mock"
+         ],
+         "additionalProperties": false
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "place": {
+       "type": [
+        "string",
+        "null"
+       ]
+      }
+     },
+     "required": [
+      "id",
+      "memberId",
+      "note",
+      "alertIds",
+      "startedAt",
+      "endsAt",
+      "graceSec",
+      "status",
+      "alertedAt",
+      "told",
+      "finishedAt",
+      "me",
+      "person",
+      "people",
+      "point",
+      "place"
+     ],
+     "additionalProperties": false
+    }
+   }
+  },
   "POST /notifications/read": {
    "body": {
     "type": "object",
@@ -21709,6 +23211,9 @@
   "timer.over": {
    "timerId": "string",
    "memberId": "string"
+  },
+  "timer.who": {
+   "timerId": "string"
   },
   "trip.news": {
    "tripId": "string",

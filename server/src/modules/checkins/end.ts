@@ -31,6 +31,7 @@ export async function finish(ctx: Ctx, question: Question, end: End): Promise<Qu
   await ctx.db.update(checkins).set(values).where(eq(checkins.id, id));
   await ctx.jobs.cancel(`checkin:${id}`);
   await ctx.alarms.stop('checkin.unanswered', id);
+  await ctx.alarms.stop('checkin.last', id);
   if (question.helps > 0) await ctx.alarms.stop('checkin.help', helpKey(question));
 
   const ended = { ...question, ...values };

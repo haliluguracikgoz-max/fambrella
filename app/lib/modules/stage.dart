@@ -118,7 +118,9 @@ String? gate(AppStage stage, String path) {
           under(Links.settings) ||
           under(Links.devices) ||
           under(Links.licence) ||
-          isInvite;
+          isInvite ||
+          // Of whoever was taken out of the family it goes on, and they can end it.
+          path.startsWith('/timers/');
       return fits ? null : Links.start;
     case AppStage.setup:
       // Somebody else's emergency cannot wait for our permissions.
