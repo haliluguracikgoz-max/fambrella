@@ -108,6 +108,7 @@ describe('Ayşe is meant to hear of it', () => {
       coming: [],
       comingAt: {},
       complete: false,
+      quiet: [],
       unreached: [],
     };
     expect(reach(zeynep)).toEqual(early);
@@ -468,6 +469,104 @@ describe('somebody who is meant to know stands next to the danger', () => {
     await end(zeynep, id);
     expect(kit.pushes(can, 'sos.end')).toMatchObject([{ notify: { sound: 'none' } }]);
     expect(kit.pushes(ayse, 'sos.end')).toMatchObject([{ notify: { sound: 'default' } }]);
+  });
+
+  test('before he unlocks it, it says neither who nor what, at the beginning and at the end', async () => {
+    const all = {
+      zeynep: 'owner',
+      ayse: 'adult',
+      can: 'child',
+      john: { role: 'adult', lang: 'en' },
+    } as const;
+    const { zeynep, ayse, can, john } = await kit.family({ members: all });
+    for (const member of [zeynep, can, john]) await member.phone.at(HOME);
+    await ayse.phone.at(FAR);
+    await end(zeynep, (await silently(zeynep)).id);
+    for (const type of ['sos.start', 'sos.end']) {
+      const words = [can, john].flatMap((one) => kit.pushes(one, type).map(({ data }) => data));
+      expect(words).toMatchObject([
+        { quiet: true, neutral: { title: 'Fambrella', body: 'Sana bir mesaj var' } },
+        { quiet: true, neutral: { title: 'Fambrella', body: 'You have a message' } },
+      ]);
+      expect(kit.pushes(ayse, type)[0]?.data).not.toHaveProperty('neutral');
+    }
+  });
+
+  test('her phone hears whose are quiet, so that it sends them no SMS that rings and says her name', async () => {
+    const { zeynep, ayse, can } = await family();
+    await choose(zeynep, [ayse, can]);
+    await silently(zeynep);
+    await kit.clock.advance('10s');
+    expect(reach(zeynep)).toMatchObject({ complete: true, quiet: [can.id] });
+    // He has gone away. From now on a sound helps.
+    await can.phone.at(SCHOOL);
+    await kit.clock.advance('1m');
+    expect(reach(zeynep)).toMatchObject({ quiet: [] });
+  });
+
+  describe('and nobody else has heard of it', () => {
+    /** With what sound the words came, minutes after the start. */
+    const sounds = (who: TestMember) =>
+      alarms(who).map(({ data }) => (data['neutral'] as Json | undefined)?.sound);
+
+    test('his phone sounds after 3 and 10 minutes as with any message, and never again', async () => {
+      const { zeynep, can } = await family();
+      await choose(zeynep, [can]);
+      await silently(zeynep);
+      await kit.clock.advance('2m');
+      expect(sounds(can)).toEqual(['none', 'none']);
+      await kit.clock.advance('1m');
+      expect(sounds(can)).toEqual(['none', 'none', 'default']);
+      await kit.clock.advance('20m');
+      expect(sounds(can)).toEqual(['none', 'none', 'default', 'default']);
+      // It is still the quiet one: no card, no siren, no name.
+      for (const { data, notify } of alarms(can)) {
+        expect(data).toMatchObject({ quiet: true, neutral: { body: 'Sana bir mesaj var' } });
+        expect(notify).toMatchObject({ sound: 'none' });
+      }
+      // And it does not fill the list in the app.
+      expect(await listed(can)).toHaveLength(1);
+    });
+
+    test('it stays silent as soon as he has looked', async () => {
+      const { zeynep, can } = await family();
+      await choose(zeynep, [can]);
+      const { id } = await silently(zeynep);
+      await kit.clock.advance('2m');
+      await can.post(`/sos/${id}/respond`, { state: 'seen' });
+      await kit.clock.advance('20m');
+      expect(sounds(can)).toEqual(['none', 'none']);
+    });
+
+    test('it stays silent when the phone of somebody else rang, also later', async () => {
+      const { zeynep, ayse, can } = await family();
+      await choose(zeynep, [ayse, can]);
+      ayse.phone.canRing = false;
+      await silently(zeynep);
+      await kit.clock.advance('4m');
+      expect(sounds(can)).toEqual(['none', 'none', 'default']);
+      await ayse.phone.confirm(alarms(ayse)[0]!, 'ringing');
+      await kit.clock.advance('20m');
+      expect(sounds(can)).toHaveLength(3);
+      expect(alarms(ayse)).toHaveLength(3);
+    });
+
+    test('whoever has gone away by then is alarmed as everybody else', async () => {
+      const { zeynep, can } = await family();
+      await choose(zeynep, [can]);
+      await silently(zeynep);
+      await kit.clock.advance('5m');
+      await can.phone.at(SCHOOL);
+      await kit.clock.advance('5m');
+      expect(alarms(can).at(-1)).toMatchObject({ notify: { sound: 'urgent' }, data: { quiet: false } });
+    });
+
+    test('a loud one knows only the two rounds it always had', async () => {
+      const { zeynep, can } = await family();
+      await help(zeynep, { point: fix(HOME) });
+      await kit.clock.advance('20m');
+      expect(alarms(can)).toHaveLength(3);
+    });
   });
 
   test('who is close by is judged anew at every alarm', async () => {

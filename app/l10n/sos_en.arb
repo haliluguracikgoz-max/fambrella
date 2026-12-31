@@ -71,6 +71,10 @@
   "sosTryRunning": "Practice",
   "sosTryDone": "This is how it works",
   "sosTryNobody": "Nobody was told",
+  "sosTryNear": "In a silent SOS, phones close by don’t ring. They only say “You have a message”. If you see that, open it right away.",
+  "@sosTryNear": {
+    "description": "At the end of the practice, for the day on which somebody else needs help. The words in quotation marks are those of \"neutral\" in the server's sos.json: they have to be the same."
+  },
   "sosTryReal": "I really need help",
   "sosTryMenu": "Practise an SOS",
   "sosMistakeTelling": "We are letting your family know",

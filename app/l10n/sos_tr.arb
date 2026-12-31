@@ -61,6 +61,7 @@
   "sosTryRunning": "Alıştırma",
   "sosTryDone": "Böyle çalışır",
   "sosTryNobody": "Kimseye haber gitmedi",
+  "sosTryNear": "Sessiz SOS’ta yakındaki telefonlar çalmaz, yalnızca “Sana bir mesaj var” der. Görürsen hemen aç.",
   "sosTryReal": "Gerçekten yardım lazım",
   "sosTryMenu": "SOS alıştırması",
   "sosMistakeTelling": "Ailene bunu haber veriyoruz",

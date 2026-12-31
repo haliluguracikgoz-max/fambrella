@@ -54,7 +54,7 @@ SMS senin hattından gider, operatörün ücret alabilir. Fambrella, SOS dışı
 
 ### Sessiz SOS ne zaman işe yarar? {#silent-sos}
 
-Ses çıkarmanın seni tehlikeye atacağı anlarda. SOS sayfasından başlatırsın. Telefonundan ses çıkmaz, ekranda hiçbir şey belli olmaz. Haber alanlar önce “Arama, mesaj atma” uyarısını, sonra nerede olduğunu görür.{{^sms}} Sessiz SOS’ta SMS gitmez, çünkü ekranda hiçbir şey görünmemelidir.{{/sms}}
+Ses çıkarmanın seni tehlikeye atacağı anlarda. SOS sayfasından başlatırsın. Telefonundan ses çıkmaz, ekranda hiçbir şey belli olmaz. Haber alanlar önce “Arama, mesaj atma” uyarısını, sonra nerede olduğunu görür. Yakınındakilerin telefonu çalmaz, çünkü tehlike onların da yanında olabilir: kilidi açılana kadar yalnızca “Sana bir mesaj var” yazar. Fambrella’dan böyle bir bildirim görürsen hemen aç.{{^sms}} Sessiz SOS’ta SMS gitmez, çünkü ekranda hiçbir şey görünmemelidir.{{/sms}}
 
 Bir üye, acil durumda ailede kimin haber alacağını kendisi seçebilir. Bu seçimi ondan başka kimse göremez, yöneticiler bile.
 

@@ -11,7 +11,7 @@ import {
 } from '../../db/schema/index.ts';
 import { beganAt, pointOf, tagOf, type Emergency } from './rows.ts';
 import { whereIs, whereText } from './where.ts';
-import { alarmText, endedBy, endText, type Ending } from './words.ts';
+import { alarmText, endedBy, endText, neutral, type Ending } from './words.ts';
 
 /** What people hear of an emergency, and what the person in danger hears of them. */
 
@@ -86,16 +86,28 @@ function best(families: Alerted[], all: Map<string, Reaction>): Map<string, Reac
   return people;
 }
 
+/** Whether anybody's phone rang for the last alarm, or anybody has looked. */
+const isKnown = (done: Map<string, Reaction>) => [...done.values()].some((state) => state !== 'told');
+
 /**
  * Rings at everybody who may know of it. With `again` only at those who have not reacted to the last alarm; they are
  * told once more, and it does not fill their list of notifications.
+ *
+ * Whoever is close to a silent one hears nothing. But when it has reached nobody at all, `ifUnheard: 'message'` lets
+ * their phone sound as with any message: an ordinary sound gives nobody away, and somebody looks.
  */
-export async function alarm(ctx: Ctx, { sos }: Emergency, families: Alerted[], again = false): Promise<void> {
+export async function alarm(
+  ctx: Ctx,
+  { sos }: Emergency,
+  families: Alerted[],
+  { again = false, ifUnheard }: { again?: boolean; ifUnheard?: 'message' } = {},
+): Promise<void> {
   const now = ctx.clock.now();
   const sosId = sos.id;
   const point = pointOf(sos);
   const isSilent = sos.kind === 'silent';
   const done = best(families, await reactions(ctx, sos));
+  const sound = ifUnheard && !isKnown(done) ? 'default' : 'none';
   const hasReacted = (userId: string) => ['seen', 'coming'].includes(done.get(userId) ?? '');
 
   const rows = families.flatMap(({ receivers }) =>
@@ -137,6 +149,7 @@ export async function alarm(ctx: Ctx, { sos }: Emergency, families: Alerted[], a
           phone,
           kind: sos.kind,
           quiet,
+          ...(quiet && { neutral: neutral(ctx, receiver, sound) }),
           point,
           place: where && ctx.t(receiver, where.key, where.params),
           startedAt: beganAt(sos),
@@ -149,6 +162,10 @@ export async function alarm(ctx: Ctx, { sos }: Emergency, families: Alerted[], a
   }
 }
 
+/** True as long as a silent one has reached nobody: no phone rang, and nobody has looked. */
+export const isUnheard = async (ctx: Ctx, { sos }: Emergency, families: Alerted[]): Promise<boolean> =>
+  sos.kind === 'silent' && !isKnown(best(families, await reactions(ctx, sos)));
+
 /**
  * Says to the phone in danger who knows by now: at once when the first phone rings, and on every change. The report that
  * comes after `REPORT_AFTER` in any case is `complete`: it also names those nobody could reach, who get an SMS.
@@ -160,6 +177,7 @@ export async function report(ctx: Ctx, emergency: Emergency): Promise<void> {
   if (running?.sosId !== sos.id || !running.deviceId) return;
   const families = await openFamilies(ctx, emergency);
   const states = best(families, await reactions(ctx, sos));
+  const closeBy = onceEach(families).flatMap(({ receivers }) => receivers.filter(({ quiet }) => quiet));
   // Whoever joined the family since then was not told and is not among them; they find it in the app.
   const people = onceEach(families)
     .flatMap(({ receivers }) => receivers.map(({ member }) => member))
@@ -182,6 +200,8 @@ export async function report(ctx: Ctx, emergency: Emergency): Promise<void> {
       coming,
       comingAt: await pressedAt(ctx, sos, coming),
       complete,
+      // An SMS would do what their phone was kept from: ring and say the name next to the danger.
+      quiet: closeBy.map(({ member }) => member.id),
       unreached: people
         .filter(({ state }) => complete && state === 'told')
         .map(({ member }) => ({ memberId: member.id, name: member.displayName, phone: member.phone })),
@@ -247,7 +267,12 @@ export async function tellEnd(
         link: `/sos/${sos.id}`,
         ...(quiet && { sound: 'none' as const }),
         ttl: '3d',
-        data: { sosId: sos.id, reason: ending.reason, endedBy: endedBy(person, ending) },
+        data: (receiver) => ({
+          sosId: sos.id,
+          reason: ending.reason,
+          endedBy: endedBy(person, ending),
+          ...(quiet && { quiet, neutral: neutral(ctx, receiver) }),
+        }),
       });
     }
   }

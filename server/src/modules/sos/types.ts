@@ -1,5 +1,9 @@
 import type { LocPoint } from '../../core/shapes.ts';
 import type { SosKind, SosReason } from '../../db/schema/index.ts';
+import type { Neutral } from './words.ts';
+
+/** How long after the alarm. */
+export type Round = '60s' | '180s' | '10m';
 
 /** What this module announces and adds to the shared lists. Other modules listen, so do not rename. */
 
@@ -57,7 +61,7 @@ declare module '../../core/jobs.ts' {
     /** Ten seconds after everybody was told: say who has been reached. */
     'sos.report': { sosId: string };
     /** Whoever has not reacted is told once more. */
-    'sos.again': { sosId: string };
+    'sos.again': { sosId: string; round?: Round };
     'sos.expire': { sosId: string };
     'sos.mail': { sosId: string; about: 'start' | 'loud' | 'end' };
   }
@@ -71,8 +75,9 @@ declare module '../../core/notify.ts' {
       /** Null for a silent one: no call button. */
       phone: string | null;
       kind: SosKind;
-      /** Whoever is close to the person sees it without a sound. */
+      /** Whoever is close to the person sees it without a sound, and before unlocking only the `neutral` words. */
       quiet: boolean;
+      neutral?: Neutral;
       point: LocPoint | null;
       /** Where that is, in the words of the receiver: "Okul", "Evden 1,2 km". */
       place: string | null;
@@ -83,7 +88,14 @@ declare module '../../core/notify.ts' {
       seenToken: string;
     };
     /** `endedBy` is null when it ran out. */
-    'sos.end': { sosId: string; reason: SosReason; endedBy: string | null };
+    'sos.end': {
+      sosId: string;
+      reason: SosReason;
+      endedBy: string | null;
+      /** As in `sos.start`. */
+      quiet?: true;
+      neutral?: Neutral;
+    };
     /** For the person in danger: an admin ended it in one family, and it goes on in another. */
     'sos.endedHere': { sosId: string };
   }

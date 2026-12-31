@@ -54,7 +54,7 @@ Text messages are sent on your own mobile plan, and your provider may charge you
 
 ### When should I use a silent SOS? {#silent-sos}
 
-When making a sound would put you in danger. You start it from the SOS page. Your phone makes no sound and the screen shows no sign of it. Anyone who gets the alert sees “Don’t call, don’t text” first, and then where you are.{{^sms}} With a silent SOS, no text message is sent, because the screen must not show anything.{{/sms}}
+When making a sound would put you in danger. You start it from the SOS page. Your phone makes no sound and the screen shows no sign of it. Anyone who gets the alert sees “Don’t call, don’t text” first, and then where you are. Phones close to you don’t ring, because the danger may be next to them too: until they are unlocked they only say “You have a message”. If you see that from Fambrella, open it right away.{{^sms}} With a silent SOS, no text message is sent, because the screen must not show anything.{{/sms}}
 
 In an emergency a member can choose who in the family is told. Nobody else can see that choice, not even admins.
 
