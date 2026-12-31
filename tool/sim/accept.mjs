@@ -3,6 +3,7 @@
 //   node tool/sim/accept.mjs              everything, on a server of its own
 //   node tool/sim/accept.mjs 11 15-17     only these numbers; 0 is signing in, from 24 on what concerns all features
 //   node tool/sim/accept.mjs 3 --only 60  only the tests with these words
+//   node tool/sim/accept.mjs 30 --tell    also what everybody in the long stories reads and hears, minute by minute
 //   node tool/sim/accept.mjs --servers 4  the same on four servers at once, for a machine that has nothing else to do
 //   node tool/sim/accept.mjs --open       lists the sentences nobody tests yet and the quotes that no longer stand in the
 //                                         documents, without running anything
@@ -22,7 +23,7 @@ const { values: options, positionals } = parseArgs({
   allowPositionals: true,
   options: {
     api: { type: 'string' }, only: { type: 'string' }, servers: { type: 'string', default: '1' },
-    open: { type: 'boolean' }, trace: { type: 'boolean' },
+    open: { type: 'boolean' }, trace: { type: 'boolean' }, tell: { type: 'boolean' },
   },
 });
 const wanted = positionals.flatMap((text) => {
@@ -71,9 +72,10 @@ async function work(i) {
 }
 
 async function proveAlone(test, { purpose }) {
-  const server = await startServer({ purpose: `${purpose}_alone`, fresh: true });
+  const { env, today = false } = test.alone;
+  const server = await startServer({ purpose: `${purpose}_alone`, fresh: true, env });
   try {
-    await new Dev(server.api).setClock(START);
+    if (!today) await new Dev(server.api).setClock(START);
     return await prove(test, { api: server.api, server });
   } finally {
     await server.stop();
@@ -85,10 +87,11 @@ async function proveFeature({ number, title, tests, open }, where) {
   const lines = [`\n${number}  ${title}`];
   for (const test of tests.filter(({ words }) => !options.only || words.includes(options.only))) {
     const began = performance.now();
-    const { state, reason, trace } = await (test.alone && where.server ? proveAlone(test, where) : prove(test, where));
+    const { state, reason, trace, told } = await (test.alone && where.server ? proveAlone(test, where) : prove(test, where));
     count[state]++;
     const seconds = (performance.now() - began) / 1000;
     lines.push(`   ${MARK[state]} ${cut(test.words.replace(/\*/g, ''), 110)}${seconds > 1 ? ` ${seconds.toFixed(0)} s` : ''}`);
+    if (options.tell && told) lines.push(indent(told.join('\n'), 7), '');
     if (state === 'failed' || state === 'missing') {
       lines.push(indent(reason, 7));
       if (options.trace) lines.push(indent(trace?.join('\n') ?? '', 9));

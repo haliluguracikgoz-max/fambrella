@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { feature } from '../lib/accept.mjs';
 import { ms } from '../lib/time.mjs';
-import { AT, ids, near, prescribe, running, soon, sosOf, wordsOf, write } from './stage.mjs';
+import { AT, ids, near, prescribe, running, runsOut, soon, sosOf, wordsOf, write } from './stage.mjs';
 
 const FAMILY = { ayse: 'owner', mehmet: 'adult', nermin: 'elder' };
 
@@ -18,16 +18,13 @@ async function beginner({ somebody, dev }, key, like) {
   return person;
 }
 
-/** Their time is over, and their phone knows it. */
-async function runsOut({ dev }, ...people) {
-  for (const { email } of people) await dev.licence(email, 'ended');
-  for (const { phone } of people) await phone.configured(({ off }) => off === true, { what: 'that it is off' });
-}
-
 async function isClosed(person, method, path, body) {
   const { status, body: answer } = await person.app.ask(method, path, body);
   assert.deepEqual([status, answer?.error?.code], [402, 'licence_required'], `${method} ${path} answers ${status}`);
 }
+
+/** The day on which the free days begin while the app is tried out. The server takes one at most 60 days away. */
+const OPEN_UNTIL = new Date(Date.now() + ms('20 d')).toISOString().slice(0, 10);
 
 const MONEY = /abone|lisans|ücret|öde|para\b|satın|deneme|subscri|licen|pay/i;
 
@@ -91,6 +88,42 @@ export default feature(29, 'The subscription', ({ proves, onPhone }) => {
   onPhone('Google lets a teenager ask a parent for a purchase inside an app, but not for a subscription that renews, and one Google account can hold the subscription only once.', 'a rule of the store');
   onPhone('The role *child* is offered the single year; others see it when their Google account has the subscription already.', 'the page');
   onPhone('It counts from the end of what the account still has.', 'a purchase; the tests of the server play one');
+
+  proves('While the app is tried out before its publication the seven days can begin later than the first sign-in (`LICENCE_OPEN_UNTIL`), never earlier.', async (stage) => {
+    const { world } = stage;
+    const openUntil = Date.parse(OPEN_UNTIL);
+    const ayse = await beginner(stage, 'ayse');
+    const { state, until } = await licenceOf(ayse);
+    assert.equal(state, 'trial');
+    const free = Date.parse(until) - openUntil;
+    assert.ok(free >= ms('7 d') && free < ms('8 d'), `free until ${until}, although the seven days begin on ${OPEN_UNTIL}`);
+    await ayse.found('Yılmaz ailesi');
+    await ayse.phone.switchOff({ lastWords: false });
+    await world.pass(openUntil - world.now() + ms('1 h'), { step: '30 d' });
+    await ayse.get('/locations'); // long after the usual seven days
+    // Whoever comes after that day has seven days from their own first sign-in.
+    await world.pass('3 d', { step: '3 d' });
+    const mehmet = await beginner(stage, 'mehmet');
+    assert.ok(Math.abs(Date.parse((await licenceOf(mehmet)).until) - world.now() - ms('7 d')) < 60_000);
+    await mehmet.phone.switchOff({ lastWords: false });
+    await world.pass(Date.parse(until) - world.now() + ms('2 min'), { step: '10 d' });
+    assert.equal((await licenceOf(ayse)).state, 'ended');
+    assert.equal((await licenceOf(mehmet)).state, 'trial');
+  }, { within: '2 min', alone: { today: true, env: { LICENCE_OPEN_UNTIL: OPEN_UNTIL } } });
+
+  proves('Whoever was there before that day has seven days from it.', async (stage) => {
+    // Somebody has used up the seven days already when we open the app for everybody.
+    const { dev, somebody, world } = stage;
+    const ayse = somebody('ayse');
+    await dev.licence(ayse.email, 'ended');
+    await ayse.signIn();
+    await ayse.phone.switchOff({ lastWords: false });
+    await soon(async () => assert.notEqual((await licenceOf(ayse)).state, 'ended'), { within: '1 s' }).catch(() => world.pass('61 min', { step: '61 min' }));
+    const { state, until } = await licenceOf(ayse);
+    assert.equal(state, 'trial');
+    const free = Date.parse(until) - Date.parse(OPEN_UNTIL);
+    assert.ok(free >= ms('7 d') && free < ms('8 d'), `free until ${until}`);
+  }, { within: '2 min', alone: { today: true, env: { LICENCE_OPEN_UNTIL: OPEN_UNTIL } } });
 
   proves('Only the server decides.', async (stage) => {
     const { mehmet } = await stage.household(FAMILY);

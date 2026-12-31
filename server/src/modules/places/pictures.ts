@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { and, eq, gt, inArray, isNull, or } from 'drizzle-orm';
 import { z } from 'zod';
 import type { Member } from '../../core/access.ts';
+import { askedElsewhere, byItself } from '../../core/asking.ts';
 import type { BusEvents } from '../../core/bus.ts';
 import type { Ctx } from '../../core/ctx.ts';
 import { isCutOff } from '../../core/emergencies.ts';
@@ -22,6 +23,8 @@ import { settlesAt, type Stay } from './stay.ts';
  * its connection. What they know stands still when it begins and goes on with what the phone says after the end, by
  * the same rules as the truth. So they hear of a departure with the first position, as from any phone that is back,
  * and of an arrival when it is certain to them too. Once they are right again their picture is thrown away.
+ *
+ * The person has such a picture of themselves then: it is what all their devices show but the one that called.
  */
 
 /** Positions are not kept longer in every plan, and nothing older arrives from a phone either. */
@@ -100,7 +103,8 @@ async function truthAbout(ctx: Ctx, member: Member): Promise<Picture> {
   return {
     believer: null,
     isLost: false,
-    trail: (from, to) => ctx.positions.trail(member, member, from, to),
+    // Whichever device of theirs has made us look.
+    trail: (from, to) => byItself(() => ctx.positions.trail(member, member, from, to)),
     holds: () => true,
     visits: new Map(rows.map(({ id, placeId, memberId: _, ...stay }) => [placeId, stored(id, stay)])),
     changed: new Map(),
@@ -147,7 +151,7 @@ async function beliefsAbout(ctx: Ctx, member: Member): Promise<Picture[]> {
     pictures.push({
       believer,
       isLost: isCutOff(silences, viewerId, ctx.clock.now()),
-      trail: (from, to) => ctx.positions.trail(believer, member, from, to),
+      trail: (from, to) => seenFrom(believer, member, () => ctx.positions.trail(believer, member, from, to)),
       holds: (at) => !isCutOff(silences, viewerId, at),
       visits: new Map([...stays].map(([placeId, stay]) => [placeId, stored(placeId, stay)])),
       changed: new Map(),
@@ -155,6 +159,10 @@ async function beliefsAbout(ctx: Ctx, member: Member): Promise<Picture[]> {
   }
   return pictures;
 }
+
+/** Their own picture is the one of their other devices. */
+const seenFrom = <T>(believer: Member, { id, userId }: Member, look: () => T): T =>
+  believer.id === id ? askedElsewhere(userId, look) : look();
 
 const isAbout = (member: Member, believer: Member) =>
   and(eq(placeBeliefs.memberId, member.id), eq(placeBeliefs.viewerId, believer.id));
@@ -236,7 +244,8 @@ export async function standStill(
           visits: new Map(),
           changed: new Map(),
         };
-        const shown = believer.joinedAt > at ? await shownTo(ctx, believer, member, at) : null;
+        const isLater = believer.joinedAt > at || (believer.id === member.id && ctx.clock.now() > at);
+        const shown = isLater ? await shownTo(ctx, believer, member, at) : null;
         for (const place of here) {
           const stay = shown ? shown.get(place.id) : stayIn(truth, place);
           if (stay) put(belief, place, stay);
@@ -249,7 +258,8 @@ export async function standStill(
 
 /** Somebody who has only just joined knows no more than what the others are shown, who hear nothing since `at`. */
 async function shownTo(ctx: Ctx, viewer: Member, member: Member, at: Date): Promise<Map<string, Stay>> {
-  const place = (await ctx.emergencies.snapshots(viewer, [member])).get(member.id)?.presence.place;
+  const snapshots = await seenFrom(viewer, member, () => ctx.emergencies.snapshots(viewer, [member]));
+  const place = snapshots.get(member.id)?.presence.place;
   if (!place) return new Map();
   const { id, since } = place;
   const lastFix = (await ctx.positions.trail(member, member, since, at)).at(-1);

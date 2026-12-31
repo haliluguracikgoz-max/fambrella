@@ -1,9 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import { describe, expect, test } from 'vitest';
-import { media } from '../../db/schema/index.ts';
+import { LANGS, media } from '../../db/schema/index.ts';
 import type { Client } from '../../testing/client.ts';
 import { createKit, type TestMember, type TestUser } from '../../testing/kit.ts';
-import { conversation, joinLater, leave, openWith } from './testing.ts';
+import { conversation, joinLater, leave, openWith, readers } from './testing.ts';
 
 const kit = await createKit();
 
@@ -59,6 +59,32 @@ describe('a recording', () => {
     for (const one of [can, kemal]) await file(one, mediaId).fails('not_found');
     const stranger = await kit.app.inject({ method: 'GET', url: `/v1/media/${mediaId}` });
     expect(stranger.statusCode).toBe(401);
+  });
+
+  test('is announced in the language of everybody, with the name only as the face', async () => {
+    const { mehmet, ...others } = await kit.family({
+      name: 'Bizimkiler',
+      members: { mehmet: 'owner', ...readers },
+    });
+    const { mediaId } = (await upload(mehmet, recording())).body;
+    await sendTo(mehmet, mehmet.familyId, voice(mediaId));
+
+    const said = Object.fromEntries(
+      LANGS.map((lang) => {
+        const [push] = kit.pushes(others[lang]);
+        expect(push).toMatchObject({ title: 'Bizimkiler', notify: { face: { name: 'Mehmet' } } });
+        return [lang, push?.body];
+      }),
+    );
+    expect(said).toEqual({
+      tr: 'Sesli mesaj, 0:18',
+      en: 'Voice message, 0:18',
+      fr: 'Message vocal, 0:18',
+      de: 'Sprachnachricht, 0:18',
+      es: 'Mensaje de voz, 0:18',
+      pt: 'Áudio, 0:18',
+      ar: 'رسالة صوتية، 0:18',
+    });
   });
 
   test('not by somebody who came later, nor by somebody who has left', async () => {

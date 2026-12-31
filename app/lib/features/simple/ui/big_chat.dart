@@ -186,7 +186,11 @@ class _BigChatState extends ConsumerState<BigChat> {
       if (myId == null) return;
       final messages =
           ref.read(timelineProvider(_id)).valueOrNull?.value.messages ?? [];
-      final last = unreadIn(messages, myId: myId).lastOrNull;
+      final last = newestToRead(
+        messages,
+        myId: myId,
+        unread: ref.read(talkProvider(_id))?.conversation.unread ?? 0,
+      );
       if (last != null) unawaited(ref.read(chatActionsProvider).read(last));
     });
   }

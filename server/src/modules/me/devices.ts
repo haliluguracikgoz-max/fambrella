@@ -1,6 +1,7 @@
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import type { Ctx } from '../../core/ctx.ts';
+import { lastWordIn } from '../../core/emergencies.ts';
 import { AppError } from '../../core/errors.ts';
 import type { SignedIn } from '../../core/identity.ts';
 import { Id, Time } from '../../core/shapes.ts';
@@ -24,9 +25,10 @@ export type DeviceView = z.output<typeof DeviceView>;
 /** What the person is signed in on, the main device first. */
 export async function devicesOf(ctx: Ctx, me: SignedIn): Promise<DeviceView[]> {
   const phones = await ctx.phones.all(me.id);
+  const hidden = await ctx.emergencies.hiddenHere(me.id);
   return phones.map(({ device, state }, index) => ({
     ...device,
-    lastSeenAt: state?.lastSeenAt ?? null,
+    lastSeenAt: lastWordIn(hidden, device.id, state?.lastSeenAt ?? null),
     current: device.id === me.deviceId,
     main: index === 0,
   }));

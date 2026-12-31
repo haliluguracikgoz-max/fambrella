@@ -71,14 +71,28 @@ function register(ctx: Ctx): void {
         .from(table)
         .where(inArray(table.createdBy, ids))
         .orderBy(table.createdAt, table.name),
-      visits: await ctx.db
-        .select({ place: table.name, from: placeVisits.enteredAt, to: placeVisits.leftAt })
-        .from(placeVisits)
-        .innerJoin(table, eq(table.id, placeVisits.placeId))
-        .where(and(inArray(placeVisits.memberId, ids), isNotNull(placeVisits.confirmedAt)))
-        .orderBy(placeVisits.enteredAt),
+      visits: await visitsOf(ctx, userId, ids),
     };
   });
+}
+
+/** For the file they can download. What a silent SOS hides from the device that asks is not in it either. */
+async function visitsOf(ctx: Ctx, userId: string, ids: string[]) {
+  const visits = await ctx.db
+    .select({ place: table.name, from: placeVisits.enteredAt, to: placeVisits.leftAt })
+    .from(placeVisits)
+    .innerJoin(table, eq(table.id, placeVisits.placeId))
+    .where(and(inArray(placeVisits.memberId, ids), isNotNull(placeVisits.confirmedAt)))
+    .orderBy(placeVisits.enteredAt);
+  const hidden = await ctx.emergencies.hiddenHere(userId);
+  const silenceAt = (at: Date) =>
+    hidden.find(({ from, until }) => at >= from && (until === null || at < until));
+  return visits
+    .filter(({ from }) => !silenceAt(from))
+    .map(({ to, ...visit }) => {
+      const silence = to && silenceAt(to);
+      return { ...visit, to: silence ? silence.until : to };
+    });
 }
 
 /** Whoever left takes along where they were, what they wanted to hear and what others wanted to hear of them. */

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:clock/clock.dart' as time_source;
 import 'package:fambrella/core/l10n/fb_language.dart';
 import 'package:fambrella/core/l10n/glue.dart';
@@ -124,13 +126,17 @@ class FbFormat {
   /// Whether one says "December 30" and not "30 December".
   bool get hasMonthFirst => DateFormat.yMMMMd(_locale).pattern!.startsWith('M');
 
-  /// "Sat". Arabic has one letter here: its short names are whole words, which touch each
-  /// other above a calendar.
-  String shortWeekday(DateTime time) => language == FbLanguage.ar
+  /// "Sat". Arabic does not shorten its days, there it is the whole word.
+  String shortWeekday(DateTime time) =>
+      DateFormat.E(_locale).format(time.toLocal());
+
+  /// The same where seven stand side by side: one letter in Arabic, whose words would
+  /// touch each other there. Beside a number or in a sentence nobody can read a letter.
+  String columnWeekday(DateTime time) => language == FbLanguage.ar
       ? DateFormat.E(
           _locale,
         ).dateSymbols.NARROWWEEKDAYS[time.toLocal().weekday % 7]
-      : DateFormat.E(_locale).format(time.toLocal());
+      : shortWeekday(time);
 
   /// Today, yesterday, tomorrow, otherwise only "Saturday": for the days around now.
   String weekday(DateTime time) => sentence(
@@ -227,6 +233,15 @@ class FbFormat {
     final s = (seconds % 60).toString().padLeft(2, '0');
     return h > 0 ? '$h:${m.toString().padLeft(2, '0')}:$s' : '$m:$s';
   }
+
+  /// How long a recording is in whole seconds, but never nothing. Everything that names it
+  /// begins here, and the server does the same, so it is as long in the list as beside the
+  /// waves and in a notification.
+  static Duration recorded(Duration value) =>
+      Duration(seconds: math.max(1, (value.inMilliseconds / 1000).round()));
+
+  /// "0:18", for a recording. While it runs, [countdown] says how far it is.
+  String recording(Duration value) => countdown(recorded(value));
 
   // Numbers
 

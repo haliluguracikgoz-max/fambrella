@@ -5,7 +5,7 @@
   },
   "hero": {
     "title": "Toute la famille sous le même parapluie.",
-    "text": "Vous savez que les vôtres vont bien. En cas d’urgence, toute la famille le sait en même temps.",
+    "text": "D’un coup d’œil, vous voyez si tout le monde va bien. En cas d’urgence, toute la famille est alertée en même temps.",
     "pick": "Choisissez un membre de la famille",
     "people": [
       { "name": "Nicole", "says": "{{#health}}{name} a pris son médicament à 8 h 30{{/health}}{{^health}}{name} a ajouté des citrons à la liste de courses{{/health}}" },
@@ -62,7 +62,7 @@
     "items": [
       { "title": "Sans réponse", "text": "Nous posons d’abord la question une deuxième fois. Ensuite, nous prévenons les proches de confiance, puis toute la famille." },
       { "only": "health", "title": "Médicaments", "text": "Un rappel à l’heure, même sans Internet. Si une prise est manquée ou si une boîte se vide, nous prévenons aussi les proches de confiance." },
-      { "title": "Inactivité", "text": "À activer si vous voulez. En journée, si un téléphone n’est ni utilisé ni déplacé pendant des heures, il demande si tout va bien. Sans réponse, nous prévenons les proches de confiance." },
+      { "title": "Inactivité", "text": "À activer si vous voulez. En journée, si personne n’utilise un téléphone ni ne marche avec pendant des heures, il demande d’abord à son propriétaire si tout va bien. Sans réponse, nous prévenons les proches de confiance." },
       { "title": "{{#health}}Fiche médicale{{/health}}{{^health}}Fiche d’urgence{{/health}}", "text": "{{#health}}Groupe sanguin, allergies{{/health}}{{^health}}Nom{{/health}} et contacts d’urgence. Sur l’écran verrouillé aussi, si la personne le souhaite." },
       { "title": "Mode simplifié", "text": "Pour les personnes peu à l’aise avec un téléphone : un seul écran et quelques gros boutons. Ni menu ni carte." }
     ]
@@ -90,6 +90,6 @@
   },
   "end": {
     "title": "Réunissez votre famille sous le parapluie.",
-    "text": "Une personne crée la famille dans l’application, puis invite les autres avec un lien ou un code."
+    "text": "Un adulte crée la famille dans l’application, puis invite les autres avec un lien ou un code."
   }
 }
