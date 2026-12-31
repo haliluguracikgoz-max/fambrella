@@ -167,6 +167,8 @@ class Outbox extends ChangeNotifier {
   /// goes away without a word, or with [asksWhenLate] stays as [OutboxItem.failed] until
   /// the person decides. Leave it out where the server knows what is over, or where it
   /// stays true, like an item of a list.
+  ///
+  /// Keys of [body] that begin with `_` are notes for this app and are never sent.
   Future<OutboxItem> add({
     required String queue,
     required String method,
@@ -299,7 +301,7 @@ class Outbox extends ChangeNotifier {
       final answer = await _api.request(
         item.method,
         item.path,
-        body: item.body,
+        body: _toSend(item.body),
       );
       if (!_disposed) _results.add(OutboxResult(item, answer: answer));
       await _remove(item.id);
@@ -350,6 +352,17 @@ class Outbox extends ChangeNotifier {
     _items.removeWhere((item) => item.id == id);
     await _store.remove(id);
     if (!_disposed) notifyListeners();
+  }
+
+  static Json? _toSend(Json? body) {
+    if (body == null || !body.keys.any((key) => key.startsWith('_'))) {
+      return body;
+    }
+    final rest = {
+      for (final MapEntry(:key, :value) in body.entries)
+        if (!key.startsWith('_')) key: value,
+    };
+    return rest.isEmpty ? null : rest;
   }
 
   static Object? _at(Object? body, List<String> path) =>

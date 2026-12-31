@@ -82,7 +82,7 @@ void main() {
             ...server.user,
             'avatar': {'photoUrl': '/v1/media/1'},
           };
-          return server.user;
+          return meJson(user: server.user, memberships: const []);
         })
         ..on('DELETE /me/photo', (request) {
           server.user = {

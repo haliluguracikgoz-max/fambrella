@@ -207,7 +207,7 @@ void main() {
     prepare: teachCalendar,
     act: (tester, app) async {
       app.setOnline(false);
-      app.server.emit('calendar.changed');
+      app.server.emit('calendar.changed', {'eventId': 'any'});
       await tester.pump(const Duration(seconds: 1));
     },
   );

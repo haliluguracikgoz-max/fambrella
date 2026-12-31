@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { Day, Id, Time, TimeOfDay } from '../../core/shapes.ts';
+import { Day, Id, Time, TimeOfDay, typed } from '../../core/shapes.ts';
 import { daysBetween } from '../../core/time.ts';
 
 /** 1 is very low, 5 is very good. */
@@ -12,7 +12,7 @@ export const NewMood = z.object({
   day: Day,
   level: Level,
   /** An empty one is none. */
-  note: z.string().trim().max(300).nullish(),
+  note: typed.max(300).nullish(),
   /** When the face was chosen, if the phone could not send it at once. */
   at: Time.optional(),
 });

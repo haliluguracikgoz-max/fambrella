@@ -396,10 +396,10 @@ void main() {
         membershipJson(),
         {
           ...membershipJson(),
-          'family': {'id': 'other', 'name': 'Demir', 'plan': 'free'},
+          'family': {'id': 'other', 'name': 'Demir'},
         },
       ];
-      app.server.answer('GET /me', {'user': userJson(), 'memberships': both});
+      app.server.answer('GET /me', meJson(memberships: both));
       await app.settings.set('user.memberships', jsonEncode(listToJson(both)));
       await app.open(tester);
       unawaited(app.router.push(Links.person('mehmet')));

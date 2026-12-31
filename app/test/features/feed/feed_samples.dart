@@ -134,7 +134,7 @@ final oneOfEach = () {
   final event = {
     'eventId': 'e',
     'title': 'Veli toplantısı',
-    'kind': 'event',
+    'kind': 'appointment',
     'allDay': false,
     'startsAt': timeToJson(DateTime(2027, 1, 7, 15, 30)),
   };
@@ -146,7 +146,12 @@ final oneOfEach = () {
     ('place.added', null, 'mehmet', placeJson('Kuzguncuk')),
     ('place.left', 'can', null, placeJson('Ev', 'home')),
     ('trip.started', 'ayse', null, {'tripId': 't1', 'name': 'Ofis'}),
-    ('trip.ended', 'can', null, {'tripId': 't2', 'name': null}),
+    (
+      'trip.ended',
+      'can',
+      null,
+      {'tripId': 't2', 'name': null, 'by': 'traveller'},
+    ),
     ('checkin.help', 'nermin', null, {'checkinId': 'h', 'note': null}),
     ('checkin.unanswered', 'kemal', null, {...checkin, 'checkinId': 'a'}),
     (
