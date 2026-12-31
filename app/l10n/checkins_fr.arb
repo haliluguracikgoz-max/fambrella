@@ -1,6 +1,6 @@
 {
   "@@locale": "fr",
-  "checkinsTitle": "Ça va ?",
+  "checkinsTitle": "Ça va ?",
   "checkinsAreYouOk": "Tout va bien ?",
   "checkinsOk": "Je vais bien",
   "checkinsHelp": "J’ai besoin d’aide",
@@ -93,5 +93,5 @@
   "checkinsPhoneOutOfReach": "Téléphone injoignable",
   "checkinsDidNotAnswer": "N’a pas répondu",
   "checkinsEmpty": "Aucune question ces derniers jours",
-  "checkinsEmptyBody": "Demandez « Ça va ? » d’un geste et voyez ici qui va bien"
+  "checkinsEmptyBody": "Demandez « Ça va ? » d’un geste et voyez ici qui va bien"
 }
