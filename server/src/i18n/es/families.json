@@ -3,7 +3,7 @@
   "seesYou": "{mode, select, precise {Si activa su ubicación, también verá tu ubicación exacta.} approximate {Si activa su ubicación, también verá tu ubicación aproximada.} other {No puede ver dónde estás mientras no compartas tu ubicación.}}",
   "left": "{name} salió de la familia",
   "leftBody": "Ya no ve tu ubicación, ni tú la suya.",
-  "removed": "{name} ya no está en la familia",
+  "removed": "{name} ya no está en tu familia de Fambrella",
   "removedBy": "Lo decidió {name}.",
   "reliedOn": "Era una de tus personas de confianza. {count, plural, =0 {Si pasa algo, ya no hay nadie a quien avisar.} other {Si pasa algo, ahora avisaremos primero a {names}.}}",
   "gaveRole": "{name} cambió tu rol en la familia",

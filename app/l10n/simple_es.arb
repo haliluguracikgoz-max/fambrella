@@ -53,7 +53,7 @@
   "simpleHelp": "Pedir ayuda",
   "simpleHelpRunning": "Pidiendo ayuda",
   "simpleHelpAsk": "¿Necesitas ayuda?",
-  "simpleHelpAskLine": "Tu familia recibe el aviso enseguida y ve dónde estás.\nEsto no llama al {number}.",
+  "simpleHelpAskLine": "Avisamos enseguida a tu familia y le mostramos dónde estás.\nEsto no llama al {number}.",
   "simpleLeaveAsk": "¿Quitar los botones grandes?",
   "simpleLeaveLine": "La aplicación vuelve a su aspecto habitual.",
   "simpleLeaveNo": "No, seguir así",
