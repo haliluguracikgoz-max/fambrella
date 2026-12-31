@@ -1217,6 +1217,55 @@ const steps = {
     read(over);
   },
 
+  /**
+   * Whoever does not let Fambrella write text messages sends the finished one by hand, one person after the other. In a
+   * silent SOS nothing of that may be seen.
+   */
+  async byhand() {
+    await mock('reset', {});
+    await pin(true);
+    // Taking a permission away ends the process.
+    await sh(`pm revoke ${APP} android.permission.SEND_SMS`);
+    await unlock();
+    const since = Date.now();
+    await open('harness/sync');
+    result('without the permission for SMS: connected again', await connected(since), 90_000);
+    await home();
+    await internet(false);
+    await sleep(4000);
+    const isWriting = async () => /messaging|mms/i.test(await front());
+
+    await touchTile('Sessiz SOS');
+    let seen = false;
+    for (const end = Date.now() + 25_000; Date.now() < end && !seen; await sleep(500)) {
+      const now = await front();
+      seen = now.includes('fambrella') || /messaging|mms/i.test(now);
+    }
+    result('a silent SOS without internet: no message is offered, nothing comes up', !seen && !(await notifications()).some((n) => /SMS/.test(n.title + n.text)));
+    await picture('byhand-silent');
+    await tell('sos-end');
+    await sleep(3000);
+
+    await askForHelp();
+    result('a loud one: the page offers the finished message', await reads('SMS gönder: Mehmet', 25_000));
+    await picture('byhand-offer');
+    await tap('SMS gönder: Mehmet');
+    await sleep(1500);
+    if (!(await isWriting())) await sh(`input text ${PIN}; input keyevent ENTER`);
+    result('… after the lock the SMS app opens', !!(await until(isWriting, 15_000, 500)));
+    await sleep(1500);
+    await picture('byhand-message');
+    const all = await words();
+    say(`there: ${all.slice(0, 400)}`);
+    result('… with the words in it, ready to send', /SOS/.test(all));
+    await sh('input keyevent BACK; sleep 1; input keyevent BACK');
+    result('… back: the next person', await reads('SMS gönder: Zeynep', 10_000));
+    await picture('byhand-next');
+    await internet(true);
+    await tell('sos-end');
+    await sh(`pm grant ${APP} android.permission.SEND_SMS`);
+  },
+
   /** Airplane mode: nothing can go out, and as soon as it is off everything does. */
   async airplane() {
     await mock('reset', {});
