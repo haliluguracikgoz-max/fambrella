@@ -202,9 +202,11 @@ export async function isReachable(ctx: Ctx, person: Member, viewer?: Member): Pr
   const since = plus(ctx.clock.now(), `-${JUST_HEARD}`);
   const silence = (await ctx.emergencies.silences(person.userId)).find(({ until }) => until === null);
   const isSelf = viewer?.userId === person.userId && !(await ctx.emergencies.isAway(person.userId));
-  const mayKnow = isSelf || (viewer && silence?.knowers.has(viewer.id));
-  if (silence && !mayKnow)
-    return silence.from > since || (silence.actedAt !== null && silence.actedAt > since);
+  // Without anybody who was left out the person themselves is among those who know: then it is a day like any other.
+  if (silence && !isSelf && !silence.knowers.has((viewer ?? person).id)) {
+    const lastWord = new Date(silence.from.getTime() - 1);
+    return lastWord > since || (silence.actedAt !== null && silence.actedAt > since);
+  }
   const { now, lastSeenAt } = await ctx.link.reachable(person.userId);
   return now || (lastSeenAt !== null && lastSeenAt > since);
 }

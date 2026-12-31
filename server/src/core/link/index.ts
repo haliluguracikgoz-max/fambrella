@@ -33,7 +33,10 @@ export interface Link {
    * that a phone is off because we are changing the server.
    */
   reachable(userId: string): Promise<{ now: boolean; lastSeenAt: Date | null }>;
-  /** The same without this kindness, for deciding whether others must be asked for help. */
+  /**
+   * The same without this kindness, for deciding whether others must be asked for help. Not a phone from which a silent
+   * SOS runs: nothing that they could answer gets there until it is over.
+   */
   answers(userId: string): Promise<boolean>;
   /** Low level: modules normally use `ctx.notify`. Stored first, delivered at once or when the phone comes back. */
   send(userIds: string[], draft: EnvelopeDraft): Promise<void>;
@@ -221,6 +224,7 @@ export function createLink(ctx: Ctx, steady: Clock): Link & LinkServer {
     return {
       state: main?.state ?? null,
       answers: main && !isStopped ? hub.answers(main.device.id) : false,
+      isHushed: main !== undefined && (await gateOf(main.device)) === 'discreet',
       isStopped,
     };
   };
@@ -239,7 +243,10 @@ export function createLink(ctx: Ctx, steady: Clock): Link & LinkServer {
       return { now: answers || mayBeBackSoon, lastSeenAt };
     },
 
-    answers: async (userId) => (await look(userId)).answers,
+    async answers(userId) {
+      const { answers, isHushed } = await look(userId);
+      return answers && !isHushed;
+    },
 
     send: (userIds, draft) =>
       ctx.db.transaction(async () => {

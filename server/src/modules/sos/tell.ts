@@ -277,7 +277,7 @@ export async function tellPerson(
     channel: 'sos' as const,
   };
   if (goesOn.length > 0) {
-    if (!admin || sos.kind === 'silent') return;
+    if (!admin) return;
     const [family] = await ctx.db
       .select({ name: familyTable.name })
       .from(familyTable)

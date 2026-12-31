@@ -1,4 +1,4 @@
-import { and, eq, gte, inArray, isNotNull, isNull, ne, sql, type SQL } from 'drizzle-orm';
+import { and, eq, gte, inArray, isNotNull, isNull, ne, or, sql, type SQL } from 'drizzle-orm';
 import type { AnyPgColumn } from 'drizzle-orm/pg-core';
 import type { Ctx } from '../../core/ctx.ts';
 import { allBut, onlyOn } from '../../core/readers.ts';
@@ -42,6 +42,13 @@ export async function advance(ctx: Ctx, view: View, upTo: Date, how: 'delivered'
   const leftOut = await ctx.emergencies.cutOff(mine.userId);
   const isAway = await ctx.emergencies.isAway(mine.userId);
   const isHeld = !isAway && people.some((person) => leftOut.has(person.id));
+  /** The mark as this device knows it, and whether it moves. Two devices may have the same message at the same moment. */
+  const moves = (mark: AnyPgColumn, kept: AnyPgColumn, to: SQL) =>
+    isAway
+      ? sql`coalesce(case when ${seats.heldAt} is null then ${mark} else ${kept} end < ${to}, true)`
+      : sql`coalesce(${mark} < ${to}, true)`;
+  const arrives = moves(seats.deliveredUpTo, seats.heldDeliveredUpTo, sql`excluded.delivered_up_to`);
+  const isRead = moves(seats.readUpTo, seats.heldReadUpTo, sql`excluded.read_up_to`);
   /** Holds back what this phone moves, or moves what is held back as well. */
   const held = (mark: AnyPgColumn, kept: AnyPgColumn, moved: SQL) =>
     isHeld
@@ -59,7 +66,7 @@ export async function advance(ctx: Ctx, view: View, upTo: Date, how: 'delivered'
     .onConflictDoUpdate({
       target: [seats.conversationId, seats.memberId],
       // They may have blocked the other one only a moment ago.
-      setWhere: isNull(seats.blockedAt),
+      setWhere: and(isNull(seats.blockedAt), how === 'read' ? or(arrives, isRead) : arrives),
       set: {
         deliveredUpTo: sql`greatest(${seats.deliveredUpTo}, excluded.delivered_up_to)`,
         readUpTo: sql`greatest(${seats.readUpTo}, excluded.read_up_to)`,

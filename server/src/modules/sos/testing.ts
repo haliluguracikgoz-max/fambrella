@@ -141,6 +141,13 @@ export function plain(text: string, { people, things }: Furnished): string {
       // Between telling somebody and the word of their phone passes a moment, and no two are the same: `spared.ts`.
       .replaceAll(/"reachedAt":"[^"]+"/g, '"reachedAt":"soon"')
       .replaceAll(/("type":"checkin.changed".*"at":")[^"]+/g, '$1soon')
+      // Whoever was told in the same moment stands in the order of ids too.
+      .replaceAll(/(?<="told":\[)[^\]]+/g, (all) =>
+        all
+          .split(/(?<=\}),/)
+          .toSorted()
+          .join(','),
+      )
   );
 }
 
