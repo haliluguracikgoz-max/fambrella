@@ -111,6 +111,26 @@ describe('the devices of a person', () => {
     expect(await list(phone)).toHaveLength(2);
   });
 
+  test('all others are signed out with one call, except a phone an open SOS reports from', async () => {
+    const { ayse, mehmet, phone, tablet } = await ayseWithTablet();
+    const third = await kit.user('Ayşe', { email: ayse.email });
+    const call = { sosId: randomUUID(), userId: ayse.userId, deviceId: phone.phone.deviceId };
+    await ctx.emergencies.start({ ...call, kind: 'sos', at: clock.now(), point: null });
+    await kit.settle();
+
+    await tablet.delete('/me/devices');
+    await tablet.delete('/me/devices');
+    await third.get('/me').fails('unauthorized');
+    expect(third.phone.closeCode).toBe(4401);
+    expect(await list(tablet)).toMatchObject([{ id: tablet.phone.deviceId, main: true, current: true }]);
+    await mehmet.get('/me');
+
+    expect(phone.phone.closeCode).not.toBe(4401);
+    await ctx.emergencies.end(call.sosId);
+    await clock.advance('2m');
+    expect(phone.phone.closeCode).toBe(4401);
+  });
+
   test('whoever holds a second one cannot end an SOS with it, and does not learn of it', async () => {
     const { ayse, mehmet, phone, tablet } = await ayseWithTablet();
     const call = { sosId: randomUUID(), userId: ayse.userId, deviceId: phone.phone.deviceId };

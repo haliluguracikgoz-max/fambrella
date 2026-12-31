@@ -100,7 +100,15 @@ Json deviceJson(
 /// A server that signs [devices] out and changes the main one when it is asked to.
 void keepDevices(TestApp app, List<Json> devices) {
   var all = devices;
-  app.server.on('GET /me/devices', (_) => listToJson(all));
+  app.server
+    ..on('GET /me/devices', (_) => listToJson(all))
+    ..on('DELETE /me/devices', (_) {
+      all = [
+        for (final device in all)
+          if (device['current'] == true) device,
+      ];
+      return null;
+    });
   for (final id in [for (final device in devices) device['id'] as String]) {
     app.server
       ..on('DELETE /me/devices/$id', (_) {
