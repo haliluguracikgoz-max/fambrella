@@ -1111,13 +1111,17 @@
               },
               "takenToken": {
                "type": "string"
+              },
+              "tag": {
+               "type": "string"
               }
              },
              "required": [
               "doseId",
               "title",
               "at",
-              "takenToken"
+              "takenToken",
+              "tag"
              ],
              "additionalProperties": false
             },
@@ -1581,6 +1585,13 @@
            "format": "uuid"
           }
          },
+         "alarmContactIds": {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "format": "uuid"
+          }
+         },
          "joinedAt": {
           "anyOf": [
            {
@@ -1731,6 +1742,7 @@
          "avatar",
          "simpleMode",
          "closeContactIds",
+         "alarmContactIds",
          "joinedAt",
          "presence"
         ],
@@ -8164,6 +8176,13 @@
            "format": "uuid"
           }
          },
+         "alarmContactIds": {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "format": "uuid"
+          }
+         },
          "joinedAt": {
           "anyOf": [
            {
@@ -8314,6 +8333,7 @@
          "avatar",
          "simpleMode",
          "closeContactIds",
+         "alarmContactIds",
          "joinedAt",
          "presence"
         ],
@@ -9692,6 +9712,13 @@
         "format": "uuid"
        }
       },
+      "alarmContactIds": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "uuid"
+       }
+      },
       "joinedAt": {
        "anyOf": [
         {
@@ -9842,6 +9869,7 @@
       "avatar",
       "simpleMode",
       "closeContactIds",
+      "alarmContactIds",
       "joinedAt",
       "presence"
      ],
@@ -10759,6 +10787,38 @@
       },
       "message": {
        "type": "string"
+      },
+      "counted": {
+       "type": "boolean"
+      },
+      "reason": {
+       "type": "string",
+       "enum": [
+        "tooEarly",
+        "tooLate",
+        "alreadyTaken",
+        "alreadySkipped",
+        "gone"
+       ]
+      },
+      "dueAt": {
+       "type": "string",
+       "format": "date-time"
+      },
+      "at": {
+       "type": "string",
+       "format": "date-time"
+      },
+      "by": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ]
       }
      },
      "required": [
@@ -12831,6 +12891,13 @@
            "format": "uuid"
           }
          },
+         "alarmContactIds": {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "format": "uuid"
+          }
+         },
          "joinedAt": {
           "anyOf": [
            {
@@ -12981,6 +13048,7 @@
          "avatar",
          "simpleMode",
          "closeContactIds",
+         "alarmContactIds",
          "joinedAt",
          "presence"
         ],
@@ -14434,6 +14502,19 @@
          "type": "null"
         }
        ]
+      },
+      "counted": {
+       "type": "boolean"
+      },
+      "reason": {
+       "type": "string",
+       "enum": [
+        "alreadyTaken",
+        "alreadySkipped"
+       ]
+      },
+      "message": {
+       "type": "string"
       }
      },
      "required": [
@@ -14448,7 +14529,8 @@
       "dueAt",
       "state",
       "at",
-      "by"
+      "by",
+      "counted"
      ],
      "additionalProperties": false
     }
@@ -16058,6 +16140,13 @@
            "format": "uuid"
           }
          },
+         "alarmContactIds": {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "format": "uuid"
+          }
+         },
          "joinedAt": {
           "anyOf": [
            {
@@ -16208,6 +16297,7 @@
          "avatar",
          "simpleMode",
          "closeContactIds",
+         "alarmContactIds",
          "joinedAt",
          "presence"
         ],
@@ -18557,6 +18647,13 @@
            "format": "uuid"
           }
          },
+         "alarmContactIds": {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "format": "uuid"
+          }
+         },
          "joinedAt": {
           "anyOf": [
            {
@@ -18707,6 +18804,7 @@
          "avatar",
          "simpleMode",
          "closeContactIds",
+         "alarmContactIds",
          "joinedAt",
          "presence"
         ],
@@ -18934,6 +19032,13 @@
         "format": "uuid"
        }
       },
+      "alarmContactIds": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "uuid"
+       }
+      },
       "joinedAt": {
        "anyOf": [
         {
@@ -19084,6 +19189,7 @@
       "avatar",
       "simpleMode",
       "closeContactIds",
+      "alarmContactIds",
       "joinedAt",
       "presence"
      ],
