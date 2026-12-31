@@ -68,12 +68,13 @@ void main() {
   ) async {
     final other = familyJson(who: ['ayse', 'elif']);
     (other['members']! as List<Json>).last['role'] = 'adult';
+    final kaya = {
+      ...other,
+      'family': {'id': 'kaya', 'name': 'Kaya ailesi'},
+    };
     app.server
-      ..answer('GET /families/kaya', {
-        ...other,
-        'family': {'id': 'kaya', 'name': 'Kaya ailesi'},
-      })
-      ..answer('POST /families/kaya/owner', null);
+      ..answer('GET /families/kaya', kaya)
+      ..answer('POST /families/kaya/owner', kaya);
     final answers = await show(tester, app, id: 'kaya');
     expect(find.text('Kaya ailesi kime devredilsin?'), findsWidgets);
     expect(people(tester), ['Elif *']);

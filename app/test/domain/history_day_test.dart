@@ -323,20 +323,14 @@ void main() {
 
       void moves(Duration after) {
         time.elapse(after);
-        app.server.emit('location.updated', {
-          'memberId': 'mehmet',
-          'point': {
-            'at': timeToJson(clock.now()),
-            'lat': 41.03,
-            'lng': 28.98,
-            'accuracy': 9.0,
-            'motion': 'vehicle',
-            'source': 'live',
-            'mock': false,
-          },
-          'approximate': false,
-          'radiusM': null,
-        });
+        app.server.emit(
+          'location.updated',
+          movedJson(
+            'mehmet',
+            const GeoPoint(41.03, 28.98),
+            when: timeToJson(clock.now()),
+          ),
+        );
         time.elapse(const Duration(seconds: 1));
       }
 

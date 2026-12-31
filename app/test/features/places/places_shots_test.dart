@@ -50,16 +50,7 @@ void main() {
       })
       ..answer(
         'GET $familyPath/shares',
-        listToJson([
-          for (final share in sharesJson().list('items', (share) => share))
-            if (share['memberId'] == 'kemal')
-              {
-                ...share,
-                'theirs': {'mode': 'approximate'},
-              }
-            else
-              share,
-        ]),
+        sharesJson(theirs: {'kemal': 'approximate'}),
       );
   }
 

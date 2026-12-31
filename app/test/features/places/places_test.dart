@@ -93,7 +93,7 @@ void main() {
             'createdBy': 'mehmet',
           },
         ])
-        ..emit('place.changed');
+        ..emit('place.changed', {'id': 'school'});
       await tester.settle();
       expect(rows(tester), ['Havuz']);
     });
@@ -146,7 +146,7 @@ void main() {
               },
             ),
           )
-          ..emit('member.changed');
+          ..emit('member.changed', {'memberId': 'zeynep'});
         await tester.settle();
       }
 
@@ -194,7 +194,7 @@ void main() {
             },
           ),
         )
-        ..answer(put, null);
+        ..on(put, (request) => request.body);
       await app.open(tester, path: Links.place('school'));
       await tester.settle();
       expect(isTicked(tester, 'Zeynep gelince haber ver'), isTrue);
@@ -233,7 +233,6 @@ void main() {
     });
 
     testApp('says why nothing can be heard of somebody', (tester, app) async {
-      final shares = sharesJson().list('items', (share) => share);
       app.server
         ..knowsPlaces(
           alerts: alertsJson(
@@ -244,27 +243,11 @@ void main() {
         )
         ..answer(
           'GET $familyPath/shares',
-          listToJson([
-            for (final share in shares)
-              switch (share['memberId']) {
-                'kemal' => {
-                  ...share,
-                  'theirs': {'mode': 'approximate'},
-                },
-                'nermin' => {
-                  ...share,
-                  'theirs': {'mode': 'off'},
-                  'visible': false,
-                },
-                // Whoever hides from somebody does not see them either.
-                'can' => {
-                  ...share,
-                  'mine': {'mode': 'off', 'temp': null},
-                  'visible': false,
-                },
-                _ => share,
-              },
-          ]),
+          sharesJson(
+            theirs: {'kemal': 'approximate', 'nermin': 'off'},
+            // Whoever hides from somebody does not see them either.
+            mine: {'can': shareJson('off')},
+          ),
         );
       await app.open(tester, path: Links.place('school'));
       await tester.settle();
@@ -413,7 +396,7 @@ void main() {
       (tester, app) async {
         app.server
           ..knowsPlaces()
-          ..answer(put, null);
+          ..on(put, (request) => request.body);
         await app.open(tester, path: Links.place('school'));
         await tester.settle();
         expect(find.byIcon(FbIcons.pencilSimple), findsNothing);
@@ -431,7 +414,7 @@ void main() {
       // Somebody else has deleted it.
       app.server
         ..keepsPlaces([])
-        ..emit('place.changed');
+        ..emit('place.changed', {'id': 'school'});
       await tester.settle();
       expect(find.byType(FbGone), findsOneWidget);
     });

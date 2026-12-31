@@ -22,8 +22,10 @@ export const Day = z.iso.date();
 export const TimeOfDay = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
 export const Timezone = z.string().max(64).refine(isTimezone, 'unknown time zone');
 
-/** Text a person types: trimmed, not empty, limited. */
-export const words = (max: number) => z.string().trim().min(1).max(max);
+/** What a person types or pastes: trimmed, and without the zero character, which PostgreSQL refuses to keep. */
+export const typed = z.string().overwrite((text) => text.replaceAll('\0', '').trim());
+/** The same, not empty and limited. */
+export const words = (max: number) => typed.min(1).max(max);
 /** The same on one line, for names and titles. */
 export const line = (max: number) =>
   z
