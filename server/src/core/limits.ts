@@ -11,6 +11,8 @@ export interface Limits {
   take(name: string, key: string, rule: Rule): number;
   /** Throws as `take` would, and counts nothing: for attempts of which only those that go wrong count. */
   check(name: string, key: string, rule: Rule): void;
+  /** How many milliseconds until `take` lets one more through, 0 when it does now. Counts nothing. */
+  wait(name: string, key: string, rule: Rule): number;
   /** Whether `take` would let one more through. Counts nothing. */
   allows(name: string, key: string, rule: Rule): boolean;
 }
@@ -33,12 +35,12 @@ export function createLimits(clock: Clock): Limits {
     const bucket = buckets.get(id);
     return bucket ? Math.min(max, bucket.left + (now - bucket.at) / (ms(per) / max)) : max;
   };
+  const waitOf = (id: string, now: number, rule: Rule): number =>
+    Math.max(0, 1 - leftOf(id, now, rule)) * (ms(rule.per) / rule.max);
   const available = (id: string, now: number, rule: Rule): number => {
-    const perToken = ms(rule.per) / rule.max;
-    const left = leftOf(id, now, rule);
-    if (left >= 1) return left;
-    const retryAfterSec = Math.ceil(((1 - left) * perToken) / 1000);
-    throw new AppError('rate_limited', { details: { retryAfterSec } });
+    const wait = waitOf(id, now, rule);
+    if (wait === 0) return leftOf(id, now, rule);
+    throw new AppError('rate_limited', { details: { retryAfterSec: Math.ceil(wait / 1000) } });
   };
 
   return {
@@ -53,9 +55,17 @@ export function createLimits(clock: Clock): Limits {
     check(name, key, rule) {
       available(`${name}:${key}`, clock.now().getTime(), rule);
     },
+    wait: (name, key, rule) => waitOf(`${name}:${key}`, clock.now().getTime(), rule),
     allows: (name, key, rule) => leftOf(`${name}:${key}`, clock.now().getTime(), rule) >= 1,
   };
 }
+
+/** The street around one: 256 IPv4 addresses, or the 65,536 networks of one IPv6 customer. Of what `networkOf` returns. */
+export const neighboursOf = (network: string): string =>
+  network
+    .split(/([.:])/)
+    .slice(0, 5)
+    .join('');
 
 /** One household or phone: a whole IPv4 address, or the /64 network of an IPv6 address. */
 export function networkOf(ip: string): string {

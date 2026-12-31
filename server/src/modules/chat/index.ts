@@ -26,6 +26,7 @@ function register(ctx: Ctx): void {
   ctx.media.kind('voice', {
     types: ['audio/mp4', 'audio/ogg', 'audio/webm'],
     maxBytes: 3 * MEGABYTE,
+    keptFree: { files: 50, bytes: 50 * MEGABYTE },
     upload: true,
     mayRead: (file, userId) => mayListen(ctx, file.id, userId),
   });

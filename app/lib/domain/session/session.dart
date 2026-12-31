@@ -123,12 +123,17 @@ class SessionController extends Notifier<Session> implements TokenSource {
   @override
   DateTime? get accessExpiresAt => _saved?.accessExpiresAt;
 
-  /// Asks for a six-digit code by e-mail.
-  Future<void> requestCode(String email) => _api.public(
-    'POST',
-    '/auth/otp',
-    body: {'email': email.trim(), 'lang': ref.read(languageProvider).code},
-  );
+  /// Asks for a six-digit code by e-mail. A time: too many asked today, so only somebody
+  /// with an account gets one now, and somebody new from then on. The server does not say
+  /// which of the two this address is.
+  Future<DateTime?> requestCode(String email) async {
+    final answer = await _api.public(
+      'POST',
+      '/auth/otp',
+      body: {'email': email.trim(), 'lang': ref.read(languageProvider).code},
+    );
+    return (answer as Json?)?.timeOrNull('newcomersFrom');
+  }
 
   /// Throws `code_invalid` or `code_expired`. Whoever signs in has read on the welcome
   /// page that this accepts the terms.

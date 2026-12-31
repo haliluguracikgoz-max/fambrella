@@ -25,7 +25,8 @@ import { readMarkers } from './markers.ts';
 import { bringBack, findGap } from './restore.ts';
 
 /** The database is lost, and yesterday's backup is put back. */
-const kit = await createKit();
+/** Everybody signs in here again and again, more often than we may send mails in a day. */
+const kit = await createKit({ env: { MAIL_DAILY_LIMIT: 1000 } });
 const { clock, files } = kit;
 const { newPhone, screens, online } = createPhones(kit);
 const { help } = stories(kit);
@@ -111,7 +112,7 @@ describe('a server on an old database', SLOW, () => {
 
     await runScript();
     expect((await kit.app.inject({ ...calls[0] })).statusCode).toBe(401);
-    expect((await kit.app.inject({ ...calls[1] })).statusCode).toBe(204);
+    expect((await kit.app.inject({ ...calls[1] })).statusCode).toBe(200);
   });
 
   test('is none when it is new, and the script never touches one that is in use', async () => {

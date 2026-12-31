@@ -229,7 +229,7 @@ describe('a photo of a person', () => {
     expect(signed.statusCode).toBe(200);
     expect(signed.headers).toMatchObject({
       'content-type': 'image/jpeg',
-      'cache-control': 'private, max-age=2592000, immutable',
+      'cache-control': 'private, max-age=604800, immutable',
     });
     address.searchParams.set('until', String(Number(address.searchParams.get('until')) + 1));
     const forged = await kit.app.inject({ method: 'GET', url: address.pathname + address.search });

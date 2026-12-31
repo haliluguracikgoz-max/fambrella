@@ -60,7 +60,7 @@ describe('a code by e-mail', () => {
     const ask = () => phone.app.post('/auth/otp', { email, lang: 'tr' });
 
     const answers = await Promise.all([ask().raw(), ask().raw()]);
-    expect(new Set(answers.map((answer) => answer.statusCode))).toEqual(new Set([204, 429]));
+    expect(new Set(answers.map((answer) => answer.statusCode))).toEqual(new Set([200, 429]));
     await kit.clock.advance('20s');
     expect((await ask().fails('rate_limited')).details).toEqual({ retryAfterSec: 40 });
     await kit.clock.advance('40s');
@@ -164,7 +164,7 @@ describe('somebody who guesses', () => {
       statuses.push(answer.statusCode);
       await kit.clock.advance('1m');
     }
-    expect(statuses).toEqual([...Array(30).fill(204), 429, 429]);
+    expect(statuses).toEqual([...Array(30).fill(200), 429, 429]);
 
     await kit.clock.advance('1h');
     await newPhone().app.post('/auth/otp', { email: 'murat@example.com', lang: 'tr' });
@@ -181,8 +181,8 @@ describe('somebody who guesses', () => {
     // The whole network of one household counts as one, whatever address each request comes from.
     const statuses: number[] = [];
     for (let i = 0; i < 31; i += 1) statuses.push(await ask(`2001:db8:0:1::${i.toString(16)}`, i));
-    expect(statuses).toEqual([...Array(30).fill(204), 429]);
-    expect(await ask('2001:db8:0:2::1', 31)).toBe(204);
+    expect(statuses).toEqual([...Array(30).fill(200), 429]);
+    expect(await ask('2001:db8:0:2::1', 31)).toBe(200);
   });
 });
 

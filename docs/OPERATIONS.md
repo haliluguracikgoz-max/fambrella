@@ -82,11 +82,24 @@ The links of each chain in their order, and what holds when one of them breaks. 
 | `stopping after an error nobody expected` | The server ended and Railway started it again; all phones were without connection for some seconds | Repair it now. It must never be there twice |
 | `a request failed` | Somebody's app showed an error | Look at `route`; one is a mistake, many are an outage |
 | `an e-mail could not be sent` | Resend refused; the reason stands beside it | The limits of the day and the month, the domain |
+| `nobody new can get a code for now`, with the seconds until then; once an hour while it lasts | So many codes were asked for that the rest of the day is kept for people with an account. One or two on a good day; every day means that somebody plays with us or that we have grown | Look at Resend whether the addresses are real. If they are: the plan with more mails, and `MAIL_DAILY_LIMIT` with it. If not, nothing: nobody who has an account notices |
 | `an old database was put back` | Nobody gets in | "Put back a backup", step 4 |
 | `another server runs beside this one` for more than half a minute | Two servers. The setting for replicas must be 1 | Set it back |
 | `LICENCE_OPEN_UNTIL is on`, `LICENCE_TEST_PURCHASES is on` | Settings for a test | Take both away before the app is published |
 
 Railway tells about a crashed deployment by e-mail or a webhook, and about memory and disk with a monitor, which needs the Pro plan (*not tried*). **The disk of the database is the one to watch:** when it is full, nothing can be stored, and to every phone the server is down.
+
+## Who is calling
+
+Limits for whoever is not signed in count by the address of the caller, and that is what Railway writes into `X-Real-IP`. Nobody can choose it: **Railway replaces what a caller sends in this header** (*tried* on 31 December 2026 with the server that was live; their documentation only says that the header is there). Whoever could choose it would have as many tries at a code as they like.
+
+To try it again, for example when something about the domain or a proxy in front of it has changed: send the same wrong code twice, with two invented addresses. It takes the account of a tester, whose wrong tries count for the caller alone, so no mail goes out and no tester notices.
+
+```bash
+for ip in 203.0.113.7 203.0.113.8; do curl -4 -s https://api.fambrella.online/v1/auth/verify -H 'content-type: application/json' -H "x-real-ip: $ip" -d '{"email":"play@review.fambrella.online","code":"000000","terms":"2027-01","device":{"installId":"5f0c1c0e-6f0b-4a53-9f5c-0d6f0f7a1b11","kind":"phone","platform":"android","model":"Test","osVersion":"16","appVersion":"1.0.0","lang":"en","timezone":"UTC"}}'; echo; done
+```
+
+`triesLeft` 4 and then 3: both counted for one caller, so the invented address did not count. The same comes out when the server does not read the header at all and takes everybody for one caller, so this is worth something only together with `CLIENT_IP_HEADER` = `x-real-ip` on the service `api`. On 31 December 2026 the variable was there (its name was looked at, not its value), and a server without it does not start. Twice 4: it was believed, and then the limits are worth nothing until `CLIENT_IP_HEADER` names something that Railway alone writes. Only from inside, over the private network, is the header taken as it comes: that is our own website, which names its visitor there.
 
 ## When somebody writes to support
 
@@ -96,7 +109,7 @@ Somebody in danger is told to call the emergency number of their country, before
 
 | They write | Look at |
 |---|---|
-| I get no code | The log of Resend for this address: refused, or in the spam folder? Ask them to wait a minute and try once, not ten times: there is a limit |
+| I get no code | The log of Resend for this address: refused, or in the spam folder? Nothing at all there, and they are new: too many asked that day, and the app said from when on it works again. Ask them to wait a minute and try once, not ten times: there is a limit |
 | The alarm did not come, or came late | Ask for the day, the time and whose phone. In the database: that phone, then its messages (below). `delivered_at` empty: it was off, without internet or stopped by the maker of the phone; the page "Koruma durumu" shows what to switch on. Delivered but not `ringing_at`: it did not sound, which is ours to find out. Then the log at that time |
 | It says a phone is off, and it is not | `last_seen_at` and `protection` of that phone: usually the phone puts the app to sleep |
 | I have paid and it is locked | RevenueCat, by the number of the purchase. Restoring the purchase in the app asks the shop again. The licence belongs to the e-mail address, not to the phone |

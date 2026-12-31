@@ -7,6 +7,7 @@ const production = {
   SECRET: 'x'.repeat(32),
   LICENCE_SECRET: 'y'.repeat(32),
   API_URL: 'https://api.example.com',
+  CLIENT_IP_HEADER: 'X-Real-IP',
   RESEND_API_KEY: 'key',
   S3_ENDPOINT: 'https://files.example.com',
   S3_BUCKET: 'files',
@@ -16,7 +17,12 @@ const production = {
 
 test('production does not start while something is missing, and development needs nothing', () => {
   expect(readEnv({}).APP_ENV).toBe('development');
-  expect(readEnv(production)).toMatchObject({ APP_ENV: 'production', PORT: 8787, REVIEW_ACCOUNTS: [] });
+  expect(readEnv(production)).toMatchObject({
+    APP_ENV: 'production',
+    PORT: 8787,
+    CLIENT_IP_HEADER: 'x-real-ip',
+    REVIEW_ACCOUNTS: [],
+  });
   expect(() => readEnv({ ...production, SECRET: undefined, S3_BUCKET: ' ' })).toThrow(
     'Missing in production: SECRET, S3_BUCKET',
   );

@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:fambrella/features/auth/ui/code_screen.dart';
 
 import '../../support/app.dart';
@@ -116,6 +117,19 @@ void main() {
       await _toCode(tester, app);
       await tester.enterText(find.byType(FbCodeField), '481');
     },
+  );
+  shotScreen(
+    'auth',
+    'code_newcomers',
+    Links.signIn,
+    me: null,
+    looks: const [Look.tr, Look.en, Look.trHuge],
+    prepare: (app) => app.server.answer('POST /auth/otp', {
+      'newcomersFrom': timeToJson(
+        clock.now().add(const Duration(minutes: 150)),
+      ),
+    }),
+    act: _toCode,
   );
   for (final (name, answer) in [
     (

@@ -32,6 +32,28 @@ test('a photo is seen by the family, without the place where it was taken, until
   expect((await open(kit, second ?? '')).status).toBe(404);
 });
 
+test('the address of a photo opens for a week at most, also for somebody who has left, and keeps its path', async () => {
+  const { ayse, mehmet } = await home();
+  await sendPhoto(kit, ayse.user, picture());
+  const opens = async (url: string) => (await open(kit, url)).status === 200;
+  const first = (await avatarOf(mehmet, ayse.id)) ?? '';
+  await mehmet.post('/leave');
+
+  await kit.clock.jump('3d');
+  expect(await opens(first)).toBe(true);
+  await kit.clock.jump('4d');
+  expect(await opens(first)).toBe(false);
+  const next: string = (await ayse.user.get('/me')).user.avatar.photoUrl;
+  expect(await opens(next)).toBe(true);
+  expect(new URL(next).pathname).toBe(new URL(first).pathname);
+
+  // Some of before lived for two months, and end with the others.
+  const now = kit.clock.now();
+  kit.clock.set(new Date(now.getTime() - 4 * 86_400_000));
+  expect(await opens(next)).toBe(false);
+  kit.clock.set(now);
+});
+
 test('two phones that change it at the same moment leave one photo behind', async () => {
   const { ayse } = await home();
   const sent = await Promise.all([1, 2, 3].map((mark) => sendPhoto(kit, ayse.user, picture(mark))));

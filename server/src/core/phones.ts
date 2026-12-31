@@ -154,12 +154,20 @@ export function createPhones(ctx: Ctx): Phones {
   const someDevice = async (userId: string) =>
     (await ctx.db.select({ id: devices.id }).from(devices).where(eq(devices.userId, userId)).limit(1))[0];
 
-  /** Reads the state of a phone, changes it, and hands over what it was. */
+  /** Reads the state of a phone, changes it, and hands over what it was. A phone that is gone has none. */
   const change = (
     deviceId: string,
     how: (old: DeviceState | undefined) => Partial<DeviceState> | null | Promise<Partial<DeviceState> | null>,
   ) =>
     ctx.db.transaction(async (tx) => {
+      // The device before its state, as whoever deletes the account does: a frame that comes at that moment waits here,
+      // and finds nothing any more.
+      const [device] = await tx
+        .select({ id: devices.id })
+        .from(devices)
+        .where(eq(devices.id, deviceId))
+        .for('key share');
+      if (!device) return { old: undefined, changed: false };
       const here = eq(deviceState.deviceId, deviceId);
       const [old] = await tx.select().from(deviceState).where(here).for('update');
       const changes = await how(old);

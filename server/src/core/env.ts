@@ -92,6 +92,8 @@ const PRODUCTION_NEEDS = [
   'SECRET',
   'LICENCE_SECRET',
   'API_URL',
+  // Without it all callers look like one, and after ten of them nobody new could sign in.
+  'CLIENT_IP_HEADER',
   'RESEND_API_KEY',
   'S3_ENDPOINT',
   'S3_BUCKET',

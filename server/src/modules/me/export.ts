@@ -5,6 +5,7 @@ import { profileOf } from './profile.ts';
 export async function exportOf(ctx: Ctx, userId: string): Promise<Buffer> {
   const { id, email, displayName, phone, lang, timezone, avatar, createdAt } = await profileOf(ctx, userId);
   const person = { id, email, displayName, phone, lang, timezone, photo: avatar.photoUrl, createdAt };
-  const file = { exportedAt: ctx.clock.now(), person, ...(await ctx.privacy.export(userId)) };
+  const times = { exportedAt: ctx.clock.now(), linksOpenUntil: ctx.media.opensUntil() };
+  const file = { ...times, person, ...(await ctx.privacy.export(userId)) };
   return Buffer.from(JSON.stringify(file, null, 2));
 }

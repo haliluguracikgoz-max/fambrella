@@ -2,6 +2,8 @@
   "buttonExpired": "This button has expired. Open the app to continue.",
   "fileTooLarge": "This file is too large. Choose a smaller one.",
   "fileNotSupported": "We can't open this kind of file.",
+  "@sentALot": "Somebody has sent as many photos and voice messages as one person can in 24 hours. {time}: a day and a time. The voice message stays in the chat as not sent, with this sentence below it.",
+  "sentALot": "You've sent a lot in the last 24 hours. {kind, select, voice {You can send voice messages again from {time}.} other {You can add a new photo from {time}.}}",
   "nobodyChosen": "Choose at least one person or contact. Otherwise a silent SOS would reach nobody.",
   "@silentLater": "Answer on a phone that was signed in on less than seven days ago, instead of who gets a silent SOS. The same for everybody, whether they have chosen somebody or not. {time}: a day and a time.",
   "silentLater": "This phone was signed in on a short time ago. This list opens here on {time}.",

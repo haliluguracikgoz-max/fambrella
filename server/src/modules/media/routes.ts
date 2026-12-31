@@ -51,7 +51,7 @@ export async function routes(app: App, ctx: Ctx): Promise<void> {
         }
         const { bytes, mime } = await ctx.media.readSigned(id, until, key);
         // The file behind an id never changes.
-        reply.header('content-type', mime).header('cache-control', 'private, max-age=2592000, immutable');
+        reply.header('content-type', mime).header('cache-control', 'private, max-age=604800, immutable');
         return bytes;
       },
     );

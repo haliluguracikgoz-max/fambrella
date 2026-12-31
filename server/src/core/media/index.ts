@@ -1,10 +1,11 @@
 import { randomUUID } from 'node:crypto';
-import { and, eq, gt, isNull, lte, or } from 'drizzle-orm';
+import { and, asc, eq, gt, isNull, lte, or, sql } from 'drizzle-orm';
 import { media as table, type MediaRow } from '../../db/schema/index.ts';
 import { deriveKey, hmac, safeEqual } from '../crypto.ts';
 import type { Ctx } from '../ctx.ts';
 import { AppError } from '../errors.ts';
 import { ms, plus, type Duration } from '../time.ts';
+import { DAY, roomFrom, type Amount } from './daily.ts';
 import type { FileStore } from './files.ts';
 import { recognize, withoutMetadata, type MediaType } from './types.ts';
 
@@ -17,6 +18,8 @@ export interface MediaKind {
   mayRead: (file: MediaRow, userId: string) => Promise<boolean>;
   /** Accepted by `POST /families/:fid/media`. */
   upload?: boolean;
+  /** This much of what somebody may send in a day is kept free from all other kinds. */
+  keptFree?: Amount;
 }
 
 export interface Media {
@@ -34,13 +37,19 @@ export interface Media {
   read(id: string, userId: string): Promise<{ bytes: Buffer; mime: string }>;
   /** For an address made by `photoUrl`. */
   readSigned(id: string, until: string, signature: string): Promise<{ bytes: Buffer; mime: string }>;
-  /** An address that works without signing in, for pictures in notifications, the widget and the app. */
+  /**
+   * An address that works without signing in, for pictures in notifications, the widget and the app. Whoever has one
+   * can open it, also after they have left the family, so it lives for a week at most. It changes twice a week while
+   * the file behind it never does: whoever keeps a picture keeps it by the path, without what follows the `?`.
+   */
   photoUrl(photoId: string | null): string | null;
+  /** Until when the addresses open that are made now. */
+  opensUntil(): Date;
 }
 
 const UNUSED_FOR: Duration = '24h';
-/** The address of a picture stays the same for so long, so that phones can keep the picture. */
-const ADDRESS_STEP = ms('30d');
+/** A new address every so often. The last one still works while the next one is on its way to all phones. */
+const ADDRESS_STEP = ms('84h');
 
 export function createMedia(ctx: Ctx, files: FileStore): Media {
   const kinds = new Map<string, MediaKind>();
@@ -55,6 +64,26 @@ export function createMedia(ctx: Ctx, files: FileStore): Media {
       .where(and(eq(table.id, id), isThere));
     if (!row) throw new AppError('not_found');
     return row;
+  };
+  /** What was removed again takes no room and does not count. */
+  const requireRoom = async (file: Pick<MediaRow, 'kind' | 'size' | 'createdAt'> & { ownerId: string }) => {
+    const { ownerId, kind, createdAt: now } = file;
+    await ctx.db.execute(sql`select pg_advisory_xact_lock(hashtextextended(${`media:${ownerId}`}, 0))`);
+    const sent = await ctx.db
+      .select({ kind: table.kind, size: table.size, createdAt: table.createdAt })
+      .from(table)
+      .where(and(eq(table.ownerId, ownerId), gt(table.createdAt, plus(now, `-${DAY}`))))
+      .orderBy(asc(table.createdAt));
+    const keptFree = new Map(
+      [...kinds].flatMap(([name, one]) => (one.keptFree ? [[name, one.keptFree]] : [])),
+    );
+    const until = roomFrom(sent, file, keptFree);
+    if (!until) return;
+    // Not `rate_limited`: with that a phone waits in silence, and with everything that was written after it.
+    throw new AppError('conflict', {
+      text: { key: 'common.sentALot', params: { kind, time: { dateTime: until } } },
+      details: { until },
+    });
   };
   const load = async (row: MediaRow) => {
     const bytes = await files.read(row.id);
@@ -91,7 +120,10 @@ export function createMedia(ctx: Ctx, files: FileStore): Media {
         expiresAt: plus(now, UNUSED_FOR),
       };
       // First the row: a file without one would never be cleaned up.
-      await ctx.db.insert(table).values(row);
+      await ctx.db.transaction(async (tx) => {
+        await requireRoom(row);
+        await tx.insert(table).values(row);
+      });
       await files.write(row.id, clean, type);
       return row;
     },
@@ -128,17 +160,19 @@ export function createMedia(ctx: Ctx, files: FileStore): Media {
     },
 
     async readSigned(id, until, signature) {
-      if (!safeEqual(signature, sign(id, until)) || Number(until) < ctx.clock.now().getTime()) {
-        throw new AppError('not_found');
-      }
+      const end = Number(until);
+      // Later than any we make now: from the time when they lived for two months.
+      const isOver = end < ctx.clock.now().getTime() || end > media.opensUntil().getTime();
+      if (isOver || !safeEqual(signature, sign(id, until))) throw new AppError('not_found');
       return load(await find(id));
     },
 
     photoUrl(photoId) {
       if (!photoId) return null;
-      const until = String((Math.floor(ctx.clock.now().getTime() / ADDRESS_STEP) + 2) * ADDRESS_STEP);
+      const until = String(media.opensUntil().getTime());
       return `${ctx.env.API_URL}/v1/media/${photoId}?until=${until}&key=${sign(photoId, until)}`;
     },
+    opensUntil: () => new Date((Math.floor(ctx.clock.now().getTime() / ADDRESS_STEP) + 2) * ADDRESS_STEP),
   };
 
   ctx.cleanup.add('media', async (now) => {
