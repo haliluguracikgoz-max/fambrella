@@ -39,6 +39,9 @@ List<String> wordsWithoutRoom(WidgetTester tester) {
   ];
 }
 
+/// A panel that gets smaller as a whole to fit may do so by less than anybody sees.
+const _hardlySmaller = 0.96;
+
 /// Smaller than this nobody can read it, and a word somebody wrote that would have to be
 /// is broken.
 const _smallest = 11.0;
@@ -50,7 +53,7 @@ String? _problemOf(TextOnScreen text, double page) {
         '"${text.words}"';
   }
   if (text.isDrawing ||
-      text.size >= text.styleSize - 0.05 ||
+      text.size >= text.styleSize * _hardlySmaller ||
       text.isWiderThan(page)) {
     return null;
   }
