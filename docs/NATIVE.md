@@ -257,7 +257,7 @@ The virtual phone looks with satellites because it has no positions from Wi-Fi a
 
 With Google Play services switched off (`nogoogle`) Android itself has to do: a drive is noticed after 28 to 35 s, then a position every 15 to 19 s, and standing at the goal after 78 s. The places are told by those positions only.
 
-A drive that ends with a blow, played on the virtual accelerometer (`crash`): the detector is ready as soon as the drive is noticed, asks 23 s after the blow, and when nobody answers for 30 s the family is called 53 s after it, with a position every 5 s from then on. This shows that the way from the sensor to the family works. It says nothing about how a real crash feels to a phone.
+A drive that ends with a blow, played on the virtual accelerometer (`crash`): the detector is ready as soon as the drive is noticed, asks 23 s after the blow, and when nobody answers for 30 s the family is called 53 and 54 s after it (two tries), with a position every 5 s from then on. This shows that the way from the sensor to the family works. It says nothing about how a real crash feels to a phone.
 
 ### Not proven yet: what only a real phone can show about location
 
