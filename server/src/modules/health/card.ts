@@ -158,7 +158,7 @@ export async function writeCard(
   return readCard(ctx, me, memberId);
 }
 
-/** Every open page with this card fetches it again. */
+/** Every open page with this card fetches it again, also during a silent SOS: whoever may see the card sees the change. */
 export async function tellScreens(ctx: Ctx, person: Member): Promise<void> {
   const readers = (await ctx.access.family(person.familyId)).filter(
     (one) => one.role === 'caregiver' || ctx.access.can(one, 'health.edit', person),

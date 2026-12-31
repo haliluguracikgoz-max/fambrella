@@ -1,9 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from 'vitest';
-import type { App } from '../../core/http.ts';
 import { localDay, plus } from '../../core/time.ts';
 import type { Json } from '../../testing/client.ts';
 import { createKit, type Kit, type TestMember } from '../../testing/kit.ts';
+import { addressesOf } from '../../testing/routes.ts';
 import { openWith, say } from '../chat/testing.ts';
 import { FAR, fix, HOME, north, stories } from './testing.ts';
 
@@ -14,21 +14,6 @@ import { FAR, fix, HOME, north, stories } from './testing.ts';
  */
 const silentWorld = await createKit();
 const lostWorld = await createKit();
-
-/** Every address that can be read, as the server itself lists them, so that nobody forgets a new one here. */
-function readable(app: App): string[] {
-  const found: string[] = [];
-  const path: string[] = [];
-  for (const line of app.printRoutes({ commonPrefix: false }).split('\n')) {
-    const [, indent = '', piece = '', methods = ''] =
-      /^((?:[│ ] {3})*)[├└]── (\S+) \((.+)\)$/.exec(line) ?? [];
-    if (piece === '') continue;
-    path.length = indent.length / 4;
-    path.push(piece);
-    if (methods.split(', ').includes('GET')) found.push(path.join(''));
-  }
-  return found;
-}
 
 type People = Record<'kemal' | 'ayse' | 'zeynep' | 'can', TestMember>;
 
@@ -63,7 +48,9 @@ async function everything(kit: Kit, people: People, ids: string[]): Promise<Reco
     app: kit.events(kemal).map(({ type, at, data }) => ({ type, at, data })),
     mails: kit.mails(kemal.email).map(({ subject, text }) => ({ subject, text })),
   };
-  for (const path of readable(kit.app)) {
+  // As the server itself lists them, so that nobody forgets a new one here.
+  const readable = addressesOf(kit.app).filter((address) => address.startsWith('GET '));
+  for (const path of readable.map((address) => address.slice('GET '.length))) {
     const headers = path.startsWith('/v1/device')
       ? { authorization: `Device ${kemal.user.tokens.deviceToken}` }
       : await kemal.user.bearer();

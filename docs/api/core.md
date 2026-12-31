@@ -13,8 +13,8 @@ Base path `/v1`. JSON in camelCase. Times are ISO 8601 in UTC (`2026-12-30T09:00
 
 | Call | Body | Answer |
 |---|---|---|
-| `POST /auth/otp` | `{email, lang}` | 204 always; `rate_limited` within 60 s |
-| `POST /auth/verify` | `{email, code, device: DeviceInfo, terms: '<version>'}` | `AuthResult`. `code_invalid` has `details.triesLeft`; after the fifth wrong try the code is dead, also the right one answers `code_expired` |
+| `POST /auth/otp` | `{email, lang}` | 204 always; `rate_limited` within 60 s, and after 10 codes in 24 hours for one caller and address (30 for all callers together) |
+| `POST /auth/verify` | `{email, code, device: DeviceInfo, terms: '<version>'}` | `AuthResult`. `code_invalid` has `details.triesLeft`; after the fifth wrong try of a caller the code is dead for them, also the right one answers `code_expired`; after 15 wrong tries of all callers it is dead for everybody. So nobody can keep somebody else from signing in whose address they know |
 | `POST /auth/refresh` | `{refreshToken}` | `{accessToken, accessExpiresAt, refreshToken}` |
 | `POST /auth/logout` | `{refreshToken}` | 204, also revokes the device token |
 | `POST /auth/delete` | `{email, code, families?: 'delete'}` | deletes the account without the app, for the website, after `POST /auth/otp`. 204 also when there is no such account; 409 as in `DELETE /me`, then the code stays valid and `families: 'delete'` takes the families along |

@@ -70,7 +70,8 @@ export interface ScreenServer {
   shutdown(): void;
 }
 
-const ScreenFrame = z.discriminatedUnion('type', [
+/** What an open screen says. */
+export const ScreenFrame = z.discriminatedUnion('type', [
   z.object({ type: z.literal('auth'), token: z.string().max(4096) }),
   z.object({ type: z.literal('watch'), familyId: Id, on: z.boolean() }),
   z.object({ type: z.literal('typing'), conversationId: Id }),
