@@ -16,14 +16,23 @@ export const Time = z.codec(z.iso.datetime({ offset: true }), z.date(), {
   encode: (date) => date.toISOString(),
 });
 
-/** `YYYY-MM-DD` */
-export const Day = z.iso.date();
+/** `YYYY-MM-DD`. The calendar of the database has no year 0. */
+export const Day = z.iso.date().refine((day) => !day.startsWith('0000'));
 /** `HH:mm` */
 export const TimeOfDay = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
 export const Timezone = z.string().max(64).refine(isTimezone, 'unknown time zone');
 
-/** Text a person types: trimmed, not empty, limited. */
-export const words = (max: number) => z.string().trim().min(1).max(max);
+/**
+ * Text a person types: trimmed and limited, and it may be empty. The database takes no NUL. No keyboard writes one, but
+ * an SOS must not be refused over it.
+ */
+export const text = (max: number) =>
+  z
+    .string()
+    .overwrite((typed) => typed.replaceAll('\0', '').trim())
+    .max(max);
+/** The same, not empty. */
+export const words = (max: number) => text(max).min(1);
 /** The same on one line, for names and titles. */
 export const line = (max: number) =>
   z
@@ -45,12 +54,21 @@ export const Phone = z
 export const Point = z.object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180) });
 export type Point = z.output<typeof Point>;
 
+/**
+ * What a sensor says besides the position. An absurd value is cut, never refused: the phone sends many points at once,
+ * and all of them would be lost over one of them.
+ */
+const Reading = z
+  .number()
+  .overwrite((value) => Math.min(Math.max(value, -1_000_000), 1_000_000))
+  .nullable();
+
 export const LocPoint = Point.extend({
   at: Time,
   accuracy: z.number().min(0).max(1_000_000),
-  speed: z.number().nullable(),
-  heading: z.number().nullable(),
-  altitude: z.number().nullable(),
+  speed: Reading,
+  heading: Reading,
+  altitude: Reading,
   motion: z.enum(MOTIONS),
   source: z.enum(SOURCES),
   mock: z.boolean(),
