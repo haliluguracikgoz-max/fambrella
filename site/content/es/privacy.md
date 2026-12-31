@@ -31,7 +31,7 @@ Esta política abarca la aplicación Fambrella y este sitio web. Contiene tambi�
 
 | Datos | Para qué | Cuánto tiempo |
 |---|---|---|
-| **Cuenta:** tu dirección de correo electrónico, tu nombre, tu idioma, tu zona horaria y tu identificador de usuario; si quieres, tu número de teléfono y tu foto; cuándo aceptaste las condiciones{{#health}} y cuándo diste tu consentimiento para los datos de salud{{/health}} | Enviarte el código de acceso, mostrar a tu familia quién eres, permitir que te llamen en una emergencia, dejar constancia de lo que aceptaste | Hasta que elimines tu cuenta; el código de acceso, 10 minutos |
+| **Cuenta:** tu dirección de correo electrónico, tu nombre, tu idioma, tu zona horaria y tu identificador de usuario; si quieres, tu número de teléfono y tu foto; cuándo aceptaste las condiciones{{#health}} y cuándo diste tu consentimiento para los datos de salud{{/health}} | Enviarte el código de acceso, avisarte de nuevos inicios de sesión, mostrar a tu familia quién eres, permitir que te llamen en una emergencia, dejar constancia de lo que aceptaste | Hasta que elimines tu cuenta; el código de acceso, 10 minutos |
 | **Familia:** el nombre de la familia, los miembros, sus roles y parentescos, las personas de confianza, las invitaciones y los nombres que contienen | Determinar quién puede ver qué y a quién se avisa | Hasta que elimines tu cuenta; las invitaciones son válidas durante 48 horas y se eliminan 30 días después de ese plazo |
 | **Ubicación:** la ubicación exacta y su margen de error, la velocidad, el rumbo, la altitud y la forma de moverte, por ejemplo a pie o en un vehículo | Mapa, avisos de llegada y salida, trayectos, historial de ubicaciones, emergencias | 30 días; el recorrido que hiciste durante un SOS, 90 días; tu última ubicación conocida, hasta que haya una más reciente o, como máximo, 30 días |
 | **Lugares, actividad y notificaciones:** lugares como la casa, la escuela o el trabajo; llegadas, salidas y alertas | Avisar de quién llegó adónde, mostrar en una lista lo que pasa en la familia | Los lugares, hasta que los elimines tú o alguien de tu familia; la actividad y las notificaciones, 90 días |
@@ -124,7 +124,7 @@ No vendemos tus datos. Trabajamos con estos servicios solo para que Fambrella fu
 | Servicio | Qué hace | Qué datos recibe |
 |---|---|---|
 | **Railway** (Railway Corporation, EE. UU.) | Aloja en Ámsterdam nuestros servidores, nuestra base de datos y los archivos | Todos los datos indicados arriba |
-| **Resend** (Plus Five Five, Inc., EE. UU.) | Envía desde Irlanda los códigos de acceso y de eliminación, las invitaciones y los correos de SOS, y guarda sus registros en EE. UU. | Tu dirección de correo, el contenido del mensaje (en un SOS, también tu ubicación) y si se entregó; los guarda 30 días |
+| **Resend** (Plus Five Five, Inc., EE. UU.) | Envía desde Irlanda los códigos de acceso y de eliminación, los avisos de nuevos inicios de sesión, las invitaciones y los correos de SOS, y guarda sus registros en EE. UU. | Tu dirección de correo, el contenido del mensaje (en un SOS, también tu ubicación) y si se entregó; los guarda 30 días |
 {{#billing}}
 | **RevenueCat** (RevenueCat, Inc., EE. UU.) | Comprueba tu compra y nos dice si sigue siendo válida; guarda los datos en EE. UU. | Tu código de licencia; el registro de tu compra, es decir, el producto, el precio, las fechas y el número que le asignó Google Play; el modelo y el idioma de tu teléfono, la versión de Android y la de la aplicación; tu dirección IP y el país al que corresponde. No recibe tu nombre, tu dirección de correo ni tu ubicación en el mapa |
 {{/billing}}
@@ -176,7 +176,7 @@ Tratamos los datos de los menores solo para los fines que se explican en este te
 ## Seguridad {#security}
 
 - Todo el tráfico entre tu teléfono y nuestro servidor está cifrado. La base de datos y las copias de seguridad también se guardan cifradas.
-- No hay contraseñas. Los códigos de acceso y las claves de sesión se guardan en el servidor de forma ilegible. Si alguien entra en tu cuenta desde un dispositivo nuevo, tus otros dispositivos reciben un aviso de inmediato.
+- No hay contraseñas. Los códigos de acceso y las claves de sesión se guardan en el servidor de forma ilegible. Si alguien entra en tu cuenta desde un dispositivo nuevo, te avisamos de inmediato en tus otros dispositivos y por correo electrónico.
 - No se puede acceder a la base de datos desde internet.
 - En los registros técnicos no anotamos tu ubicación, tus mensajes{{#health}}, tus datos de salud{{/health}} ni tu dirección de correo.
 
