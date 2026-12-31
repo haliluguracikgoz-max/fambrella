@@ -59,6 +59,7 @@
   "sosTryRunning": "Übung",
   "sosTryDone": "So funktioniert es",
   "sosTryNobody": "Niemand hat Bescheid bekommen",
+  "sosTryNear": "Bei einem stillen SOS klingeln Handys in der Nähe nicht. Dort steht nur „Du hast eine neue Nachricht“. Siehst du das, öffne sie sofort.",
   "sosTryReal": "Ich brauche wirklich Hilfe",
   "sosTryMenu": "SOS üben",
   "sosMistakeTelling": "Wir geben deiner Familie Bescheid",
@@ -114,6 +115,7 @@
   "sosNamesSaw": "{n, plural, one{{names} hat die Liste gesehen} other{{names} haben die Liste gesehen}}",
   "sosWhoFromNow": "Wer darf es ab jetzt sehen?",
   "sosWhoFromNowChild": "Schaltest du es aus, bekommen die Admins Bescheid.",
+  "sosTextStays": "Die gesendete SMS bleibt in den Nachrichten auf deinem Handy. Dort kannst du sie löschen.",
   "sosFinish": "Fertig",
   "sosPeopleTitle": "Wer bekommt dein stilles SOS?",
   "sosPeopleOnlyYou": "Diese Auswahl siehst nur du.",
@@ -126,8 +128,11 @@
   "sosPeopleGone": "Nicht mehr in der Familie, bekommt die SMS",
   "sosPeopleLeftOut": "Wer nicht ausgewählt ist, erfährt nichts davon. Nach dem SOS sehen diese Personen wieder, wo du bist, außer du schaltest das beim Beenden aus.",
   "sosPeopleOutside": "Personen außerhalb der Familie bekommen auch eine SMS, wenn das Internet fehlt, wenn keines der ausgewählten Handys klingelt oder wenn 3 Minuten lang niemand reagiert.",
+  "sosPeopleTextsStay": "Schickt dein Handy eine SMS, bleibt sie in seinen Nachrichten. Lösch sie, sobald du in Sicherheit bist, wenn niemand sie sehen soll.",
   "sosPeopleNobody": "Wähle mindestens eine Person. Sonst erreicht ein stilles SOS niemanden.",
   "sosPeopleChangeTitle": "Auswahl ändern?",
   "sosPeopleChangeBody": "{n, plural, one{{names} bekommt dann keine SMS mehr.} other{{names} bekommen dann keine SMS mehr.}}",
-  "sosPeopleChange": "Ändern"
+  "sosPeopleChange": "Ändern",
+  "sosPeopleLaterTitle": "Diese Liste öffnet sich am {date}",
+  "sosPeopleLater": "Auf diesem Handy hast du dich erst vor Kurzem angemeldet. Zu deinem Schutz bleibt die Liste hier 7 Tage geschlossen, damit auch niemand anderes, der sich anmeldet, sie sieht. Bis dahin bleibt alles, wie es war: Ein stilles SOS geht an alle, die du ausgewählt hast, oder an die ganze Familie, wenn du nie jemanden ausgewählt hast."
 }

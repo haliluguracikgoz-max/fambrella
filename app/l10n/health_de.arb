@@ -24,6 +24,7 @@
   "healthBackDone": "Deine Gesundheitsdaten sind gelöscht",
   "healthReadable": "Auf dem Sperrbildschirm lesbar",
   "healthReadableWhy": "Wer dir hilft, braucht dafür keinen Code",
+  "healthReadableAlone": "Solange das an ist, erscheint der Verbindungshinweis von Fambrella dort nicht",
   "healthPrivate": "Nur für dich, Admins und Betreuungspersonen sichtbar",
   "healthNoHelp": "Helfende sehen so nicht, wen sie anrufen sollen",
   "healthOnlyThey": "Das kann nur {name} ändern",

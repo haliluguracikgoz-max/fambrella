@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Phosphor Icons, lightning (fill), MIT license -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M20.04 11.77 9.54 23.02Q9.45 23.13 9.3 23.19Q9.16 23.25 9 23.25Q8.7 23.25 8.47 23.03Q8.25 22.8 8.25 22.5Q8.25 22.45 8.25 22.42Q8.25 22.38 8.27 22.36L9.63 15.49L4.24 13.45Q4.03 13.36 3.89 13.17Q3.75 12.98 3.75 12.75Q3.75 12.61 3.81 12.47Q3.87 12.33 3.96 12.23L14.46 0.98Q14.55 0.87 14.7 0.81Q14.84 0.75 15 0.75Q15.3 0.75 15.53 0.97Q15.75 1.2 15.75 1.5Q15.75 1.52 15.75 1.57Q15.75 1.62 15.73 1.64H15.75L14.37 8.53L19.76 10.55Q19.97 10.64 20.11 10.83Q20.25 11.02 20.25 11.25Q20.25 11.39 20.19 11.53Q20.13 11.67 20.04 11.77Z" />
+</vector>

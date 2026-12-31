@@ -59,6 +59,7 @@
   "sosTryRunning": "Essai",
   "sosTryDone": "Voilà comment ça marche",
   "sosTryNobody": "Personne n’a été prévenu",
+  "sosTryNear": "Pendant un SOS silencieux, les téléphones proches ne sonnent pas. Ils affichent seulement « Vous avez un nouveau message ». Si vous le voyez, ouvrez-le tout de suite.",
   "sosTryReal": "J’ai vraiment besoin d’aide",
   "sosTryMenu": "Essayer le SOS",
   "sosMistakeTelling": "Nous le disons à votre famille",
@@ -114,6 +115,7 @@
   "sosNamesSaw": "{n, plural, =1{{names} a vu la liste} other{{names} ont vu la liste}}",
   "sosWhoFromNow": "Qui peut la voir maintenant ?",
   "sosWhoFromNowChild": "Si vous désactivez le partage, nous prévenons les admins.",
+  "sosTextStays": "Le SMS envoyé reste dans les messages de votre téléphone. Vous pouvez l’y supprimer.",
   "sosFinish": "Terminer",
   "sosPeopleTitle": "Qui reçoit votre SOS silencieux ?",
   "sosPeopleOnlyYou": "Personne d’autre ne voit ce choix.",
@@ -126,8 +128,11 @@
   "sosPeopleGone": "N’est plus dans la famille, reçoit le SMS",
   "sosPeopleLeftOut": "Les personnes que vous ne choisissez pas n’apprennent rien. Une fois le SOS terminé, elles revoient où vous êtes, sauf si vous désactivez cela en l’arrêtant.",
   "sosPeopleOutside": "Les personnes hors de la famille reçoivent aussi un SMS s’il n’y a pas d’Internet, si aucun des téléphones choisis ne sonne ou si personne ne réagit dans les 3 minutes.",
+  "sosPeopleTextsStay": "Si votre téléphone envoie un SMS, ce SMS reste dans vos messages. Supprimez-le une fois hors de danger si personne ne doit le voir.",
   "sosPeopleNobody": "Choisissez au moins une personne ou un contact. Sinon, un SOS silencieux ne préviendrait personne.",
   "sosPeopleChangeTitle": "Modifier votre choix ?",
   "sosPeopleChangeBody": "{n, plural, =1{{names} ne recevra plus le SMS.} other{{names} ne recevront plus le SMS.}}",
-  "sosPeopleChange": "Modifier"
+  "sosPeopleChange": "Modifier",
+  "sosPeopleLaterTitle": "Cette liste s’ouvrira le {date}",
+  "sosPeopleLater": "La connexion sur ce téléphone est récente. Pour vous protéger, la liste reste fermée ici pendant 7 jours : si quelqu’un d’autre s’est connecté, cette personne ne la voit pas non plus. D’ici là, rien ne change : un SOS silencieux part aux personnes que vous avez choisies, ou à toute la famille si vous n’avez jamais fait de choix."
 }
