@@ -41,17 +41,34 @@ export const REVIEWERS = {
   buy: { email: 'play-buy@review.fambrella.online', code: '316408' },
 };
 
-/** A database can only be copied while nobody uses it. */
-async function copyDatabase(from, to) {
+async function askDatabases(work) {
   const client = new pg.Client({ connectionString: `postgres://fambrella@127.0.0.1:${DATABASE_PORT}/postgres` });
   await client.connect();
   try {
-    await client.query(`drop database if exists "${to}" with (force)`);
-    if (from) await client.query(`create database "${to}" template "${from}"`);
+    return await work(client);
   } finally {
     await client.end();
   }
 }
+
+/** A database can only be copied while nobody uses it. */
+const copyDatabase = (from, to) => askDatabases(async (client) => {
+  await client.query(`drop database if exists "${to}" with (force)`);
+  if (from) await client.query(`create database "${to}" template "${from}"`);
+});
+
+/**
+ * Two servers on one database have two clocks, and the one that is ahead does the work of the other too early. So a
+ * second run in the same checkout is told to wait. A server that has just ended needs a moment to let go.
+ */
+const isFree = (database) => askDatabases(async (client) => {
+  for (let tries = 0; tries < 50; tries++) {
+    const { rows } = await client.query('select 1 from pg_stat_activity where datname = $1 limit 1', [database]);
+    if (!rows.length) return true;
+    await sleep(100);
+  }
+  return false;
+});
 
 /**
  * Starts it and comes back when it answers. `log` holds what it wrote, line by line, also before a restart. Every purpose
@@ -140,6 +157,7 @@ export async function startServer({ purpose, fresh = false, port, env = {} }) {
     await start();
   };
 
+  if (fresh && !(await isFree(database))) throw new Error(`Another run in this checkout is using ${database}. Wait for it, or end its server.`);
   if (fresh) await rm(folder, { recursive: true, force: true });
   await script('db', fresh ? 'reset' : 'push');
   process.once('exit', () => child?.kill());
