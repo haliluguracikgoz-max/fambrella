@@ -1,4 +1,4 @@
-import { and, arrayContains, asc, eq, gte, inArray, lte, sql } from 'drizzle-orm';
+import { and, arrayOverlaps, asc, eq, gte, inArray, lte } from 'drizzle-orm';
 import type { Member } from '../../core/access.ts';
 import type { Ctx } from '../../core/ctx.ts';
 import type { DeviceOwner, Reminder as PhoneReminder } from '../../core/deviceConfig.ts';
@@ -20,12 +20,13 @@ const DEFAULT_REMINDER: Reminder = { enabled: false, at: '20:00' };
 /** Names the job, the notification and the entry in the feed. `mood:<member>` stands for all days. */
 const keyOf = (memberId: string, day: string) => `mood:${memberId}:${day}`;
 
-/** The mood of this day as the person knows it. */
-async function ownMood(ctx: Ctx, memberId: string, day: string): Promise<MoodRow | undefined> {
+/** The mood of this day as the person knows it, on the device that asks. */
+async function ownMood(ctx: Ctx, me: Member, day: string): Promise<MoodRow | undefined> {
+  const isMine = arrayOverlaps(moods.visibleTo, await ctx.emergencies.eyes(me));
   const [mood] = await ctx.db
     .select()
     .from(moods)
-    .where(and(eq(moods.memberId, memberId), eq(moods.day, day), arrayContains(moods.visibleTo, [memberId])));
+    .where(and(eq(moods.memberId, me.id), eq(moods.day, day), isMine));
   return mood;
 }
 
@@ -42,7 +43,7 @@ export async function setMood(ctx: Ctx, me: Member, wish: NewMood): Promise<Mood
   // Everything in here happens together or not at all; phones and screens hear about it afterwards.
   return ctx.db.transaction(async (tx) => {
     await oneByOne(ctx, me);
-    const old = await ownMood(ctx, me.id, day);
+    const old = await ownMood(ctx, me, day);
     // Another device was faster: what waited on this one is older.
     if (old && old.at > chosenAt) return old;
     // Everybody may say how they are, but the family reads the sentence.
@@ -94,13 +95,13 @@ const oneByOne = (ctx: Ctx, me: Member) =>
   ctx.db.select({ id: members.id }).from(members).where(eq(members.id, me.id)).for('no key update');
 
 /**
- * Everybody who was in the family when the face was chosen, but nobody who is left out of a silent SOS: for them this
- * phone has lost its connection.
+ * Everybody who was in the family when the face was chosen, but nobody who is left out of a silent SOS, and no other
+ * device of the person than the one that called: for them this phone has lost its connection.
  */
 async function readersOf(ctx: Ctx, me: Member, chosenAt?: Date): Promise<string[]> {
   const family = await ctx.access.family(me.familyId);
   const there = family.filter((one) => !chosenAt || one.id === me.id || one.joinedAt <= chosenAt);
-  return ctx.emergencies.mayHear(
+  return ctx.emergencies.readers(
     me.id,
     there.map((member) => member.id),
     chosenAt,
@@ -113,12 +114,12 @@ async function takeFrom(ctx: Ctx, me: Member, day: string, readers: string[]) {
   const lost: string[] = [];
   let wasLow = false;
   for (const { id, level, visibleTo } of await ctx.db.select().from(moods).where(ofThisDay)) {
-    const left = visibleTo.filter((reader) => !readers.includes(reader));
-    if (left.length === visibleTo.length) continue;
+    const { left, lost: gone } = await ctx.emergencies.replace(me.id, visibleTo, readers);
+    if (gone.length === 0) continue;
     await (left.length === 0
       ? ctx.db.delete(moods).where(eq(moods.id, id))
       : ctx.db.update(moods).set({ visibleTo: left }).where(eq(moods.id, id)));
-    lost.push(...visibleTo.filter((reader) => readers.includes(reader)));
+    lost.push(...gone);
     wasLow ||= level <= LOW;
   }
   return { lost, wasLow };
@@ -173,7 +174,7 @@ export async function moodsOf(ctx: Ctx, me: Member, { from, to }: Period): Promi
         inArray(moods.memberId, ids),
         gte(moods.day, from),
         lte(moods.day, to),
-        arrayContains(moods.visibleTo, [me.id]),
+        arrayOverlaps(moods.visibleTo, await ctx.emergencies.eyes(me)),
       ),
     )
     .orderBy(asc(moods.day), asc(moods.at));
@@ -205,10 +206,11 @@ async function phoneReminders(ctx: Ctx, owner: DeviceOwner): Promise<PhoneRemind
   const now = ctx.clock.now();
   const today = localDay(now, owner.timezone);
   const reminders: PhoneReminder[] = [];
-  for (const { id: memberId } of owner.members) {
+  for (const me of owner.members) {
+    const memberId = me.id;
     const { enabled, at } = await reminderOf(ctx, memberId);
     if (!enabled) continue;
-    const answered = await ownMood(ctx, memberId, today);
+    const answered = await ownMood(ctx, me, today);
     for (let i = answered ? 1 : 0; i < REMINDER_DAYS; i += 1) {
       const day = addDays(today, i);
       const moment = momentOf(day, at, owner.timezone);
@@ -257,7 +259,7 @@ const forget = (ctx: Ctx, familyId: string, memberId: string): Promise<boolean> 
 export function register(ctx: Ctx): void {
   ctx.jobs.handle('mood.low', async ({ familyId, memberId, day }) => {
     const me = (await ctx.access.family(familyId)).find((member) => member.id === memberId);
-    const mood = await ownMood(ctx, memberId, day);
+    const mood = me && (await ownMood(ctx, me, day));
     if (me && mood && mood.level <= LOW) await tellCloseContacts(ctx, me, mood);
   });
 
@@ -277,20 +279,19 @@ export function register(ctx: Ctx): void {
 
   ctx.deviceConfig.contribute('reminders', (owner) => phoneReminders(ctx, owner));
 
-  ctx.today.contribute(
-    'myMood',
-    Mood.nullable(),
-    async (me, day) => (await ownMood(ctx, me.id, day)) ?? null,
-  );
+  ctx.today.contribute('myMood', Mood.nullable(), async (me, day) => (await ownMood(ctx, me, day)) ?? null);
 
-  ctx.privacy.onExport('moods', (userId) =>
-    ctx.db
+  ctx.privacy.onExport('moods', async (userId) => {
+    const mine = await ctx.access.memberships(userId);
+    const eyes = await Promise.all(mine.map((me) => ctx.emergencies.eyes(me)));
+    const ids = mine.map((me) => me.id);
+    if (ids.length === 0) return [];
+    return ctx.db
       .select({ day: moods.day, level: moods.level, note: moods.note })
       .from(moods)
-      .innerJoin(members, eq(members.id, moods.memberId))
-      .where(and(eq(members.userId, userId), sql`${moods.memberId} = any(${moods.visibleTo})`))
-      .orderBy(asc(moods.day)),
-  );
+      .where(and(inArray(moods.memberId, ids), arrayOverlaps(moods.visibleTo, eyes.flat())))
+      .orderBy(asc(moods.day));
+  });
   ctx.privacy.onExport('moodReminders', (userId) =>
     ctx.db
       .select({ enabled: moodReminders.enabled, at: moodReminders.at })

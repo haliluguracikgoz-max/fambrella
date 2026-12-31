@@ -51,12 +51,13 @@ export async function dosesOf(ctx: Ctx, me: Member, { memberId, ...days }: DoseQ
   return (await asKnownTo(ctx, me, await dosesWhere(ctx, or(...wanted)))).map((row) => toDose(row, now));
 }
 
-/** Whoever a silent SOS leaves out must not see that the phone of the person still answers. */
+/** Whoever a silent SOS leaves out must not see that the phone of the person still answers, nor must their tablet. */
 async function asKnownTo(ctx: Ctx, me: Member, rows: MedDose[]): Promise<MedDose[]> {
   const now = ctx.clock.now();
   const people = new Set(rows.filter(({ dose }) => dose.held).map(({ dose }) => dose.memberId));
   const known = new Set<string>();
   for (const id of people) if ((await ctx.emergencies.mayHear(id, [me.id])).length > 0) known.add(id);
+  if (known.has(me.id) && (await ctx.emergencies.isAway(me.userId))) known.delete(me.id);
   return rows.map((row) => (known.has(row.dose.memberId) ? { ...row, dose: heard(row.dose, now) } : row));
 }
 
@@ -265,7 +266,7 @@ async function markMissed(ctx: Ctx, person: Member): Promise<void> {
 
 async function tellScreens(ctx: Ctx, person: Member, medIds: Set<string>, held = false): Promise<void> {
   const everybody = await viewersOf(ctx, person);
-  const viewers = held ? await ctx.emergencies.mayHear(person.id, everybody) : everybody;
+  const viewers = held ? await ctx.emergencies.readers(person.id, everybody) : everybody;
   for (const id of medIds) {
     const data = { id, memberId: person.id };
     ctx.ws.toMembers(viewers, { type: 'med.changed', familyId: person.familyId, data });
@@ -292,8 +293,8 @@ export async function answerDoses(
   return alone(ctx, person.id, async () => {
     const now = ctx.clock.now();
     const rows = await dosesWhere(ctx, inArray(doses.id, ids), eq(doses.memberId, person.id));
-    // What anybody else says needs no phone of the person.
-    const isHeld = me.id === person.id && (await ctx.emergencies.cutOff(person.userId)).size > 0;
+    // What anybody else says needs no phone of the person, and neither does what they say on another one.
+    const isHeld = me.id === person.id && (await ctx.emergencies.heldFrom(person.userId)).size > 0;
     const known = await asKnownTo(ctx, me, structuredClone(rows));
     const left: Left[] = [];
     const changed = new Set<string>();

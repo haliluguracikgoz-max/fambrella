@@ -413,8 +413,8 @@ describe('somebody cannot be rung at all', () => {
     expect(items.map(({ data }: Json) => data.answered)).toEqual([false, false]);
     // Mehmet knows of it, and learns that he must not do this now.
     expect((await ring(mehmet, [zeynep])).targets).toMatchObject([{ state: 'not_allowed' }]);
+    // Her open app may look again. That page shows only what she has sounded herself.
     expect(sirensOn(zeynep)).toEqual([]);
-    expect(kit.events(zeynep, 'siren.changed')).toEqual([]);
   });
 
   test('a silent SOS that begins while it rings: from then on nothing of her phone gets through', async () => {

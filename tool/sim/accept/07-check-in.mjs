@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { feature } from '../lib/accept.mjs';
 import { sosOfHelp } from '../lib/phone.mjs';
 import { sleep } from '../lib/time.mjs';
-import { ids, same, soon } from './stage.mjs';
+import { ids, same, soon, wordsOf } from './stage.mjs';
 
 const FAMILY = { ayse: 'owner', mehmet: 'adult', zeynep: 'child', nermin: 'elder' }; // Ayşe is everybody's close contact
 
@@ -49,6 +49,17 @@ export default feature(7, '"Nasılsın?" and "İyiyim"', ({ proves }) => {
     assert.equal((await zeynep.hears('checkin', 'Nermin')).priority, 'high');
     await isWoken(ayse);
     assert.equal((await kept(mehmet, id)).step, 4);
+  });
+
+  proves('No answer: the question runs through the same steps as 6.', async ({ household, world }) => {
+    const { ayse, mehmet, kemal, zeynep, nermin } = await household({ ...FAMILY, mehmet: 'admin', kemal: 'adult' });
+    await ask(kemal, nermin);
+    await question(nermin);
+    ayse.network.lose();
+    await world.pass('20.2 min', { step: '5 min' });
+    await world.pass('21 s');
+    await isWoken(mehmet);
+    for (const person of [kemal, zeynep]) await isNotWoken(person);
   });
 
   proves('The louder sound comes only from somebody who may also sound a siren there (3).', async ({ household, world }) => {
@@ -145,6 +156,15 @@ export default feature(7, '"Nasılsın?" and "İyiyim"', ({ proves }) => {
     assert.deepEqual([data.name, data.point, data.place], ['Zeynep', null, null]);
   });
 
+  proves('"Yardım lazım" and the alert of a timer are critical in every circle.', async ({ household, world }) => {
+    const { ayse, mehmet, zeynep, nermin } = await household(FAMILY);
+    await zeynep.make('/timers', { minutes: 15, note: 'Eve yürüyorum', alertIds: ids(mehmet) });
+    for (const { network } of [ayse, mehmet]) network.lose();
+    await world.pass('17.1 min', { step: '1 min' });
+    for (let circle = 0; circle < 2; circle++) await world.pass('21 s');
+    await nermin.phone.alarms.next('timer.alert', { what: 'the alert, because neither the chosen one nor the close contact can be reached' });
+  });
+
   proves('It ends the question for everybody and tells all of them who said so. Because the one who says it could be the danger, the whole family reads it in the feed (`checkin.settled`), with the fact that the person has not answered.', async ({ household, world }) => {
     const { ayse, mehmet, zeynep, nermin } = await household(FAMILY);
     const [{ id }] = await ask(mehmet, nermin);
@@ -173,6 +193,27 @@ export default feature(7, '"Nasılsın?" and "İyiyim"', ({ proves }) => {
     await nermin.phone.envelopes.none('checkin.ask');
     await world.pass('2.1 min', { step: '30 s' });
     assert.equal((await question(nermin)).data.level, 2);
+  });
+
+  proves('A question to somebody who is no longer in the family ends. It disappears from their phone, and whoever had been told that nobody answers reads that it is over and that there was no answer.', async ({ household, world }) => {
+    const { ayse, mehmet, zeynep, nermin } = await household({ ...FAMILY, mehmet: 'admin' });
+    const [{ id }] = await ask(zeynep, nermin);
+    const { notify } = await question(nermin);
+    await world.pass('10.2 min', { step: '5 min' });
+    await ayse.hears('checkin', 'Nermin');
+    for (const { phone } of [ayse, zeynep]) phone.envelopes.clear();
+    await mehmet.delete(`/members/${nermin.id}`);
+    await soon(() => assert.ok(!nermin.phone.shown.has(notify.tag)));
+    const told = await ayse.hears('checkin', 'Nermin');
+    assert.notEqual(told.priority, 'critical');
+    assert.match(wordsOf(told), /yanıt/);
+    for (const person of [ayse, zeynep]) {
+      for (const state of ['open', 'recent']) assert.ok(!(await person.list(`/checkins?state=${state}`)).some((one) => one.id === id), state);
+      assert.equal(await person.tries('GET', `/checkins/${id}`), 404);
+    }
+    for (const { phone } of [ayse, zeynep]) phone.envelopes.clear();
+    await world.pass('15 min', { step: '5 min' });
+    for (const person of [ayse, mehmet, zeynep]) await person.hearsNothing('checkin', 'Nermin');
   });
 
   proves('Anyone can also send "İyiyim" to the family without being asked.', async ({ household }) => {
