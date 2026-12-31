@@ -188,6 +188,7 @@ void main() {
 
     // It was the only family.
     app.server.answer('GET /me', {
+      'silentSosFrom': null,
       'user': userJson(id: 'mehmet'),
       'memberships': <Json>[],
       'licence': licenceJson(),

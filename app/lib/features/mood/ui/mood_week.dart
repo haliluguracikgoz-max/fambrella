@@ -160,7 +160,9 @@ class _Strip extends StatelessWidget {
       children: [
         Semantics(
           button: true,
-          label: isMe ? l10n.coreNameYou(name: member.name) : member.name,
+          label: isMe
+              ? l10n.coreNameYou(name: context.format.isolate(member.name))
+              : member.name,
           value: [
             for (final MapEntry(key: day, value: level) in levels.entries)
               l10n.moodDaySpoken(

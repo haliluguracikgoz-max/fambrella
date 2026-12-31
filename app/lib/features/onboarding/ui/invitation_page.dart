@@ -182,7 +182,9 @@ class _InvitationPageState extends ConsumerState<InvitationPage> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       FbStepTitle(
-                        l10n.onboardingJoined(name: name),
+                        l10n.onboardingJoined(
+                          name: context.format.isolate(name),
+                        ),
                         subtitle: l10n.onboardingJoinedBody,
                       ),
                       StepProblem(_problem),
@@ -260,7 +262,10 @@ class _Words extends StatelessWidget {
       key: const ValueKey('invited'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        FbStepTitle(invitation.title(l10n), subtitle: invitation.line(l10n)),
+        FbStepTitle(
+          invitation.title(context.format),
+          subtitle: invitation.line(context.format),
+        ),
         const SizedBox(height: FbSpace.x6),
         Padding(
           padding: FbSpace.page,

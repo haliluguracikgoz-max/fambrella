@@ -1,4 +1,5 @@
 import type { Member } from '../../core/access.ts';
+import type { Ctx } from '../../core/ctx.ts';
 import type { Text } from '../../core/i18n.ts';
 import { plus } from '../../core/time.ts';
 import type { SosReason, SosRow } from '../../db/schema/index.ts';
@@ -10,6 +11,20 @@ interface Words {
   title: Text;
   body: Text;
 }
+
+export interface Neutral {
+  title: string;
+  body: string;
+}
+
+/**
+ * What stands on the phone of somebody who is close by, for everybody who looks at it: no name and no SOS, because the
+ * danger may be one of them. The page behind it says all of it.
+ */
+export const neutral = (ctx: Ctx, reader: Member): Neutral => ({
+  title: 'Fambrella',
+  body: ctx.t(reader, 'sos.neutral'),
+});
 
 /** Short facts on one line. */
 const oneLine = (facts: Text[]): Text =>

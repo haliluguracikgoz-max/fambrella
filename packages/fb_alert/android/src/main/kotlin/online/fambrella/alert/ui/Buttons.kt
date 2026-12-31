@@ -14,6 +14,7 @@ import android.text.Spanned
 import android.text.TextDirectionHeuristics
 import android.text.style.ReplacementSpan
 import android.view.Gravity
+import android.view.View
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Button
 import android.widget.TextView
@@ -78,6 +79,32 @@ internal open class WideButton(context: Context, protected val look: Look, priva
         super.onInitializeAccessibilityNodeInfo(info)
         info.text = text.toString().trim('\u00A0')
     }
+}
+
+/**
+ * The way to the person's own SOS on the card of somebody else: a ring in the colour of the letters, as on the page of a
+ * timer. Red would say that this is the SOS that rings.
+ */
+internal class SosRing(context: Context, private val look: Look, ink: Int) : View(context) {
+    private val word = context.getString(R.string.fb_alert_sos_word)
+    private val letters = look.paint(600, look.sp(15f), ink)
+
+    init {
+        fun disc() = GradientDrawable().apply { shape = GradientDrawable.OVAL }
+        val ring = disc().apply { setStroke(look.px(1.5f), ink.alpha(0.4f)) }
+        background = RippleDrawable(ColorStateList.valueOf(ink.alpha(0.16f)), ring, disc().apply { setColor(-1) })
+        contentDescription = context.getString(R.string.fb_alert_sos_own)
+        isClickable = true
+        isFocusable = true
+    }
+
+    /** Large enough for a thumb, and larger when the letters are. */
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) =
+        maxOf(look.px(48f), (letters.measureText(word) + look.dp(18f)).toInt()).let { setMeasuredDimension(it, it) }
+
+    override fun onDraw(canvas: Canvas) = canvas.drawText(word, width / 2f, letters.baseline(height / 2f), letters)
+
+    override fun getAccessibilityClassName(): CharSequence = Button::class.java.name
 }
 
 /** Behind something small that can be touched. The finger has a little more room than the eye sees. */

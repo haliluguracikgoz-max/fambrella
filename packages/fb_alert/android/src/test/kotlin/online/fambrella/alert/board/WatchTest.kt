@@ -50,6 +50,8 @@ class WatchTest {
     private val notes = object : Notifier by nothing() {
         override suspend fun builder(envelope: Envelope, ring: Ring?) = builder(FbChannel.Sos, Ring.Card)
 
+        override fun channelId(channel: FbChannel, ring: Ring) = "card"
+
         override fun builder(channel: FbChannel, ring: Ring) = NotificationCompat.Builder(app, "card").setSmallIcon(android.R.drawable.ic_dialog_alert)
 
         override fun post(tag: String, notification: Notification): Boolean {

@@ -634,18 +634,22 @@ export class Phone {
    * Twenty seconds after the start: everybody if nobody was reached, otherwise those who were not, unless it is silent.
    * When only the first good news has arrived, also those of the family of whom nobody has spoken.
    * Three minutes after the start: everybody if nobody has reacted, because a phone that rings unheard is no help.
+   * Never whoever is close to a silent one: an SMS rings and shows the name next to the danger.
    */
   #sendDueSms() {
     const sos = this.emergency;
     if (!sos) return;
-    const { reached = [], unreached = [], seen = [], coming = [], complete = true } = sos.reach ?? {};
+    const { reached = [], unreached = [], seen = [], coming = [], quiet = [], complete = true } = sos.reach ?? {};
+    const family = this.config?.summary?.members ?? []; // nobody any more after the last family is gone, and it goes on
+    const closeBy = sos.kind === 'silent' ? family.filter(({ memberId }) => quiet.includes(memberId)) : [];
+    const isFar = (number) => !closeBy.some(({ phone }) => phone === number);
     const knowing = [...reached, ...seen, ...coming];
     const goneBy = this.now() - Date.parse(sos.at);
-    if (goneBy >= ms(this.smsAfter.noReaction) && !seen.length && !coming.length) this.#textSos(sos);
+    if (goneBy >= ms(this.smsAfter.noReaction) && !seen.length && !coming.length) this.#textSos(sos, isFar);
     if (goneBy < ms(this.smsAfter.notRinging)) return;
-    if (!knowing.length) return void this.#textSos(sos);
+    if (!knowing.length) return void this.#textSos(sos, isFar);
     if (sos.kind === 'silent') return;
-    const known = this.config.summary.members.filter(({ memberId }) => knowing.includes(memberId));
+    const known = family.filter(({ memberId }) => knowing.includes(memberId));
     this.#textSos(sos, (number) => complete
       ? unreached.some(({ phone }) => phone === number)
       : !known.some(({ phone }) => phone === number)); // of the others nothing was said

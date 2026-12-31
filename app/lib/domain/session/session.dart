@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:clock/clock.dart';
 import 'package:fambrella/core/api/api_client.dart';
 import 'package:fambrella/core/api/api_error.dart';
 import 'package:fambrella/core/api/cache_store.dart';
@@ -40,12 +41,20 @@ final class SignedOut extends Session {
 }
 
 final class SignedIn extends Session {
-  const SignedIn({required this.user, required this.memberships});
+  const SignedIn({
+    required this.user,
+    required this.memberships,
+    this.silentSosFrom,
+  });
 
   final User user;
 
   /// Null as long as we could not ask the server.
   final List<Membership>? memberships;
+
+  /// From when on this phone shows who gets a silent SOS. Null: it always has. Whoever
+  /// reads somebody's mails can sign in as them, and must not find out here.
+  final DateTime? silentSosFrom;
 }
 
 /// Who signed in on this phone. Remembered until they sign out here.
@@ -81,6 +90,7 @@ final userProvider = Provider<User?>(
 class SessionController extends Notifier<Session> implements TokenSource {
   static const _membershipsKey = 'user.memberships';
   static const _personKey = 'user.known';
+  static const _silentFromKey = 'user.silentSosFrom';
 
   SavedSession? _saved;
 
@@ -95,8 +105,17 @@ class SessionController extends Notifier<Session> implements TokenSource {
     }
     final saved = _saved = ref.watch(savedSessionProvider);
     if (saved == null) return SignedOut(before: _knownPerson());
-    return SignedIn(user: saved.user, memberships: _knownMemberships());
+    return _signedIn(saved.user);
   }
+
+  SignedIn _signedIn(User user) => SignedIn(
+    user: user,
+    memberships: _knownMemberships(),
+    silentSosFrom: switch (_settings[_silentFromKey]) {
+      final text? when text.isNotEmpty => DateTime.tryParse(text),
+      _ => null,
+    },
+  );
 
   @override
   String? get accessToken => _saved?.accessToken;
@@ -130,12 +149,15 @@ class SessionController extends Notifier<Session> implements TokenSource {
     // Somebody else takes over the phone.
     if (before != null && before.id != saved.user.id) await end();
     await _keep(saved);
+    // Until the server has said it: rather closed for a moment than open.
+    final soLong = clock.now().add(const Duration(days: 7));
+    await _settings.set(_silentFromKey, timeToJson(soLong));
     await configureNative();
     try {
       await reload();
     } on ApiError {
       // The opening screen tries again when the families are not known.
-      state = SignedIn(user: saved.user, memberships: _knownMemberships());
+      state = _signedIn(saved.user);
     }
   }
 
@@ -157,8 +179,17 @@ class SessionController extends Notifier<Session> implements TokenSource {
       _membershipsKey,
       jsonEncode(listToJson([for (final m in memberships) m.toJson()])),
     );
+    final silentSosFrom = me.timeOrNull('silentSosFrom');
+    await _settings.set(
+      _silentFromKey,
+      silentSosFrom == null ? '' : timeToJson(silentSosFrom),
+    );
     if (_saved != null) {
-      state = SignedIn(user: user, memberships: memberships);
+      state = SignedIn(
+        user: user,
+        memberships: memberships,
+        silentSosFrom: silentSosFrom,
+      );
     }
     if (gone.isNotEmpty) await _forgetFamilies(gone);
   }
