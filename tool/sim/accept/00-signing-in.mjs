@@ -226,7 +226,7 @@ export default feature(0, 'Signing in, and several devices', ({ proves, onPhone,
     await tablet.envelopes.next(({ type, data }) => type === 'cancel' && data.tag === question.notify.tag, { what: 'the end of the question' });
   });
 
-  proves('Every sign-in on another device is told at once to all devices that were signed in already, with model, time and a button that signs it out again; if it is the main device now, the message says that too ("Konumun artık Pixel 9 telefonundan paylaşılıyor"). So nobody signs in unnoticed.', async ({ newcomer }) => {
+  proves('Every sign-in on another device is told at once to all devices that were signed in already, with model, time and a button that signs it out again; if it is the main device now, the message says that too ("Konumun artık Pixel 9 telefonundan paylaşılıyor").', async ({ newcomer }) => {
     const ayse = await newcomer('ayse');
     await ayse.phone.link.diary.next('welcome');
     const thief = await ayse.signIn({ model: 'Pixel 9' });
@@ -239,4 +239,42 @@ export default feature(0, 'Signing in, and several devices', ({ proves, onPhone,
     await soon(() => assert.equal(thief.phone.signedOut, true));
     assert.equal((await thief.app.ask('GET', '/me')).status, 401);
   });
+
+  proves('An e-mail says that and when somebody signed in, for whoever has no other device or finds it signed out; which device it was stands only in the app, because somebody else may read the mails.', async ({ newcomer, dev, world }) => {
+    const ayse = await newcomer('ayse');
+    const told = async () => (await dev.mail(ayse.email)).filter(({ kind }) => kind !== 'otp');
+    assert.deepEqual(await told(), [], 'the first time is no news');
+    await ayse.app.signOut();
+    await world.pass('2 min');
+    await ayse.signIn({ model: 'Pixel 9' }); // nobody is there who could be told on a phone
+    const mail = await soon(async () => {
+      const [found] = await told();
+      assert.ok(found, 'no mail');
+      return found;
+    });
+    const text = `${mail.subject}\n${mail.text}`;
+    assert.match(text, /\d\d[.:]\d\d/, 'the time');
+    assert.doesNotMatch(text, /Pixel|Konumun/);
+
+    // Also when another device is there: whoever has stolen the code may have signed it out before anybody looks.
+    await world.pass('2 min');
+    await ayse.signIn(TABLET);
+    await soon(async () => assert.equal((await told()).length, 2));
+    assert.doesNotMatch((await told()).map(({ text }) => text).join(), /Galaxy|tablet/i);
+  });
+
+  onPhone('The page of devices shows the new one lit, also one from the 30 days before the sign-in on this phone, until the person has said "Bendim" or has signed it out, the home screen has a banner until then, and one tap signs out all other devices.', 'the page and the banner');
+  proves('one tap signs out all other devices.', async ({ newcomer }) => {
+    const ayse = await newcomer('ayse');
+    const others = [await ayse.signIn({ model: 'Pixel 9' }), await ayse.signIn(TABLET)];
+    const [mine] = ayse.handsets;
+    await mine.app.delete('/me/devices');
+    for (const { app, phone } of others) {
+      await soon(() => assert.equal(phone.signedOut, true));
+      assert.equal((await app.ask('GET', '/me')).status, 401);
+    }
+    const { items } = await mine.app.get('/me/devices');
+    assert.deepEqual(items.map(({ current, main }) => [current, main]), [[true, true]], 'and this one tells where she is');
+  });
+  explains('So nobody signs in unnoticed, and nobody has to look for it weeks later.');
 });
