@@ -70,7 +70,7 @@
     <string name="fb_alert_sos_progress">Enviados: %1$d, na fila: %2$d</string>
     <string name="fb_alert_sos_nobody">Ninguém recebeu ainda</string>
     <string name="fb_alert_sos_nobody_line">Ligue para o número de emergência</string>
-    <string name="fb_alert_sos_airplane">O modo avião está ligado</string>
+    <string name="fb_alert_sos_airplane">O modo avião está ativado</string>
     <string name="fb_alert_sos_airplane_line">Desative o modo avião para enviar o SOS</string>
     <string name="fb_alert_sos_texted_person">%1$s: SMS enviado</string>
     <string name="fb_alert_sos_unreached_person">%1$s: sem contato</string>
