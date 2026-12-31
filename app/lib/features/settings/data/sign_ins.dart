@@ -18,6 +18,7 @@ final newSignInProvider = Provider.autoDispose<Device?>((ref) {
   return devices
       .where(
         (device) =>
+            !device.isCurrent &&
             device.signedInAt.isAfter(here.signedInAt.subtract(_before)) &&
             !known.contains(device._signIn),
       )
