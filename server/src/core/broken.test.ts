@@ -54,9 +54,9 @@ async function outage(minutes: number, meanwhile: () => unknown = () => {}) {
   vi.spyOn(performance, 'now').mockImplementation(() => real() + minutes * 60_000);
   kit.clock.set(plus(kit.clock.now(), `${minutes}m`));
   meanwhile();
-  // What was due meanwhile is looked at before any phone has said a word.
+  // What was due meanwhile is looked at before any phone has said a word. `settle` would ask them first.
   kit.wire.mend();
-  await kit.settle();
+  await kit.server.jobs.runDue();
   await mend();
 }
 
