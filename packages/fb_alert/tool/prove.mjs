@@ -1399,7 +1399,7 @@ const steps = {
     await sleep(2500);
     await picture('nearby-locked');
     result('… nothing of it on the lock screen', !(await told('lock screen')));
-    result('… but that there is something', (await words()).includes('Sana bir mesaj var'));
+    result('… but that there is something', (await words()).includes('Yeni bir mesajın var'));
     result('… touched: it asks for the lock and says nothing', (await tap(mine?.title ?? '?')) && !(await sleep(2500)) && !(await told('after the touch')));
     await picture('nearby-asks');
     await sh(`input text ${PIN}; input keyevent ENTER`);
