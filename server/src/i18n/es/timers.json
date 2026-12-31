@@ -20,7 +20,7 @@
   "endNow": "Dice: «Estoy bien». El temporizador de seguridad está detenido.",
   "endAt": "«Estoy bien», {time}. El temporizador de seguridad está detenido.",
   "extended": "Amplió el tiempo de su temporizador de seguridad. Nueva hora límite: {time}.",
-  "overBody": "La alerta terminó sola. Si no tienes noticias, llama ahora.",
+  "overBody": "La alerta terminó automáticamente. Si no tienes noticias, llama ahora.",
   "notYourself": "Elige a otra persona, no a ti.",
   "alreadyRunning": "Ya tienes un temporizador en marcha.",
   "over": "Este temporizador ya terminó.",

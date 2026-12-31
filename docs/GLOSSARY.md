@@ -224,7 +224,7 @@ One Spanish for Sevilla, Mexico City and Buenos Aires. Where a word divides them
 | cannot be reached | Sin señal | desconectado: it has a gender |
 | the phone's battery settings | restricciones de batería | límite de batería: that is where charging stops |
 | time runs out | Se acabó el tiempo; hora límite | expiró, venció |
-| closes, renews, starts by itself | automáticamente | solo, sola: also "only" and "alone" |
+| closes, renews, starts by itself | automáticamente | "solo", which also means "only" |
 | crash | Posible accidente de {name} | {name} tuvo un accidente: we do not know |
 | dose | dosis; the status Tomado, Omitido (el medicamento), the button Ya lo tomé | toma |
 | a dose nobody has answered for | Sin confirmar; "si una dosis queda sin confirmar" | sin tomar, olvidada, "si se te olvida": nobody knows, and a second pill can do harm |

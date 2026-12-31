@@ -18,7 +18,7 @@
   "simpleOn": "{name} activó el modo sencillo en tu teléfono",
   "simpleOnBody": "Ahora la aplicación se abre con botones grandes. Puedes cambiarlo en los ajustes.",
   "simpleOff": "{name} desactivó el modo sencillo en tu teléfono",
-  "simpleOffBody": "La aplicación vuelve a abrirse con todas sus pantallas. Puedes cambiarlo en los ajustes.",
+  "simpleOffBody": "La aplicación vuelve a abrirse con todas sus páginas. Puedes cambiarlo en los ajustes.",
   "changedProfile": "{name} cambió cómo te ve la familia",
   "youAppear": "Ahora la familia te ve así: {shown}",
   "changedClose": "{name} cambió tus personas de confianza",

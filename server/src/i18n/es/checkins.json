@@ -39,7 +39,7 @@
   "okAt": "«Estoy bien», {time}",
   "usedPhone": "{name} usó su teléfono",
   "arrived": "{name} ya llegó",
-  "closed": "La pregunta se cerró sola.",
+  "closed": "La pregunta se cerró automáticamente.",
   "withdrawn": "{by} retiró la pregunta",
   "notAnswered": "{name} aún no responde.",
   "notReached": "{name} aún no responde y su teléfono no tiene señal.",

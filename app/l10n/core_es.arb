@@ -24,7 +24,7 @@
   "coreErrorBody": "El servidor no responde como debería. Inténtalo de nuevo en un momento.",
   "coreErrorSlow": "La conexión es demasiado lenta. Inténtalo de nuevo en un momento.",
   "coreOfflineTitle": "Sin conexión a internet",
-  "coreOfflineBody": "Esta pantalla se abrirá sola en cuanto vuelva la conexión.",
+  "coreOfflineBody": "Esta página se abrirá en cuanto vuelva la conexión.",
   "coreOfflineSince": "Sin conexión. Última actualización: {when}.",
   "coreGoneTitle": "Ya no está aquí",
   "coreGoneBody": "Puede que se haya eliminado o que ya no se comparta contigo.",
