@@ -96,7 +96,7 @@ export default feature(6, 'Inactivity', ({ proves, onPhone, explains }) => {
     await world.pass('6 min');
     for (const person of [kemal, zeynep]) await person.phone.alarms.none(isQuestion);
     await nermin.phone.ok();
-    for (const person of [mehmet, kemal]) await person.hears('checkin.ok', 'Nermin');
+    for (const person of [mehmet, kemal]) await person.hears('checkin', 'Nermin', 'iyi');
   }, { within: '3 min' });
 
   proves('if there is none of these,', async (stage) => {
@@ -114,7 +114,7 @@ export default feature(6, 'Inactivity', ({ proves, onPhone, explains }) => {
     for (const { network } of [ayse, mehmet]) network.lose();
     await world.until('13:21');
     await world.pass('21 s');
-    await world.pass('4 min', { step: '1 min' });
+    await world.pass('3 min', { step: '1 min' }); // the admin was told at 13:20:20, so the others are due at 13:25:20
     for (const person of [kemal, zeynep]) await person.phone.alarms.none(isQuestion);
     await world.pass('1.5 min', { step: '30 s' });
     for (const person of [kemal, zeynep]) await isWoken(person);

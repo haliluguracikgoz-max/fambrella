@@ -64,8 +64,8 @@ export default feature(30, 'Long days', ({ also }) => {
     await world.pass('10 min');
     await world.pass('21 s');
     await now('Twenty minutes after the first question. Ayşe cannot be woken, so Elif is, who looks after Nermin', {
-      zeynep: ['checkin.unanswered: Nermin + 20 dakika'], mehmet: ['checkin.unanswered: Nermin + 20 dakika'],
-      elif: ['! checkin.unanswered: Nermin + 20 dakika', '? checkin.unanswered: Nermin + 20 dakika'],
+      zeynep: ['checkin.unanswered: Nermin + hâlâ'], mehmet: ['checkin.unanswered: Nermin + hâlâ'],
+      elif: ['checkin.unanswered: Nermin + hâlâ', '! checkin.unanswered: Nermin + hâlâ + Ayşe'],
     });
 
     await zeynep.make('/sirens', { memberIds: ids(nermin), message: 'Babaanne, iyi misin?' });
@@ -209,7 +209,7 @@ export default feature(30, 'Long days', ({ also }) => {
     await tablet.phone.answerSiren();
     await soon(async () => assert.equal((await ayse.list('/sirens')).find((one) => one.id === siren.id).targets[0].state, 'answered'));
     await soon(() => assert.equal(lost.phone.siren, null));
-    await now('Can answers on the tablet, and it is quiet on the bus', {});
+    await now('Can answers on the tablet, it is quiet on the bus, and Ayşe reads it once', { ayse: ['siren.answered: Can'] });
 
     await lost.phone.sos();
     await now('Somebody on the bus holds the red button', { ayse: ['! sos.start: Can'], mehmet: ['! sos.start: Can'] });

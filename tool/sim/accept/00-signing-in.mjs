@@ -132,7 +132,7 @@ export default feature(0, 'Signing in, and several devices', ({ proves, onPhone,
     assert.deepEqual(his, hers);
 
     await nermin.phone.batteryAt(12);
-    await mehmet.hears('battery', 'Nermin');
+    await mehmet.hears('safety', 'Nermin', 'pil');
     await zeynep.make('/checkins', { memberIds: ids(nermin) });
     await nermin.phone.press(await nermin.phone.envelopes.next('checkin.ask'), 'Yardım lazım');
     await mehmet.phone.alarms.next('checkin.help');
@@ -147,11 +147,11 @@ export default feature(0, 'Signing in, and several devices', ({ proves, onPhone,
     await nermin.phone.link.diary.next('welcome');
     for (const { phone } of [ayse, mehmet]) phone.envelopes.clear();
     assert.deepEqual(await finds(mehmet), []);
-    assert.deepEqual(await finds(ayse), ['medicines', 'doses', 'card', 'siren']);
+    assert.deepEqual(await finds(ayse), ['medicines', 'doses', 'card', 'feed', 'siren']);
     await nermin.phone.batteryAt(80, { charging: true });
     await nermin.phone.batteryAt(11);
-    await ayse.hears('battery', 'Nermin');
-    await mehmet.hearsNothing('battery');
+    await ayse.hears('safety', 'Nermin', 'pil');
+    await mehmet.hearsNothing('safety', 'pil');
   }, { within: '3 min' });
 
   onPhone('*Critical*: sound and full-screen even when the phone is silent or on Do Not Disturb.', 'the sound and the full screen');
