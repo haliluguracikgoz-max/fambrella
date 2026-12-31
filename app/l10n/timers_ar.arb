@@ -34,5 +34,8 @@
   "timersCall": "اتصال",
   "timersShowOnMap": "عرض على الخريطة",
   "timersIsOk": "{name} بخير",
-  "timersQuote": "«\u2068{note}\u2069»"
+  "timersQuote": "«\u2068{note}\u2069»",
+  "timersEndsToo": "يتوقّف مؤقّت الأمان أيضًا، ولن نخبر أحدًا.",
+  "timersEndsPoint": "يتوقّف مؤقّت الأمان أيضًا، ولن نخبر أحدًا",
+  "timersStrip": "مؤقّت الأمان · {time}"
 }

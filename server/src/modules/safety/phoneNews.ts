@@ -4,6 +4,11 @@ import { localDay, plus } from '../../core/time.ts';
 import type { PhoneNews } from '../../db/schema/index.ts';
 import { afterQuiet, hoursOn, type Hours } from './hours.ts';
 
+export interface PassedOn {
+  news: PhoneNews;
+  at: Date;
+}
+
 /** How a phone looks to one person, what they heard about it, and what matters to them. */
 export interface View {
   now: Date;
@@ -15,6 +20,8 @@ export interface View {
   hasDevice: boolean;
   told: { news: PhoneNews; at: Date } | null;
   isClose: boolean;
+  /** What was said to the close contacts and reached none of them, and when it is the turn of this person. */
+  passedOn: PassedOn | null;
   /** An admin, and the phone belongs to a child. */
   looksAfterChild: boolean;
   /** They want to hear of batteries and phones that are off. */
@@ -33,7 +40,7 @@ export const GRACE = '5m';
 
 /** What this person is to hear next about the phone, and when. Null: nothing, as things are now. */
 export function nextNews(view: View): { news: PhoneNews | 'back'; at: Date } | null {
-  const { now, timezone, state, since, hasDevice, told, isClose, isInterested, hours } = view;
+  const { now, timezone, state, since, hasDevice, told, isClose, passedOn, isInterested, hours } = view;
   switch (state) {
     case 'sos':
       // The SOS is the louder one, and its page says how the phone is.
@@ -48,7 +55,11 @@ export function nextNews(view: View): { news: PhoneNews | 'back'; at: Date } | n
     case 'off':
     case 'unreachable':
   }
-  if (!isClose || told?.news === 'unreachable') return null;
+  if (told?.news === 'unreachable') return null;
+  if (!isClose) {
+    const matters = isInterested || (hours !== null && passedOn?.news === 'unreachable');
+    return matters && told?.news !== passedOn?.news ? passedOn : null;
+  }
   if (state === 'off' && isInterested && told?.news !== 'off') return { news: 'off', at: plus(since, GRACE) };
   if (state === 'unreachable' && isInterested && view.tellClose) {
     return { news: 'unreachable', at: hasDevice ? now : plus(since, GRACE) };

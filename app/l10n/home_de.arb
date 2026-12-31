@@ -18,5 +18,9 @@
   "homeSwitchOn": "Schutz einschalten",
   "homeAlone": "Unter dem Schirm ist noch Platz",
   "homeAloneBody": "Sobald jemand dazukommt, seht ihr euch hier.",
-  "homeAloneInvite": "Jemanden einladen"
+  "homeAloneInvite": "Jemanden einladen",
+  "homeKept": "{n, plural, one{Der Platz für {names} ist bereit} other{Die Plätze für {names} sind bereit}}",
+  "homeKeptNameless": "{n, plural, one{Die Einladung ist bereit} other{Die Einladungen sind bereit}}",
+  "homeKeptBody": "Sobald jemand beitritt, seht ihr euch hier.",
+  "homeKeptOpen": "{n, plural, one{Einladung öffnen} other{Einladungen öffnen}}"
 }

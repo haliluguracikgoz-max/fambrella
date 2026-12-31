@@ -27,7 +27,7 @@ describe('a low battery', () => {
     expect(kit.pushes(kemal)).toEqual([]);
 
     await beat(nermin, 15);
-    expect(reads(kemal)).toEqual(['Nermin: pil %15 | Telefonu şarjda değil.']);
+    expect(reads(kemal)).toEqual(['Nermin: pil %15 | Saat 12:00 itibarıyla telefonu şarjda değil.']);
     expect(last(kemal)).toMatchObject({
       type: 'safety.battery',
       priority: 'normal',
@@ -64,7 +64,7 @@ describe('a low battery', () => {
     kit.clear();
 
     await beat(nermin, 15);
-    expect(reads(ayse)).toEqual(['Nermin: pil %15 | Telefonu şarjda değil.']);
+    expect(reads(ayse)).toEqual(['Nermin: pil %15 | Saat 12:01 itibarıyla telefonu şarjda değil.']);
     await beat(nermin, 80);
     expect(cancelled(ayse, `battery:${nermin.id}`)).toBe(true);
 
@@ -85,7 +85,7 @@ describe('a low battery', () => {
     const { nermin, kemal } = await home();
     await set(nermin, nermin, { battery: { alertPct: 30 } });
     await beat(nermin, 30);
-    expect(reads(kemal)).toEqual(['Nermin: pil %30 | Telefonu şarjda değil.']);
+    expect(reads(kemal)).toEqual(['Nermin: pil %30 | Saat 12:00 itibarıyla telefonu şarjda değil.']);
     const seen = await kit.ctx.presence.of(await kemal.me(), [await nermin.me()]);
     expect(seen.get(nermin.id)?.state).toBe('low_battery');
   });
@@ -97,6 +97,40 @@ describe('a low battery', () => {
     await switchOff(nermin, 5);
     await kit.clock.advance('10m');
     expect(kit.pushes(kemal)).toEqual([]);
+  });
+});
+
+describe('a warning that waits for a phone that is away', () => {
+  test('is not shown any more when hers is charging meanwhile', async () => {
+    const { nermin, kemal } = await home();
+    await kemal.phone.offline();
+    await beat(nermin, 12);
+    await kit.clock.advance('3h');
+    await beat(nermin, 5, true);
+    await kemal.phone.online();
+    expect(everything(kemal)).toEqual([]);
+
+    // Whoever has read it keeps it until it is charged: it says when that was.
+    await beat(nermin, 80);
+    await beat(nermin, 12);
+    expect(kit.pushes(kemal)).toHaveLength(1);
+    kit.clear();
+    await beat(nermin, 14, true);
+    expect(cancelled(kemal, `battery:${nermin.id}`)).toBe(false);
+  });
+
+  test('says of what hour it is, and not half a day later', async () => {
+    const { nermin, kemal, ayse } = await home();
+    await nermin.put(`/members/${nermin.id}/close-contacts`, { memberIds: [kemal.id, ayse.id] });
+    kit.clear();
+    for (const { phone } of [kemal, ayse]) await phone.offline();
+    await beat(nermin, 12);
+    await kit.clock.advance('3h');
+    await kemal.phone.online();
+    expect(reads(kemal)).toEqual(['Nermin: pil %12 | Saat 12:00 itibarıyla telefonu şarjda değil.']);
+    await pass(at('21:01'));
+    await ayse.phone.online();
+    expect(everything(ayse)).toEqual([]);
   });
 });
 
@@ -123,7 +157,9 @@ describe('a phone that was switched off', () => {
     expect(kit.pushes(kemal)).toHaveLength(1);
 
     await nermin.phone.online();
-    expect(reads(kemal).slice(1)).toEqual(['Nermin: telefonuna yeniden ulaşılıyor | Pil %80']);
+    expect(reads(kemal).slice(1)).toEqual([
+      'Nermin: telefonuna yeniden ulaşılıyor | Saat 14:00 itibarıyla pil %80.',
+    ]);
     expect(await feed(mehmet, 'phone')).toMatchObject([{ type: 'phone.on' }, { type: 'phone.off' }]);
   });
 
@@ -214,7 +250,9 @@ describe('a phone that cannot be reached', () => {
     expect(reads(kemal)).toEqual(['Nermin: telefonuna ulaşılamıyor | Hiçbir telefonda oturumu açık değil.']);
 
     await kit.user('Nermin', { email: nermin.email });
-    expect(reads(kemal).slice(1)).toEqual(['Nermin: telefonuna yeniden ulaşılıyor | Pil %80']);
+    expect(reads(kemal).slice(1)).toEqual([
+      'Nermin: telefonuna yeniden ulaşılıyor | Saat 12:05 itibarıyla pil %80.',
+    ]);
   });
 
   test('whoever has left hears nothing more, and nobody hears anything about them', async () => {
@@ -247,8 +285,153 @@ describe('a phone that cannot be reached', () => {
     expect(everything(mehmet)).toEqual([]);
 
     await safe(zeynep, sosId);
-    expect(reads(ayse).slice(1)).toEqual(['Zeynep: telefonuna yeniden ulaşılıyor | Pil %80']);
+    expect(reads(ayse).slice(1)).toEqual([
+      'Zeynep: telefonuna yeniden ulaşılıyor | Saat 12:46 itibarıyla pil %80.',
+    ]);
     expect(everything(mehmet)).toEqual([]);
+  });
+});
+
+describe('none of the close contacts was reached by it', () => {
+  /** Nermin has chosen nobody, so it is Ayşe, whose phone is away. */
+  async function withoutAyse({ watched = false } = {}) {
+    await newDay();
+    const people = await family({
+      members: {
+        ayse: 'owner',
+        mehmet: 'admin',
+        elif: 'caregiver',
+        kemal: 'adult',
+        zeynep: 'child',
+        nermin: 'elder',
+      },
+    });
+    if (watched) await set(people.ayse, people.nermin, { inactivity: { enabled: true } });
+    await people.ayse.phone.offline();
+    kit.clear();
+    return people;
+  }
+  const reason = 'Yakınına ulaşamadık (Ayşe), bu yüzden sana haber veriyoruz.';
+
+  test('then the admins and caregivers hear it 20 seconds later, as quietly', async () => {
+    const { ayse, mehmet, elif, kemal, zeynep, nermin } = await withoutAyse();
+    await switchOff(nermin, 8);
+    await kit.clock.advance('5m');
+    await kit.clock.advance('19s');
+    expect(everything(mehmet, elif)).toEqual([]);
+
+    await kit.clock.advance('1s');
+
+    for (const one of [mehmet, elif]) {
+      expect(reads(one)).toEqual([`Nermin: telefonu kapandı | Son sinyal: 12:00. ${reason}`]);
+      expect(last(one).priority).toBe('normal');
+    }
+    await kit.clock.advance('1h');
+    expect(everything(kemal, zeynep)).toEqual([]);
+    expect(kit.pushes(mehmet)).toHaveLength(1);
+
+    // It is on again. Whoever has heard that it was off hears that, and nobody else.
+    await nermin.phone.online();
+    for (const one of [mehmet, elif]) {
+      expect(reads(one).slice(1)).toEqual([
+        'Nermin: telefonuna yeniden ulaşılıyor | Saat 13:05 itibarıyla pil %80.',
+      ]);
+    }
+    await ayse.phone.online();
+    expect(everything(ayse, kemal, zeynep)).toEqual([]);
+  });
+
+  test('five minutes after them everybody, and still nobody is woken', async () => {
+    const { mehmet, elif, kemal, zeynep, nermin } = await withoutAyse();
+    for (const { phone } of [mehmet, elif]) await phone.offline();
+    await switchOff(nermin);
+    await kit.clock.advance('10m');
+    await kit.clock.advance('19s');
+    expect(everything(kemal, zeynep)).toEqual([]);
+    await kit.clock.advance('1s');
+    for (const one of [kemal, zeynep]) {
+      expect(reads(one)).toEqual([`Nermin: telefonu kapandı | Son sinyal: 12:00. ${reason}`]);
+      expect(last(one).priority).toBe('normal');
+    }
+    await kit.clock.advance('1h');
+    expect(kit.pushes(kemal)).toHaveLength(1);
+  });
+
+  test('everybody after 20 seconds, when there are no admins and caregivers', async () => {
+    await newDay();
+    const { ayse, kemal, zeynep, nermin } = await family({
+      members: { ayse: 'owner', kemal: 'adult', zeynep: 'child', nermin: 'elder' },
+    });
+    ayse.phone.vanish();
+    await switchOff(nermin);
+    kit.clear();
+    await kit.clock.advance('5m');
+    await kit.clock.advance('20s');
+    expect(everything(kemal)).toHaveLength(1);
+    expect(everything(zeynep)).toHaveLength(1);
+  });
+
+  test('nobody after them, when one of the phones comes back in time', async () => {
+    const { ayse, mehmet, elif, kemal, nermin } = await withoutAyse();
+    for (const { phone } of [mehmet, elif]) await phone.offline();
+    await switchOff(nermin, 8);
+    await kit.clock.advance('7m');
+    await ayse.phone.online();
+    expect(reads(ayse)).toEqual([
+      'Nermin: pil %8 | Saat 12:00 itibarıyla telefonu şarjda değil.',
+      'Nermin: telefonu kapandı | Pil %8',
+    ]);
+    await kit.clock.advance('1h');
+    expect(everything(kemal)).toEqual([]);
+  });
+
+  test('not to whoever does not want to hear of batteries', async () => {
+    const { mehmet, elif, nermin } = await withoutAyse();
+    await mute(mehmet, 'battery');
+    await switchOff(nermin, 30);
+    await kit.clock.advance('6m');
+    expect(everything(mehmet)).toEqual([]);
+    expect(reads(elif)).toHaveLength(1);
+  });
+
+  test('but to them as well where inactivity is watched: a silent phone cannot notice anything', async () => {
+    const { ayse, mehmet, elif, nermin } = await withoutAyse({ watched: true });
+    await mute(mehmet, 'battery');
+    await nermin.phone.offline();
+    await kit.clock.advance('44m');
+    expect(everything(mehmet, elif)).toEqual([]);
+    await kit.clock.advance('2m');
+    for (const one of [mehmet, elif]) {
+      expect(reads(one)).toEqual([`Nermin: telefonuna ulaşılamıyor | Son sinyal: 11:59. ${reason}`]);
+      expect(last(one).priority).toBe('high');
+    }
+    await ayse.phone.online();
+    expect(reads(ayse)).toHaveLength(1);
+  });
+
+  test('of a phone that nobody has heard of any more', async () => {
+    const { mehmet, kemal, nermin } = await withoutAyse();
+    await set(nermin, nermin, { unreachable: { tellClose: true } });
+    await nermin.phone.offline();
+    await kit.clock.advance('44m');
+    expect(everything(mehmet)).toEqual([]);
+    await kit.clock.advance('2m');
+    expect(reads(mehmet)).toEqual([`Nermin: telefonuna ulaşılamıyor | Son sinyal: 11:59. ${reason}`]);
+    expect(everything(kemal)).toEqual([]);
+  });
+
+  test('from an SOS that is silent nobody learns that there is one', async () => {
+    await newDay();
+    const { ayse, mehmet, elif, zeynep } = await family({
+      members: { ayse: 'owner', mehmet: 'admin', elif: 'caregiver', zeynep: 'adult' },
+    });
+    await set(zeynep, zeynep, { unreachable: { tellClose: true } });
+    // Ayşe knows, so she hears nothing of a phone without connection. That must not look like a phone of hers that is off.
+    await meant(zeynep, [ayse, elif]);
+    await sos(zeynep, 'silent');
+    kit.clear();
+    await kit.clock.advance('2h');
+    expect(everything(ayse, mehmet, elif)).toEqual([]);
   });
 });
 

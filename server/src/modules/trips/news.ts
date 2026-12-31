@@ -1,4 +1,5 @@
 import type { Member } from '../../core/access.ts';
+import type { Departure } from '../../core/accounts.ts';
 import type { Ctx } from '../../core/ctx.ts';
 import type { Text } from '../../core/i18n.ts';
 import type { Notification, Words } from '../../core/notify.ts';
@@ -180,9 +181,34 @@ export async function tellTraveller(
 export const clearTraveller = (ctx: Ctx, traveller: Member, trip: Running): Promise<void> =>
   ctx.link.withdraw([traveller.id], tagOf(trip));
 
-/** The traveller is no longer in the family, which is news enough. */
+/** Whoever follows does so no longer, or there is nobody to be followed. */
 export const clearFollowers = (ctx: Ctx, trip: Running): Promise<void> =>
   ctx.link.withdraw(idsOf(trip), tagOf(trip));
+
+/** The traveller is no longer in the family. */
+export async function tellGone(
+  ctx: Ctx,
+  traveller: Member,
+  trip: Running,
+  { account }: Departure,
+): Promise<void> {
+  await ctx.notify({
+    type: 'trip.news',
+    familyId: trip.familyId,
+    to: await knowing(ctx, trip),
+    // What was said about somebody goes with their account, and this would never arrive.
+    ...(account ? { listed: false } : { about: traveller.id }),
+    evenFrozen: true,
+    channel: 'arrivals',
+    title: { key: 'trips.gone', params: { name: traveller.displayName } },
+    body: { key: 'trips.goneBody' },
+    tag: tagOf(trip),
+    link: '/home',
+    data: { tripId: trip.id, memberId: traveller.id },
+    ttl: TTL,
+    pref: 'arrivals',
+  });
+}
 
 const tellTheTraveller = (
   ctx: Ctx,
@@ -195,10 +221,11 @@ const tellTheTraveller = (
     type: 'trip.own',
     familyId: trip.familyId,
     to: [traveller.id],
+    evenLeft: traveller.hasLeft,
     priority: 'low',
     channel: 'arrivals',
     tag: tagOf(trip),
-    link: `/trips/${trip.id}`,
+    link: traveller.hasLeft ? '/home' : `/trips/${trip.id}`,
     data: { tripId: trip.id },
     ttl: TTL,
     ...what,
