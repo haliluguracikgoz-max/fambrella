@@ -5,7 +5,7 @@
     <string name="fb_widget_sos">SOS</string>
     <string name="fb_widget_ok">I’m OK</string>
     <string name="fb_widget_family_about">See where your family is, say you’re OK or call for help</string>
-    <string name="fb_widget_sos_about">Opens the SOS screen. Hold there to call for help.</string>
+    <string name="fb_widget_sos_about">Opens the SOS page. Hold there to call for help.</string>
     <string name="fb_widget_ok_about">Tells your family you’re OK, in one tap</string>
 
     <!-- One sentence instead of the family -->

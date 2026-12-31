@@ -51,8 +51,15 @@ export interface SilentChoices {
    * this database does not know.
    */
   leaveOut(userId: string, ids: string[]): Promise<void>;
-  /** Every phone number the SMS goes to, once each: family first, then the contacts. */
-  smsRecipients(userId: string): Promise<{ all: Recipient[]; silent: Recipient[] }>;
+  /**
+   * Every phone number the SMS goes to, once each: family first, then the contacts. `evenLeft`: also of a family which
+   * the person had to leave during the SOS that is running. On another device than the one that called this would tell
+   * of the SOS.
+   */
+  smsRecipients(
+    userId: string,
+    options: { evenLeft: boolean },
+  ): Promise<{ all: Recipient[]; silent: Recipient[] }>;
 
   contacts(person: Member): Promise<Contact[]>;
   /** Replaces the emergency contacts, in this order. The app makes the ids. Whether `by` may do it is for the caller. */
@@ -141,9 +148,9 @@ export function createSilentChoices(ctx: Ctx): SilentChoices & {
       .where(inArray(emergencyContacts.memberId, memberIds))
       .orderBy(asc(emergencyContacts.position), asc(emergencyContacts.id));
 
-  const read = async (userId: string): Promise<Picture> => {
+  const read = async (userId: string, { evenLeft } = { evenLeft: true }): Promise<Picture> => {
     // Whoever was removed during an SOS, or whose family was deleted, still needs the help that was there.
-    const departed = await ctx.emergencies.departed(userId);
+    const departed = evenLeft ? await ctx.emergencies.departed(userId) : { subjects: [], viewers: [] };
     const mine = [...(await ctx.access.memberships(userId)), ...departed.subjects];
     const ids = mine.map((member) => member.id);
     const choices = await ctx.db
@@ -384,8 +391,8 @@ export function createSilentChoices(ctx: Ctx): SilentChoices & {
         await ctx.deviceConfig.touch([userId]);
       }),
 
-    async smsRecipients(userId) {
-      const { places, marked } = await read(userId);
+    async smsRecipients(userId, options) {
+      const { places, marked } = await read(userId, options);
       const others = places.flatMap(({ here, departed }) => [...here, ...departed]);
       return {
         all: onceEach([

@@ -193,6 +193,27 @@ describe('the phone that called', () => {
     await tablet.get(`/me/sos/${id}`).fails('not_found');
   });
 
+  test('is the only one that mentions a trip from that time, also when the clock ends it', async () => {
+    const { ayse, zeynep, tablet, hers, his } = await family();
+    await silently(zeynep);
+    await zeynep.post('/trips', {
+      id: randomUUID(),
+      dest: { name: 'Karakol', ...north(5000) },
+      followerIds: [ayse.id],
+      dueAt: from()('30m'),
+    });
+    await kit.clock.advance('4h');
+    expect((await hers.get('/trips')).items).toMatchObject([{ status: 'ended', endedBy: 'time' }]);
+    const shown = [
+      tablet.screen.events,
+      tablet.phone.received,
+      await tablet.get('/notifications'),
+      await his.get('/feed'),
+      await his.get('/trips'),
+    ];
+    expect(JSON.stringify(shown)).not.toMatch(/trip|Karakol|Yolculuk/);
+  });
+
   test('whatever the tablet shows of it, it also shows that the phone was there', async () => {
     const { kemal, ayse, zeynep, his } = await family();
     const apart = await openWith(ayse, zeynep);

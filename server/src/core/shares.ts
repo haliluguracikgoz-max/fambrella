@@ -25,7 +25,7 @@ import { earlier, plus } from './time.ts';
 declare module './jobs.ts' {
   interface JobPayload {
     'share.expire': { ownerId: string; viewerId: string };
-    'grant.expire': { subjectId: string };
+    'grant.expire': { subjectId: string; reason: string };
   }
 }
 
@@ -375,9 +375,10 @@ export function createGrants(ctx: Ctx): Grants {
     ]);
   };
 
-  ctx.jobs.handle('grant.expire', async ({ subjectId }) => {
-    const given = await ctx.db.select().from(grantTable).where(eq(grantTable.subjectId, subjectId));
-    await announce(subjectId, given);
+  ctx.jobs.handle('grant.expire', async ({ subjectId, reason }) => {
+    const isIt = and(eq(grantTable.subjectId, subjectId), eq(grantTable.reason, reason));
+    const given = await ctx.db.select().from(grantTable).where(isIt);
+    if (given.length > 0) await announce(subjectId, given);
   });
 
   return {
@@ -415,7 +416,7 @@ export function createGrants(ctx: Ctx): Grants {
           });
         if (fromAt < now) await ctx.positions.open(userId, ids, fromAt);
         const key = `grant:${subjectId}:${reason}`;
-        await ctx.jobs.schedule({ key, kind: 'grant.expire', runAt: until, payload: { subjectId } });
+        await ctx.jobs.schedule({ key, kind: 'grant.expire', runAt: until, payload: { subjectId, reason } });
         await announce(
           subjectId,
           ids.map((viewerId) => ({ viewerId, secret })),

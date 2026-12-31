@@ -76,7 +76,7 @@
   "sosMayHaveCrashed": "{name} may have been in a crash",
   "sosDontCall": "Don’t call, don’t text",
   "sosComing": "I’m coming",
-  "sosComingWaits": "They’ll know when the internet is back",
+  "sosComingWaits": "We’ll tell them when the internet is back",
   "sosDirections": "Directions",
   "sosLocationToRead": "Location: {at}",
   "sosLocationAt": "Location, {when}: {at}",

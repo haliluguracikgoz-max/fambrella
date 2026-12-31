@@ -72,11 +72,10 @@ function register(ctx: Ctx): void {
       .from(table)
       .where(inArray(table.memberId, mine))
       .orderBy(table.startedAt);
-    const here = await ctx.access.memberships(userId);
     const written = [];
     for (const trip of await withFollowers(ctx, rows)) {
-      const me = here.find(({ id }) => id === trip.memberId);
-      const known = me ? await knownTo(ctx, me, trip) : trip;
+      const me = (await ctx.access.everybody(trip.familyId)).find(({ id }) => id === trip.memberId);
+      const known = me && (await knownTo(ctx, me, trip));
       if (!known) continue;
       const { destName: to, destLat: lat, destLng: lng, startedAt, dueAt, endedAt, status } = known;
       written.push({ to, lat, lng, startedAt, dueAt, endedAt, status });
