@@ -160,7 +160,8 @@ For the grandmother of 75, the child of 13 and the parent in a hurry. "du" for e
 | somebody leaves a place | ist aufgebrochen | hat verlassen |
 | somebody leaves the family | hat sich aus der Familie abgemeldet; the button is "Familie verlassen", as in every group | hat die Familie verlassen: a drama at home; ist nicht mehr dabei: sounds like a death |
 | roles, the same for women and men | Hauptadmin, Admin, Erwachsen, Älteres Familienmitglied, 13–17 Jahre, Betreuungsperson, Unterstützung | Familienleitung: says who is in charge of the real family; Inhaber, Senior, Kind, Pfleger, Helfer |
-| missed, skipped, taken late | nicht genommen, as long as nobody is sure "wohl nicht genommen"; ausgelassen; später genommen | vergessen, versäumt: a reproach |
+| missed, skipped, taken late | wohl nicht genommen, wohl 2-mal nicht genommen: we never know it for sure; ausgelassen; später genommen | verpasst, vergessen, versäumt: a reproach |
+| marked (a dose), not marked, already marked | als genommen eingetragen, nicht eingetragen, schon eingetragen; "Eingetragen von Ayşe" | markiert, abgehakt |
 | stop a medicine, start it again | absetzen, wieder ansetzen; when somebody else did it, "aus dem Plan genommen" | beenden, fortsetzen; "Can hat dein Medikament abgesetzt": sounds like a doctor's order |
 | the page of the protection status | Schutz; in a sentence about oneself "Dein Schutz ist aus" | Schutzstatus: a word of asylum law; "Dein Schutz" as the name of the page: the row also stands on the page of somebody else |
 | inactivity | wenn sich lange nichts rührt | Inaktivität, inaktiv |
