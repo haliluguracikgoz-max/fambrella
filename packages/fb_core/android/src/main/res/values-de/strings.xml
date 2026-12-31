@@ -33,6 +33,7 @@
     <string name="fb_core_service_off">Fambrella ist auf diesem Handy aus</string>
     <string name="fb_core_service_offline">Keine Verbindung</string>
     <string name="fb_core_service_offline_text">Sirene und SOS erreichen dieses Handy gerade nicht.</string>
+    <string name="fb_core_service_paused">Schutz aus</string>
     <string name="fb_core_stopped">Dieses Handy ist nicht mit deiner Familie verbunden</string>
     <string name="fb_core_stopped_text">Android hat die Verbindung beendet. Tippe hier, um dich wieder zu verbinden.</string>
     <string name="fb_core_ended">Der Schutz ist aus. Wieder einschalten?</string>

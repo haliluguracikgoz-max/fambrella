@@ -33,6 +33,7 @@
     <string name="fb_core_service_off">Fambrella bu telefonda kapalı</string>
     <string name="fb_core_service_offline">Bağlantı yok</string>
     <string name="fb_core_service_offline_text">Siren ve SOS bu telefona şu an ulaşamaz.</string>
+    <string name="fb_core_service_paused">Koruma kapalı</string>
     <string name="fb_core_stopped">Bu telefon ailene bağlı değil</string>
     <string name="fb_core_stopped_text">Android bağlantıyı durdurdu. Yeniden bağlanmak için dokun.</string>
     <string name="fb_core_ended">Koruma kapalı. Yeniden açılsın mı?</string>

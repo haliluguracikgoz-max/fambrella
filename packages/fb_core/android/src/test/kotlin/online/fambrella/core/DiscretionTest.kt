@@ -40,7 +40,7 @@ class DiscretionTest {
         val clearing = mutableListOf<suspend () -> Unit>()
         override val session = MutableStateFlow<DeviceSession?>(DeviceSession("https://api.example.com", "d-1", "token", "tr"))
         override val leaving = MutableStateFlow(false)
-        override val paused = MutableStateFlow(false)
+        override val looksPaused = MutableStateFlow(false)
         override val config = MutableStateFlow<DeviceConfig?>(null)
         override val link = MutableStateFlow(LinkState(connected = false, since = start, heardAt = start))
         override val ports = Ports().also { it.alert = alert }
@@ -79,7 +79,7 @@ class DiscretionTest {
         core = Core()
         core.config.value = last.config.value
         core.link.value = last.link.value
-        core.paused.value = last.paused.value
+        core.looksPaused.value = last.looksPaused.value
         core.alert.quiet.value = last.alert.quiet.value
         core.alert.sos.value = last.alert.sos.value
     }
@@ -99,50 +99,64 @@ class DiscretionTest {
     // ---------------------------------------------------------------- one's own
 
     @Test
-    fun `an ordinary day is shown as it is, and nothing is kept of it but whether the protection is stopped`() = runTest {
+    fun `an ordinary day is shown as it is, and nothing is kept of it`() = runTest {
         family(member("ok", "Ev", 45, 2, 80))
         assertSame(core.config.value!!.summary, look().summary)
-        core.paused.value = true
+        core.looksPaused.value = true
         assertTrue(look().paused)
-        assertEquals(setOf("glance"), files.keys)
+        assertEquals(emptySet(), files.keys)
     }
 
     @Test
-    fun `a stopped protection goes on looking stopped, also after a restart, until some minutes after the end`() = runTest {
-        core.paused.value = true
-        look()
+    fun `who stops the protection during an own silent SOS sees that at once, and what is known grows no younger from then on`() = runTest {
+        family(member("ok", "Ev", 45, 5))
         core.alert.runs(SosKind.Silent)
-        core.paused.value = false
+        assertEquals("ok, Ev, for 45, seen 5", can())
+        core.looksPaused.value = true
         assertTrue(look().paused)
+        pass(10)
+        core.link.value = LinkState(connected = true, since = now, heardAt = now)
+        family(member("low_battery", "Park", 1, 0, 9))
+        assertEquals("ok, Ev, for 55, seen 15", can())
+        assertEquals(start, look().heardAt)
         restart()
-        pass(100)
-        assertTrue(look().paused)
+        assertEquals("ok, Ev, for 55, seen 15", can())
+        // Nothing changes in the minute in which it ends.
         core.alert.isOver()
         assertTrue(look().paused)
-        pass(2)
-        assertTrue(look().paused)
-        pass(1)
+        assertEquals("ok, Ev, for 55, seen 15", can())
+    }
+
+    @Test
+    fun `who starts it again meanwhile sees the family as it is`() = runTest {
+        core.looksPaused.value = true
+        family(member("ok", "Ev", 45, 5))
+        look()
+        core.alert.runs(SosKind.Silent)
+        family(member("ok", "Park", 1, 0))
+        assertEquals("ok, Ev, for 45, seen 5", can())
+        core.looksPaused.value = false
         assertEquals(false, look().paused)
+        assertEquals("ok, Park, for 1, seen 0", can())
+        core.looksPaused.value = true
+        assertEquals("ok, Park, for 1, seen 0", can())
     }
 
     @Test
     fun `it holds from the first moment, when only the silence is known and the SOS not yet`() = runTest {
-        core.paused.value = true
+        core.looksPaused.value = true
         look()
         core.alert.quiet.value = true
-        core.paused.value = false
-        assertTrue(look().paused)
         assertEquals(now, look().since)
     }
 
     @Test
     fun `what a stopped phone knows stays as old as it was, also after a restart, but an alarm shows at once`() = runTest {
-        core.paused.value = true
+        core.looksPaused.value = true
         family(member("ok", "Ev", 45, 5))
         assertEquals(start, look().heardAt)
         pass(60)
         core.alert.runs(SosKind.Silent)
-        core.paused.value = false
         core.link.value = LinkState(connected = true, since = now, heardAt = now)
         family(member("low_battery", "Park", 1, 0, 9))
         assertEquals("ok, Ev, for 105, seen 65", can())
@@ -159,7 +173,6 @@ class DiscretionTest {
         assertTrue(look().paused)
         core.alert.isOver()
         look()
-        core.paused.value = true
         pass(3)
         assertEquals("sos, Park, for 6, seen 3", can())
         assertEquals(core.link.value.heardAt, look().heardAt)
@@ -168,13 +181,13 @@ class DiscretionTest {
 
     @Test
     fun `an own SOS that is loud, or becomes loud, hides nothing`() = runTest {
-        core.paused.value = true
+        core.looksPaused.value = true
         look()
         core.alert.runs(SosKind.Silent)
-        core.paused.value = false
         look()
         core.alert.runs(SosKind.Sos)
-        assertEquals(false, look().paused)
+        core.looksPaused.value = false
+        assertNull(look().since)
         family(member("ok"), asked = now)
         assertEquals("c-1", look().summary?.question?.checkinId)
     }
@@ -290,17 +303,16 @@ class DiscretionTest {
             core = Core()
             files.clear()
             broken = false
-            core.paused.value = true
+            core.looksPaused.value = true
             family(member("paused", seen = 60))
             look()
             core.alert.runs(SosKind.Silent)
-            core.paused.value = false
             family(member("sos", "Park", 1, 0, 40), sos = "silent")
             look()
             lost()
             restart()
+            core.looksPaused.value = false
             assertEquals("ok, Park, seen 0, 40 %", can())
-            assertEquals(false, look().paused)
             pass(1)
             family(member("sos", "Okul", 0, 0, 12), sos = "silent")
             assertEquals("low_battery, Okul, seen 0, 12 %", can())
@@ -310,18 +322,16 @@ class DiscretionTest {
 
     @Test
     fun `an old picture does not stand there for longer than an SOS can last`() = runTest {
-        core.paused.value = true
+        core.looksPaused.value = true
         family(member("paused", seen = 60))
         look()
         core.alert.runs(SosKind.Silent)
-        core.paused.value = false
         family(member("sos", "Park", 1, 0), sos = "silent")
         look()
         pass(12 * 60)
         assertTrue(look().paused)
         assertEquals("paused, seen 780", can())
         pass(3)
-        assertEquals(false, look().paused)
         assertEquals("ok, Park, seen 723", can())
         restart()
         assertEquals("ok, Park, seen 723", can())
@@ -330,15 +340,14 @@ class DiscretionTest {
     @Test
     fun `a clock that was wrong keeps no old picture either`() = runTest {
         pass(24 * 60)
-        core.paused.value = true
+        core.looksPaused.value = true
         look()
         core.alert.runs(SosKind.Silent)
-        core.paused.value = false
         look()
         core.alert.isOver()
         look()
         now = start
-        assertEquals(false, look().paused)
+        assertNull(look().since)
     }
 
     @Test
@@ -358,7 +367,7 @@ class DiscretionTest {
         assertEquals(emptySet(), files.keys)
 
         core = Core()
-        core.paused.value = true
+        core.looksPaused.value = true
         look()
         core.clearing.single()()
         assertEquals(emptySet(), files.keys)
@@ -366,7 +375,7 @@ class DiscretionTest {
 
     @Test
     fun `nothing in the file says what it is for`() = runTest {
-        core.paused.value = true
+        core.looksPaused.value = true
         family(member("paused", seen = 60))
         look()
         core.alert.runs(SosKind.Silent)

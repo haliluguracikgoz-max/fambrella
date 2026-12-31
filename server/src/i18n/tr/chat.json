@@ -5,10 +5,8 @@
 
   "voice": "Sesli mesaj, {length}",
   "@voice": "{length} is minutes and seconds, for example 0:18.",
-  "from": "{name}: {text}",
-  "@from": "A message in the family conversation, in a notification: who wrote it and what.",
-  "withMore": "{text}\n{count, plural, one {# okunmamış mesaj daha} other {# okunmamış mesaj daha}}",
-  "@withMore": "The newest message, and below it how many earlier ones are not read yet.",
+  "more": "{count, plural, one {# okunmamış mesaj daha} other {# okunmamış mesaj daha}}",
+  "@more": "A small line beside the newest message in a notification: how many earlier ones are not read yet.",
   "reply": "Yanıtla",
   "markRead": "Okundu olarak işaretle",
 

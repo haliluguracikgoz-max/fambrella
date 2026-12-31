@@ -40,9 +40,17 @@ interface FbCoreApi {
      * reminders. Stop everything of yours that Android or Google keep running for you, too. What the person does
      * themselves ([act], [sendOk]) is still sent at once. Correct as soon as [awaitReady] has returned.
      *
-     * An SOS interrupts it: false from the moment [AlertPort.sos] shows one, and true again when it is over.
+     * An SOS interrupts it: false from the moment [AlertPort.sos] shows one, and true again when it is over. This is what
+     * to work by; what somebody can see goes by [looksPaused].
      */
     val paused: StateFlow<Boolean>
+
+    /**
+     * Whether everything on this phone has to look stopped. The same as [paused], except during a silent SOS: nobody may
+     * see that it has interrupted anything. When the person stops or starts the protection meanwhile, that shows at once
+     * as on any other day, and nothing changes when the SOS is over.
+     */
+    val looksPaused: StateFlow<Boolean> get() = paused
 
     /**
      * True when the person has signed out here while their own SOS was running. Then [session] stays until that is over,
