@@ -143,7 +143,7 @@ Never in any manifest: `CAMERA`, `READ_SMS`, `RECEIVE_SMS`, `READ_CONTACTS`, `RE
 - **Only what a person did counts as use, never what appeared on the screen.** "İyi misin?" goes out as critical after five minutes, its card opens by itself above the lock screen, and until 30 December the core took that for somebody using the app: the server ended the question with "ok", and nobody was told about a person who may have been lying on the floor. What counts is a touch, a key, a click or an exploring finger of a screen reader, a button, unlocking and movement. What does not count is a screen that opens, a phone that lights up, and the app that lies open below. Every screen that a person uses passes on what arrives there to an `FbPerson`, as `MainActivity` does. Not from `onUserInteraction()`: Android calls that too when another app opens a screen on top (`Activity.performUserLeaving`). Touches on the health card do not count, because that is somebody who has found the phone. The remembered time of the last use is repeated with every sign of life; one that lies more than two minutes ahead was written down while the clock was wrong, so the core forgets it and the server does not count it.
 - A screen that comes without the person of the phone, like the card of an alert and the health card, is marked with `WithoutPerson`. Then it neither starts a protection again that the person has ended, nor brings the line back to the lock screen after a silent SOS. Both need a person who opens the app.
 - **A receiver for the unlocking (`USER_PRESENT`) is registered as exported.** Android's lock screen sends it, and that is an app of its own; a receiver that is not exported hears only the system itself and our own app. Nothing warns of it: the broadcast just never comes, and a JVM test cannot tell, because it sends the broadcast itself. The same is true of `SIM_STATE_CHANGED`, which comes from the telephone part. Exporting lets nobody else in, because only Android may send these. `app/test/tool/receivers_test.dart` looks for it in all sources. Seen on the virtual phone (Android 16, 30 December) in `dumpsys activity broadcasts`: before the repair Android had three receivers of ours in its list for this broadcast and gave it to none of them, afterwards to all three at each of six unlockings.
-- **`USER_PRESENT` alone is no person**, see "What counts as used the phone" below. In `fb_core` it only leads to a look at the service, the connection and the licence, and the health card on the lock screen asks first whether that lock screen was there when the screen came on.
+- **`USER_PRESENT` alone is no person**, see "What counts as used the phone" below. In `fb_core` it only leads to a look at the service, the connection and the licence.
 
 ## fb_location
 
@@ -216,13 +216,14 @@ Without a licence and signed out, debug build, the same evening (`prove.mjs off 
 | An own SOS without a licence | first position after 1 s, none after it is over |
 | The licence is paid | a position after 0 to 2 s, Google watches the places again |
 | Signed out during an own SOS, loud or silent | first position after 2 to 4 s, then at least one every 6 s, none after it is over |
-| What a silent one shows then | "Signed out", nothing else of ours; Android's own location sign stands in the status bar |
+| What a silent one shows then | "Signed out", nothing else of ours; in the status bar stand Android's own location sign and the one for vibrate, because `fb_alert` turns the ringer down |
 
 Restarted with a PIN and never opened, and then in deep sleep (`prove.mjs reboot doze`). The deep sleep was switched on by command, and a lost Wi-Fi told the virtual phone that it leaves, because it has no motion sensor:
 
 | | Before the PIN is typed | In deep sleep |
 | --- | --- | --- |
 | A siren, an SOS of somebody else | shown in less than a second | shown in less than a second, and it goes on sleeping |
+| Nobody can reach it for | 44 s: Android starts in 35, the line stands 9 s later, and a siren sent meanwhile is shown 1 s after that | |
 | First position after the start | 11 s, from Android itself | |
 | Somebody drives away | noticed after 35 s | noticed after 34 s |
 | An own silent SOS | first position after 4 s | |
@@ -239,8 +240,28 @@ A phone that may not look, lying in the dark (`prove.mjs access sos`). Each time
 | Allowed only roughly | 3 s | "Yaklaşık konumun 3 kişiyle paylaşılıyor", a position said to be 2000 m wide (no drive here) |
 | Not allowed at all | 6 s | "Konum izni yok, nerede olduğunu kimse göremiyor" |
 | Allowed again | 2 s, a good position after 33 s, once the app was opened | |
+| Allowed again, and nobody opens the app (`givenback`) | 235 s, a position 3 s later. Android tells no app about it, so the phone looks whenever the server is heard, every 4 minutes on Wi-Fi | "Konumun 3 kişiyle paylaşılıyor" |
 
-A silent SOS on a phone whose position nobody may see: first position after 4 s, then one every 5 s, none after it is over, and not one word of ours changes.
+A silent SOS on a phone whose position nobody may see: first position after 4 s, then one every 5 s, none after it is over, and not one word of ours changes. In the status bar the same two signs appear, for location and for vibrate.
+
+A battery at 14 % reaches the server after 1 s and is not told again at 13 %. With Android's battery saver on, somebody who walks away is noticed after 75 s, 105 metres from home (`prove.mjs battery saver`). Somebody who switches the phone off is told to the server after 1 s (`goodbye`).
+
+On a phone without any lock screen the light alone is nobody. Somebody who goes on touching another app is a person after 121 s (`nolock`). Played steps count as somebody who walks with the phone and as a sign of the person (`carried`); what a real pocket feels like nobody knows yet.
+
+At rest on the table for five minutes, release build of the harness, and then the same without a licence, so that only `fb_core` works (`prove.mjs idle`):
+
+| | With location | Only the core |
+| --- | --- | --- |
+| Heard from and sent to the server | one ping | one ping |
+| Phone kept awake by us | 0.07 s | 0.02 s |
+| Processor | 0.10 s | 0.04 s |
+| Satellites | one look of 7 s, "still here" | none |
+
+The virtual phone looks with satellites because it has no positions from Wi-Fi and masts. Nothing here can be turned into per cent of a real battery.
+
+With Google Play services switched off (`nogoogle`) Android itself has to do: a drive is noticed after 28 to 35 s, then a position every 15 to 19 s, and standing at the goal after 78 s. The places are told by those positions only.
+
+A drive that ends with a blow, played on the virtual accelerometer (`crash`): the detector is ready as soon as the drive is noticed, asks 23 s after the blow, and when nobody answers for 30 s the family is called 53 and 54 s after it (two tries), with a position every 5 s from then on. This shows that the way from the sensor to the family works. It says nothing about how a real crash feels to a phone.
 
 ### Not proven yet: what only a real phone can show about location
 
@@ -339,7 +360,7 @@ What nobody would expect:
 - Neither the volume keys nor the power key end a siren or the countdown after a crash, only an answer does. Every other alert is silenced by the volume keys, and that is no answer.
 - Where `SEND_SMS` is missing or not granted, the finished message opens in the SMS app, for one person after the other: one message to several people becomes an MMS there, and that needs internet.
 - Somebody who has pressed "Force stop" in the settings of Android gets no siren until they open the app again. Android then starts nothing of an app, and no app can change that.
-- Android 16 (seen on 36.1) writes out only one thing on the lock screen: the most important of those that are new. Everything that has been seen is an icon in the pill below. So the notification of the health card is posted anew, without a sound, when the screen goes dark: only for people who have switched the card on, once after every unlocking, also once a page of ours has lain above the lock screen (whoever had read the card for longer than a moment found only an icon afterwards, seen on 31 December), never while an alert of ours (SOS, siren, "Nasılsın?", safety) lies there and never during an own silent SOS. Our permanent notification changes its words while the phone lies there locked, with every loss of the network, and would push the card into the pill each time: a phone that was found without a network said "No connection" and nothing of the card (seen on 31 December). So **for people who have switched the health card on, the permanent notification is not on the lock screen at all** (`VISIBILITY_SECRET`); it is in the status bar and in the list as always. The next version of Android may choose differently: look at the step `lockscreen` of `prove.mjs` again then. `HealthNotice.kt`. Seen on the virtual phone with a PIN on 30 December: posted once after the unlocking, without a sound and with the screen dark, readable on the locked phone; not posted again after a message, nor while a siren rang unanswered; posted when the siren was over; and on a phone without a lock screen not posted again however often it lit up.
+- Android 16 (seen on 36.1) writes out only one thing on the lock screen: the most important of those that are new. Everything that has been seen is an icon in the pill below. So the notification of the health card is posted anew, without a sound, when the screen goes dark: only for people who have switched the card on, every time, and at once when a page of ours has lain above the lock screen (until 31 December it was once after every unlocking: whoever lit up the phone a second time, or had read the card, found only an icon), never while an alert of ours (SOS, siren, "Nasılsın?", safety) lies there and never during an own silent SOS. Our permanent notification changes its words while the phone lies there locked, with every loss of the network, and would push the card into the pill each time: a phone that was found without a network said "No connection" and nothing of the card (seen on 31 December). So **for people who have switched the health card on, the permanent notification is not on the lock screen at all** (`VISIBILITY_SECRET`); it is in the status bar and in the list as always. The next version of Android may choose differently: look at the step `lockscreen` of `prove.mjs` again then. `HealthNotice.kt`.
 - Whoever is off (see "Off") keeps SOS and silent SOS, but not "İyiyim". Where an SOS would reach nobody, the tiles can still be touched: the phone then asks the server first, for at most 2.5 seconds, because somebody may have paid on another phone. If it stays so, the dialler with the emergency number opens, and the page behind it says why.
 - The emergency number is that of the network the phone is in, then of the SIM, then of the region of the phone, otherwise 112. The health card speaks the language of that country, because it is for whoever helps.
 

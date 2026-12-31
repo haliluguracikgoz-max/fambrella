@@ -4,7 +4,6 @@ import android.app.Application
 import android.app.KeyguardManager
 import android.app.Notification
 import android.app.NotificationManager
-import android.content.Context
 import android.content.Intent
 import android.os.Looper
 import androidx.core.app.NotificationCompat
@@ -66,69 +65,33 @@ class HealthNoticeTest {
 
     private val keyguard = shadowOf(app.getSystemService(KeyguardManager::class.java))
 
-    /** The screen comes on, and Android says that somebody is there: at once where there is no lock screen. */
-    private fun unlock(from: Boolean = true) {
-        keyguard.setKeyguardLocked(from)
-        happens(Intent.ACTION_SCREEN_ON)
-        keyguard.setKeyguardLocked(false)
-        happens(Intent.ACTION_USER_PRESENT)
-    }
-
     private fun dark() = happens(Intent.ACTION_SCREEN_OFF)
 
-    @Test fun `it is new on the lock screen again, once after every unlocking`() {
+    @Test fun `every time the phone goes dark it is new on the lock screen again`() {
         notice.follow(config(1))
-        assertEquals(1, laid.size)
-        unlock()
-        assertEquals(1, laid.size)
-        dark()
-        assertEquals(2, laid.size)
-        unlock()
-        dark()
-        assertEquals(3, laid.size)
-    }
-
-    @Test fun `what has come to the locked phone is not pushed aside by it`() {
-        notice.follow(config(1))
-        unlock()
-        dark()
-        // A message has lit the screen for a moment, several times.
-        repeat(3) { dark() }
-        // Nor by a change of the settings, which has nothing to do with the card.
+        // A change of the settings has nothing to do with it.
         notice.follow(config(2))
-        assertEquals(2, laid.size)
+        assertEquals(1, laid.size)
+        repeat(3) { dark() }
+        assertEquals(4, laid.size)
     }
 
-    @Test fun `whoever has read it, or answered a siren above the lock screen, finds it there again`() {
+    @Test fun `whoever has read it, or answered a siren above the lock screen, finds it there again at once`() {
         notice.follow(config(1))
-        unlock()
-        dark()
         keyguard.setKeyguardLocked(true)
         notice.uncovered()
-        assertEquals(3, laid.size, "at once")
-        repeat(3) { dark() }
-        assertEquals(4, laid.size, "and once more in the dark")
+        assertEquals(2, laid.size)
         // Not before the siren is answered.
         shade.notify("alert", 7, core.notifier.builder(FbChannel.Sos, Ring.Alarm).build())
         notice.uncovered()
-        assertEquals(4, laid.size)
+        assertEquals(2, laid.size)
         shade.cancel("alert", 7)
-        dark()
-        assertEquals(5, laid.size)
+        notice.uncovered()
+        assertEquals(3, laid.size)
         // On a phone in use there is no lock screen to lay it on.
         keyguard.setKeyguardLocked(false)
         notice.uncovered()
-        dark()
-        assertEquals(5, laid.size)
-    }
-
-    @Test fun `a phone without any lock screen is not unlocked each time it lights up`() {
-        notice.follow(config(1))
-        repeat(3) {
-            unlock(from = false)
-            dark()
-        }
-        assertEquals(1, laid.size)
+        assertEquals(3, laid.size)
     }
 
     @Test fun `an alert that nobody has answered comes before it`() {
@@ -137,10 +100,8 @@ class HealthNoticeTest {
             shade.cancelAll()
             notice.follow(config(1))
             shade.notify("alert", 7, core.notifier.builder(channel, ring).build())
-            unlock()
             dark()
             assertEquals(1, laid.size, "$channel")
-            // Afterwards it does not take another unlocking.
             shade.cancel("alert", 7)
             dark()
             assertEquals(2, laid.size, "$channel")
@@ -150,7 +111,6 @@ class HealthNoticeTest {
     @Test fun `during an own silent SOS nothing on the phone changes`() {
         notice.follow(config(1))
         hushed = true
-        unlock()
         dark()
         assertEquals(1, laid.size)
         hushed = false
@@ -160,35 +120,25 @@ class HealthNoticeTest {
 
     @Test fun `only for whoever has switched it on`() {
         notice.follow(config(1, card = false))
-        unlock()
         dark()
         assertTrue(laid.isEmpty())
         notice.follow(config(2))
         assertEquals(1, shade.activeNotifications.size)
         notice.follow(config(3, card = false))
         assertEquals(0, shade.activeNotifications.size)
-        unlock()
         dark()
         assertEquals(1, laid.size)
-    }
-
-    @Test fun `it hears of the unlocking, which Android's lock screen sends as an app of its own`() {
-        notice.follow(config(1))
-        val ears = shadowOf(app).registeredReceivers.single { it.intentFilter.hasAction(Intent.ACTION_USER_PRESENT) }
-        assertTrue(ears.flags and Context.RECEIVER_EXPORTED != 0)
     }
 
     @Test fun `whoever wipes it off gets it back`() {
         notice.follow(config(1))
         shade.cancelAll()
-        unlock()
         dark()
         assertEquals(1, shade.activeNotifications.size)
     }
 
     @Test fun `it never makes a sound, moves the phone, lights the screen or goes to a watch`() {
         notice.follow(config(1))
-        unlock()
         dark()
         for (one in laid) {
             assertTrue(NotificationCompat.getLocalOnly(one))

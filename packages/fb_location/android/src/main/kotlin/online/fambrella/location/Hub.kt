@@ -180,9 +180,12 @@ internal class Hub(private val core: FbCoreApi) : LocationPort {
         // The worker reads the pace when it starts, so that comes first.
         _pace.value = paceIn(now, access)
         _situation.value = now
-        if (before.isAttended && before.isLocationOn != now.isLocationOn) {
+        if (before.isAttended && before.allowed != now.allowed) {
+            // Tells the server when a guard has changed. Until then it would go on saying that nobody can see the phone.
             core.guards.refresh()
-            core.signOfLife(if (now.isLocationOn) "location is on" else "location is off")
+            if (before.isLocationOn != now.isLocationOn) {
+                core.signOfLife(if (now.isLocationOn) "location is on" else "location is off")
+            }
         }
         tell(now)
     }

@@ -19,9 +19,9 @@ import online.fambrella.core.Ring
  * The quiet notification on the lock screen that opens the card.
  *
  * Android 16 writes out one thing there, the most important of those that are new. What has been seen is an icon in a
- * pill below, and whoever wants to help does not look for a card in it. So it is laid there anew when the screen goes
- * dark, but only once after the phone was unlocked: what has come to the locked phone since then stays where it is.
- * A page of ours above the lock screen counts as unlocking, see [uncovered].
+ * pill below, and whoever wants to help does not look for a card in it. That holds for the second look, too: somebody
+ * lights up the phone, sees the card, fetches help, and then there is only an icon. So it is laid there anew every time
+ * the screen goes dark. It is the least important thing there, so whatever is new comes before it.
  */
 internal class HealthNotice(
     private val app: Context,
@@ -36,21 +36,9 @@ internal class HealthNotice(
 
     @Volatile private var isOn = false
 
-    @Volatile private var unlocked = false
-
-    /**
-     * Whether the lock screen was there when the screen came on. On a phone without one Android says "unlocked" every
-     * time the screen lights up, also for an alert of ours.
-     */
-    @Volatile private var wasLocked = false
-
-    private val screen = object : BroadcastReceiver() {
+    private val dark = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
-            when (intent.action) {
-                Intent.ACTION_SCREEN_ON -> wasLocked = keyguard.isKeyguardLocked
-                Intent.ACTION_USER_PRESENT -> if (wasLocked) unlocked = true
-                else -> runCatching(::onDark)
-            }
+            runCatching(::layAnew)
         }
     }
 
@@ -70,33 +58,20 @@ internal class HealthNotice(
     private fun listen(on: Boolean) {
         if (on == listens) return
         listens = on
-        if (!on) return app.unregisterReceiver(screen)
-        wasLocked = keyguard.isKeyguardLocked
-        val changes = IntentFilter(Intent.ACTION_SCREEN_OFF).apply {
-            addAction(Intent.ACTION_SCREEN_ON)
-            addAction(Intent.ACTION_USER_PRESENT)
-        }
-        // Only Android itself can send these three. The unlocking comes from its lock screen, which is an app of its own: a
-        // receiver that is closed to other apps never hears of it.
-        ContextCompat.registerReceiver(app, screen, changes, ContextCompat.RECEIVER_EXPORTED)
+        if (!on) return app.unregisterReceiver(dark)
+        ContextCompat.registerReceiver(app, dark, IntentFilter(Intent.ACTION_SCREEN_OFF), ContextCompat.RECEIVER_NOT_EXPORTED)
     }
 
     /**
      * A page of ours has lain above the lock screen, the card itself or the siren of somebody who is looking for this
-     * person. Android then takes everything on the lock screen for seen, and whoever needs the card next, or once more,
-     * would find an icon. So it is laid there anew at once, and again when the screen goes dark.
+     * person. Android then takes everything below it for seen, so the card is laid there anew at once.
      */
     fun uncovered() {
-        if (!keyguard.isKeyguardLocked) return
-        unlocked = true
-        onDark()
-        unlocked = true
+        if (keyguard.isKeyguardLocked) layAnew()
     }
 
-    private fun onDark() {
-        if (!isOn || !unlocked || hushed() || isAlertThere()) return
-        unlocked = false
-        put(health.texts(app))
+    private fun layAnew() {
+        if (isOn && !hushed() && !isAlertThere()) put(health.texts(app))
     }
 
     /** An alert of ours that nobody has answered yet always comes before the card. */

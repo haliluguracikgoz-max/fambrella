@@ -112,9 +112,10 @@ internal object SosPlan {
 
         val waiting = r.sms.filter { it.state == State.Waiting && wanted(it, r, setup, now) }
         val (send, byHand) = when {
+            // Nor from the SMS app: a message that cannot leave must not be offered as ready.
+            around.radioOff -> emptyList<Sms>() to emptyList()
             // The SMS app on the screen would give a silent SOS away.
             !around.direct -> emptyList<Sms>() to waiting.filter { r.loud }
-            around.radioOff -> emptyList<Sms>() to emptyList()
             else -> waiting.filter { due(it, now, times) && fits(it, r, now, times) } to emptyList()
         }
 

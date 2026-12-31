@@ -827,6 +827,25 @@ class SosDriverTest {
         assertEquals(listOf("Kemal"), w.driver.byHand.value.map { it.name })
     }
 
+    @Test fun `in airplane mode no message is offered as ready, and as soon as it ends all of them are`() = story { w ->
+        w.known = w.point()
+        w.online = false
+        w.direct = false
+        w.radioOff = true
+        w.driver.start(SosKind.Sos, null, null, null)
+        pass(60)
+        assertEquals(emptyList(), w.driver.byHand.value)
+        w.radioOff = false
+        w.driver.radioBack()
+        pass(1)
+        assertEquals(listOf("Kemal", "Mehmet", "Zeynep"), w.driver.byHand.value.map { it.name })
+        // And back again: what cannot leave is taken away.
+        w.radioOff = true
+        w.driver.wake()
+        pass(1)
+        assertEquals(emptyList(), w.driver.byHand.value)
+    }
+
     @Test fun `an SOS of another device is ended on the server`() = story { w ->
         w.driver.end("from-the-tablet", SosEnd.Safe)
         pass(1)

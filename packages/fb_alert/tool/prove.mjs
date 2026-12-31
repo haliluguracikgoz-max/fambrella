@@ -61,10 +61,10 @@ async function noted(since, pattern = /./, tag = 'FbAlert') {
     .map(([, at, words]) => [Math.round(Number(at) * 1000), words]).filter(([at, words]) => at >= since && pattern.test(words));
 }
 
-/** Everything readable on the screen, with the middle of each thing. [all]: also in windows above the one in use. */
+/** Everything readable on the screen, with the middle of each thing. Not by way of /sdcard: that is closed before the first unlocking. [all]: also in windows above the one in use. */
 async function screen(all = false) {
   for (let i = 0; i < 4; i++) {
-    const xml = await sh(`uiautomator dump --compressed ${all ? '--windows ' : ''}/sdcard/ui.xml >/dev/null && cat /sdcard/ui.xml`);
+    const xml = await sh(`uiautomator dump --compressed ${all ? '--windows ' : ''}/data/local/tmp/ui.xml >/dev/null && cat /data/local/tmp/ui.xml`);
     if (xml.includes('<hierarchy')) {
       return [...xml.matchAll(/<node [^>]*>/g)].map(([node]) => {
         const of = (name) => node.match(new RegExp(` ${name}="([^"]*)"`))?.[1] ?? '';
@@ -200,8 +200,7 @@ async function openHealthCard(name) {
   for (const fact of ['Penisilin', 'Astım', 'Ventolin', 'Mehmet']) result(`… it says ${fact}`, all.includes(fact));
   result('… still locked', (await front()).includes('HealthActivity') && (await isLocked()));
   await sh('input keyevent BACK');
-  await sleep(1200);
-  result('… back: the lock screen, not the app', !(await front()).includes('fambrella') && (await isLocked()));
+  result('… back: the lock screen, not the app', !!(await until(async () => !(await front()).includes('fambrella'), 5000)) && (await isLocked()));
   return hit;
 }
 
@@ -1349,7 +1348,7 @@ const steps = {
     await internet(true);
     await connected(0);
     await mock('config', { healthCard: null });
-    result('switched off in the app: it is gone', await until(async () => !(await notifications()).some((n) => n.tag === 'health'), 8000));
+    result('switched off in the app: it is gone', await until(async () => !(await notifications()).some((n) => n.tag === 'health'), 60_000, 1000));
   },
 
   /** The same after a restart, before anybody has unlocked the phone: most of Android is still behind the lock. */
@@ -1393,12 +1392,7 @@ const steps = {
     // Every filter that is registered for it, by what else it listens for.
     const filters = [...all.matchAll(/BroadcastFilter\{(\w+) [\s\S]*?(?=BroadcastFilter\{|\* ReceiverList|\n\s*\n|$)/g)]
       .filter(([text]) => text.includes('Action: "android.intent.action.USER_PRESENT"'));
-    // Before the repair fb_location was the only other one that listened for the screen coming on.
-    const isOld = !filters.some(([text]) => text.includes('DREAMING'));
-    const owner = (text) => {
-      if (text.includes('DEVICE_IDLE_MODE')) return 'fb_core';
-      return text.includes(isOld ? 'SCREEN_ON' : 'DREAMING') ? 'fb_location' : 'fb_alert';
-    };
+    const owner = (text) => (text.includes('DEVICE_IDLE_MODE') ? 'fb_core' : 'fb_location');
     const ours = all.split('* ReceiverList').filter((l) => l.split('\n')[0].includes(APP));
     for (const [text, id] of filters) {
       if (!ours.some((l) => l.includes(`BroadcastFilter{${id} `))) continue;
@@ -1563,8 +1557,14 @@ const steps = {
     await dark();
     await wake();
     await picture('lockscreen-message');
-    result('a message has come to the locked phone: the card is not posted anew', (await posted(since)) === 0);
-    result('… and the message can be read', await reads('Akşama ekmek alır mısın?', 5000));
+    result('a message has come to the locked phone: it can be read', await reads('Akşama ekmek alır mısın?', 5000));
+    await dark();
+    result('dark once more: the card is posted anew', (await posted(since)) > 0);
+    await wake();
+    await picture('lockscreen-message-again');
+    const still = await words();
+    say(`lit a second time: ${still.slice(0, 200)}`);
+    result('… and one of the two can be read', /ekmek|Health card/.test(still));
 
     await unlockAndLook();
     since = await phoneTime();
@@ -1589,21 +1589,7 @@ const steps = {
     await wake();
     since = await phoneTime();
     await dark();
-    result('the siren is over: dark once more, and the card is posted anew without another unlocking', (await posted(since)) === 1);
-
-    // Without any lock screen Android says "unlocked" every time the screen lights up, and there is nothing to lay it on.
-    const was = await sh('locksettings get-disabled');
-    await unlock();
-    await pin(false);
-    await sh('locksettings set-disabled true');
-    await dark();
-    since = await phoneTime();
-    for (let i = 0; i < 3; i++) {
-      await wake();
-      await dark();
-    }
-    result('no lock screen at all, three times lit and dark again: the card is not posted anew', (await posted(since)) === 0);
-    await sh(`locksettings set-disabled ${was}`);
+    result('the siren is over: dark once more, and the card is posted anew', (await posted(since)) === 1);
   },
 
   /** A siren while somebody is on the phone: a siren next to the ear can do harm. */

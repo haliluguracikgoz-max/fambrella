@@ -24,6 +24,7 @@
   "healthBackDone": "Vos données de santé sont supprimées",
   "healthReadable": "Lisible sur l’écran verrouillé",
   "healthReadableWhy": "Sans code, par toute personne qui a votre téléphone",
+  "healthReadableAlone": "Quand cette option est activée, la notification de connexion de Fambrella n’y apparaît pas",
   "healthPrivate": "Visible seulement par vous, les admins et les aides à domicile",
   "healthNoHelp": "Une personne qui vous aide ne voit pas qui appeler",
   "healthOnlyThey": "Modifiable seulement par {name}",

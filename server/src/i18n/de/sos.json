@@ -5,6 +5,7 @@
   "silentTitle": "Nicht anrufen, nicht schreiben",
   "silentBody": "{name} hat ein stilles SOS gestartet. Nur wer diese Nachricht bekommt, weiß davon. Sag es niemandem außer Polizei und Rettungsdienst.",
   "silentLateBody": "{name} hat um {time} Uhr ein stilles SOS gestartet. Nur wer diese Nachricht bekommt, weiß davon. Sag es niemandem außer Polizei und Rettungsdienst.",
+  "neutral": "Du hast eine neue Nachricht",
   "noPosition": "Standort noch unbekannt",
   "onTheMap": "Standort auf der Karte",
   "atPlace": "{place}",
