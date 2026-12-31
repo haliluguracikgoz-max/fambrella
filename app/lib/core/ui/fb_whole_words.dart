@@ -66,7 +66,29 @@ class _RenderWholeWords extends RenderProxyBox {
   }
 
   double _scale = 1;
-  Matrix4 get _transform => Matrix4.diagonal3Values(_scale, _scale, 1);
+
+  Matrix4 get _transform =>
+      Matrix4.translationValues(_left, 0, 0)
+        ..multiply(Matrix4.diagonal3Values(_scale, _scale, 1));
+
+  /// Where the words begin when the parent wants more room than they need. Not a matter of
+  /// layout: a text that is to stand in the middle from now on is only painted again.
+  double get _left {
+    final room = size.width - child!.size.width * _scale;
+    RenderObject? words = child;
+    while (words is RenderProxyBox) {
+      words = words.child;
+    }
+    if (room <= 0 || words is! RenderParagraph) return 0;
+    final isRtl = words.textDirection == TextDirection.rtl;
+    return switch (words.textAlign) {
+      TextAlign.center => room / 2,
+      TextAlign.left => 0,
+      TextAlign.right => room,
+      TextAlign.start || TextAlign.justify => isRtl ? room : 0,
+      TextAlign.end => isRtl ? 0 : room,
+    };
+  }
 
   /// How wide the child may be on a line of [width], and by how much it then has to
   /// shrink.
@@ -148,7 +170,7 @@ class _RenderWholeWords extends RenderProxyBox {
   void paint(PaintingContext context, Offset offset) {
     if (_scale == 1) {
       layer = null;
-      super.paint(context, offset);
+      super.paint(context, offset.translate(_left, 0));
     } else {
       layer = context.pushTransform(
         needsCompositing,

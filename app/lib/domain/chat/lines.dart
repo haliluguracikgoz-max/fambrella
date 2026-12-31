@@ -1,3 +1,4 @@
+import 'package:collection/collection.dart';
 import 'package:fambrella/domain/chat/chat_providers.dart';
 import 'package:fambrella/domain/chat/unsent.dart';
 import 'package:flutter/foundation.dart';
@@ -126,6 +127,21 @@ List<ChatMessage> unreadIn(List<ChatMessage> messages, {required String myId}) {
       if (!message.isDeleted) message,
   ];
 }
+
+/// The message up to which [myId] has everything in front of them, or null when the server
+/// knows that already. It may count as new what was read: after a silent SOS, or when one
+/// has answered elsewhere. [unread] is what it counts.
+ChatMessage? newestToRead(
+  List<ChatMessage> messages, {
+  required String myId,
+  required int unread,
+}) =>
+    unreadIn(messages, myId: myId).lastOrNull ??
+    (unread == 0
+        ? null
+        : messages.lastWhereOrNull(
+            (message) => message.fromId != myId && !message.isDeleted,
+          ));
 
 /// How far a message of one's own has come.
 enum Reach { sent, delivered, read }
