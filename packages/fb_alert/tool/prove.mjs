@@ -1244,6 +1244,8 @@ const steps = {
     await sleep(2500);
     await picture('nearby-locked-again');
     result('… locked with the page open: nothing of it', (await isLocked()) && !(await told('locked again')));
+    await unlock();
+    result('… nor does unlocking alone bring it back', !(await isLocked()) && !(await front()).includes('AlertActivity'));
     await takeBack();
 
     await lay();

@@ -90,12 +90,7 @@ internal class AlertActivity : FullScreen(), WithoutPerson {
     }
 
     private fun render(board: AlertBoard) {
-        val isLocked = isLocked()
-        val card = cards.top(if (isLocked) board.inPublic() else board, part.around()) ?: return when {
-            // It waits behind the lock screen.
-            isLocked && board[shown?.key]?.isQuiet == true -> Unit
-            else -> finishAndRemoveTask()
-        }
+        val card = cards.top(if (isLocked()) board.inPublic() else board, part.around()) ?: return finishAndRemoveTask()
         if (part.front === this) part.cardSeen()
         shine(board.sounding != null)
         if (card == shown) return
@@ -115,6 +110,12 @@ internal class AlertActivity : FullScreen(), WithoutPerson {
         part.cardSeen()
         // Meanwhile somebody may have locked the phone, and not everything may be seen there.
         if (isFilled) render(alerts.board.value)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        // Whoever unlocks the phone next may not be alone. It opens again only when somebody touches its notification.
+        if (alerts.board.value[shown?.key]?.isQuiet == true) finishAndRemoveTask()
     }
 
     private fun photo(face: Face, sizePx: Int, use: (android.graphics.Bitmap) -> Unit) {

@@ -271,7 +271,11 @@ class WayInTest {
         assertNull(ring(touched.get()), "still locked")
         lock.setKeyguardLocked(false)
         assertTrue(pass(3000) { ring(touched.get()) != null && touched.get().reads("Metin") }, "unlocked: all of it")
-        touched.finished()
+        lock.setKeyguardLocked(true)
+        touched.pause().stop()
+        assertTrue(touched.get().isFinishing, "locked with the page open: the next unlocking does not bring it back")
+        touched.destroy()
+        lock.setKeyguardLocked(false)
         over()
     }
 
