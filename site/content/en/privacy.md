@@ -31,7 +31,7 @@ This policy covers the Fambrella app and this website. It also contains the info
 
 | Data | What we use it for | How long we keep it |
 |---|---|---|
-| **Account:** your email address, name, language, time zone and user ID; your phone number and photo if you add them; when you accepted the terms{{#health}} and when you gave consent for health information{{/health}} | Sending your sign-in code, showing your family who you are, letting them call you in an emergency, keeping a record of what you agreed to | Until you delete your account; sign-in codes for 10 minutes |
+| **Account:** your email address, name, language, time zone and user ID; your phone number and photo if you add them; when you accepted the terms{{#health}} and when you gave consent for health information{{/health}} | Sending your sign-in code, telling you about new sign-ins, showing your family who you are, letting them call you in an emergency, keeping a record of what you agreed to | Until you delete your account; sign-in codes for 10 minutes |
 | **Family:** the family’s name, its members, their roles and how they’re related, close contacts, invitations and the names entered in them | Deciding who can see what and who gets alerted | Until you delete your account; invitations are valid for 48 hours and are deleted 30 days after that |
 | **Location:** your precise location and how accurate it is, speed, direction, altitude, and how you’re moving, such as on foot or in a vehicle | The map, arrival and departure notifications, trips, location history, emergencies | 30 days; your route during an SOS for 90 days; your last known location until there’s a newer one, but no longer than 30 days |
 | **Places, activity and notifications:** places such as home, school and work; arrivals, departures and alerts | Telling your family who arrived where, listing what happened in the family | Places until you or your family delete them, activity and notifications for 90 days |
@@ -124,7 +124,7 @@ We don’t sell your data. We use these services only to run Fambrella:
 | Service | What it does | What it receives |
 |---|---|---|
 | **Railway** (Railway Corporation, USA) | Hosts our servers, database and files in Amsterdam | All the data listed above |
-| **Resend** (Plus Five Five, Inc., USA) | Sends sign-in and deletion codes, invitations and SOS emails from Ireland, and keeps its records in the USA | Your email address, the content of the email (for an SOS, this includes your location) and whether it was delivered; kept for 30 days |
+| **Resend** (Plus Five Five, Inc., USA) | Sends sign-in and deletion codes, notices about new sign-ins, invitations and SOS emails from Ireland, and keeps its records in the USA | Your email address, the content of the email (for an SOS, this includes your location) and whether it was delivered; kept for 30 days |
 {{#billing}}
 | **RevenueCat** (RevenueCat, Inc., USA) | Checks your purchase and tells us whether it’s still valid; stores the data in the USA | Your licence code; your purchase record, meaning the product, price, dates and the number assigned by Google Play; your phone’s model and language, Android and app version; your IP address and the country it points to. It doesn’t receive your name, your email address or your location on the map |
 {{/billing}}
@@ -176,7 +176,7 @@ We process children’s data only for the purposes described here. A parent or g
 ## Security {#security}
 
 - All traffic between your phone and our server is encrypted. The database and the backups are stored in encrypted form too.
-- There are no passwords. Sign-in codes and session keys are stored on the server in unreadable form. If someone signs in to your account on a new device, you’re told right away on your other devices.
+- There are no passwords. Sign-in codes and session keys are stored on the server in unreadable form. If someone signs in to your account on a new device, you’re told right away on your other devices and by email.
 - The database can’t be reached from the internet.
 - We don’t write your location, your messages{{#health}}, your health information{{/health}} or your email address into technical logs.
 

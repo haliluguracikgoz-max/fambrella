@@ -180,6 +180,51 @@ export default feature(25, 'Strangers, people who left, and what a viewer may no
     }
   }, { within: '3 min' });
 
+  also('What is found by person and not by family, a timer or an SOS, is found only by those it concerns', async (stage) => {
+    const { world, api } = stage;
+    const { ayse, mehmet, zeynep, nermin } = await stage.household({ ...FAMILY, nermin: 'elder' });
+    const elif = await stage.newcomer('elif');
+    await elif.found('Kaya ailesi');
+    await zeynep.phone.goTo(AT.school);
+    const { id } = await zeynep.make('/timers', { minutes: 15, note: 'Yürüyorum', alertIds: ids(mehmet) });
+    const calls = [['GET', ''], ['POST', '/done'], ['POST', '/cancel'], ['POST', '/extend', { minutes: 15 }]];
+    const wrong = [];
+    const isClosed = async (when, ...people) => {
+      for (const person of people) {
+        if ((await person.app.get('/me/timers')).items.length) wrong.push(`${when}: ${person.name} finds it in the list`);
+        for (const [method, path, body] of calls) {
+          const { status } = await person.app.ask(method, `/me/timers/${id}${path}`, body);
+          if (status !== 404) wrong.push(`${when}: ${person.name} ${method} ${path} → ${status}`);
+        }
+      }
+      for (const [method, path] of calls) {
+        const { status } = await ayse.network.request(`${api}/v1/me/timers/${id}${path}`, { method });
+        if (status !== 401) wrong.push(`${when}: nobody ${method} ${path} → ${status}`);
+      }
+    };
+    await isClosed('while it runs', elif, ayse, nermin);
+    await world.pass('17.1 min', { step: '1 min' });
+    await mehmet.phone.alarms.next('timer.alert');
+    await isClosed('after the alert', elif, ayse, nermin);
+    for (const [method, path, body] of calls.slice(1)) {
+      const { status } = await mehmet.app.ask(method, `/me/timers/${id}${path}`, body);
+      if (status !== 404) wrong.push(`whoever is alerted ${method} ${path} → ${status}`);
+    }
+    assert.deepEqual(wrong, []);
+    assert.equal((await zeynep.app.get(`/me/timers/${id}`)).status, 'alerted');
+
+    await zeynep.phone.sos();
+    const [sos] = await soon(async () => {
+      const found = await running(mehmet);
+      assert.ok(found.length);
+      return found;
+    });
+    assert.equal(await sosOf(elif, sos.id), undefined);
+    for (const [path, body] of [['respond', { state: 'coming' }], ['end', { reason: 'safe' }]]) {
+      assert.equal((await elif.app.ask('POST', `/families/${elif.fid}/sos/${sos.id}/${path}`, body)).status, 404);
+    }
+  }, { within: '2 min' });
+
   also('Buttons, receipts and calls of another person\'s phone do nothing', async (stage) => {
     const { ayse, mehmet, zeynep } = await stage.household(FAMILY);
     const elif = await stage.newcomer('elif');

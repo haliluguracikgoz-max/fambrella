@@ -35,7 +35,7 @@ export async function deleteAccount(
       const details = { families: locked.filter(({ id }) => owned.includes(id)) };
       throw new AppError('conflict', { text: { key: 'me.ownsFamilies' }, details });
     }
-    for (const familyId of owned) await ctx.accounts.deleteFamily(familyId);
+    for (const familyId of owned) await ctx.accounts.deleteFamily(familyId, userId);
     await ctx.accounts.delete(userId);
   });
 }

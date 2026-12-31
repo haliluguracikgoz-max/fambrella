@@ -153,21 +153,17 @@ export async function writeCard(
         data: { memberId: person.id },
       });
     }
-    await tellScreens(ctx, person, me);
+    await tellScreens(ctx, person);
   });
   return readCard(ctx, me, memberId);
 }
 
-/**
- * Every open page with this card fetches it again. What the person changes during a silent SOS gives them away, what
- * `by` somebody else does not, and there a page that stays as it was would.
- */
-export async function tellScreens(ctx: Ctx, person: Member, by = person): Promise<void> {
+/** Every open page with this card fetches it again, also during a silent SOS: whoever may see the card sees the change. */
+export async function tellScreens(ctx: Ctx, person: Member): Promise<void> {
   const readers = (await ctx.access.family(person.familyId)).filter(
     (one) => one.role === 'caregiver' || ctx.access.can(one, 'health.edit', person),
   );
-  const all = [person.id, ...readers.map((one) => one.id)];
-  const ids = by.id === person.id ? await ctx.emergencies.mayHear(person.id, all) : all;
+  const ids = [person.id, ...readers.map((one) => one.id)];
   const data = { id: person.id, memberId: person.id };
   ctx.ws.toMembers(ids, { type: 'health.changed', familyId: person.familyId, data });
 }

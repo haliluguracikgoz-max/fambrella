@@ -42,7 +42,7 @@ export interface Shares {
   sight(viewer: Member, subject: Member, at?: Date): Promise<Sight>;
   /** By member id of the subject. */
   sights(viewer: Member, subjects: Member[], at?: Date): Promise<Map<string, Sight>>;
-  /** Everybody in every family of the person, except themselves, and whoever still belongs to an SOS of theirs. */
+  /** Everybody in every family of the person, except themselves, and whoever still belongs to what protects them. */
   audience(userId: string): Promise<Watcher[]>;
   /** The stored settings of both directions with everybody else, by member id of the other. */
   settings(me: Member): Promise<Map<string, { mine: Setting; theirs: Setting }>>;
@@ -112,6 +112,16 @@ const OFF = (at: Date): Setting => ({
 });
 /** So long the phones say where they are when somebody sees them in another way than before. */
 const FIRST_LOOK = { for: '60s', intervalSec: 10 } as const;
+
+/** Who has left and still belongs to an SOS of this person, or to a timer of theirs. Each of them once. */
+async function departedWith(ctx: Ctx, userId: string): Promise<{ subjects: Member[]; viewers: Member[] }> {
+  const all = [await ctx.emergencies.departed(userId), await ctx.accounts.departed(userId)];
+  const once = (some: Member[]) => [...new Map(some.map((member) => [member.id, member])).values()];
+  return {
+    subjects: once(all.flatMap(({ subjects }) => subjects)),
+    viewers: once(all.flatMap(({ viewers }) => viewers)),
+  };
+}
 
 export function createShares(ctx: Ctx): Shares {
   const pairs = async (viewer: Member, subjects: Member[], at: Date): Promise<Map<string, Pair>> => {
@@ -193,7 +203,7 @@ export function createShares(ctx: Ctx): Shares {
     },
 
     async audience(userId) {
-      const departed = await ctx.emergencies.departed(userId);
+      const departed = await departedWith(ctx, userId);
       const subjects = [...(await ctx.access.memberships(userId)), ...departed.subjects];
       if (subjects.length === 0) return [];
       const ids = subjects.map((member) => member.id);

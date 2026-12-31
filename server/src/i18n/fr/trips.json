@@ -39,8 +39,10 @@
   "over": "Trajet terminé",
   "nobodyLeft": "Plus personne ne pouvait voir votre trajet",
   "youArrived": "Vous êtes à destination",
-  "theyKnow": "{count, plural, one {{names} le sait} other {{names} le savent}}",
+  "theyKnow": "{count, plural, other {Nous avons prévenu {names}}}",
   "youClosed": "Trajet arrêté",
-  "theyKnowNoArrival": "{count, plural, one {Nous n’avons pas vu votre arrivée, {names} le sait} other {Nous n’avons pas vu votre arrivée, {names} le savent}}",
-  "followerOff": "Fambrella est désactivé chez {name}. Choisissez une autre personne."
+  "theyKnowNoArrival": "{count, plural, other {Nous n’avons pas vu votre arrivée et avons prévenu {names}}}",
+  "followerOff": "Fambrella est désactivé chez {name}. Choisissez une autre personne.",
+  "gone": "{name} ne fait plus partie de la famille",
+  "goneBody": "Son trajet est terminé, et vous ne voyez plus sa position."
 }

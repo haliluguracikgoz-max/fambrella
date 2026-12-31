@@ -1,14 +1,15 @@
 import { and, eq, gt, inArray, isNull, or } from 'drizzle-orm';
 import type { Member } from '../../core/access.ts';
+import type { Departure } from '../../core/accounts.ts';
 import type { Ctx } from '../../core/ctx.ts';
 import { AppError } from '../../core/errors.ts';
 import { later, phoneTime, plus } from '../../core/time.ts';
-import { checkinAsks, checkins } from '../../db/schema/index.ts';
+import { checkinAsks, checkins, checkinTold } from '../../db/schema/index.ts';
 import { listeners } from '../safety/listeners.ts';
 import { endTimerWithOk } from '../timers/timers.ts';
 import { finish } from './end.ts';
 import { raiseHelp } from './escalation.ts';
-import { tellEnd, tellOk } from './messages.ts';
+import { tellEnd, tellGone, tellOk } from './messages.ts';
 import {
   askerIds,
   changed,
@@ -67,7 +68,7 @@ async function tellWaiting(
   const to = await listeners(ctx, me, waitingIds(ended));
   await tellEnd(ctx, ended, me, to, { isAddition });
   // The line in the feed is one for all, also for those who know of an SOS that has begun since.
-  if (isAddition && (await ctx.emergencies.running(me.userId))) return;
+  if (isAddition && (await ctx.emergencies.runningHere(me.userId))) return;
   const { id: checkinId, familyId, helps, answerNote: note } = ended;
   await ctx.feed.add({
     type: 'checkin.ok',
@@ -106,7 +107,7 @@ export async function answerHelp(
   }
   await ctx.alarms.answered(me, tags.ask(question.id));
   // The SOS is the louder one, and the phone may have started it because our answer to this very press got lost.
-  if (await ctx.emergencies.running(me.userId)) return;
+  if (await ctx.emergencies.runningHere(me.userId)) return;
   if (sosId && (await ctx.emergencies.since(me, sosId))) return;
   // Pressed on the phone and on the watch.
   if (isCallForHelp(question) && endedAt && Math.abs(Number(endedAt) - Number(at)) < SAME_PRESS_MS) return;
@@ -252,7 +253,7 @@ export async function noticed(ctx: Ctx, userId: string, at: Date): Promise<void>
     for (const question of questions) {
       if (at <= (question.quietSince ?? question.askedAt)) continue;
       // Whoever is left out of a silent SOS learns nothing from this phone.
-      if ((await ctx.emergencies.running(userId))?.kind === 'silent') return;
+      if ((await ctx.emergencies.runningHere(userId))?.kind === 'silent') return;
       if (question.askers.length > 0) {
         await tx.update(checkins).set({ cause: null }).where(eq(checkins.id, question.id));
         changed(ctx, { ...question, cause: null });
@@ -293,11 +294,24 @@ export async function arrived(ctx: Ctx, tripId: string, at: Date): Promise<void>
 }
 
 /** Somebody leaves the family: nobody looks for them here any more, and they wait for no answer. */
-export async function forget(ctx: Ctx, { id: memberId }: Member): Promise<void> {
+export async function forget(ctx: Ctx, member: Member, how: Departure): Promise<void> {
+  const { id: memberId } = member;
   const withdrawn = { state: 'cancelled', endedBy: 'withdrawn' } as const;
   await ctx.db.transaction(async (tx) => {
     const toThem = await lockOpen(ctx, memberId);
-    if (toThem) await finish(ctx, toThem, withdrawn);
+    if (toThem) {
+      const ended = await finish(ctx, toThem, withdrawn);
+      // They have read that nobody answers, and would go on waiting.
+      const waiting = toThem.told.length > 0 ? waitingIds(ended) : [];
+      await tellGone(ctx, ended, member, await listeners(ctx, member, waiting), how);
+    }
+
+    const told = tx
+      .select({ id: checkinTold.checkinId })
+      .from(checkinTold)
+      .where(eq(checkinTold.memberId, memberId));
+    const known = await lock(ctx, and(eq(checkins.state, 'open'), inArray(checkins.id, told)));
+    for (const { id } of known) await ctx.link.withdraw([memberId], tags.news(id));
 
     const theirs = and(eq(checkinAsks.askerId, memberId), isNull(checkinAsks.takenBackAt));
     const asked = tx.select({ id: checkinAsks.checkinId }).from(checkinAsks).where(theirs);

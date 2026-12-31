@@ -67,7 +67,9 @@ declare module '../../core/notify.ts' {
       place: string | null;
       startedAt: Date;
     };
-    /** It is over, or has a new end. */
+    /** It is over, or has a new end. To the person themselves only when nobody would hear of it any more. */
     'timer.over': { timerId: string; memberId: string };
+    /** To the person: it goes on, but who hears of it is not as they have chosen, because somebody left the family. */
+    'timer.who': { timerId: string };
   }
 }

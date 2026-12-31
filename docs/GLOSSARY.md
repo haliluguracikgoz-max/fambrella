@@ -130,6 +130,13 @@ For the girl of 13 as well as for the grandmother of 75. The app says "vous"; "t
 | no movement, inactivity | sans activité, une inactivité | sans mouvement |
 | a permission or setting that is missing | un réglage à faire | un paramètre manquant |
 | the tile in the quick settings | les réglages rapides | la tuile: that is the one on the watch |
+| a phone has the alert, nobody may have read it | votre famille a reçu votre SOS; nous avons prévenu votre famille | votre famille le sait, est au courant: more than we know |
+| somebody is moving, without a trip | se déplace; Vous vous déplacez | en route: only for a trip or for somebody coming to help |
+| the free days | les jours gratuits | l’essai, la période d’essai: "essai" is practising a siren |
+| a dose that is marked, or not | Déjà noté, Pas noté; when we only suspect it: peut-être manquée | oubliée |
+| an entry is gone from the calendar | retiré du calendrier | annulé: we do not know whether the appointment is off |
+| a report goes to us | à l’équipe de Fambrella | à nous, chez nous: inside a family chat that is the family |
+| a page of the app; the big buttons | la page; les gros boutons (the setting: Mode simplifié) | l’écran: that is the glass of the phone; les grands boutons |
 
 - Nobody knows whether Can is he or she, or who holds the phone. Verbs with "avoir" (a rejoint la famille), "sort de l’école", "vient de", nouns and words with one form (injoignable, en retard) fit everybody; "arrivé", "connecté", "seul" about a person do not. No brackets, slashes or middle dots.
 - A name never stands after "de", "que" or an article, because nobody can know whether it needs "d’": "{name} : téléphone éteint", not "le téléphone de {name}". After such a word the name of a family stands in « ».
@@ -145,7 +152,7 @@ For the grandmother of 75, the child of 13 and the parent in a hurry. "du" for e
 |---|---|---|
 | close contact | Vertrauensperson, always in full | Nahestehende, Kontakt: a consent has to say exactly who is told |
 | "How are you?"; "Are you OK?", when there is reason to worry; the daily mood | Alles gut?; Geht’s dir gut?; Wie ist deine Stimmung? | Wie geht’s dir heute? for the mood: sounds like the question about safety; Laune: makes a sad day small |
-| somebody is told | bekommt Bescheid; wir geben deiner Familie Bescheid | wird benachrichtigt, informieren |
+| somebody is told; a phone has it, and nobody may have looked yet | bekommt Bescheid, hat Bescheid bekommen; "Bei deiner Familie angekommen" | wird benachrichtigt, informieren; "weiß Bescheid": says that they have read it |
 | phone, phone number | Handy, Telefonnummer | Telefon, Smartphone |
 | messages page, conversation, one message | Chats, Chat, Nachricht | Nachrichten for all three |
 | what fills the screen and rings | Alarm | Warnung; Meldung: that is a report |
@@ -160,23 +167,25 @@ For the grandmother of 75, the child of 13 and the parent in a hurry. "du" for e
 | somebody leaves a place | ist aufgebrochen | hat verlassen |
 | somebody leaves the family | hat sich aus der Familie abgemeldet; the button is "Familie verlassen", as in every group | hat die Familie verlassen: a drama at home; ist nicht mehr dabei: sounds like a death |
 | roles, the same for women and men | Hauptadmin, Admin, Erwachsen, Älteres Familienmitglied, 13–17 Jahre, Betreuungsperson, Unterstützung | Familienleitung: says who is in charge of the real family; Inhaber, Senior, Kind, Pfleger, Helfer |
-| missed, skipped, taken late | nicht genommen, as long as nobody is sure "wohl nicht genommen"; ausgelassen; später genommen | vergessen, versäumt: a reproach |
+| missed, skipped, taken late | wohl nicht genommen, wohl 2-mal nicht genommen: we never know it for sure; ausgelassen; später genommen | verpasst, vergessen, versäumt: a reproach |
+| marked (a dose), not marked, already marked | als genommen eingetragen, nicht eingetragen, schon eingetragen; "Eingetragen von Ayşe" | markiert, abgehakt |
 | stop a medicine, start it again | absetzen, wieder ansetzen; when somebody else did it, "aus dem Plan genommen" | beenden, fortsetzen; "Can hat dein Medikament abgesetzt": sounds like a doctor's order |
 | the page of the protection status | Schutz; in a sentence about oneself "Dein Schutz ist aus" | Schutzstatus: a word of asylum law; "Dein Schutz" as the name of the page: the row also stands on the page of somebody else |
 | inactivity | wenn sich lange nichts rührt | Inaktivität, inaktiv |
 | an entry removed from the calendar | nicht mehr im Kalender | abgesagt: only the entry is gone, and somebody might not go to the doctor |
 | the time of a timer is up | Dein Timer ist abgelaufen | Die Zeit ist um: gloomy on a lock screen |
-| report (to us, in the chat) | Melden; "an das Team von Fambrella" | an uns: in a family chat "uns" is the family |
+| report (to us, in the chat); what is promised | Melden; "an das Team von Fambrella"; "Von wem es kommt, sagen wir niemandem" | an uns: in a family chat "uns" is the family; "davon erfährt niemand": the person learns of it when we suspend the account |
+| a message its author took back; one that we took away | gelöscht; entfernt | gesperrt, zensiert |
 | condition, on the health card and in the consent | Erkrankung | Krankheit |
 | "Help" in the settings | Hilfe und Kontakt | Hilfe: somebody in danger would open it |
-| no end (sharing, a medicine, a repetition) | Unbegrenzt | |
+| no end (a medicine, a repetition); sharing, below "Bis wann?" | Unbegrenzt; Bis ich es ändere | |
 | a button, above all a large one | Knopf, Knöpfe | Button, Schaltfläche; Taste: belongs to a keyboard |
 | comes, goes (a place) | kommt, geht | trifft ein, entfernt sich |
 | hand the family over, pass a role on | die Familie übergeben, eine Rolle weitergeben | übertragen |
 | the free days | kostenlose Tage; Kostenlos bis {date} | Probezeit: the first months of a job |
 | withdraw a consent | die Einwilligung widerrufen | zurücknehmen |
 | whoever comes to help | Helfende | Helfer; Ersthelfer: we do not know who comes |
-| a question ("How are you?") is over: by itself, taken back, after 12 hours | hat sich von selbst erledigt; zurücknehmen, zurückgenommen; ist abgelaufen | geschlossen: a question has no door |
+| a question ("How are you?") is over: by itself, taken back, after 12 hours | hat sich von selbst erledigt; zurücknehmen, zurückgenommen; ist abgelaufen, läuft von selbst ab | geschlossen: a question has no door |
 | {names} with the reader among them | Du und Mehmet habt Bescheid bekommen; as an object after a colon: "bekommt ihr zuerst Bescheid: du und Mehmet" | haben: the reader is one of them |
 | who hears first about somebody | Ist etwas mit {name}, bekommst du zuerst Bescheid | Bei {name}: sounds like a visit |
 | nothing comes from a phone any more | Von {name} kommen gerade keine Meldungen | Alarme gestoppt |
@@ -184,7 +193,9 @@ For the grandmother of 75, the child of 13 and the parent in a hurry. "du" for e
 | the connection dropped | abgebrochen, bricht ab; Längste Unterbrechung | verloren, abgerissen |
 | the phone puts the app to sleep | legt die App schlafen; App wach halten | Standby, Ruhezustand |
 | try something out: a siren, a notification; an SOS | testen; üben | ausprobieren, Probealarm |
-| start an SOS | SOS starten, ein SOS startet | auslösen: that is the siren |
+| start an SOS; try the crash alert | SOS starten, ein SOS startet; Unfallalarm testen | auslösen: that is the siren |
+| a phone counts as used | benutzt; entsperrt oder beim Gehen dabeigehabt | bewegt: being driven about does not count |
+| set off, before "vor 12 Min." | aufgebrochen vor 12 Min. | losgefahren: nobody knows whether they drive |
 | impact | ein starker, mittlerer, leichter Aufprall | Crash, Schlag |
 
 - Nobody knows whether Can is he or she. "Hat den Standort ausgeschaltet", not "seinen"; "die Person", "das neue Mitglied"; never brackets, stars or colons inside a word. A name has no ending: "der Standort von {name}".
@@ -215,20 +226,25 @@ One Spanish for Sevilla, Mexico City and Buenos Aires. Where a word divides them
 | sound a siren | hacer sonar la sirena; "{name} te está buscando" | "{name} te llama": that is a phone call |
 | I'm coming | Voy para allá; about somebody who comes to help or is on a trip: está en camino | Ya voy |
 | on the way without a trip or an SOS | en movimiento | en camino: that is a promise to arrive |
-| somebody is told | Avisamos a {names}, Te avisamos, No avisa a nadie; {names} ya lo sabe | notificar, informar |
+| somebody is told | Ya avisamos a {names}, Te avisamos, No avisa a nadie | notificar, informar; "{names} ya lo sabe": a phone has it, nobody may have looked |
+| what an SOS does | avisa a tu familia y le muestra dónde estás | "se entera", "recibe el aviso enseguida": a phone may be off |
+| somebody left Fambrella's family | {name} ya no está en tu familia de Fambrella | "ya no está en la familia" alone, which one also says of a death |
 | start an SOS | Enviar un SOS; Terminar el SOS | Iniciar, activar |
 | emergency call, the button | Llamar al {number}, Llamar a emergencias | Llamada de emergencia |
 | Fambrella, a phone's protection is off | Fambrella está desactivada: the app is "la aplicación"; Desactivar, Activar | desactivado; apagar, encender |
 | still works, still on | El SOS sigue funcionando; Tu SOS sigue activo | one verb for both |
 | the family reaches somebody | contactar: "Tu familia puede contactarte" | localizar |
 | cannot be reached | Sin señal | desconectado: it has a gender |
+| the phone's battery settings | restricciones de batería | límite de batería: that is where charging stops |
 | time runs out | Se acabó el tiempo; hora límite | expiró, venció |
+| closes, renews, starts by itself | automáticamente | "solo", which also means "only" |
 | crash | Posible accidente de {name} | {name} tuvo un accidente: we do not know |
 | dose | dosis; the status Tomado, Omitido (el medicamento), the button Ya lo tomé | toma |
-| a dose nobody has answered for | Sin confirmar | sin tomar, olvidada: nobody knows, and a second pill can do harm |
+| a dose nobody has answered for | Sin confirmar; "si una dosis queda sin confirmar" | sin tomar, olvidada, "si se te olvida": nobody knows, and a second pill can do harm |
+| a dose somebody has marked | anotar: Anotado por {name}, "Ya anotaste esta dosis como tomada" | registrar, marcar; "ya se tomó": we only know that it was marked |
 | an arrival nobody saw | llegada sin confirmar | no llegó |
 | how long a medicine lasts | Queda para {n} días; Queda poco | Alcanza, which one says in America only; stock, existencias |
-| calendar entry | evento | cita: a birthday or a dinner is none |
+| calendar entry | evento; when it was deleted: ya no está en el calendario | cita: a birthday or a dinner is none; se canceló: we only know that the entry is gone |
 | school | Escuela | colegio, instituto |
 | shopping cart | carrito | cesta, canasta |
 | no date, "some time" | Sin prisa | Sin fecha |
@@ -239,8 +255,9 @@ One Spanish for Sevilla, Mexico City and Buenos Aires. Where a word divides them
 - Present tense, nouns and participles first ("Llegada a casa"). Where a past is needed it is "añadió", never "ha añadido", which half of our readers would not say of today.
 - A time never has an article, because "a las" is wrong for one o'clock: "Llegada prevista: {time}", "Hoy, {time}", "({time})".
 - "y" becomes "e" before the sound i: Ana e Isabel, but agua y hielo. `FbFormat.names` and the server's `i18n.ts` do it for names; a new text with "y {name}" gets it on the server by itself.
+- When something happened stands in brackets, as in "Se acabó el tiempo de su temporizador de seguridad ({time})": a comma reads as if the time were still to come.
 - The name of a family stands in « » inside a sentence. Quotation marks are « », and ¿ ¡ open what ? ! close.
-- A list of names that begins with the reader needs a word before it that fits both: "el primer aviso es para ti, Nermin y Kemal", or a colon: "Recibieron el aviso: tú y Nermin". "Tú y Nermin lo saben" is wrong in Spain, "lo sabéis" everywhere else.
+- A list of names that begins with the reader needs a word before it that fits both: "el primer aviso es para ti, Nermin y Kemal", or a colon: "Aviso enviado: tú y Nermin", which is also true while a phone is off. "Tú y Nermin lo saben" is wrong in Spain, "lo sabéis" everywhere else.
 - The shopping list behind which a silent SOS runs is called "la lista" every time, never "la": "Nadie la ve" could be read as "nobody sees her".
 - In a title and on a button a family is "eliminada de Fambrella", never only "eliminada", which one also says of a murder.
 - The emergency number is never written out: it is another one in every country.

@@ -3,7 +3,7 @@
   "homeDirections": "Cómo llegar",
   "homeOffline": "Sin internet, ubicaciones sin actualizar",
   "homeCentre": "Centrar el mapa",
-  "homeGone": "Esta persona ya no está en la familia",
+  "homeGone": "Esta persona ya no está en tu familia de Fambrella",
   "homeMe": "{spot, select, home{Estás en casa} school{Estás en la escuela} work{Estás en el trabajo} moving{Estás en movimiento} other{Estás aquí}}",
   "homeMeUnknown": "No sabemos dónde estás",
   "homeAskEverybody": "Preguntar «¿Cómo estás?» a la familia",

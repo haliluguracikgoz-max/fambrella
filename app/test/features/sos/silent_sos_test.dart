@@ -140,6 +140,33 @@ void main() {
       expect(find.text('Mehmet'), findsOneWidget);
     });
 
+    for (final (state, isTold) in [
+      (SosSmsState.waiting, false),
+      (SosSmsState.none, false),
+      (SosSmsState.sent, true),
+      // Android has kept it all the same.
+      (SosSmsState.failed, true),
+    ]) {
+      testApp(
+        'a text message that is ${state.name} '
+        '${isTold ? 'lies on this phone, and she can delete it' : 'left nothing here'}',
+        (tester, app) async {
+          // Also when there is nobody to switch off.
+          app
+            ..choosesSilent()
+            ..runsSos(kind: SosKind.silent, sms: texts(state));
+          await openEnd(tester, app);
+          expect(
+            find.text(
+              'Gönderilen SMS telefonundaki mesajlarda duruyor. '
+              'Oradan silebilirsin.',
+            ),
+            isTold ? findsOneWidget : findsNothing,
+          );
+        },
+      );
+    }
+
     testApp('whoever is switched off is cut off before the end', (
       tester,
       app,
@@ -243,6 +270,10 @@ void main() {
       app.choosesSilent();
       await app.open(tester, path: Links.silentSosPeople);
       await tester.settle();
+      expect(
+        find.textContaining('SMS gönderirse bu SMS mesajlarında görünür'),
+        findsOneWidget,
+      );
       await tester.tap(find.text('Mehmet'));
       await tester.settle();
       final body = app.server.called('PUT $choice').single.body! as Json;

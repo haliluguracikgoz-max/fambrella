@@ -16,14 +16,14 @@
     <!-- Siren -->
     <string name="fb_alert_siren_title">%1$s is calling for you</string>
     <string name="fb_alert_siren_missed">%1$s was calling for you</string>
-    <string name="fb_alert_siren_answered">%1$s knows you\'re here</string>
+    <string name="fb_alert_siren_answered">We\'ve told %1$s you\'re here</string>
     <string name="fb_alert_waits_for_connection">They\'ll be told once you\'re back online</string>
 
     <!-- Somebody else needs help -->
     <string name="fb_alert_sos_title">%1$s needs help</string>
     <string name="fb_alert_silent_title">Don\'t call, don\'t text</string>
     <string name="fb_alert_silent_line">%1$s is silently asking for help</string>
-    <string name="fb_alert_coming_told">Your family knows you\'re coming</string>
+    <string name="fb_alert_coming_told">We\'ve told your family you\'re coming</string>
     <string name="fb_alert_now">Now</string>
     <string name="fb_alert_km_away">%1$s km away</string>
 
@@ -76,8 +76,8 @@
     <string name="fb_alert_safe">I\'m safe</string>
     <string name="fb_alert_hold">Hold</string>
     <string name="fb_alert_mistake">I pressed it by mistake</string>
-    <string name="fb_alert_sos_over_safe">Your family knows you\'re safe</string>
-    <string name="fb_alert_sos_over_mistake">Your family knows it was a mistake</string>
+    <string name="fb_alert_sos_over_safe">We\'ve told your family you\'re safe</string>
+    <string name="fb_alert_sos_over_mistake">We\'ve told your family it was a mistake</string>
     <string name="fb_alert_sos_over">The SOS is over</string>
     <string name="fb_alert_owner_title">Confirm that it\'s you</string>
     <string name="fb_alert_text_ready">Text message ready</string>

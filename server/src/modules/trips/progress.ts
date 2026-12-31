@@ -33,13 +33,14 @@ const RECENT = '-30m';
 const WORTH_TELLING_MS = 10 * 60_000;
 
 /**
- * While somebody who sees the trip is left out of a silent SOS of the traveller, it stands still: what the phone says
- * in that time changes nothing in it, neither now nor later, as if there had been no connection. Whoever knows of the
- * SOS sees the way there.
+ * While somebody is left out of a silent SOS of the traveller, the trip stands still: what the phone says in that time
+ * changes nothing in it, neither now nor later, as if there had been no connection. This holds also when nobody of the
+ * followers is left out, because the other devices of the traveller show the trip too. Whoever knows of the SOS sees the
+ * way there.
  */
-async function silenceOf(ctx: Ctx, trip: Running, { userId }: Member): Promise<(at: Date) => boolean> {
+async function silenceOf(ctx: Ctx, trip: Running, { id, userId }: Member): Promise<(at: Date) => boolean> {
   const silences = await ctx.emergencies.silences(userId);
-  return (at) => idsOf(trip).some((id) => isCutOff(silences, id, at));
+  return (at) => [id, ...idsOf(trip)].some((one) => isCutOff(silences, one, at));
 }
 
 /** The phone has said where it is, or where it has been. */

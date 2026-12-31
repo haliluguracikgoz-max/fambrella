@@ -41,9 +41,7 @@ async function tell(ctx: Ctx, memberId: string): Promise<void> {
     .orderBy(asc(listItems.position));
   await ctx.db.update(listItems).set({ untoldSince: null }).where(untold(memberId));
 
-  const hushed = await hushedFor(ctx, memberId, new Set(rows.map(({ item }) => giverOf(item))));
-  const told = rows.filter(({ item }) => !hushed.has(giverOf(item)));
-  const byList = Map.groupBy(told, ({ list }) => list.id);
+  const byList = Map.groupBy(rows, ({ list }) => list.id);
   for (const [first, ...others] of byList.values()) {
     if (!first) continue;
     const items = [first, ...others].map(({ item }) => item);
@@ -52,15 +50,6 @@ async function tell(ctx: Ctx, memberId: string): Promise<void> {
 }
 
 const giverOf = ({ stamps }: ListItemRow) => stamps.assigneeId?.by;
-
-/** Who is in a silent SOS that leaves this person out: what they do now would not come from a dead phone. */
-async function hushedFor(ctx: Ctx, memberId: string, givers: Set<string | undefined>) {
-  const hushed = new Set<string | undefined>();
-  for (const giver of givers) {
-    if (giver && !(await ctx.emergencies.mayHear(giver, [memberId])).includes(memberId)) hushed.add(giver);
-  }
-  return hushed;
-}
 
 async function tellAbout(ctx: Ctx, memberId: string, list: ListRow, items: ListItemRow[]): Promise<void> {
   const family = await ctx.access.family(list.familyId);
@@ -72,7 +61,8 @@ async function tellAbout(ctx: Ctx, memberId: string, list: ListRow, items: ListI
     type: 'list.assigned',
     familyId: list.familyId,
     to: [memberId],
-    ...(giver && { about: giver.id }),
+    // It stands on the list for everybody, so a message that does not come would give a silent SOS away.
+    ...(giver && { about: giver.id, evenFrozen: true }),
     channel: 'lists',
     title: titleOf(list.kind, giver, items.length),
     body: bodyOf(ctx, receiver, items),

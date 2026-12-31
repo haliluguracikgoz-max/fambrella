@@ -265,10 +265,13 @@ export class Actor {
 
   // ------------------------------------------------------------------------------------------------ what people do in the app
 
-  /** To everybody, or to one member alone. */
+  /** To everybody, or to one member alone. Whoever writes has read what stands above. */
   async say(text, { to = null, id = randomUUID() } = {}) {
     const kind = QUICK_REPLIES[this.key].includes(text) ? 'quick' : 'text';
-    return this.person.post(`/conversations/${await this.talk(to)}/messages`, { id, kind, body: text });
+    const talk = await this.talk(to);
+    const above = (await this.person.list('/conversations')).find((one) => one.id === talk);
+    if (above?.unread) await this.person.post(`/conversations/${talk}/read`, { messageId: above.last.id });
+    return this.person.post(`/conversations/${talk}/messages`, { id, kind, body: text });
   }
 
   /** The conversation of the whole family, or the one with a single member. */

@@ -39,8 +39,10 @@
   "over": "Trayecto terminado",
   "nobodyLeft": "Ya nadie ve tu ubicación",
   "youArrived": "Ya llegaste",
-  "theyKnow": "{count, plural, one {{names} ya lo sabe} other {{names} ya lo saben}}",
+  "theyKnow": "{count, plural, one {Ya avisamos a {names}} other {Ya avisamos a {names}}}",
   "youClosed": "Trayecto cerrado",
-  "theyKnowNoArrival": "{count, plural, one {{names} ya sabe que tu llegada quedó sin confirmar} other {{names} ya saben que tu llegada quedó sin confirmar}}",
-  "followerOff": "Fambrella está desactivada en el teléfono de {name}. Elige a otra persona."
+  "theyKnowNoArrival": "{count, plural, one {Tu llegada quedó sin confirmar, ya avisamos a {names}} other {Tu llegada quedó sin confirmar, ya avisamos a {names}}}",
+  "followerOff": "Fambrella está desactivada en el teléfono de {name}. Elige a otra persona.",
+  "gone": "{name} ya no está en tu familia de Fambrella",
+  "goneBody": "Su trayecto terminó y ya no ves su ubicación."
 }

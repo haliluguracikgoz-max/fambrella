@@ -203,6 +203,7 @@ export function createPhones(ctx: Ctx): Phones {
     reassign: (userId, work) =>
       ctx.db.transaction(async () => {
         const before = (await phones.main([userId])).get(userId);
+        const reporting = await phones.locating(userId);
         const earlier = before ?? (await someDevice(userId));
         const result = await work();
         const after = (await phones.main([userId])).get(userId);
@@ -219,7 +220,7 @@ export function createPhones(ctx: Ctx): Phones {
         }
         await ctx.deviceConfig.touch([userId]);
         await ctx.presence.changed(userId);
-        await ctx.live.repeat(userId);
+        await ctx.live.repeat(userId, reporting);
         return { result, main: after?.device ?? null };
       }),
 

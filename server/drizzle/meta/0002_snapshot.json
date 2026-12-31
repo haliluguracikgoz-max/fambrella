@@ -257,7 +257,7 @@
       "checkConstraints": {
         "alarms_circle_check": {
           "name": "alarms_circle_check",
-          "value": "\"alarms\".\"circle\" in ('first', 'close', 'family')"
+          "value": "\"alarms\".\"circle\" in ('first', 'close', 'carers', 'family')"
         },
         "alarms_during_silent_sos_check": {
           "name": "alarms_during_silent_sos_check",
@@ -1926,6 +1926,12 @@
         },
         "unreachable_at": {
           "name": "unreachable_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "acted_at": {
+          "name": "acted_at",
           "type": "timestamp (3) with time zone",
           "primaryKey": false,
           "notNull": false
@@ -8795,6 +8801,18 @@
           "type": "timestamp (3) with time zone",
           "primaryKey": false,
           "notNull": false
+        },
+        "close_ids": {
+          "name": "close_ids",
+          "type": "uuid[]",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "family_ids": {
+          "name": "family_ids",
+          "type": "uuid[]",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {
@@ -9124,6 +9142,20 @@
           "type": "uuid",
           "primaryKey": false,
           "notNull": false
+        },
+        "missed_start": {
+          "name": "missed_start",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "missed_end": {
+          "name": "missed_end",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
         },
         "answered_at": {
           "name": "answered_at",
@@ -9497,6 +9529,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "e5201ea5-5610-4ef1-a7da-a4bcba3aed42",
+  "id": "3d638086-0c16-43df-8358-89f66d49a2e1",
   "prevId": "12f3e344-6a60-4c19-aca5-41fb93e04499"
 }

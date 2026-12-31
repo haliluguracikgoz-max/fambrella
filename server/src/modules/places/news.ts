@@ -2,6 +2,7 @@ import { and, eq, inArray, sql } from 'drizzle-orm';
 import type { Member } from '../../core/access.ts';
 import type { Ctx } from '../../core/ctx.ts';
 import { isCutOff } from '../../core/emergencies.ts';
+import { allBut, onlyOn } from '../../core/readers.ts';
 import { placeAlerts, placeEvents, type PlaceRow } from '../../db/schema/index.ts';
 import { followersTo } from '../trips/told.ts';
 import { turnWords } from './words.ts';
@@ -52,8 +53,7 @@ async function write(ctx: Ctx, member: Member, turn: Turn, audience: Audience): 
   const { believer } = audience;
   const { place, kind, at } = turn;
   const seenBy = await whoSaw(ctx, member, turn, audience);
-  // What somebody only believes is nothing for the person: they know better.
-  const readers = believer ? seenBy : [memberId, ...seenBy];
+  const readers = [...(await themselves(ctx, member, turn, audience)), ...seenBy];
   if (readers.length === 0) return null;
   const [event] = await ctx.db
     .insert(placeEvents)
@@ -99,6 +99,23 @@ async function write(ctx: Ctx, member: Member, turn: Turn, audience: Audience): 
     });
   }
   return { ...turn, eventId: event.id, seenBy, followers };
+}
+
+/**
+ * What somebody only believes is nothing for the person: they know better. But since a silent SOS only the phone that
+ * called may show that, and all their other devices believe what those believe who were left out.
+ */
+async function themselves(
+  ctx: Ctx,
+  { id, userId }: Member,
+  { at }: Turn,
+  { believer, isMeant }: Audience,
+): Promise<string[]> {
+  if (believer && believer.id !== id) return [];
+  const caller = await ctx.emergencies.caller(userId);
+  if (believer) return caller ? [allBut(id, caller.deviceId)] : [id];
+  if (caller && !isMeant(id)) return [onlyOn(id, caller.deviceId)];
+  return ctx.emergencies.readers(id, [id], at);
 }
 
 /**

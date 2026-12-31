@@ -97,7 +97,7 @@ async function typing(ctx: Ctx, userId: string, conversationId: string): Promise
     const view = await enter(ctx, me, conversationId);
     if (!isWritable(view)) return;
     ctx.access.requireNotSuspended(me);
-    const leftOut = await ctx.emergencies.cutOff(userId);
+    const leftOut = await ctx.emergencies.heldFrom(userId);
     const others = view.people.filter(
       (person) => person.active && person !== view.mine && !leftOut.has(person.id),
     );

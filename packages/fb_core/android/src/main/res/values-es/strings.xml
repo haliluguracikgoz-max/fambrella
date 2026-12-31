@@ -33,6 +33,7 @@
     <string name="fb_core_service_off">Fambrella está desactivada en este teléfono</string>
     <string name="fb_core_service_offline">Sin conexión</string>
     <string name="fb_core_service_offline_text">Ahora mismo, el SOS y la sirena no llegan a este teléfono.</string>
+    <string name="fb_core_service_paused">Protección desactivada</string>
     <string name="fb_core_stopped">Este teléfono no está en contacto con tu familia</string>
     <string name="fb_core_stopped_text">Android detuvo la conexión. Toca para volver a conectar.</string>
     <string name="fb_core_ended">La protección está desactivada. ¿Volver a activarla?</string>

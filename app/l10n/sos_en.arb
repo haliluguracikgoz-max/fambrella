@@ -23,7 +23,7 @@
   "sosSending": "Sending",
   "sosTelling": "Telling your family",
   "sosNobodyYet": "It has not reached anyone yet",
-  "sosReachedFamily": "Your family knows",
+  "sosReachedFamily": "It has reached your family",
   "sosPhonesRing": "Their phones are ringing",
   "sosMeToo": "I need help too",
   "sosOneRings": "{name}’s phone is ringing",
@@ -49,7 +49,7 @@
   "sosAboutSomebody": "{name}: {what}",
   "sosStillMissing": "{n, plural, other{{n} not reached yet}}",
   "sosPhoneOff": "phone off",
-  "sosPhoneUnreachable": "phone not reachable",
+  "sosPhoneUnreachable": "phone can’t be reached",
   "sosNotReached": "not reached",
   "sosNotYet": "does not know yet",
   "sosTextGoing": "sending a text message",
@@ -57,7 +57,7 @@
   "sosTextArrived": "text message delivered",
   "sosTextFailed": "text message not sent, trying again",
   "sosCallPerson": "Call",
-  "sosSafeKnown": "Your family knows you’re safe",
+  "sosSafeKnown": "We’ve told your family you’re safe",
   "sosSafeTelling": "We’re telling your family that you’re safe",
   "sosMistake": "I pressed it by mistake",
   "sosOver": "The SOS is over",
@@ -132,6 +132,10 @@
   "sosNamesSaw": "{n, plural, =1{{names} has seen it} other{{names} have seen it}}",
   "sosWhoFromNow": "Who may see it from now on?",
   "sosWhoFromNowChild": "Admins are told when you turn it off.",
+  "sosTextStays": "The text message that was sent stays in the messages on your phone. You can delete it there.",
+  "@sosTextStays": {
+    "description": "On the page that ends a silent SOS, when the phone has sent text messages: whoever takes the phone could read them."
+  },
   "sosFinish": "Done",
   "sosPeopleTitle": "Who gets your silent SOS?",
   "sosPeopleOnlyYou": "Only you can see this choice.",
@@ -144,6 +148,10 @@
   "sosPeopleGone": "No longer in the family, gets the text message",
   "sosPeopleLeftOut": "Those you leave out learn nothing. Once it is over they see where you are again, unless you turn that off when you end it.",
   "sosPeopleOutside": "People from outside the family also get a text message when there’s no internet, when none of the phones you chose rings, or when nobody reacts within 3 minutes.",
+  "sosPeopleTextsStay": "If your phone sends a text message, it stays in the messages on your phone. Delete it once you’re safe if nobody should see it.",
+  "@sosPeopleTextsStay": {
+    "description": "Below the choice of who gets a silent SOS. Android keeps every message an app sends in the messages app, and nobody can prevent that."
+  },
   "sosPeopleNobody": "Choose at least one person or contact. Otherwise a silent SOS would reach nobody.",
   "sosPeopleChangeTitle": "Change your choice?",
   "sosPeopleChangeBody": "{n, plural, =1{{names} will no longer get the text message.} other{{names} will no longer get the text message.}}",

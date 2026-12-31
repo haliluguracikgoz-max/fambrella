@@ -27,7 +27,7 @@
   "sharingApproximateMeans": "{who, select, one{Sieht ungefähr, wo du bist} other{Alle sehen ungefähr, wo du bist}}",
   "sharingOffMeans": "{who, select, one{Ihr seht euch gegenseitig nicht} other{Niemand sieht, wo du bist, und du siehst die anderen auch nicht}}",
   "sharingTheirsIsOff": "{name} hat den Standort ausgeschaltet. Deine Auswahl gilt, sobald er wieder an ist.",
-  "sharingForGood": "Unbegrenzt",
+  "sharingForGood": "Bis ich es ändere",
   "sharingHours": "{n, plural, one{{n} Stunde} other{{n} Stunden}}",
   "sharingEvening": "Bis heute Abend",
   "sharingMorning": "Bis zum Morgen",

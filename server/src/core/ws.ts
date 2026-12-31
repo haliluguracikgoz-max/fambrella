@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { Member } from './access.ts';
+import { askedOn, noteTold } from './asking.ts';
 import type { Ctx } from './ctx.ts';
 import type { FeedEntry } from './feed.ts';
 import { identifyUser } from './identity.ts';
@@ -80,8 +81,8 @@ type ScreenFrame = z.output<typeof ScreenFrame>;
 
 const CLOSE = { internal: 1011, restart: 1012, unauthorized: 4401 } as const;
 
-/** What somebody who has left, or whose app is off, still hears about an SOS that is theirs. */
-const ABOUT_SOS = ['sos.changed', 'presence.changed', 'location.updated'];
+/** What somebody who has left, or whose app is off, still hears about an SOS or a timer that is theirs. */
+const ABOUT_DANGER = ['sos.changed', 'presence.changed', 'location.updated', 'timer.changed'];
 
 /** The map is visible: the phones it shows report this often, until a minute after the last word from the screen. */
 const WATCH = { intervalSec: 8, for: '60s' } as const;
@@ -92,11 +93,12 @@ interface Screen {
   /** When to stop waiting for `auth`; null once it came. */
   authBy: number | null;
   userId: string;
+  deviceId: string;
   sessionId: string;
-  /** What it hears of. */
+  /** What it hears of: the members this person is, and the parts of their devices to which this one belongs. */
   memberIds: Set<string>;
   /** Those of them that are over, or for which their app is off. */
-  onlySos: Set<string>;
+  onlyDanger: Set<string>;
   /** Families whose map is visible. */
   watching: Set<string>;
 }
@@ -117,12 +119,21 @@ export function createScreens(ctx: Ctx, steady: Clock): Screens & ScreenServer {
   const followNow = async (userId: string): Promise<void> => {
     if (ofUser(userId).length === 0) return;
     const active = await ctx.access.memberships(userId);
-    const left = await ctx.emergencies.stillIn(userId);
-    const idsOf = (some: Member[]) => some.map((member) => member.id);
+    const left = [...(await ctx.emergencies.stillIn(userId)), ...(await ctx.accounts.stillIn(userId))];
+    const idsOf = async (some: Member[]) => {
+      const ids: string[] = [];
+      for (const member of some) ids.push(...(await ctx.emergencies.eyes(member)));
+      return new Set(ids);
+    };
     for (const screen of ofUser(userId)) {
+      const on = { userId, deviceId: screen.deviceId };
+      const memberIds = await askedOn(on, () => idsOf([...active, ...left]));
+      const onlyDanger = await askedOn(on, () =>
+        idsOf([...active.filter((member) => member.offSince), ...left]),
+      );
+      if (!screen.open) continue;
       for (const memberId of screen.memberIds) unfollow(screen, memberId);
-      screen.memberIds = new Set(idsOf([...active, ...left]));
-      screen.onlySos = new Set(idsOf([...active.filter((member) => member.offSince), ...left]));
+      Object.assign(screen, { memberIds, onlyDanger });
       for (const memberId of screen.memberIds)
         byMember.set(memberId, (byMember.get(memberId) ?? new Set()).add(screen));
     }
@@ -141,7 +152,9 @@ export function createScreens(ctx: Ctx, steady: Clock): Screens & ScreenServer {
 
   const listening = (memberIds: string[], type: string): Screen[] =>
     memberIds.flatMap((id) =>
-      [...(byMember.get(id) ?? [])].filter((screen) => !screen.onlySos.has(id) || ABOUT_SOS.includes(type)),
+      [...(byMember.get(id) ?? [])].filter(
+        (screen) => !screen.onlyDanger.has(id) || ABOUT_DANGER.includes(type),
+      ),
     );
 
   const send = (screen: Screen, frame: unknown) => {
@@ -195,12 +208,18 @@ export function createScreens(ctx: Ctx, steady: Clock): Screens & ScreenServer {
     if (frame.type === 'auth') {
       const user = await identifyUser(ctx, `Bearer ${frame.token}`).catch(() => null);
       if (!user) return close(screen, CLOSE.unauthorized, 'unauthorized');
-      Object.assign(screen, { authBy: null, userId: user.id, sessionId: user.sessionId });
-      await follow(user.id);
+      const { id: userId, deviceId, sessionId } = user;
+      Object.assign(screen, { authBy: null, userId, deviceId, sessionId });
+      await follow(userId);
       send(screen, { type: 'ready' });
-      return ctx.bus.emit('screen.opened', { userId: user.id, deviceId: user.deviceId });
+      return ctx.bus.emit('screen.opened', { userId, deviceId });
     }
     if (screen.authBy !== null) return close(screen, CLOSE.unauthorized, 'auth expected');
+    const { userId, deviceId } = screen;
+    return askedOn({ userId, deviceId }, () => heard(screen, frame));
+  };
+
+  const heard = async (screen: Screen, frame: Exclude<ScreenFrame, { type: 'auth' }>): Promise<void> => {
     switch (frame.type) {
       case 'watch':
         // A family the person is not in is ignored, like everything we do not want to talk about.
@@ -248,6 +267,7 @@ export function createScreens(ctx: Ctx, steady: Clock): Screens & ScreenServer {
 
   return {
     toMembers(memberIds, event) {
+      noteTold(memberIds);
       const at = ctx.clock.now();
       // Also whoever listens now and no longer afterwards: that an SOS is over is the last thing they hear.
       const before = listening(memberIds, event.type);
@@ -288,9 +308,10 @@ export function createScreens(ctx: Ctx, steady: Clock): Screens & ScreenServer {
         open: true,
         authBy: plus(steady.now(), '10s').getTime(),
         userId: '',
+        deviceId: '',
         sessionId: '',
         memberIds: new Set(),
-        onlySos: new Set(),
+        onlyDanger: new Set(),
         watching: new Set(),
       };
       screens.add(screen);

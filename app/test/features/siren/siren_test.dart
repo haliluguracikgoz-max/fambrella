@@ -284,7 +284,7 @@ void main() {
       await tester.settle();
 
       expect(find.text('Can yanıtladı'), findsOneWidget);
-      expect(find.text('Buradayım dedi'), findsOneWidget);
+      expect(find.text('“Buradayım” dedi'), findsOneWidget);
       expect(find.text('Ulaşılamadı'), findsOneWidget);
       expect(find.text('Durdur'), findsNothing);
       expect(
@@ -317,7 +317,7 @@ void main() {
       await tester.settle();
       expect(find.text('Henüz yanıt yok'), findsOneWidget);
       expect(
-        find.text('Yanıt gelmezse siren birazdan yeniden çalar'),
+        find.text('Yanıt gelmezse siren birazdan tekrar çalar'),
         findsOneWidget,
       );
       await tester.pump(const Duration(seconds: 50));

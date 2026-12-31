@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { feature } from '../lib/accept.mjs';
-import { AT, PLACES, ids, near, soon } from './stage.mjs';
+import { AT, PLACES, ids, near, soon, wordsOf } from './stage.mjs';
 
 const FAMILY = { ayse: 'owner', mehmet: 'adult', zeynep: 'child', nermin: 'elder' };
 
 /** Zeynep walks from home to the library, and Mehmet follows her. Ayşe is her close contact. */
-async function onTheWay({ household, world }, { minutes, off = false } = {}) {
-  const people = await household(FAMILY);
+async function onTheWay({ household, world }, { minutes, off = false, family = FAMILY } = {}) {
+  const people = await household(family);
   const { mehmet, zeynep } = people;
   await zeynep.phone.goTo(AT.home);
   if (off) await zeynep.put('/shares', { mode: 'off' });
@@ -90,6 +90,37 @@ export default feature(12, 'Trips', ({ proves }) => {
     await soon(async () => assert.equal((await tripOf(mehmet, trip)).status, 'arrived'));
     await world.pass('15 min');
     await ayse.hearsNothing('checkin', 'Zeynep');
+  }, { within: '3 min' });
+
+  proves('It also ends when the traveller is no longer in the family, or none of the followers is, and is told in the same way: nobody goes on believing that somebody sees them, or that they see somebody.', async (stage) => {
+    const isTrip = (type, ...words) => ({ type: is, notify }) => is === type && words.every((word) => wordsOf({ notify }).includes(word));
+    const { ayse, mehmet, zeynep, trip } = await onTheWay(stage);
+    await mehmet.put('/notification-prefs', { family: false }); // then nothing else tells him that she is gone
+    for (const { phone } of [mehmet, zeynep]) phone.envelopes.clear();
+    await ayse.delete(`/members/${zeynep.id}`);
+    await zeynep.phone.envelopes.next(isTrip('trip.own'), { what: 'that nobody sees her any more' });
+    await mehmet.phone.envelopes.next(isTrip('trip.news', 'Zeynep'), { what: 'that he does not see her any more' });
+    assert.equal((await tripOf(mehmet, trip)).status, 'ended');
+    assert.equal(zeynep.phone.config.tracking.enabled, false);
+
+    const second = await onTheWay(stage);
+    second.zeynep.phone.envelopes.clear();
+    await second.mehmet.post('/leave');
+    await second.zeynep.phone.envelopes.next(isTrip('trip.own'), { what: 'that nobody sees her any more' });
+    assert.deepEqual([(await tripOf(second.zeynep, second.trip)).endedBy], ['nobody']);
+  });
+
+  proves('they are asked if they are OK, which runs through 6', async (stage) => {
+    const { world } = stage;
+    const isLoud = ({ notify }) => notify?.channel === 'checkin';
+    const { ayse, mehmet, zeynep, nermin } = await onTheWay(stage, { minutes: 20, family: { ayse: 'owner', mehmet: 'adult', zeynep: 'child', nermin: 'admin' } });
+    await world.pass('36 min', { step: '2 min' });
+    await isAsked(zeynep);
+    ayse.network.lose();
+    await world.pass('20 min', { step: '5 min' });
+    await world.pass('21 s');
+    await nermin.phone.alarms.next(isLoud, { what: 'the loud question, because the close contact cannot be reached' });
+    await mehmet.phone.alarms.none(isLoud);
   }, { within: '3 min' });
 
   proves('**3 h** after the chosen or first expected arrival a trip ends by itself, and traveller and followers are told.', async (stage) => {
