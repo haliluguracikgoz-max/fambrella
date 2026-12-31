@@ -154,6 +154,38 @@ void main() {
     expect(button('Haritada göster'), findsNothing);
   });
 
+  testApp('a position from before the time was up stands above that', (
+    tester,
+    app,
+  ) async {
+    app.isOut();
+    app.server.personalTimers([
+      personalTimerJson(
+        timerJson(
+          of: 'zeynep',
+          tells: ['ayse'],
+          started: const Duration(minutes: 33),
+          alerted: const Duration(minutes: 1),
+          told: [toldJson('ayse', const Duration(minutes: 1))],
+        ),
+        me: 'ayse',
+        people: ['ayse'],
+        point: {
+          'lat': 41.0,
+          'lng': 29.0,
+          'acc': 12,
+          'at': ago(const Duration(minutes: 20)),
+        },
+        place: 'Moda, Kadıköy',
+      ),
+    ]);
+    await app.open(tester, path: Links.timer('timer'));
+    await tester.settle();
+    double top(String text) => tester.getTopLeft(find.text(text)).dy;
+    expect(top('Moda, Kadıköy'), greaterThan(top('Sayacı başlattı')));
+    expect(top('Moda, Kadıköy'), lessThan(top('Süre doldu')));
+  });
+
   testApp('one in the family on screen needs no strip', (tester, app) async {
     app.server
       ..timers([timerJson()])

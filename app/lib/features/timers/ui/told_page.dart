@@ -100,17 +100,52 @@ class TheirPage extends StatelessWidget {
     final person = family.member(timer.memberId);
     final name = format.isolate(person?.name ?? l10n.checkinsSomebody);
     final isWell = timer.status == TimerStatus.done;
-    final told = _told(context);
     final point = seen?.point;
-    final place = point == null || seen?.place == null
-        ? null
-        : FbTimeRow(
+    final whatHappened = [
+      (
+        at: timer.startedAt,
+        row: FbTimeRow(
+          time: format.clock(timer.startedAt),
+          title: l10n.timersTheyStarted,
+          detail: timer.note == null
+              ? null
+              : l10n.timersQuote(note: format.isolate(timer.note!)),
+          state: FbTimeState.past,
+        ),
+      ),
+      (
+        at: timer.endsAt,
+        row: FbTimeRow(
+          time: format.clock(timer.endsAt),
+          title: l10n.timersTimeIsUp,
+          state: FbTimeState.past,
+        ),
+      ),
+      if (_told(context) case final told?) (at: timer.alertedAt!, row: told),
+      // Older than all the rest when their phone has been off for long.
+      if (point != null && seen?.place != null)
+        (
+          at: point.at,
+          row: FbTimeRow(
             time: format.clock(point.at),
             title: seen!.place!,
             state: FbTimeState.past,
-          );
-    final isSeenSince =
-        point != null && point.at.isAfter(timer.alertedAt ?? timer.endsAt);
+          ),
+        ),
+      if (timer.finishedAt case final at?)
+        (
+          at: at,
+          row: FbTimeRow(
+            time: format.clock(at),
+            title: isWell
+                ? l10n.timersOk
+                : _isLapsed
+                ? l10n.timersLapsed
+                : l10n.timersStopped,
+            trailing: isWell && person != null ? facesOf([person]) : null,
+          ),
+        ),
+    ].sortedBy<DateTime>((one) => one.at);
     return FbPage(
       title: isWell
           ? l10n.timersIsOk(name: name)
@@ -155,33 +190,7 @@ class TheirPage extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
               child: FbOfflineNote(since: at),
             ),
-          FbTimeRow(
-            time: format.clock(timer.startedAt),
-            title: l10n.timersTheyStarted,
-            detail: timer.note == null
-                ? null
-                : l10n.timersQuote(note: format.isolate(timer.note!)),
-            state: FbTimeState.past,
-          ),
-          FbTimeRow(
-            time: format.clock(timer.endsAt),
-            title: l10n.timersTimeIsUp,
-            state: FbTimeState.past,
-          ),
-          // In the order in which it happened.
-          if (!isSeenSince) ?place,
-          ?told,
-          if (isSeenSince) ?place,
-          if (timer.finishedAt case final at?)
-            FbTimeRow(
-              time: format.clock(at),
-              title: isWell
-                  ? l10n.timersOk
-                  : _isLapsed
-                  ? l10n.timersLapsed
-                  : l10n.timersStopped,
-              trailing: isWell && person != null ? facesOf([person]) : null,
-            ),
+          for (final (at: _, :row) in whatHappened) row,
         ],
       ),
     );
@@ -192,7 +201,7 @@ class TheirPage extends StatelessWidget {
       timer.finishedAt!.difference(timer.alertedAt ?? timer.finishedAt!) >=
       const Duration(hours: 12);
 
-  Widget? _told(BuildContext context) {
+  FbTimeRow? _told(BuildContext context) {
     final at = timer.alertedAt;
     if (at == null || timer.told.isEmpty) return null;
     final l10n = context.l10n;
