@@ -17,7 +17,7 @@
   "coming": "Estou indo",
   "call": "Ligar",
   "show": "Ver localização",
-  "comingDone": "{name} vai saber que você está indo",
+  "comingDone": "Vamos avisar {name} que você está indo",
   "over": "Este SOS já terminou",
   "safeTitle": "{name} está em segurança",
   "safeBody": "O SOS terminou. A própria pessoa confirmou.",
