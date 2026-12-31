@@ -72,6 +72,11 @@ export interface Phones {
   judgeAt(due: Date): Date;
   /** Since when phones can tell us something: the start of this server, or the end of an outage of the database. */
   openSince(): Date;
+  /**
+   * A silent SOS is over on a phone whose protection had been stopped before. Nobody expects a word of such a phone, so
+   * it goes on looking as it did then, for everybody, until the person starts it again or it speaks on another day.
+   */
+  asBefore(deviceId: string, was: Pick<DeviceState, 'lastSeenAt'> & Partial<DeviceState>): Promise<void>;
   /** A new sign-in on this device: what it said before means nothing any more. */
   startAfresh(deviceId: string): Promise<void>;
   /**
@@ -150,11 +155,14 @@ export function createPhones(ctx: Ctx): Phones {
     (await ctx.db.select({ id: devices.id }).from(devices).where(eq(devices.userId, userId)).limit(1))[0];
 
   /** Reads the state of a phone, changes it, and hands over what it was. */
-  const change = (deviceId: string, how: (old: DeviceState | undefined) => Partial<DeviceState> | null) =>
+  const change = (
+    deviceId: string,
+    how: (old: DeviceState | undefined) => Partial<DeviceState> | null | Promise<Partial<DeviceState> | null>,
+  ) =>
     ctx.db.transaction(async (tx) => {
       const here = eq(deviceState.deviceId, deviceId);
       const [old] = await tx.select().from(deviceState).where(here).for('update');
-      const changes = how(old);
+      const changes = await how(old);
       if (!changes) return { old, changed: false };
       const now = ctx.clock.now();
       await tx
@@ -242,6 +250,7 @@ export function createPhones(ctx: Ctx): Phones {
               eq(deviceState.deviceId, device.id),
               isNull(deviceState.unreachableSince),
               isNull(deviceState.poweredOffAt),
+              eq(deviceState.paused, false),
             ),
           );
         if (rowCount) return;
@@ -249,15 +258,20 @@ export function createPhones(ctx: Ctx): Phones {
       const { lastActivityAt, protection } = news;
       // Together or not at all: a phone that counts as back and is not watched would never be missed again.
       const looksDifferent = await ctx.db.transaction(async () => {
-        const { old } = await change(deviceId, (before) => ({
-          ...news,
-          ...(protection && { protectionAt: now }),
-          ...(lastActivityAt && {
-            lastActivityAt: later(lastActivityAt, before?.lastActivityAt ?? lastActivityAt),
-          }),
-          poweredOffAt: null,
-          unreachableSince: null,
-        }));
+        const { old, changed } = await change(deviceId, async (before) => {
+          // What a stopped phone still says when a silent SOS has just ended belongs to that: see `asBefore`.
+          if (before?.paused && (await ctx.emergencies.hasJustEnded(userId))) return null;
+          return {
+            ...news,
+            ...(protection && { protectionAt: now }),
+            ...(lastActivityAt && {
+              lastActivityAt: later(lastActivityAt, before?.lastActivityAt ?? lastActivityAt),
+            }),
+            poweredOffAt: null,
+            unreachableSince: null,
+          };
+        });
+        if (!changed) return false;
         const wasAway = Boolean(old?.unreachableSince ?? old?.poweredOffAt);
         if (!old || wasAway) await watch(deviceId);
         if (wasAway && (await phones.isMain(device))) {
@@ -304,6 +318,11 @@ export function createPhones(ctx: Ctx): Phones {
       return later(due, plus(phones.openSince(), PATIENCE));
     },
     openSince: () => (ctx.neighbour.hears() ? startedAt : ctx.clock.now()),
+
+    async asBefore(deviceId, was) {
+      const isStopped = and(eq(deviceState.deviceId, deviceId), eq(deviceState.paused, true));
+      await ctx.db.update(deviceState).set(was).where(isStopped);
+    },
 
     async startAfresh(deviceId) {
       await ctx.db.delete(deviceState).where(eq(deviceState.deviceId, deviceId));

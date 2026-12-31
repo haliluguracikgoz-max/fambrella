@@ -234,6 +234,8 @@ export interface Emergencies extends SilentChoices {
    * changes nothing.
    */
   acted(act: Act, told: ReadonlySet<string>): Promise<void>;
+  /** A silent SOS of this person is over, and has been for a moment only. */
+  hasJustEnded(userId: string): Promise<boolean>;
   /** Every silent SOS of a person whose positions may still be stored or arrive. */
   silences(userId: string): Promise<Silence[]>;
   /**
@@ -261,6 +263,8 @@ const OLDEST_START = '24h';
 /** Longer than any position is kept. */
 const REMEMBERED = '31d';
 const CLOSE_BY_M = 200;
+/** So long the phone may take to become quiet again, and the person to put the app away in which they have ended it. */
+const LAST_WORDS = '10m';
 /**
  * When a silence is over the phone says once where it is, like any phone that is switched on again. More words close
  * together would tell whoever was left out that something else has happened.
@@ -591,6 +595,8 @@ export function createEmergencies(ctx: Ctx): Emergencies {
     if ((await ctx.access.memberships(first.userId)).length === 0) return;
     // Somebody waits for its words already, for example on a trip: it speaks in that pace, and in no other.
     if (await ctx.live.current(first.userId)) return;
+    // A stopped phone says nothing, nor does anybody expect it to.
+    if ((await ctx.phones.main([first.userId])).get(first.userId)?.state?.paused) return;
     // What was recorded meanwhile is not for them, and at rest a phone says nothing new for a long time.
     const { for: soLong, intervalSec } = FIRST_WORD;
     await ctx.live.request(first.userId, { reason: 'again', until: plus(now, soLong), intervalSec });
@@ -658,8 +664,10 @@ export function createEmergencies(ctx: Ctx): Emergencies {
           await ctx.jobs.cancel(silentJob(sosId));
         }
         await ctx.live.repeat(userId, reporting);
-        if (cutOff.size > 0) await comeBack(ended, [...cutOff]);
-        await ctx.presence.changed(userId);
+        const isStopped = await stopAgain(ended);
+        if (cutOff.size > 0 && !isStopped) await comeBack(ended, [...cutOff]);
+        // Of a stopped phone there is no news for whoever was left out.
+        await ctx.presence.changed(userId, isStopped ? new Set(idsOf(viewers)) : undefined);
         await hearAgain(ended, cutOff);
         await ctx.accounts.finishAfter(sosId);
         ctx.ws.follow([userId, ...viewers.filter((viewer) => viewer.hasLeft).map((viewer) => viewer.userId)]);
@@ -948,6 +956,12 @@ export function createEmergencies(ctx: Ctx): Emergencies {
       await ctx.presence.changed(userId, new Set([...cutOff, ...own]));
     },
 
+    async hasJustEnded(userId) {
+      const since = plus(ctx.clock.now(), `-${LAST_WORDS}`);
+      const isIt = and(eq(table.userId, userId), eq(table.kind, 'silent'), gt(table.endedAt, since));
+      return (await ctx.db.select({ sosId: table.sosId }).from(table).where(isIt).limit(1)).length > 0;
+    },
+
     async silences(userId) {
       const rows = await ctx.db
         .select()
@@ -1015,6 +1029,35 @@ export function createEmergencies(ctx: Ctx): Emergencies {
         await openView([row], since, newcomer);
       }
     },
+  };
+
+  /**
+   * A silent SOS also works on a phone whose protection was stopped before. When it is over, that phone looks as if it
+   * had never said a word. False: it was not stopped, or the person has started it meanwhile.
+   */
+  const stopAgain = async (ended: EmergencyRow[]): Promise<boolean> => {
+    const sos = ended.find(({ kind }) => kind === 'silent');
+    if (!sos?.snapshot || (await runningOf(sos.userId)).length > 0) return false;
+    const { presence, protection, deviceId, callers } = readSnapshot(sos.snapshot);
+    for (const [id, lastSeenAt] of Object.entries(callers)) {
+      if (id !== deviceId && lastSeenAt) await ctx.phones.asBefore(id, { lastSeenAt });
+    }
+    // Unless they have done something meanwhile that somebody could see.
+    const { actedAt } = sos;
+    const before = presence.lastSeenAt;
+    const lastSeenAt = before && actedAt ? later(before, actedAt) : before;
+    const main = (await ctx.phones.main([sos.userId])).get(sos.userId);
+    const wasStopped = presence.state === 'paused' && !presence.off;
+    if (!wasStopped || !lastSeenAt || !main?.state?.paused || main.device.id !== deviceId) return false;
+    await ctx.phones.asBefore(deviceId, {
+      lastSeenAt,
+      batteryPct: presence.battery?.pct ?? null,
+      batteryCharging: presence.battery?.charging ?? null,
+      ringer: presence.ringer,
+      protection: protection.guards,
+      protectionAt: protection.reportedAt,
+    });
+    return true;
   };
 
   /** For whoever was cut off the phone has just connected again, perhaps after they were told that it is unreachable. */

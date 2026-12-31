@@ -102,24 +102,56 @@ async function ayseSees(kit: Kit, story: Story, isSilent: boolean): Promise<Told
 }
 
 const compared = async (story: Story) => {
-  const silent = await ayseSees(await createKit(), story, true);
-  const lost = await ayseSees(await createKit(), story, false);
-  return differences(silent, lost);
+  const both = [true, false].map(async (isSilent) => ayseSees(await createKit(), story, isSilent));
+  const [silent, lost] = await Promise.all(both);
+  return differences(silent ?? [], lost ?? []);
 };
 
 test('a silent SOS on a phone whose protection somebody makes her stop meanwhile', async () => {
   expect(await compared('made to stop it meanwhile')).toEqual([]);
 }, 180_000);
 
-/**
- * Expected to fail until this is repaired, and turns red by itself when it is. Then `.fails` has to go, and with it
- * this sentence. During the SOS there is no trace, but from its end on Ayşe reads that the phone was heard just now,
- * although it has been stopped for hours.
- */
-test.fails(
-  'a silent SOS on a phone whose protection was stopped long before',
-  async () => {
-    expect(await compared('stopped long before')).toEqual([]);
-  },
-  180_000,
-);
+test('a silent SOS on a phone whose protection was stopped long before', async () => {
+  expect(await compared('stopped long before')).toEqual([]);
+}, 180_000);
+
+test('it speaks again on another day, or as soon as she starts it', async () => {
+  const kit = await createKit();
+  const { help, end } = stories(kit);
+  const { ayse, zeynep } = await kit.family({ members: { ayse: 'owner', zeynep: 'adult', can: 'child' } });
+  await zeynep.put(`/members/${zeynep.id}/silent-sos`, { to: 'family', contacts: 'all' });
+  const beat = (pct: number) => zeynep.phone.beat({ battery: { pct, charging: false } });
+  const pause = (paused: boolean) =>
+    zeynep.phone.post('/pause', { at: kit.clock.now().toISOString(), paused });
+  const seen = async () => {
+    const { members } = await ayse.get('');
+    const { state, battery, lastSeenAt } = members.find(
+      (one: { id: string }) => one.id === zeynep.id,
+    ).presence;
+    return { state, pct: battery.pct, lastSeenAt };
+  };
+  await beat(90);
+  await pause(true);
+  const before = await seen();
+  await kit.clock.advance('2h');
+  const { id } = await help(zeynep, { kind: 'silent', point: fix(north(100)) });
+  await beat(40);
+  await end(zeynep, id);
+  // The last words of that evening.
+  await kit.clock.advance('5m');
+  await beat(39);
+  expect(await seen()).toEqual(before);
+
+  // She opens the app the next morning.
+  await kit.clock.advance('10h');
+  await beat(70);
+  const now = kit.clock.now().toISOString();
+  expect(await seen()).toEqual({ state: 'paused', pct: 70, lastSeenAt: now });
+
+  // Or starts the protection the moment it is over.
+  const next = await help(zeynep, { kind: 'silent', point: fix(north(100)) });
+  await end(zeynep, next.id);
+  await pause(false);
+  await beat(60);
+  expect(await seen()).toMatchObject({ state: 'ok', pct: 60 });
+}, 60_000);

@@ -4,13 +4,19 @@ import type { Duration } from '../../core/time.ts';
 import { CALLS, requestOf } from '../../testing/calls.ts';
 import { furnish } from '../../testing/furnished.ts';
 import { createKit, type Kit } from '../../testing/kit.ts';
-import { fix, inOrder, north, plain, stories, type Told } from './testing.ts';
+import { differences, fix, inOrder, north, plain, stories, type Told } from './testing.ts';
 
-type World = 'silent SOS' | 'phone switched off' | 'ordinary day';
+type World =
+  | 'silent SOS'
+  | 'phone switched off'
+  | 'ordinary day'
+  /** Somebody has stopped the protection there two hours before. */
+  | 'stopped phone'
+  | 'silent SOS on a stopped phone';
 
 /**
  * Everything her tablet at home can show, whoever is holding it: every answer it can get and every live message, for a
- * day. Meanwhile her phone calls for help and moves, or is switched off, or is only on its way.
+ * day. Meanwhile her phone calls for help and moves, or is switched off, or is only on its way, or says nothing at all.
  */
 async function tablet(kit: Kit, world: World, to: 'Mehmet' | 'family'): Promise<Told[]> {
   const { help, end } = stories(kit);
@@ -51,11 +57,22 @@ async function tablet(kit: Kit, world: World, to: 'Mehmet' | 'family'): Promise<
     kit.clear();
   };
 
-  const isThere = world !== 'phone switched off';
+  const wasStopped = world.endsWith('stopped phone');
+  if (wasStopped) {
+    await zeynep.phone.beat({ battery: { pct: 90, charging: false } });
+    await zeynep.phone.post('/pause', { at: kit.clock.now().toISOString(), paused: true });
+    await zeynep.phone.offline();
+    await kit.clock.advance('2h');
+    kit.clear();
+  }
+  const isSilent = world.startsWith('silent SOS');
+  const isThere = isSilent || world === 'ordinary day';
   const id = randomUUID();
   const here = fix(north(100));
-  if (world === 'silent SOS') await help(zeynep, { id, kind: 'silent', point: here });
-  else if (isThere) await zeynep.phone.at(here, { ...here, source: 'live' });
+  if (isSilent) {
+    await help(zeynep, { id, kind: 'silent', point: here });
+    if (wasStopped) await zeynep.phone.online();
+  } else if (isThere) await zeynep.phone.at(here, { ...here, source: 'live' });
   else await zeynep.phone.offline();
   await zeynep.screen.close();
 
@@ -84,43 +101,40 @@ async function tablet(kit: Kit, world: World, to: 'Mehmet' | 'family'): Promise<
 
   // It has been charged by then, and whatever connects again says that first.
   pct = 80;
-  await zeynep.phone.beat({ battery: { pct, charging: false } });
-  if (world === 'silent SOS') await end(zeynep, id);
-  else if (!isThere) await zeynep.phone.online();
-  await goOn('10s');
+  if (isThere || !wasStopped) await zeynep.phone.beat({ battery: { pct, charging: false } });
+  if (isSilent) await end(zeynep, id);
+  else if (!isThere && !wasStopped) await zeynep.phone.online();
+  // A stopped phone may still say a few words when all is over, and is silent then as it was before.
+  if (isThere || !wasStopped) await goOn('10s');
+  else await kit.clock.advance('10s');
+  if (wasStopped) await zeynep.phone.offline();
   await kit.clock.advance('1m');
   await look('just after');
-  await goOn('1h');
-  await look('an hour after');
-  await goOn('1d');
-  await look('the next day');
+  for (const [after, when] of [
+    ['1h', 'an hour after'],
+    ['1d', 'the next day'],
+  ] as const) {
+    if (wasStopped) await kit.clock.advance(after);
+    else await goOn(after);
+    await look(when);
+  }
   return told;
 }
 
-/** What is not the same, in a few words: the first place where the two part. */
-async function differences(a: Promise<Told[]>, b: Promise<Told[]>): Promise<string[]> {
-  const [one, other] = [await a, await b];
-  expect(one.length).toBeGreaterThan(200);
-  expect(one).toHaveLength(other.length);
-  return one.flatMap(({ what, ...told }, i) => {
-    const { what: _, ...expected } = other[i] ?? { what };
-    const [is, should] = [JSON.stringify(told), JSON.stringify(expected)];
-    if (is === should) return [];
-    let at = 0;
-    while (is[at] === should[at]) at += 1;
-    const from = Math.max(0, at - 60);
-    return [`${what}: ${is.slice(from, from + 160)} and not ${should.slice(from, from + 160)}`];
-  });
-}
+/** In two servers at the same time, because each of them takes a while. */
+const compared = async (one: World, other: World, to: 'Mehmet' | 'family') => {
+  const [a, b] = await Promise.all([one, other].map(async (world) => tablet(await createKit(), world, to)));
+  return differences(a ?? [], b ?? []);
+};
 
 test('somebody is left out: her tablet shows a phone that is switched off, and never that anything was held back', async () => {
-  const silent = createKit().then((kit) => tablet(kit, 'silent SOS', 'Mehmet'));
-  const off = createKit().then((kit) => tablet(kit, 'phone switched off', 'Mehmet'));
-  expect(await differences(silent, off)).toEqual([]);
+  expect(await compared('silent SOS', 'phone switched off', 'Mehmet')).toEqual([]);
 }, 180_000);
 
 test('everybody gets it: her tablet shows a day like any other', async () => {
-  const silent = createKit().then((kit) => tablet(kit, 'silent SOS', 'family'));
-  const ordinary = createKit().then((kit) => tablet(kit, 'ordinary day', 'family'));
-  expect(await differences(silent, ordinary)).toEqual([]);
+  expect(await compared('silent SOS', 'ordinary day', 'family')).toEqual([]);
+}, 180_000);
+
+test('the protection had been stopped: her tablet shows a stopped phone that has said nothing since', async () => {
+  expect(await compared('silent SOS on a stopped phone', 'stopped phone', 'Mehmet')).toEqual([]);
 }, 180_000);
