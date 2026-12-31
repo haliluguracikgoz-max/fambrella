@@ -946,16 +946,17 @@ const steps = {
     await sh('settings put system screen_off_timeout 30000; settings put global stay_on_while_plugged_in 0');
     const hadNone = (await sh('locksettings get-disabled')).trim() === 'true';
     // A lock screen that is there now stays until it was opened once more.
-    await sh('locksettings set-disabled true; input keyevent WAKEUP; sleep 1; wm dismiss-keyguard; sleep 2');
+    await sh('locksettings set-disabled true; input keyevent WAKEUP; sleep 1; wm dismiss-keyguard; sleep 2; input keyevent HOME');
     await lock();
     await nobody('no lock at all, the screen goes on and dark again', 40_000, wake);
-    await somebody('no lock at all, and somebody goes on touching it', 200, async () => {
+    const kind = await somebody('no lock at all, and somebody goes on touching it', 200, async () => {
       await wake();
       for (const since = Date.now(); Date.now() - since < 185_000 && !(await signs(since)).length; await sleep(4000)) {
         await sh('input swipe 500 900 500 700 200');
       }
       say(`the screen: ${(await sh('dumpsys power')).match(/mWakefulness=\w+/)?.[0]}, a lock screen: ${await isLocked() ? 'yes' : 'no'}`);
     });
+    result('… and not because they touch our own app', kind === 'unlock');
     for (const [name, value] of Object.entries(before)) await sh(value === 'null' ? `settings delete ${name}` : `settings put ${name} ${value}`);
     await sh(`input keyevent HOME; locksettings set-disabled ${hadNone}`);
     await mock('config', { inactivity: { enabled: false }, question: false });
@@ -1044,6 +1045,8 @@ const somebody = async (what, most, happens) => {
   await happens();
   const [sign] = (await until(async () => (await signs(since)).length && signs(since), most * 1000, 500)) || [];
   result(`${what}: a person after`, sign && (Date.parse(sign.at) - since) / 1000, most, ' s');
+  if (sign) say(`the phone calls it "${sign.body.kind}"`);
+  return sign?.body.kind;
 };
 
 /** The button at the side: only after that the lock screen comes at once. After any other dark screen it takes its time. */
