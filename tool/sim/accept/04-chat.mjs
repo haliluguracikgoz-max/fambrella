@@ -3,12 +3,28 @@ import { randomUUID } from 'node:crypto';
 import { feature } from '../lib/accept.mjs';
 import { file } from '../lib/app.mjs';
 import { sleep } from '../lib/time.mjs';
-import { AT, PIXEL, near, recording, soon, talkOf, write } from './stage.mjs';
+import { AT, PIXEL, everythingOf, ids, near, recording, soon, talkOf, wordsOf, write } from './stage.mjs';
 
 const FAMILY = { ayse: 'owner', mehmet: 'adult', zeynep: 'child' };
 
 const read = async (person, talk = person.fid) => person.list(`/conversations/${talk}/messages`);
 const find = async (person, id, talk) => (await read(person, talk)).find((message) => message.id === id);
+
+/** Any word that tells of a report, or that somebody else had a hand in it. */
+const REPORT = /bildir|şikâyet|şikayet|[iİ]hbar|\breport|kısıtla|askıya|suspend|\b(biz|tarafımızdan|destek|support|moderat)/i;
+
+/** Reports it, and gives the id with which we find the report. */
+async function reported(person, kind, targetId) {
+  const id = randomUUID();
+  await person.post('/reports', { id, kind, targetId, reason: 'harassment', note: 'Beni korkuttu' });
+  return id;
+}
+
+/** What everybody else in the family has got since `clear`, and all they can look up. */
+async function noticed(person, world) {
+  const { phone, screen } = person;
+  return JSON.stringify([phone.envelopes.all(), screen.events.all(), await everythingOf(person, world), await person.list('/feed'), (await person.app.get('/notifications')).items]);
+}
 
 export default feature(4, 'Chat', ({ proves, onPhone }) => {
   proves('One family conversation and private ones between two members.', async ({ household }) => {
@@ -165,6 +181,90 @@ export default feature(4, 'Chat', ({ proves, onPhone }) => {
   });
 
   onPhone('With "danger" the dialog says first that nobody reads this at once, and shows the emergency number.', 'the dialog');
+
+  proves('After a report we can take away the message, the recording or the photo, suspend the account or close it (`server/scripts/reports.ts`). In the place of the message stands "Bu mesaj kaldırıldı", for its author too.', async ({ household, server }) => {
+    const { ayse, mehmet, zeynep } = await household(FAMILY);
+    const decide = (...args) => server.script('reports', ...args);
+    await mehmet.app.put('/me/photo', file(PIXEL));
+    const { mediaId } = await mehmet.post('/media', recording());
+    const spoken = await mehmet.make(`/conversations/${mehmet.fid}/messages`, { kind: 'voice', voice: { mediaId, ms: 4000, wave: [3, 9] } });
+    const written = await write(mehmet, 'Çok kötü bir söz', { to: zeynep });
+    const photoOf = async () => (await zeynep.sees(mehmet)).avatar.photoUrl;
+    assert.ok(await photoOf());
+    for (const { screen } of [mehmet, zeynep]) await screen.open();
+    for (const [message, people, talk] of [[written, [mehmet, zeynep], talkOf(zeynep, mehmet)], [spoken, [ayse, mehmet, zeynep], zeynep.fid]]) {
+      const id = await reported(zeynep, 'message', message.id);
+      assert.match(await decide('remove', id), /To go on/); // without --yes it only says what it means
+      assert.equal((await find(mehmet, message.id, talk)).deletedAt, null);
+      await decide('remove', id, '--yes');
+      await mehmet.screen.events.next(({ type, data }) => type === 'chat.message' && data.message.id === message.id && data.message.removed === true, { what: 'that it was removed' });
+      for (const person of people) {
+        const left = await find(person, message.id, talk);
+        assert.deepEqual([left.removed, left.body, left.voice, Boolean(left.deletedAt)], [true, null, null, true], person.name);
+      }
+    }
+    assert.equal((await ayse.app.ask('GET', `/media/${mediaId}`)).status, 404);
+    // a message he deletes himself looks different
+    const own = await write(mehmet, 'Vazgeçtim');
+    await mehmet.delete(`/messages/${own.id}`);
+    assert.notEqual((await find(ayse, own.id)).removed, true);
+
+    await decide('remove', await reported(zeynep, 'photo', mehmet.id), '--yes');
+    await soon(async () => assert.equal(await photoOf(), null));
+
+    // suspended: he can do nothing to anybody, and is as safe as before
+    const about = await reported(zeynep, 'member', mehmet.id);
+    await decide('suspend', about, '--yes');
+    const tries = async () => [
+      await mehmet.tries('POST', `/conversations/${mehmet.fid}/messages`, { id: randomUUID(), kind: 'text', body: 'Merhaba' }),
+      await mehmet.tries('POST', '/checkins', { id: randomUUID(), memberIds: ids(zeynep) }),
+      await mehmet.tries('POST', '/sirens', { id: randomUUID(), memberIds: ids(ayse) }),
+    ];
+    assert.deepEqual(await tries(), [403, 403, 403]);
+    await mehmet.phone.goTo(AT.work);
+    near((await zeynep.locates(mehmet)).point, AT.work);
+    await mehmet.phone.sos();
+    for (const { phone } of [ayse, zeynep]) await phone.alarms.next('sos.start');
+    await mehmet.phone.safe();
+    await decide('restore', about);
+    assert.deepEqual(await tries(), [200, 200, 200]);
+
+    await decide('close-account', about, '--yes');
+    await soon(() => assert.equal(mehmet.phone.signedOut, true));
+    assert.equal((await mehmet.app.ask('GET', '/me')).status, 401);
+    assert.equal((await ayse.get()).members.some(({ displayName }) => displayName === 'Mehmet'), false);
+  }, { within: '3 min' });
+
+  proves('Nobody in the family is told that there was a report, by whom, or that it was us who closed an account. Only whoever we suspend reads that it is because of a report, but not whose.', async ({ household, server, world }) => {
+    const { ayse, mehmet, zeynep, can } = await household({ ...FAMILY, can: 'child' });
+    const bad = await write(can, 'Çok kötü bir söz');
+    await write(mehmet, 'Selam');
+    for (const { phone, screen } of [ayse, mehmet, can]) {
+      await screen.open();
+      phone.envelopes.clear();
+    }
+    await server.script('reports', 'remove', await reported(zeynep, 'message', bad.id), '--yes');
+    const about = await reported(zeynep, 'member', can.id);
+    await server.script('reports', 'suspend', about, '--yes');
+    for (const person of [ayse, mehmet, can]) {
+      await person.phone.envelopes.none(({ notify }) => notify);
+      if (person !== can) assert.doesNotMatch(await noticed(person, world), REPORT, `${person.name} is told`);
+    }
+    const { notice } = (await can.list('/conversations')).find(({ id }) => id === can.fid);
+    assert.match(notice, /bildirim/);
+    const his = JSON.stringify([can.phone.envelopes.all(), can.screen.events.all(), await everythingOf(can, world)]);
+    assert.ok(!his.includes('korkuttu'));
+    assert.doesNotMatch(notice, /Zeynep/);
+    // Mehmet deletes his account himself, Can's is closed by us, and Ayşe reads the same about both.
+    await mehmet.app.delete('/me', { confirm: true });
+    const own = wordsOf(await ayse.hears('family', 'Mehmet')).replaceAll('Mehmet', 'X');
+    await server.script('reports', 'close-account', about, '--yes');
+    const closed = wordsOf(await ayse.hears('family', 'Can')).replaceAll('Can', 'X');
+    assert.equal(closed, own);
+    assert.doesNotMatch(await noticed(ayse, world), REPORT);
+    const entries = (await ayse.list('/feed')).filter(({ type }) => type === 'member.left').map(({ actorId, data }) => [actorId === null, Object.keys(data).sort()]);
+    assert.deepEqual(entries[0], entries[1]);
+  }, { within: '2 min' });
 
   proves('Harm to a child is read first by us, within 24 hours.', async ({ household, dev }) => {
     const { ayse, mehmet } = await household(FAMILY);

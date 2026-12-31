@@ -1,10 +1,11 @@
-import { and, arrayOverlaps, asc, desc, eq, gt, gte, inArray, lt, or, sql } from 'drizzle-orm';
+import { and, arrayOverlaps, asc, desc, eq, gt, gte, inArray, lt, not, or, sql } from 'drizzle-orm';
 import { approximatePositions, members, positions as table, users } from '../db/schema/index.ts';
 import type { Member } from './access.ts';
 import { moveCircle, RADIUS_M, shownTime, type Circle } from './circle.ts';
 import type { Ctx } from './ctx.ts';
 import { isCutOff } from './emergencies.ts';
 import { metresBetween } from './geo.ts';
+import { isPart, onlyOn } from './readers.ts';
 import type { LocPoint, Point } from './shapes.ts';
 import { SILENT_AFTER } from './phones.ts';
 import { phoneTime, plus } from './time.ts';
@@ -46,6 +47,8 @@ export interface Positions {
   trail(viewer: Member, subject: Member, from: Date, to?: Date): Promise<LocPoint[]>;
   /** When the first of these points was recorded, not earlier than `from`. */
   earliest(viewer: Member, subject: Member, from: Date): Promise<Date | null>;
+  /** Everything that is stored of this person, for themselves and as far as the device may show it that asks. */
+  all(userId: string): Promise<LocPoint[]>;
   /** Shows these members what was recorded since `from`, but not what a silent SOS keeps from them for good. */
   open(userId: string, viewerIds: string[], from: Date): Promise<void>;
   /** The view of these members ended at `from`: takes back what was recorded since, unless they may see it anyway. */
@@ -125,19 +128,26 @@ export function createPositions(ctx: Ctx): Positions {
     return before && before.row === circle.row && before.column === circle.column ? null : circle;
   };
 
-  /** The exact points of a person which this viewer may see. */
-  const visible = (viewer: Member, subject: Member) =>
-    and(
-      eq(table.userId, subject.userId),
-      viewer.id === subject.id ? undefined : sql`${table.visibleTo} @> array[${viewer.id}]::uuid[]`,
+  /** The exact points of a person which they may see themselves, on the device that asks. */
+  const own = async (userId: string) => {
+    const secret = await ctx.emergencies.notHere(userId);
+    return and(
+      eq(table.userId, userId),
+      secret.length > 0 ? not(arrayOverlaps(table.visibleTo, secret)) : undefined,
     );
+  };
+  /** The exact points of a person which this viewer may see. */
+  const visible = async (viewer: Member, subject: Member) =>
+    viewer.id === subject.id
+      ? own(subject.userId)
+      : and(eq(table.userId, subject.userId), sql`${table.visibleTo} @> array[${viewer.id}]::uuid[]`);
 
   /** Also from before somebody was hidden for a while: when a phone falls silent just then, it is all there is. */
   const exact = async (viewer: Member, subject: Member): Promise<LocPoint | null> => {
     const [row] = await ctx.db
       .select()
       .from(table)
-      .where(visible(viewer, subject))
+      .where(await visible(viewer, subject))
       .orderBy(desc(table.at))
       .limit(1);
     return row ? toPoint(row) : null;
@@ -200,6 +210,13 @@ export function createPositions(ctx: Ctx): Positions {
     // Neither what was recorded meanwhile nor what arrives meanwhile: their connection to the phone is gone.
     const isKept = (viewerId: string, at: Date) =>
       !isCutOff(silences, viewerId, at) && !isCutOff(silences, viewerId, now);
+    /** A gap for them is a gap on the other devices of the person too: those must not show these points. */
+    const themselves = silences.length > 0 ? await ctx.access.memberships(device.userId) : [];
+    const secretParts = (moments: (Date | undefined)[]) =>
+      themselves.flatMap(({ id }) => {
+        const silence = silences.find((one) => moments.some((at) => at && isCutOff([one], id, at)));
+        return silence ? [onlyOn(id, silence.deviceId)] : [];
+      });
     const watched = (at: Date) => watchers.some((watcher) => watcher.sightAt(at).view !== 'none');
     const live = (await ctx.live.current(device.userId)) !== null;
 
@@ -238,12 +255,15 @@ export function createPositions(ctx: Ctx): Positions {
           visibleTo: watchers
             .filter((one) => one.sightAt(point.at).view === 'precise' && sawOriginal(one, restsSince))
             .map(({ viewer }) => viewer.id)
-            .filter((id) => isKept(id, point.at)),
+            .filter((id) => isKept(id, point.at))
+            .concat(secretParts([point.at, now, restsSince]), copied?.visibleTo.filter(isPart) ?? []),
         })),
       )
       .onConflictDoNothing({ target: [table.deviceId, table.at] })
       .returning();
-    const stored = rows.map((row) => ({ ...toPoint(row), visibleTo: row.visibleTo })).sort(byTime);
+    const stored = rows
+      .map((row) => ({ ...toPoint(row), visibleTo: row.visibleTo.filter((id) => !isPart(id)) }))
+      .sort(byTime);
     const latest = stored.at(-1);
     if (!latest) return;
 
@@ -326,7 +346,7 @@ export function createPositions(ctx: Ctx): Positions {
       const rows = await ctx.db
         .select()
         .from(table)
-        .where(and(visible(viewer, subject), gte(table.at, from), to && lt(table.at, to)))
+        .where(and(await visible(viewer, subject), gte(table.at, from), to && lt(table.at, to)))
         .orderBy(asc(table.at));
       return rows.map(toPoint);
     },
@@ -335,11 +355,20 @@ export function createPositions(ctx: Ctx): Positions {
       const [row] = await ctx.db
         .select({ at: table.at })
         .from(table)
-        .where(and(visible(viewer, subject), gte(table.at, from)))
+        .where(and(await visible(viewer, subject), gte(table.at, from)))
         .orderBy(asc(table.at))
         .limit(1);
       return row?.at ?? null;
     },
+
+    all: async (userId) =>
+      (
+        await ctx.db
+          .select()
+          .from(table)
+          .where(await own(userId))
+          .orderBy(asc(table.at))
+      ).map(toPoint),
 
     async open(userId, viewerIds, from) {
       const silences = await ctx.emergencies.silences(userId);
@@ -395,7 +424,7 @@ export function createPositions(ctx: Ctx): Positions {
         .select({ at: table.at, lat: table.lat, lng: table.lng, secret: users.gridSecret })
         .from(table)
         .innerJoin(users, eq(users.id, table.userId))
-        .where(eq(table.userId, userId))
+        .where(await own(userId))
         .orderBy(desc(table.at))
         .limit(1);
       if (!last) return null;

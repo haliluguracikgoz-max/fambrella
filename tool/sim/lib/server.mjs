@@ -2,13 +2,16 @@
 
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
+import { readdir, rm, stat } from 'node:fs/promises';
+import { createRequire } from 'node:module';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
-import { basename, join } from 'node:path';
+import { basename, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PORT as DATABASE_PORT, start as startDatabase } from '../../pg.mjs';
 import { ms, sleep } from './time.mjs';
 
+const pg = createRequire(new URL('../../../server/package.json', import.meta.url))('pg');
 const FOLDER = fileURLToPath(new URL('../../../server', import.meta.url));
 const CHECKOUT = basename(fileURLToPath(new URL('../../..', import.meta.url)));
 
@@ -21,10 +24,13 @@ export async function freePort() {
   return port;
 }
 
-/** Windows knows no polite way to end a program from outside, it would be gone at once. So the server gets a message. */
+/**
+ * Windows knows no polite way to end a program from outside, it would be gone at once. So the server gets a message.
+ * While it is still starting nobody listens to the signal, and it simply ends.
+ */
 const POLITE = process.platform === 'win32' ? ['--import', `data:text/javascript,process.once('message', (signal) => {
   process.disconnect();
-  process.emit(signal);
+  if (!process.emit(signal)) process.exit();
 })`] : [];
 
 const answers = async (api) => (await fetch(`${api}/health`, { signal: AbortSignal.timeout(1000) }).catch(() => null))?.ok;
@@ -35,13 +41,48 @@ export const REVIEWERS = {
   buy: { email: 'play-buy@review.fambrella.online', code: '316408' },
 };
 
+async function askDatabases(work) {
+  const client = new pg.Client({ connectionString: `postgres://fambrella@127.0.0.1:${DATABASE_PORT}/postgres` });
+  await client.connect();
+  try {
+    return await work(client);
+  } finally {
+    await client.end();
+  }
+}
+
+/** A database can only be copied while nobody uses it. */
+const copyDatabase = (from, to) => askDatabases(async (client) => {
+  await client.query(`drop database if exists "${to}" with (force)`);
+  if (from) await client.query(`create database "${to}" template "${from}"`);
+});
+
 /**
- * Starts it and comes back when it answers: `{ api, log, stop(), database, pid }`. `log` holds what it wrote, line by line.
- * Every purpose has a database of its own in every checkout. With `fresh` it begins empty, otherwise it keeps what it had.
+ * Two servers on one database have two clocks, and the one that is ahead does the work of the other too early. So a
+ * second run in the same checkout is told to wait. A server that has just ended needs a moment to let go.
+ */
+const isFree = (database) => askDatabases(async (client) => {
+  for (let tries = 0; tries < 50; tries++) {
+    const { rows } = await client.query('select 1 from pg_stat_activity where datname = $1 limit 1', [database]);
+    if (!rows.length) return true;
+    await sleep(100);
+  }
+  return false;
+});
+
+/**
+ * Starts it and comes back when it answers. `log` holds what it wrote, line by line, also before a restart. Every purpose
+ * has a database and files of its own in every checkout. With `fresh` it begins empty, otherwise it keeps what it had.
+ *
+ *   restart(meanwhile)     a new version goes online, or something happens to the database while it is away
+ *   backup(), putBack()    the database is lost, and an old copy takes its place; the files stay as they are
+ *   script(name, …)        what we do ourselves on the server: `script('reports', 'remove', id, '--yes')`; what it printed
+ *   files()                all files it keeps: `[{ name, size }]`
  */
 export async function startServer({ purpose, fresh = false, port, env = {} }) {
   await startDatabase();
   const database = `sim_${CHECKOUT}_${purpose}`.toLowerCase().replace(/\W/g, '_');
+  const folder = join(tmpdir(), `${database}-media`);
   port ??= await freePort();
   const api = `http://127.0.0.1:${port}`;
   if (await answers(api)) throw new Error(`Another server is running on port ${port} already`);
@@ -52,7 +93,7 @@ export async function startServer({ purpose, fresh = false, port, env = {} }) {
     PORT: String(port),
     API_URL: api,
     DATABASE_URL: `postgres://fambrella@127.0.0.1:${DATABASE_PORT}/${database}`,
-    MEDIA_DIR: join(tmpdir(), `${database}-media`),
+    MEDIA_DIR: folder,
     CLIENT_IP_HEADER: 'x-real-ip', // every virtual phone names its own address
     MAIL_REPLY_TO: 'fambrella@example.com', // that is us: reports come here
     MAIL_DAILY_LIMIT: '1000000',
@@ -61,42 +102,80 @@ export async function startServer({ purpose, fresh = false, port, env = {} }) {
     LOG_LEVEL: 'info',
     ...env,
   };
-
-  const tables = spawn(process.execPath, ['scripts/db.ts', fresh ? 'reset' : 'push'], {
-    cwd: FOLDER, env: settings, stdio: ['ignore', 'ignore', 'inherit'], windowsHide: true,
-  });
-  const [failed] = await once(tables, 'exit');
-  if (failed) throw new Error(`The tables of ${database} could not be made`);
-
   const log = [];
-  const child = spawn(process.execPath, [...POLITE, 'src/main.ts'], {
-    cwd: FOLDER, env: settings, stdio: ['ignore', 'pipe', 'pipe', ...(POLITE.length ? ['ipc'] : [])], windowsHide: true,
-  });
-  for (const stream of [child.stdout, child.stderr]) {
-    let rest = '';
-    stream.setEncoding('utf8').on('data', (text) => {
-      const lines = (rest + text).split('\n');
-      rest = lines.pop();
-      log.push(...lines.filter(Boolean));
+  let child;
+
+  /** Runs one of the server's own scripts with its settings, and gives what it wrote. */
+  const script = async (name, ...args) => {
+    const running = spawn(process.execPath, [`scripts/${name}.ts`, ...args], {
+      cwd: FOLDER, env: settings, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true,
     });
-  }
+    let [said, wrong] = ['', ''];
+    running.stdout.setEncoding('utf8').on('data', (text) => (said += text));
+    running.stderr.setEncoding('utf8').on('data', (text) => (wrong += text));
+    const [failed] = await once(running, 'close');
+    if (failed) throw new Error(`scripts/${name}.ts ${args.join(' ')} failed:\n${wrong.slice(-2000) || said.slice(-2000)}`);
+    return said;
+  };
 
   const stop = async () => {
-    if (child.exitCode !== null || child.signalCode) return;
+    if (!child || child.exitCode !== null || child.signalCode) return;
     if (child.connected) child.send('SIGTERM');
     else child.kill('SIGTERM');
+    const patience = setTimeout(() => child.kill('SIGKILL'), ms('30 s'));
     await once(child, 'exit');
+    clearTimeout(patience);
   };
-  process.once('exit', () => child.kill());
 
-  const end = Date.now() + ms('90 s'); // on a PC where others test too it takes a while
-  while (!(await answers(api))) {
-    if (child.exitCode !== null) throw new Error(`The server did not start:\n${log.slice(-15).join('\n')}`);
-    if (Date.now() > end) {
-      await stop();
-      throw new Error(`The server did not answer within 90 s:\n${log.slice(-15).join('\n')}`);
+  const start = async () => {
+    const mine = spawn(process.execPath, [...POLITE, 'src/main.ts'], {
+      cwd: FOLDER, env: settings, stdio: ['ignore', 'pipe', 'pipe', ...(POLITE.length ? ['ipc'] : [])], windowsHide: true,
+    });
+    child = mine;
+    for (const stream of [mine.stdout, mine.stderr]) {
+      let rest = '';
+      stream.setEncoding('utf8').on('data', (text) => {
+        const lines = (rest + text).split('\n');
+        rest = lines.pop();
+        log.push(...lines.filter(Boolean));
+      });
     }
-    await sleep(100);
-  }
-  return { api, log, stop, database, pid: child.pid };
+    const end = Date.now() + ms('3 min'); // on a PC where others test too it takes a while
+    while (!(await answers(api))) {
+      if (mine.exitCode !== null) throw new Error(`The server did not start:\n${log.slice(-15).join('\n')}`);
+      if (Date.now() > end) {
+        await stop();
+        throw new Error(`The server did not answer within 3 min:\n${log.slice(-15).join('\n')}`);
+      }
+      await sleep(100);
+    }
+  };
+
+  const restart = async (meanwhile) => {
+    await stop();
+    await meanwhile?.();
+    await start();
+  };
+
+  if (fresh && !(await isFree(database))) throw new Error(`Another run in this checkout is using ${database}. Wait for it, or end its server.`);
+  if (fresh) await rm(folder, { recursive: true, force: true });
+  await script('db', fresh ? 'reset' : 'push');
+  process.once('exit', () => child?.kill());
+  await start();
+  return {
+    api, log, database, stop, restart, script,
+    get pid() {
+      return child.pid;
+    },
+    backup: () => restart(() => copyDatabase(database, `${database}_backup`)),
+    putBack: () => restart(async () => {
+      await copyDatabase(`${database}_backup`, database);
+      await copyDatabase(null, `${database}_backup`);
+    }),
+    async files() {
+      const entries = await readdir(folder, { recursive: true, withFileTypes: true }).catch(() => []);
+      const paths = entries.filter((entry) => entry.isFile()).map(({ parentPath, name }) => join(parentPath, name));
+      return Promise.all(paths.map(async (path) => ({ name: relative(folder, path).replaceAll('\\', '/'), size: (await stat(path)).size })));
+    },
+  };
 }

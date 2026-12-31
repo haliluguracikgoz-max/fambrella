@@ -23,7 +23,8 @@ export const sharing: FbModule = {
         .innerJoin(members, eq(members.id, shares.ownerId))
         .innerJoin(other, eq(other.id, shares.viewerId))
         .innerJoin(families, eq(families.id, shares.familyId))
-        .where(eq(members.userId, userId));
+        .where(eq(members.userId, userId))
+        .orderBy(families.createdAt, families.name, other.displayName, other.id);
     });
 
     await routes(app, ctx);
