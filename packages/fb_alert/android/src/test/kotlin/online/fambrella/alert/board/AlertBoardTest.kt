@@ -164,6 +164,9 @@ class AlertBoardTest {
 
     @Test fun `next to the danger it comes without a sound`() {
         val board = AlertBoard().arrived(sos(more = ""","quiet":true"""))
+        // Above the lock screen everybody can read.
+        assertNull(board.inPublic().top)
+        assertEquals("sos:o2", board.arrived(sos(id = "o2")).inPublic().top?.key)
         assertNull(board.sounding)
         assertNotNull(board.top)
     }
