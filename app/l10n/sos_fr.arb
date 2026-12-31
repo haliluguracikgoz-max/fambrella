@@ -49,7 +49,7 @@
   "sosTextFailed": "SMS non envoyé, nouvel essai en cours",
   "sosCallPerson": "Appeler",
   "sosCallSomebody": "Appeler {name}",
-  "sosSafeKnown": "Votre famille sait que vous êtes en sécurité",
+  "sosSafeKnown": "Nous avons dit à votre famille que vous êtes en sécurité",
   "sosSafeTelling": "Nous disons à votre famille que vous êtes en sécurité",
   "sosMistake": "J’ai appuyé par erreur",
   "sosOver": "Le SOS est terminé",

@@ -31,7 +31,7 @@ Cette politique concerne l’application Fambrella et ce site web. Elle contient
 
 | Données | À quoi elles servent | Durée de conservation |
 |---|---|---|
-| **Compte :** votre adresse e-mail, votre nom, votre langue, votre fuseau horaire, votre identifiant d’utilisateur et, si vous les ajoutez, votre numéro de téléphone et votre photo ; la date à laquelle vous avez accepté les conditions{{#health}} et celle de votre consentement pour les données de santé{{/health}} | Envoyer votre code de connexion, montrer à votre famille que c’est vous, permettre de vous appeler en cas d’urgence, garder la preuve de vos accords | Jusqu’à ce que vous supprimiez votre compte ; code de connexion : 10 minutes |
+| **Compte :** votre adresse e-mail, votre nom, votre langue, votre fuseau horaire, votre identifiant d’utilisateur et, si vous les ajoutez, votre numéro de téléphone et votre photo ; la date à laquelle vous avez accepté les conditions{{#health}} et celle de votre consentement pour les données de santé{{/health}} | Envoyer votre code de connexion, vous signaler les nouvelles connexions, montrer à votre famille que c’est vous, permettre de vous appeler en cas d’urgence, garder la preuve de vos accords | Jusqu’à ce que vous supprimiez votre compte ; code de connexion : 10 minutes |
 | **Famille :** le nom de la famille, ses membres, leurs rôles, les liens entre eux, les proches de confiance, les invitations et les noms qui y figurent | Savoir qui peut voir quoi et qui prévenir | Jusqu’à ce que vous supprimiez votre compte ; les invitations sont valables 48 heures et sont supprimées 30 jours après leur expiration |
 | **Position :** position exacte, précision de la mesure, vitesse, direction, altitude, façon de se déplacer, par exemple à pied ou en véhicule | Carte, alertes d’arrivée et de départ, trajets, historique des positions, urgences | 30 jours ; chemin parcouru pendant un SOS : 90 jours ; dernière position connue : jusqu’à ce qu’une plus récente la remplace, 30 jours au maximum |
 | **Lieux, activité et notifications :** lieux comme la maison, l’école ou le travail ; arrivées, départs et alertes | Dire qui arrive où, garder la liste de ce qui s’est passé dans la famille | Lieux : jusqu’à ce que vous ou votre famille les supprimiez ; activité et notifications : 90 jours |
@@ -124,7 +124,7 @@ Nous ne vendons pas vos données. Nous faisons appel à ces services uniquement 
 | Service | Ce qu’il fait | Ce qu’il reçoit |
 |---|---|---|
 | **Railway** (Railway Corporation, États-Unis) | Héberge nos serveurs, notre base de données et les fichiers à Amsterdam | Toutes les données citées plus haut |
-| **Resend** (Plus Five Five, Inc., États-Unis) | Envoie depuis l’Irlande les codes de connexion et de suppression, les invitations et les e-mails de SOS ; garde aux États-Unis la trace de ces envois | Votre adresse e-mail, le contenu de l’e-mail (pour un SOS, aussi votre position) et le résultat de l’envoi (arrivé ou non) ; conservés 30 jours |
+| **Resend** (Plus Five Five, Inc., États-Unis) | Envoie depuis l’Irlande les codes de connexion et de suppression, les avis de nouvelle connexion, les invitations et les e-mails de SOS ; garde aux États-Unis la trace de ces envois | Votre adresse e-mail, le contenu de l’e-mail (pour un SOS, aussi votre position) et le résultat de l’envoi (arrivé ou non) ; conservés 30 jours |
 {{#billing}}
 | **RevenueCat** (RevenueCat, Inc., États-Unis) | Vérifie votre achat et nous indique s’il est toujours valable ; conserve les données aux États-Unis | Votre code de licence ; les données de votre achat (produit, prix, dates et numéro attribué par Google Play) ; le modèle et la langue de votre téléphone, les versions d’Android et de l’application ; votre adresse IP et le pays qu’elle indique. RevenueCat ne reçoit ni votre nom, ni votre adresse e-mail, ni votre position sur la carte |
 {{/billing}}
@@ -176,7 +176,7 @@ Nous traitons les données des enfants uniquement pour les raisons indiquées da
 ## Sécurité {#security}
 
 - Tout ce qui circule entre votre téléphone et notre serveur est chiffré. La base de données et les sauvegardes le sont aussi.
-- Il n’y a pas de mot de passe. Les codes de connexion et les clés de session sont conservés sur le serveur sous une forme illisible. Si quelqu’un se connecte à votre compte sur un nouvel appareil, vos autres appareils vous préviennent aussitôt.
+- Il n’y a pas de mot de passe. Les codes de connexion et les clés de session sont conservés sur le serveur sous une forme illisible. Si quelqu’un se connecte à votre compte sur un nouvel appareil, nous vous prévenons aussitôt sur vos autres appareils et par e-mail.
 - La base de données n’est pas accessible depuis Internet.
 - Nous n’écrivons ni votre position, ni vos messages, {{#health}}ni vos données de santé, {{/health}}ni votre adresse e-mail dans les journaux techniques.
 
