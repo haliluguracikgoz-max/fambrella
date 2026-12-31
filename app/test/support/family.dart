@@ -139,8 +139,7 @@ Json familyJson({
       {
         ...memberJson(id),
         // The two lists are the same, except while a close contact's app is off.
-        if (change[id]?['closeContactIds'] case final close?)
-          'alarmContactIds': close,
+        'alarmContactIds': ?change[id]?['closeContactIds'],
         ...?change[id],
       },
     ...invited,
