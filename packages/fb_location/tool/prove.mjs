@@ -869,8 +869,9 @@ const steps = {
     // On the way it sends several at a time.
     await position(there, (p) => p.motion === 'still', 180_000);
     const { points, hole } = (await describe('by car without Google', since, there)) ?? {};
-    result('… positions on the way', (points?.length ?? 0) >= 5);
-    result('… the longest time without one', hole, 60, ' s');
+    // The rule is one every 15 seconds, and the drive goes on for 45 after it was noticed.
+    result('… three positions or more on the way', (points?.filter((p) => p.motion === 'vehicle').length ?? 0) >= 3);
+    result('… the longest time without one', hole, 35, ' s');
     seeStaying('… it stands', await arrived(since), there, Date.now(), where(there).at, true);
     await showNotes(since);
     say(await sh('pm enable com.google.android.gms'));
