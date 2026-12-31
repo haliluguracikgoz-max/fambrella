@@ -293,7 +293,9 @@ void main() {
       await _hold(tester, app, 3);
       await tester.tap(find.text(app.l10n.chatReport));
       await tester.settle();
-      await tester.tap(find.text(app.l10n.chatReasonDanger));
+      final danger = find.text(app.l10n.chatReasonDanger);
+      await tester.reach(danger);
+      await tester.tap(danger);
       await tester.settle();
     },
   );

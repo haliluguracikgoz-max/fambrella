@@ -264,14 +264,22 @@ extension Settle on WidgetTester {
   /// Scrolls until [target] can be touched. In large letters or a long language it may
   /// stand further down than the screen reaches, or not even be built yet. Does nothing
   /// when it is in sight. A list that starts at its end goes back with `by: 120`.
-  Future<void> reach(Finder target, {double by = -120}) async {
+  ///
+  /// The way is long enough for a sheet over a map, which otherwise falls back.
+  Future<void> reach(Finder target, {double by = -240}) async {
     final page = find.byWidgetPredicate(
       (widget) =>
           widget is Scrollable &&
           axisDirectionToAxis(widget.axisDirection) == Axis.vertical,
     );
-    for (var i = 0; i < 40 && target.hitTestable().evaluate().isEmpty; i++) {
-      await drag(page.first, Offset(0, by), warnIfMissed: false);
+    final screen = Offset.zero & (view.physicalSize / view.devicePixelRatio);
+    for (var i = 0; target.hitTestable().evaluate().isEmpty; i++) {
+      if (i == 40) fail('Scrolling does not bring it into reach: $target');
+      final around = find.ancestor(of: target, matching: page);
+      final moves = around.evaluate().isEmpty ? page : around;
+      // A sheet over a map goes on below the screen.
+      final seen = getRect(moves.first).intersect(screen);
+      await dragFrom(seen.center, Offset(0, by));
       await settle();
     }
   }

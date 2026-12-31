@@ -1,3 +1,4 @@
+import 'package:fambrella/core/l10n/glue.dart';
 import 'package:fambrella/core/ui/ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -48,13 +49,13 @@ void main() {
     tester,
   ) async {
     const sentence = 'Sem isso os alertas continuam${noBreakSpace}funcionando.';
-    final date = FbFormat(FbLanguage.es).date(DateTime(2026, 12, 10));
+    final date = glueDate('10 de diciembre');
     for (final words in [sentence, date]) {
       final places = <Widget>[
         FbHead(title: 'Título', subtitle: words),
         LinkedText(words),
-        FbField(label: words),
-        FbField(helper: words),
+        FbTextField(label: words),
+        FbTextField(helper: words),
         FbGroup(title: words, children: const []),
         FbProblem(words),
         FbRow(title: words, subtitle: words, note: words),

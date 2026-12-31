@@ -40,7 +40,11 @@ List<String> wordsWithoutRoom(WidgetTester tester) {
 }
 
 /// A panel that gets smaller as a whole to fit may do so by less than anybody sees.
-const _hardlySmaller = 0.96;
+const _hardlySmaller = 0.97;
+
+/// Larger than every style for reading. A numeral that fills a panel is still large when
+/// the panel needs a little of its room for the words below it.
+const _large = 40.0;
 
 /// Smaller than this nobody can read it, and a word somebody wrote that would have to be
 /// is broken.
@@ -54,6 +58,7 @@ String? _problemOf(TextOnScreen text, double page) {
   }
   if (text.isDrawing ||
       text.size >= text.styleSize * _hardlySmaller ||
+      text.size >= _large ||
       text.isWiderThan(page)) {
     return null;
   }
