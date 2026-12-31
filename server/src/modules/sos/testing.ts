@@ -133,9 +133,10 @@ export function plain(text: string, { people, things }: Furnished): string {
     told
       .replaceAll(/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/g, 'id')
       .replaceAll(/"[\w-]{40,}(\.[\w-]+)*"/g, '"token"')
-      .replaceAll(/"code":"\w+"|\/i\/\w+/g, 'code')
+      .replaceAll(/"code":"\w+"/g, '"code":"code"')
+      .replaceAll(/\/i\/\w+/g, '/i/code')
       .replaceAll(/[\w.]+@example\.com/g, 'address')
-      .replaceAll(/"(configVersion|version)":\d+/g, '"version"')
+      .replaceAll(/"(configVersion|version)":\d+/g, '"version":0')
       .replaceAll(/"myCircle":\{[^}]*\}/g, '"myCircle":"her own"')
       .replaceAll(/&key=[\w-]+/g, '&key=signature')
       // Between telling somebody and the word of their phone passes a moment, and no two are the same: `spared.ts`.
