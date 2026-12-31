@@ -215,6 +215,26 @@ void main() {
       );
     }, me: 'nermin');
 
+    testApp('what she has answered elsewhere waits no more', me: 'nermin', (
+      tester,
+      app,
+    ) async {
+      // The server has not heard that she has read it, only that she has written.
+      NerminsChat(
+        app,
+        ayse: [
+          fromAyse('a1', 'Uyandın mı?', at: at(8, 0), isRead: false),
+          toAyse('n1', 'Uyandım', at: at(8, 5)),
+        ],
+      );
+      await _open(tester, app, bigChat(_ayse));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.settle();
+      final read = app.server.called('POST ${conversation(_ayse)}/read');
+      expect(read.single.body, {'messageId': 'a1'});
+      expect(app.read(unreadProvider), 0);
+    });
+
     testApp('a new one appears by itself', me: 'nermin', (tester, app) async {
       NerminsChat(app, ayse: _yesterday(3));
       await _open(tester, app, bigChat(_ayse));

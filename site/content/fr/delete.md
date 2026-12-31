@@ -21,10 +21,10 @@ Pas besoin d’avoir l’application. Indiquez l’adresse e-mail de votre compt
 ## Dans l’application {#app}
 
 1. Dans Fambrella, ouvrez l’onglet **Menu**, puis **Paramètres**.
-2. Touchez **Vie privée et données**, puis **Supprimer mon compte**.
+2. Appuyez sur **Vie privée et données**, puis sur **Supprimer mon compte**.
 3. Lisez ce qui sera supprimé, puis confirmez.
 
-Si vous voulez garder une copie de vos données, touchez d’abord **Télécharger mes données**, dans **Vie privée et données**.
+Si vous voulez garder une copie de vos données, appuyez d’abord sur **Télécharger mes données**, dans **Vie privée et données**.
 
 Si vous êtes responsable de la famille et qu’elle compte d’autres membres, l’application vous demande d’abord ce que deviendra la famille. Vous pouvez la confier à un autre membre adulte ou la supprimer.
 

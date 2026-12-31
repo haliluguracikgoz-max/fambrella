@@ -716,6 +716,7 @@ The title is the first line that is true:
 - Sheet: radius 28, 12 below the switch, hairline around it, down to the lower edge, scrolls with the page. Head: face of 44, name `heading`, age `caption`, the blood group as `title` at the end, because it is looked for first. Facts: what it is in `caption`, below it the value in `heading`, 10 above and below, hairlines from 20. Contacts: rows with a face, hairlines from 76.
 - Every line can be tapped and opens a sheet with its field. What is empty is a quiet row here ("Kan grubu ekle", "Add your blood group") and does not exist for the stranger.
 - Behind "İlaçlar": "İlaçlar kartta görünsün" (Show medicines on the card). The names come from the plan.
+- Switched on, two lines: who reads it, and that the permanent notification of Fambrella is not on the lock screen meanwhile, because Android writes out only one thing there: "Açıkken Fambrella’nın bağlantı bildirimi orada görünmez" (While this is on, Fambrella’s connection notice isn’t shown there).
 - Switched off, the card stays. The line then says who still sees it: "Yalnızca sen, yöneticiler ve bakıcılar görür" (Only you, admins and caregivers see it).
 - The icon in the bar shares or prints the card as a picture.
 - At the very end the last sentence of PLAY.md 5.5; it is not on the locked phone.

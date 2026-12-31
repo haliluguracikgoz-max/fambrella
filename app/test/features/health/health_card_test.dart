@@ -50,6 +50,7 @@ void main() {
       expect(find.text(l10n.healthMine), findsWidgets);
       for (final words in [
         l10n.healthReadableWhy,
+        l10n.healthReadableAlone,
         'Ayşe',
         l10n.healthYears(n: 41),
         'A Rh+',
@@ -91,6 +92,7 @@ void main() {
       final server = await openMine(tester, app);
       await tap(tester, app.l10n.healthReadable);
       expect(find.text(app.l10n.healthPrivate), findsOneWidget);
+      expect(find.text(app.l10n.healthReadableAlone), findsNothing);
       expect(server.puts.single['showOnLockScreen'], isFalse);
       // The whole card is sent, so everything else has to be in it.
       expect(server.puts.single['allergies'], ['Arı sokması']);
@@ -302,6 +304,7 @@ void main() {
       expect(find.text(app.l10n.healthTitle), findsWidgets);
       final why = app.l10n.healthOnlyThey(name: 'Nermin');
       expect(find.text(why), findsOneWidget);
+      expect(find.text(app.l10n.healthReadableAlone), findsNothing);
       await tap(tester, app.l10n.healthReadable);
       expect(server.puts, isEmpty);
 

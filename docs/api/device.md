@@ -132,6 +132,7 @@ Envelope = {
     channel, title, body, tag, link,              // same tag replaces the earlier notification
     sound: 'none'|'soft'|'default'|'urgent'|'arrive',
     face: { name, colorIndex, photoUrl } | null,
+    note?: string,                                // a small line that can be left out
     ongoing?: boolean, actions: Action[]          // at most 3
   },
   data: object
@@ -155,6 +156,8 @@ Texts arrive ready in the receiver's language. Native code shows `notify` as it 
 | `config.changed` | `{version}` | fetch the configuration (a `call` over the link) |
 | `live.start`, `live.end` | `{until, intervalSec}` | change the reporting pace |
 | `cancel` | `{tag}` | remove a notification. The server cannot know whether an unconfirmed one was seen, so this also comes for one that the phone never had: then there is nothing to do |
+
+**A message of somebody.** `chat.message` carries `{conversationId, messageId, unread}`, or only the first two and no `notify` when the person wants no notification. `body` is only what was said, never with a name: in the conversation of the family `title` is the name of the family and `face.name` the one who wrote, between two people both are the same. Whatever shows it puts the name there once; Android does that by itself for a conversation. `unread` counts what waits there, this message included, and `note` says in words how many more that are: it is shown only while the phone does not show them all itself.
 
 **The end of something.** When `siren.stop` or `sos.end` carries `notify`, the core shows it like any other notification, and the plugin only takes its card and sound away.
 

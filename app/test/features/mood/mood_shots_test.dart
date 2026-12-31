@@ -28,7 +28,7 @@ void main() {
     act: (tester, _) async {
       final format = tester.element(find.byType(FbPage)).format;
       final yesterday = shotTime.subtract(const Duration(days: 1));
-      await tester.tap(find.text(format.shortWeekday(yesterday)));
+      await tester.tap(find.text(format.columnWeekday(yesterday)));
     },
   );
   shotScreen(

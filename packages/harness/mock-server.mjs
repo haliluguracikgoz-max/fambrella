@@ -711,7 +711,7 @@ function start() {
         face: face('Mehmet', 5),
         actions: [{ id: 'reply', label: 'Yanıtla', kind: 'server', token: `silent-reply-${n()}`, input: 'text' }],
       },
-      data: { conversationId: 'c-1', messageId: `m-${n()}` },
+      data: { conversationId: 'c-1', messageId: `m-${n()}`, unread: 1 },
     }),
     battery: (o) => ({
       ...base('safety.battery', 'high', o), memberId: 'm-can',

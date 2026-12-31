@@ -114,6 +114,19 @@ void main() {
     expect(unreadIn(messages, myId: 'ayse'), isEmpty);
   });
 
+  test(
+    'what one has answered elsewhere is still to be marked, as often as it counts',
+    () {
+      final messages = [said('mehmet', 0), said('can', 1), said('ayse', 2)];
+      ChatMessage? toRead(int unread, [List<ChatMessage>? list]) =>
+          newestToRead(list ?? messages, myId: 'ayse', unread: unread);
+      expect(toRead(0), isNull);
+      expect(toRead(2)?.id, 'can1');
+      expect(toRead(0, [...messages, said('can', 3)])?.id, 'can3');
+      expect(toRead(1, [said('ayse', 0)]), isNull);
+    },
+  );
+
   group('how far a message has come', () {
     const others = [
       (id: 'mehmet', joinedAt: null),
