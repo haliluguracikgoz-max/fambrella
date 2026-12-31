@@ -102,7 +102,7 @@ export function createPhones(ctx: Ctx): Phones {
   /** During a silent SOS only those who know of it may notice what the phone really does. Null: everybody. */
   const seenBy = async (userId: string): Promise<string[] | null> => {
     const knowers = await ctx.emergencies.knowers(userId);
-    return knowers && [...knowers];
+    return knowers && !(await ctx.emergencies.isReplaced(userId)) ? [...knowers] : null;
   };
 
   const watch = (deviceId: string, runAt = plus(ctx.clock.now(), SILENT_AFTER)) =>

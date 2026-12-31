@@ -28,6 +28,11 @@ async function ayseSees(kit: Kit, story: Story, isSilent: boolean): Promise<Told
   await beat();
   await kit.clock.advance('1m');
 
+  /** When a tablet that is there has answered a ping is no news: a minute earlier or later is the same. */
+  const evenly = (text: string) =>
+    text.replaceAll(/"lastSeenAt":"([^"]+)"/g, (all, at: string) =>
+      tablet && kit.clock.now().getTime() - Date.parse(at) < 5 * 60_000 ? '"lastSeenAt":"now"' : all,
+    );
   const told: Told[] = [];
   const look = async (when: string) => {
     // A phone that comes back only to say that it is stopped may look well for a second. The last word counts.
@@ -44,12 +49,12 @@ async function ayseSees(kit: Kit, story: Story, isSilent: boolean): Promise<Told
         .filter(({ type }) => type !== 'presence.changed')
         .map(({ type, data }) => ({ type, data })),
       ...presence.values(),
-    ].map((one) => plain(JSON.stringify(one), family));
+    ].map((one) => evenly(plain(JSON.stringify(one), family)));
     told.push({ what: `what she is told, ${when}`, answer: '', heard: heard.toSorted() });
     for (const call of CALLS.filter(({ route }) => route.startsWith('GET /v1/families/'))) {
       const { request } = requestOf(call, family.things);
       const { statusCode, body } = await kit.app.inject({ ...request, headers: await ayse.user.bearer() });
-      const answer = inOrder(plain(`${statusCode} ${body}`, family));
+      const answer = inOrder(evenly(plain(`${statusCode} ${body}`, family)));
       told.push({ what: `${call.route}, ${when}`, answer, heard: [] });
     }
     kit.clear();
@@ -121,15 +126,9 @@ test('a silent SOS on a phone whose protection was stopped long before', async (
   expect(await compared('stopped long before')).toEqual([]);
 }, 180_000);
 
-// It should be equal: on another day her tablet takes the place of the phone at once, with its own battery and its own last
-// word. During a silent SOS whoever is left out goes on seeing the phone, and after 45 minutes that it cannot be reached.
-test.fails(
-  'a silent SOS on a phone that somebody signs out from her tablet meanwhile',
-  async () => {
-    expect(await compared('signed out from her tablet meanwhile')).toEqual([]);
-  },
-  180_000,
-);
+test('a silent SOS on a phone that somebody signs out from her tablet meanwhile', async () => {
+  expect(await compared('signed out from her tablet meanwhile')).toEqual([]);
+}, 180_000);
 
 test('it speaks again on another day, or as soon as she starts it', async () => {
   const kit = await createKit();

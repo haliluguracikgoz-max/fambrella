@@ -118,7 +118,14 @@ const Snapshot = z.object({
   callers: z.record(Id, Time.nullable()).default({}),
 });
 /** What somebody who is left out sees of the person until it is over. */
-export type Snapshot = z.output<typeof Snapshot> & { since: Date };
+export type Snapshot = z.output<typeof Snapshot> & {
+  since: Date;
+  /**
+   * Another device of the person has taken the place of the phone meanwhile, by a sign-in or a sign-out. How that one is
+   * can be seen as on any other day, and only the place is still the one from before.
+   */
+  isReplaced: boolean;
+};
 const readSnapshot = (stored: unknown) => z.decode(Snapshot, stored as z.input<typeof Snapshot>);
 
 /**
@@ -234,6 +241,8 @@ export interface Emergencies extends SilentChoices {
    * changes nothing.
    */
   acted(act: Act, told: ReadonlySet<string>): Promise<void>;
+  /** During a silent SOS: whether the main device is another one than before it, see `Snapshot`. */
+  isReplaced(userId: string): Promise<boolean>;
   /** When the last SOS of this person ended, if it was a silent one and that was a moment ago. */
   justEnded(userId: string): Promise<Date | null>;
   /** Every silent SOS of a person whose positions may still be stored or arrive. */
@@ -390,7 +399,13 @@ export function createEmergencies(ctx: Ctx): Emergencies {
   });
 
   /** How the person looks at this moment, also where: not everybody may see that. */
-  const snapshotOf = async (person: Member, callerId: string): Promise<Omit<Snapshot, 'since'>> => {
+  /** Whether the main device is another one than before the SOS, and none that has called. */
+  const isReplaced = (
+    { deviceId, callers }: Pick<Snapshot, 'deviceId' | 'callers'>,
+    main: { device: { id: string } } | undefined,
+  ): boolean => Boolean(deviceId && main && main.device.id !== deviceId && !(main.device.id in callers));
+
+  const snapshotOf = async (person: Member, callerId: string): Promise<z.output<typeof Snapshot>> => {
     const presence = (await ctx.presence.of(person, [person])).get(person.id);
     if (!presence) throw new Error('A person without a state');
     const main = (await ctx.phones.main([person.userId])).get(person.userId);
@@ -466,7 +481,7 @@ export function createEmergencies(ctx: Ctx): Emergencies {
     const startedAt = earlier(later(at, plus(now, `-${OLDEST_START}`)), now);
     const isLeftOut = await leavesOut(userId);
     const rows: EmergencyRow[] = [];
-    let snapshot: Omit<Snapshot, 'since'> | null = null;
+    let snapshot: z.output<typeof Snapshot> | null = null;
     for (const person of await ctx.access.memberships(userId)) {
       const others = await othersOf(person.familyId, person.id);
       const receivers = kind === 'silent' ? others.filter((other) => !isLeftOut(other)) : others;
@@ -904,6 +919,7 @@ export function createEmergencies(ctx: Ctx): Emergencies {
           ),
         );
       const viewers = await viewersOf(rows.map((row) => row.sosId));
+      const mains = await ctx.phones.main(rows.map((row) => row.userId));
       for (const { id, userId, familyId } of others) {
         const inFamilies = rows.filter((row) => row.userId === userId);
         const here = inFamilies.find((row) => row.familyId === familyId);
@@ -924,6 +940,7 @@ export function createEmergencies(ctx: Ctx): Emergencies {
           presence: seen,
           protection: { ...protection, link },
           since: row.reportedAt,
+          isReplaced: isReplaced(rest, mains.get(userId)),
         });
       }
       return found;
@@ -954,6 +971,12 @@ export function createEmergencies(ctx: Ctx): Emergencies {
       await watch(sos.sosId, silentAgainAt);
       await ctx.bus.emit('device.back', { userId, deviceId, at: now, seenBy: [...cutOff] });
       await ctx.presence.changed(userId, new Set([...cutOff, ...own]));
+    },
+
+    async isReplaced(userId) {
+      const sos = (await runningOf(userId)).find(({ kind }) => kind === 'silent');
+      if (!sos?.snapshot) return false;
+      return isReplaced(readSnapshot(sos.snapshot), (await ctx.phones.main([userId])).get(userId));
     },
 
     async justEnded(userId) {
@@ -1084,7 +1107,9 @@ export function createEmergencies(ctx: Ctx): Emergencies {
     const [sos] = await ctx.db.select().from(table).where(isIt);
     if (!sos) return;
     const { userId } = sos;
-    const { presence, deviceId } = readSnapshot(sos.snapshot);
+    const { presence, deviceId, callers } = readSnapshot(sos.snapshot);
+    const main = (await ctx.phones.main([userId])).get(userId);
+    if (isReplaced({ deviceId, callers }, main)) return;
     const { state } = presence;
     const lastSeenAt = lastWord(sos);
     if (!deviceId || !lastSeenAt || !(state === 'ok' || state === 'low_battery')) return;

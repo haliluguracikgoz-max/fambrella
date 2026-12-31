@@ -163,7 +163,9 @@ export function createPresence(ctx: Ctx): PresenceService {
         if (!now) continue;
         const silences = hidden.get(id) ?? [];
         const lastSeenAt = now.deviceId ? lastWordIn(silences, now.deviceId, now.lastSeenAt) : null;
-        const presence = { ...now, lastSeenAt, ...snapshots.get(id)?.presence };
+        const before = snapshots.get(id);
+        const shown = before?.isReplaced ? { place: before.presence.place } : before?.presence;
+        const presence = { ...now, lastSeenAt, ...shown };
         const isTrue = id === viewer.id && silences.length === 0;
         seen.set(id, asSeen(presence, subject, viewer, sights.get(id), known.has(id), isTrue));
       }
@@ -183,7 +185,7 @@ export function createPresence(ctx: Ctx): PresenceService {
         };
       }
       const snapshot = (await ctx.emergencies.snapshots(viewer, [subject])).get(subject.id);
-      if (snapshot) {
+      if (snapshot && !snapshot.isReplaced) {
         const { reportedAt, guards, link } = snapshot.protection;
         return { off: false, reportedAt, guards, link: { ...link, connected: false } };
       }
@@ -209,6 +211,7 @@ export function createPresence(ctx: Ctx): PresenceService {
       const silences = await ctx.emergencies.silences(userId);
       const caller = await ctx.emergencies.caller(userId);
       const isSilent = caller?.isSilent ?? false;
+      const isReplaced = isSilent && (await ctx.emergencies.isReplaced(userId));
       const isForCutOff = only !== undefined && [...only].some((id) => cutOff.has(id));
       const hasSos = (await ctx.emergencies.running(userId)) !== null;
       const now = ctx.clock.now();
@@ -236,7 +239,7 @@ export function createPresence(ctx: Ctx): PresenceService {
           // Whose own app is off hears of nobody, except in an emergency.
           if (viewer.offSince && viewer.id !== subject.id && !hasSos) continue;
           // Their other devices hear of it together with whoever is left out, and never otherwise.
-          const isCut = elsewhere ? isSilent : cutOff.has(viewer.id);
+          const isCut = !isReplaced && (elsewhere ? isSilent : cutOff.has(viewer.id));
           if (only ? !only.has(viewer.id) && !(isCut && isForCutOff) : isCut) continue;
           const knowsLess =
             elsewhere || silences.some(({ knowers }) => viewer.id !== id && !knowers.has(viewer.id));
