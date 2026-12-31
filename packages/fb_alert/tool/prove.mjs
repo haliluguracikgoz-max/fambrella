@@ -1245,8 +1245,15 @@ const steps = {
     await tell('sos-end');
     await sleep(3000);
 
+    await airplane(true);
     await askForHelp();
-    result('a loud one: the page offers the finished message', await reads('SMS gönder: Mehmet', 25_000));
+    result('a loud one in airplane mode: the page says what helps', await reads('Uçak modu açık', 15_000));
+    // Until the messages would be due.
+    await sleep(9000);
+    result('… and offers no message that cannot leave', !(await words()).includes('SMS gönder'));
+    await picture('byhand-airplane');
+    await airplane(false);
+    result('airplane mode off, still no internet: the page offers the finished message', await reads('SMS gönder: Mehmet', 25_000));
     await picture('byhand-offer');
     await tap('SMS gönder: Mehmet');
     await sleep(1500);
