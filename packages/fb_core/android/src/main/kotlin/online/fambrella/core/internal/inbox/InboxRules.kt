@@ -58,6 +58,12 @@ internal object InboxRules {
     fun isNeutral(envelope: Envelope): Boolean = isQuiet(envelope) && envelope.data.obj("neutral") != null
 
     /**
+     * True for a neutral alert that nobody has looked at for minutes, and nobody else is left who could help. It says no
+     * more than before, but it is heard: as any message on this phone, so whoever stands there learns nothing from it.
+     */
+    fun soundsLikeMessage(envelope: Envelope): Boolean = isNeutral(envelope) && envelope.notify?.sound == Notify.Sound.Default
+
+    /**
      * True for what must not leave this phone. Without our app on a watch Android sends it every notification by itself,
      * and the wrist vibrates and lights up, whatever is silent here. A bridge tag stops that only where our app is.
      */

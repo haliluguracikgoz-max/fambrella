@@ -74,6 +74,7 @@ internal object SosView {
         putJsonArray("reached") { ids(Reach.Reached).forEach { add(it) } }
         putJsonArray("seen") { ids(Reach.Seen).forEach { add(it) } }
         putJsonArray("coming") { ids(Reach.Coming).forEach { add(it) } }
+        putJsonArray("near") { r.near.forEach { add(it) } }
         putJsonArray("unreached") {
             r.people.filter { it.reach == Reach.Unreached }.forEach { person ->
                 add(buildJsonObject {
@@ -92,7 +93,7 @@ internal object SosView {
      */
     private fun texts(r: SosRecord, setup: SosSetup): List<Triple<String, String, Sms?>> {
         val written = r.sms.filter { it.what != Sms.What.Clear }.associateBy { Phones.key(it.phone) }
-        val planned = if (r.over || r.cutOff) emptyList() else setup.recipients(r.kind)
+        val planned = if (r.over || r.cutOff) emptyList() else SosPlan.recipients(r, setup)
         val listed = planned.map { Triple(it.phone, it.name, written[Phones.key(it.phone)]) }
         val keys = planned.map { Phones.key(it.phone) }.toSet()
         return listed + written.filterKeys { it !in keys }.values.map { Triple(it.phone, it.name, it) }

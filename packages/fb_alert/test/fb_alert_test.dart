@@ -52,6 +52,7 @@ void main() {
     expect(p.sms.single.memberId, isNull);
     expect(p.startedAt, isNull);
     expect(p.coming, isEmpty);
+    expect(p.near, isEmpty);
     expect(p.unreached, isEmpty);
   });
 
@@ -72,6 +73,7 @@ void main() {
       'reached': ['m1', 'm2'],
       'seen': ['m1'],
       'coming': ['m1'],
+      'near': ['m4'],
       'unreached': [
         {'memberId': 'm3', 'name': 'Can', 'phone': '+90 555 000 00 04'},
         {'memberId': 'm4', 'name': 'Elif', 'phone': null},
@@ -82,6 +84,7 @@ void main() {
     expect(p.sms.single.phone, '+90 555 000 00 04');
     expect(p.sms.single.state, SosSmsState.delivered);
     expect(p.seen, ['m1']);
+    expect(p.near, ['m4']);
     expect(p.unreached.first.phone, '+90 555 000 00 04');
     expect(p.unreached.last.name, 'Elif');
     expect(p.unreached.last.phone, isNull);

@@ -54,6 +54,13 @@ internal data class SosRecord(
     val people: List<Person> = emptyList(),
     /** The server has spoken of everybody. Until then somebody who is missing in [people] may not know either. */
     val complete: Boolean = false,
+    /**
+     * The numbers, as [Phones.key], of those the server has told of a silent SOS without a sound, because they are close
+     * by and the danger may stand next to them, too. As its last report had them; empty as long as there is none.
+     */
+    val quiet: Set<String> = emptySet(),
+    /** The same people by member id, for the page on which the person ends it. */
+    val near: List<String> = emptyList(),
     val sms: List<Sms> = emptyList(),
     val ending: Ending? = null,
 ) {
@@ -164,6 +171,8 @@ internal data class SosRecord(
             }
         }
         put("complete", complete)
+        putJsonArray("quiet") { quiet.forEach { add(it) } }
+        putJsonArray("near") { near.forEach { add(it) } }
         putJsonArray("sms") {
             sms.forEach { m ->
                 add(buildJsonObject {
@@ -217,6 +226,8 @@ internal data class SosRecord(
                     )
                 },
                 complete = json.bool("complete") ?: false,
+                quiet = json.texts("quiet").toSet(),
+                near = json.texts("near"),
                 sms = json.objects("sms").mapNotNull { m ->
                     Sms(
                         phone = m.text("phone") ?: return@mapNotNull null,

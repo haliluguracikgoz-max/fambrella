@@ -7,6 +7,7 @@ import kotlinx.serialization.json.put
 import online.fambrella.alert.AlertTypes
 import online.fambrella.alert.Moment
 import online.fambrella.core.Envelope
+import online.fambrella.core.Notify
 import online.fambrella.core.Priority
 import online.fambrella.core.bool
 import online.fambrella.core.int
@@ -105,6 +106,9 @@ internal data class Alert(
      * also says nothing about it before it is unlocked.
      */
     val isNeutral: Boolean get() = isQuiet && data.obj("neutral") != null
+
+    /** Nobody has looked for minutes. It still says nothing, but sounds as any message does on this phone. */
+    val soundsLikeMessage: Boolean get() = isNeutral && message?.notify?.sound == Notify.Sound.Default
 
     /** Nobody has heard this siren in time. A quiet one looks for as long as any other as if it rang. */
     fun isMissed(now: Moment): Boolean = kind == Kind.Siren && phase == Phase.Quiet && !(isQuiet && now - since < sirenMs(data))

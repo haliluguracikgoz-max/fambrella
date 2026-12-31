@@ -142,7 +142,7 @@ internal object SosPlan {
      * answer, refuses, has nobody to tell, or has made nobody's phone ring after 20 s, and when nobody has reacted
      * after 3 minutes. If somebody's phone rang, until then only to those it could not reach, or, when it has not
      * spoken of everybody by then, to all but those whose phone rang. For a silent SOS to nobody: a message stays in the
-     * list of the phone.
+     * list of the phone. And never to anybody in [SosRecord.quiet].
      */
     private fun alarm(r: SosRecord, setup: SosSetup, around: Around, now: Moment, times: MutableList<Long>): SosRecord {
         // The lists on this phone may belong to somebody else by now.
@@ -162,7 +162,7 @@ internal object SosPlan {
             // A message without a place helps little: the phone gets a moment longer if it is about to find one.
             val old = r.point == null || Duration.between(r.point.at, r.askedAt) > STALE
             val left = wait + (if (old && around.locating) POINT_GRACE_MS else 0L) - age
-            if (left > 0) times += left else setup.recipients(r.kind).forEach { add(it.phone, it.name, null) }
+            if (left > 0) times += left else recipients(r, setup).forEach { add(it.phone, it.name, null) }
         } else {
             val unreached = r.people.filter { r.loud && it.reach == Reach.Unreached && Phones.usable(it.phone) }
             if (age >= UNREACHED_MS) {
@@ -171,12 +171,18 @@ internal object SosPlan {
                     .filter { unknown(r, setup.member(it.phone)?.memberId) }
                     .forEach { add(it.phone, it.name, null) }
             } else if (unreached.isNotEmpty() || r.loud && !r.complete) times += UNREACHED_MS - age
-            if (unheard(r, now)) setup.recipients(r.kind).forEach { add(it.phone, it.name, null) }
+            if (unheard(r, now)) recipients(r, setup).forEach { add(it.phone, it.name, null) }
             else if (!someoneReacts(r)) times += UNHEARD_MS - age
         }
 
         return r.with(people)
     }
+
+    /** Whoever gets a message when nobody can be told otherwise. */
+    fun recipients(r: SosRecord, setup: SosSetup) = setup.recipients(r.kind).filterNot { isQuiet(r, it.phone) }
+
+    /** An SMS rings and says the name, next to the danger: that is what the server has kept this person's phone from. */
+    private fun isQuiet(r: SosRecord, phone: String): Boolean = !r.loud && Phones.key(phone) in r.quiet
 
     private fun sms(r: SosRecord, setup: SosSetup, phone: String, name: String, memberId: String?, now: Moment) =
         Sms(phone, name, memberId ?: setup.member(phone)?.memberId, if (r.loud) What.Loud else What.Silent, State.Waiting, now)
@@ -219,6 +225,7 @@ internal object SosPlan {
 
     /** Whether a waiting message is still needed. The server may have made the person's phone ring in the meantime. */
     private fun wanted(sms: Sms, r: SosRecord, setup: SosSetup, now: Moment): Boolean {
+        if (isQuiet(r, sms.phone)) return false
         if (sms.what == What.Clear || !someoneKnows(r) || unheard(r, now)) return true
         if (!r.loud) return false
         // Nobody else can tell somebody from outside the family.
@@ -310,7 +317,7 @@ internal object SosPlan {
         r.loud || r.over -> r
         else -> r.copy(
             kind = SosKind.Sos, askedAt = at, began = now, accepted = null, refused = false, alone = false,
-            people = emptyList(), complete = false,
+            people = emptyList(), complete = false, quiet = emptySet(), near = emptyList(),
             sms = r.sms.filter { it.state != State.Waiting },
         )
     }
@@ -370,9 +377,15 @@ internal object SosPlan {
             SosRecord.Person(id, p.text("name") ?: setup.name(id), p.text("phone") ?: setup.phone(id), Reach.Unreached)
         }
         val all = unreached + people("reached", Reach.Reached) + people("seen", Reach.Seen) + people("coming", Reach.Coming)
+        val people = merge(r.people, all)
+        val near = data.texts("quiet")
+        val numbers = setup.members.filter { it.memberId in near }.map { it.phone } + people.filter { it.memberId in near }.map { it.phone }
         return r.copy(
-            accepted = r.accepted ?: now, refused = false, alone = false, people = merge(r.people, all),
+            accepted = r.accepted ?: now, refused = false, alone = false, people = people,
             complete = r.complete || data.bool("complete") != false,
+            // Whoever has gone away meanwhile is not in it any more. By number, because they may be a contact as well.
+            quiet = numbers.filterNotNull().mapTo(mutableSetOf(), Phones::key),
+            near = near,
         )
     }
 
@@ -410,13 +423,14 @@ internal object SosPlan {
 
     /**
      * This phone is signed out in the middle of it, perhaps by the very person it is about. Everybody on the list gets
-     * a message now, because the list goes with the account. When it is over already, nobody is left to tell the server.
+     * a message now, because the list goes with the account, except [SosRecord.quiet]: the server goes on telling them.
+     * When it is over already, nobody is left to tell the server.
      */
     fun cutOff(r: SosRecord, setup: SosSetup, now: Moment): SosRecord = when {
         r.cutOff -> r
         r.ending != null -> r.copy(cutOff = true, ending = r.ending.copy(told = true))
         else -> r.copy(cutOff = true, accepted = null, people = emptyList())
-            .with(setup.recipients(r.kind).map { sms(r, setup, it.phone, it.name, null, now) })
+            .with(recipients(r, setup).map { sms(r, setup, it.phone, it.name, null, now) })
     }
 
     /**
