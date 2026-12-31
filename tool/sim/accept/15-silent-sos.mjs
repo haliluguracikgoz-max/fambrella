@@ -7,6 +7,8 @@ import { AT, SELIN, ids, knows, near, prescribe, running, same, soon, sosOf, wor
 const FAMILY = { ayse: 'owner', mehmet: 'adult', zeynep: 'child', nermin: 'elder' };
 
 const chooses = (person, to, contacts = 'all') => person.put(`/members/${person.id}/silent-sos`, { to: ids(...to), contacts });
+/** Within a minute. */
+const isAbout = (at, wanted) => assert.ok(Math.abs(Date.parse(at) - Date.parse(wanted)) < 60_000, `${at} and not ${wanted}`);
 const gets = ({ name, phone }) => phone.envelopes.next('sos.start', { what: `${name}: the silent SOS` });
 
 export default feature(15, 'Silent SOS', ({ proves, onPhone, explains, also }) => {
@@ -51,18 +53,45 @@ export default feature(15, 'Silent SOS', ({ proves, onPhone, explains, also }) =
     }
   });
 
-  proves('Phones of the family within about 200 m show it without a sound, because the danger may stand next to them too.', async ({ household }) => {
+  proves('Phones of the family within about 200 m make no sound and light up nothing, because the danger may stand next to them too: until they are unlocked they only say "Sana bir mesaj var", without a name, and the page behind it says everything.', async ({ household }) => {
     const { ayse, mehmet, zeynep, nermin } = await household(FAMILY);
     await zeynep.phone.goTo(AT.school);
     await mehmet.phone.goTo(shift(AT.school, 100, 60));
     await ayse.phone.goTo(shift(AT.school, 300, 250));
     await zeynep.phone.sos({ kind: 'silent' });
-    assert.equal((await gets(mehmet)).data.quiet, true);
+    const words = { title: 'Fambrella', body: 'Sana bir mesaj var', sound: 'none' };
+    const alert = await gets(mehmet);
+    assert.equal(alert.data.quiet, true);
+    assert.deepEqual(alert.data.neutral, words);
+    assert.match(wordsOf(alert), /Arama, mesaj atma/i, 'what the page behind it says');
     await mehmet.phone.alarms.none();
     for (const { phone } of [ayse, nermin]) assert.equal((await phone.alarms.next('sos.start')).data.quiet, false);
     const { data } = await zeynep.phone.envelopes.next(({ type, data }) => type === 'sos.reach' && data.complete, { within: '15 s', what: 'who was reached' });
     same(data.reached, ids(ayse, nermin), 'a quiet phone does not count as reached');
+    same(data.quiet, ids(mehmet));
+    await zeynep.phone.safe();
+    assert.deepEqual((await mehmet.phone.envelopes.next('sos.end')).data.neutral, words);
   });
+
+  proves('If after 3 min no other phone has rung and nobody has looked, theirs sound like for any message, and once more after 10 min.', async ({ household, world }) => {
+    const { mehmet, zeynep } = await household(FAMILY);
+    await chooses(zeynep, [mehmet]);
+    await zeynep.phone.goTo(AT.school);
+    await mehmet.phone.goTo(shift(AT.school, 100, 60));
+    await zeynep.phone.sos({ kind: 'silent' });
+    const sounds = ({ type, data }) => type === 'sos.start' && data.neutral?.sound === 'default';
+    await world.pass('2.5 min', { step: '30 s' });
+    await mehmet.phone.envelopes.none(sounds);
+    await world.pass('1 min', { step: '30 s' });
+    await mehmet.phone.envelopes.next(sounds, { what: 'an ordinary sound after 3 minutes' });
+    await world.pass('7 min', { step: '1 min' });
+    await mehmet.phone.envelopes.next(sounds, { what: 'and the last one after 10' });
+    await world.pass('20 min', { step: '5 min' });
+    await mehmet.phone.envelopes.none(sounds);
+    await mehmet.phone.alarms.none();
+  });
+
+  onPhone('The person reads on the page that ends it who is near and was only told silently.', 'the page in the app');
 
   explains('The danger can come from somebody in the family.');
 
@@ -203,6 +232,32 @@ export default feature(15, 'Silent SOS', ({ proves, onPhone, explains, also }) =
   });
 
   onPhone('The page of this choice and the end of a silent SOS ask for the phone\'s own lock.', 'the lock');
+
+  proves('On a phone the person signed in on less than 7 days ago the page stays closed and says the same to everybody, whether they have chosen or not, because somebody who reads their e-mails could have signed in there. The choice itself goes on.', async ({ household, world }) => {
+    const { ayse, mehmet, zeynep, nermin } = await household(FAMILY);
+    await chooses(zeynep, [mehmet]);
+    await world.pass('10 min');
+    const answers = [];
+    for (const person of [zeynep, nermin]) {
+      const { app } = await person.signIn({ kind: 'phone', model: 'Pixel 6' });
+      const page = `/families/${person.fid}/members/${person.id}/silent-sos`;
+      for (const [how, body] of [['GET'], ['PUT', { to: 'family', contacts: 'all' }], ['PUT', { to: [], contacts: [] }]]) {
+        const answer = await app.ask(how, page, body);
+        assert.equal(answer.status, 403);
+        answers.push(answer.body.error.message);
+      }
+      const { silentSosFrom } = await app.get('/me');
+      isAbout(silentSosFrom, world.later('7 d'));
+    }
+    assert.match(answers[0], /yeni giriş/);
+    // The time until which it stays closed is that of each sign-in.
+    assert.equal(new Set(answers.map((words) => words.replace(/\d+/g, '0'))).size, 1);
+    same((await zeynep.get(`/members/${zeynep.id}/silent-sos`)).to, ids(mehmet));
+
+    await zeynep.phone.sos({ kind: 'silent' });
+    await gets(mehmet);
+    for (const { phone } of [ayse, nermin]) await phone.envelopes.none('sos.start');
+  });
 
   proves('A loud SOS always goes to everyone.', async ({ household, world }) => {
     const { ayse, mehmet, zeynep } = await household(FAMILY);
