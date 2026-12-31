@@ -23,6 +23,15 @@ test('production does not start while something is missing, and development need
   expect(() => readEnv({ ...production, SECRET: 'short' })).toThrow('SECRET');
 });
 
+test('the image does not become a server for tests because somebody forgets how it is called', () => {
+  const image = { ...production, APP_ENV: undefined, NODE_ENV: 'production' };
+  expect(readEnv(image).APP_ENV).toBe('production');
+  expect(() => readEnv({ ...image, SECRET: undefined })).toThrow('Missing in production: SECRET');
+  // Its own check on GitHub says so and gets one.
+  expect(readEnv({ ...image, APP_ENV: 'development' }).APP_ENV).toBe('development');
+  expect(() => readEnv({ ...image, APP_ENV: '' })).toThrow('APP_ENV');
+});
+
 test('half of what the shop needs is a mistake, and without it the server starts', () => {
   const half = { REVENUECAT_PROJECT_ID: 'project' };
   expect(() => readEnv({ ...production, ...half })).toThrow(

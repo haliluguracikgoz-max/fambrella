@@ -1,12 +1,13 @@
 import type { FastifyRequest } from 'fastify';
 import { z } from 'zod';
+import { Outcome } from '../../core/actions.ts';
 import type { Ctx } from '../../core/ctx.ts';
 import { DeviceConfig } from '../../core/deviceConfig.ts';
 import { deviceRoutes, type App } from '../../core/http.ts';
 import { LINK_HEADER } from '../../core/link/index.ts';
-import { Envelope, Protection, Receipts } from '../../core/link/protocol.ts';
+import { ConfigVersion, Envelope, Protection, Receipts } from '../../core/link/protocol.ts';
 import { batteryNews } from '../../core/phones.ts';
-import { Battery, Id, LocPoint, Nothing, Time, Timezone } from '../../core/shapes.ts';
+import { Battery, Id, LocPoint, Nothing, Time, Timezone, typed } from '../../core/shapes.ts';
 import { phoneTime, plus } from '../../core/time.ts';
 import { RINGERS } from '../../db/schema/index.ts';
 
@@ -17,7 +18,7 @@ const Heartbeat = z.object({
   lastActivityAt: Time.nullable(),
   ringer: z.enum(RINGERS).nullable(),
   protection: Protection,
-  configVersion: z.number().int().nullable(),
+  configVersion: ConfigVersion.nullable(),
 });
 
 /** Every sign of life is answered with what the phone should know next. */
@@ -141,13 +142,18 @@ export async function routes(app: App, ctx: Ctx): Promise<void> {
     const Press = z.object({
       token: z.string().max(4096),
       at: Time,
-      input: z.string().trim().max(1000).optional(),
+      // A notification takes any length. The button knows how much of it fits.
+      input: typed.max(20_000).optional(),
     });
-    const Pressed = z.object({ ok: z.literal(true), message: z.string().optional() });
+    const Pressed = z.object({
+      ok: z.literal(true),
+      message: z.string().optional(),
+      ...Outcome.partial().shape,
+    });
     routes.post('/actions', { schema: { body: Press, response: { 200: Pressed } } }, async (req) => {
       const { token, at, input } = req.body;
-      const message = await ctx.actions.press(req.device, { token, at, input: input ?? null });
-      return { ok: true as const, ...(message !== null && { message }) };
+      const answer = await ctx.actions.press(req.device, { token, at, input: input ?? null });
+      return { ok: true as const, ...answer };
     });
 
     routes.post('/receipts', { schema: { body: Receipts, response: { 204: Nothing } } }, async (req) => {

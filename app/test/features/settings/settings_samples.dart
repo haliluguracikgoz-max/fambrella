@@ -25,13 +25,7 @@ Json notifyJson({Set<String> off = const {}}) => {
 void keepMe(TestApp app, {String me = 'ayse'}) {
   final user = userJson(id: me);
   app.server
-    ..on(
-      'GET /me',
-      (_) => {
-        'user': user,
-        'memberships': [membershipJson(me: me)],
-      },
-    )
+    ..on('GET /me', (_) => meJson(me: me, user: user))
     ..on('PATCH /me', (request) {
       final changes = request.body! as Json;
       // What I say about my number counts in all my families.
@@ -46,7 +40,8 @@ void keepMe(TestApp app, {String me = 'ayse'}) {
           ),
         );
       }
-      return user..addAll(changes);
+      user.addAll(changes);
+      return meJson(me: me, user: user);
     });
 }
 
@@ -61,7 +56,7 @@ void keepNotify(TestApp app, {Set<String> off = const {}}) {
 /// Somebody who has an account and no family.
 TestApp withoutFamily(TestApp app) {
   app.settings.set('user.memberships', jsonEncode(listToJson(const [])));
-  app.server.answer('GET /me', {'user': userJson(), 'memberships': <Json>[]});
+  app.server.answer('GET /me', meJson(memberships: const []));
   return app;
 }
 
@@ -100,7 +95,15 @@ Json deviceJson(
 /// A server that signs [devices] out and changes the main one when it is asked to.
 void keepDevices(TestApp app, List<Json> devices) {
   var all = devices;
-  app.server.on('GET /me/devices', (_) => listToJson(all));
+  app.server
+    ..on('GET /me/devices', (_) => listToJson(all))
+    ..on('DELETE /me/devices', (_) {
+      all = [
+        for (final device in all)
+          if (device['current'] == true) device,
+      ];
+      return null;
+    });
   for (final id in [for (final device in devices) device['id'] as String]) {
     app.server
       ..on('DELETE /me/devices/$id', (_) {

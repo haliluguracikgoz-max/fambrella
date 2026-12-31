@@ -58,6 +58,30 @@ Json userJson({String id = 'ayse'}) => {
   },
 };
 
+/// Ayşe before she has said yes to anything.
+Json withoutConsents() => {
+  ...userJson(),
+  'consents': {'terms': null, 'health': null},
+};
+
+/// A part of a long list. [before] leads to the next one.
+Json pageJson(List<Json> items, {String? before}) => {
+  ...listToJson(items),
+  'nextBefore': before,
+};
+
+/// The answer to `GET /me` and to everything that changes it.
+Json meJson({
+  String me = 'ayse',
+  Json? user,
+  List<Json>? memberships,
+  Json? licence,
+}) => {
+  'user': user ?? userJson(id: me),
+  'memberships': memberships ?? [membershipJson(me: me)],
+  'licence': licence ?? licenceJson(),
+};
+
 /// What `GET /me` says about the licence: in every picture and most tests the first
 /// seven days, which end on Tuesday, 5 January.
 Json licenceJson({
@@ -111,13 +135,21 @@ Json familyJson({
   'family': {'id': familyId, 'name': familyName},
   'me': me,
   'members': [
-    for (final id in who) {...memberJson(id), ...?change[id]},
+    for (final id in who)
+      {
+        ...memberJson(id),
+        // The two lists are the same, except while a close contact's app is off.
+        if (change[id]?['closeContactIds'] case final close?)
+          'alarmContactIds': close,
+        ...?change[id],
+      },
     ...invited,
   ],
 };
 
 Json memberJson(String id) {
   final (name, relation, role) = _people[id]!;
+  final close = id == 'ayse' ? ['mehmet'] : ['ayse'];
   return {
     'id': id,
     'userId': 'user-$id',
@@ -129,7 +161,8 @@ Json memberJson(String id) {
     'phone': _phone(id),
     'avatar': {'photoUrl': null},
     'simpleMode': false,
-    'closeContactIds': id == 'ayse' ? ['mehmet'] : ['ayse'],
+    'closeContactIds': close,
+    'alarmContactIds': close,
     'joinedAt': '2026-03-01T09:00:00.000Z',
     'presence': _presence(id),
   };
@@ -217,15 +250,12 @@ Json locationsJson({
       if (positions[id] case final at? when !hidden.containsKey(id))
         {
           'memberId': id,
-          'point': {
-            'at': _presence(id)['lastSeenAt'],
-            'lat': at.lat,
-            'lng': at.lng,
-            'accuracy': 14.0,
-            'motion': id == 'mehmet' ? 'vehicle' : 'still',
-            'source': id == 'mehmet' ? 'moving' : 'still',
-            'mock': false,
-          },
+          'point': pointJson(
+            at,
+            when: _presence(id)['lastSeenAt'] as String?,
+            motion: id == 'mehmet' ? 'vehicle' : 'still',
+            source: id == 'mehmet' ? 'moving' : 'still',
+          ),
           'approximate': approximate.containsKey(id),
           'radiusM': approximate[id],
         },
@@ -234,6 +264,40 @@ Json locationsJson({
     for (final MapEntry(key: id, value: reason) in hidden.entries)
       {'memberId': id, 'reason': reason},
   ],
+};
+
+/// A position as a phone has measured it, by default just now.
+Json pointJson(
+  GeoPoint at, {
+  String? when,
+  double accuracy = 14,
+  String motion = 'still',
+  String source = 'live',
+}) => {
+  'at': when ?? ago(Duration.zero),
+  'lat': at.lat,
+  'lng': at.lng,
+  'accuracy': accuracy,
+  'speed': null,
+  'heading': null,
+  'altitude': null,
+  'motion': motion,
+  'source': source,
+  'mock': false,
+};
+
+/// What the live connection says when somebody has moved.
+Json movedJson(
+  String memberId,
+  GeoPoint at, {
+  String? when,
+  String motion = 'vehicle',
+  String source = 'live',
+}) => {
+  'memberId': memberId,
+  'point': pointJson(at, when: when, motion: motion, source: source),
+  'approximate': false,
+  'radiusM': null,
 };
 
 /// The answer to `GET /families/yilmaz/shares`, seen from [me]: everybody sees everybody.
@@ -247,23 +311,38 @@ Json sharesJson({
   Map<String, Json> mine = const {},
   Map<String, String> theirs = const {},
   Map<String, String>? answers,
-}) => {
-  'items': [
-    for (final id in who)
-      if (id != me)
-        {
-          'memberId': id,
-          'mine':
-              mine[id] ??
-              shareJson(
-                answers == null ? 'precise' : answers[id] ?? 'off',
-                chosen: answers?.containsKey(id) ?? true,
-              ),
-          'theirs': {'mode': theirs[id] ?? 'precise'},
-        },
-  ],
+}) => sharesOf([
+  for (final id in who)
+    if (id != me)
+      shareWithJson(
+        id,
+        mine:
+            mine[id] ??
+            shareJson(
+              answers == null ? 'precise' : answers[id] ?? 'off',
+              chosen: answers?.containsKey(id) ?? true,
+            ),
+        theirs: theirs[id] ?? 'precise',
+      ),
+]);
+
+/// The same from single entries.
+Json sharesOf(List<Json> items) => {
+  ...listToJson(items),
   'myCircle': {'lat': 41.0725, 'lng': 29.0195, 'radiusM': 1500},
 };
+
+/// What the member [id] and I let each other see.
+Json shareWithJson(String id, {Json? mine, String theirs = 'precise'}) {
+  final share = mine ?? shareJson('precise');
+  final now = (share['temp'] as Json?)?['mode'] ?? share['mode'];
+  return {
+    'memberId': id,
+    'mine': share,
+    'theirs': {'mode': theirs},
+    'visible': now != 'off' && theirs != 'off',
+  };
+}
 
 /// How somebody shares: [mode] for good, and [temp] instead of it until [until].
 /// Whoever has only joined so far has not [chosen] anything.

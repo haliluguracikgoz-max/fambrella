@@ -96,7 +96,7 @@ const idsOf = (people: Member[]) => people.map((member) => member.id);
 /** Step 3: the close contacts, further circles until somebody is reached, and whoever asked. */
 async function tellClose(ctx: Ctx, question: Question, person: Member): Promise<void> {
   const { id, familyId, followerIds } = question;
-  const close = idsOf(await ctx.access.closeContacts(person));
+  const close = idsOf(await ctx.access.alarmContacts(person));
   await ctx.alarms.raise({
     kind: 'checkin.unanswered',
     key: id,
@@ -122,7 +122,7 @@ async function tellFamily(ctx: Ctx, question: Question, person: Member): Promise
   await ctx.alarms.stop('checkin.unanswered', id);
   const others = idsOf(await ctx.access.family(familyId)).filter((other) => other !== person.id);
   const to = await listeners(ctx, person, others);
-  const close = idsOf(await ctx.access.closeContacts(person));
+  const close = idsOf(await ctx.access.alarmContacts(person));
   const reachable = await isReachable(ctx, person);
   const text = unanswered(question, person, { now: ctx.clock.now(), reachable });
   const message = { ...text, familyId, about: person.id, evenFrozen: true };
@@ -151,7 +151,7 @@ export async function tellCircle(ctx: Ctx, checkinId: string, round: AlarmRound)
 
 /** "Yardım lazım" goes to the close contacts, and to everybody who asked or heard that nobody answers. */
 export async function raiseHelp(ctx: Ctx, question: Question, person: Member): Promise<void> {
-  const first = [...idsOf(await ctx.access.closeContacts(person)), ...waitingIds(question)];
+  const first = [...idsOf(await ctx.access.alarmContacts(person)), ...waitingIds(question)];
   await ctx.db.delete(checkinTold).where(eq(checkinTold.checkinId, question.id));
   await ctx.alarms.raise({
     kind: 'checkin.help',
@@ -188,7 +188,7 @@ export async function tellHelp(
 
 async function circleOf(ctx: Ctx, person: Member, circle: Circle, first: string[] | null): Promise<string[]> {
   if (circle === 'first') return first ?? [];
-  if (circle === 'close') return idsOf(await ctx.access.closeContacts(person));
+  if (circle === 'close') return idsOf(await ctx.access.alarmContacts(person));
   return idsOf(await ctx.access.family(person.familyId));
 }
 

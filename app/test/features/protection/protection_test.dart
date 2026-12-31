@@ -150,9 +150,7 @@ void main() {
         'GET $familyPath',
         familyJson(
           change: {
-            'ayse': {
-              'presence': {'state': 'ok', 'ringer': 'total_silence'},
-            },
+            'ayse': {'presence': presenceJson('ok', ringer: 'total_silence')},
           },
         ),
       );
@@ -198,14 +196,17 @@ void main() {
       tester,
       app,
     ) async {
-      app.server.answer('POST /protection/test', null);
+      app.server.answer('POST $familyPath/protection/test', null);
       await open(tester, app);
       await tester.tap(find.text('Şu an bağlı'));
       await tester.settle();
       expect(find.text('Bugün hep bağlıydı'), findsOneWidget);
       await tester.tap(find.text('Bildirimi dene'));
       await tester.settle();
-      expect(app.server.called('POST /protection/test'), hasLength(1));
+      expect(
+        app.server.called('POST $familyPath/protection/test'),
+        hasLength(1),
+      );
       expect(find.text('Birazdan bir deneme bildirimi gelir'), findsOneWidget);
     });
 
@@ -392,9 +393,7 @@ void main() {
         tester,
         app,
         protectionJson(guards: {'battery': 'missing'}),
-        change: {
-          'presence': {'state': 'ok', 'ringer': 'total_silence'},
-        },
+        change: {'presence': presenceJson('ok', ringer: 'total_silence')},
       );
       expect(find.text('2 ayar eksik'), findsOneWidget);
       await tester.tap(find.text('Koruma durumu'));
@@ -407,9 +406,7 @@ void main() {
         tester,
         app,
         protectionJson(isConnected: false),
-        change: {
-          'presence': {'state': 'paused'},
-        },
+        change: {'presence': presenceJson('paused')},
       );
       expect(find.text('Kapalı'), findsOneWidget);
     });
@@ -512,9 +509,7 @@ void main() {
           'GET $familyPath',
           familyJson(
             change: {
-              'kemal': {
-                'presence': {'state': 'paused'},
-              },
+              'kemal': {'presence': presenceJson('paused')},
             },
           ),
         )

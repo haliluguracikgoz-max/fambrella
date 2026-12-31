@@ -117,6 +117,30 @@ void main() {
     );
   });
 
+  testApp('whoever stands in at an alarm has a face, and Ayşe is named', (
+    tester,
+    app,
+  ) async {
+    app.server.answer(
+      'GET $familyPath',
+      familyJson(
+        me: 'mehmet',
+        change: {
+          'ayse': appOffJson(),
+          'nermin': {
+            'closeContactIds': ['ayse'],
+            'alarmContactIds': ['mehmet'],
+          },
+        },
+      ),
+    );
+    await show(tester, app, 'nermin');
+    final stack = tester.widget<FbAvatarStack>(find.byType(FbAvatarStack));
+    expect([for (final person in stack.people) person.name], ['Mehmet']);
+    expect(find.text('Ayşe: Fambrella telefonunda kapalı'), findsOneWidget);
+    expect(find.textContaining('diğer herkes'), findsNothing);
+  });
+
   testApp('what protects somebody stands in one order', (tester, app) async {
     List<String> rows() => [
       for (final row in tester.widgetList<FbRow>(find.byType(FbRow))) row.title,
@@ -396,7 +420,7 @@ void main() {
       );
       expect(sent, ['selma', 'nurten', 'tarik']);
 
-      app.server.on(put, (_) => throw const FakeError(503, 'unavailable'));
+      app.server.on(put, (_) => throw const FakeError(500, 'internal'));
       await drag('Selma', 200);
       expect(names(tester), ['Selma', 'Nurten', 'Tarık']);
     });

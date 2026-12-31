@@ -40,7 +40,7 @@ void main() {
   }
 
   testApp('they are told in the order of the taps', (tester, app) async {
-    app.server.answer(call, null);
+    app.server.answer(call, memberJson('nermin'));
     await show(tester, app);
     expect(find.text('Nermin için önce kim haber alsın?'), findsOneWidget);
     // Ayşe, Mehmet, Zeynep, Can, Kemal. Ayşe was chosen before.
@@ -80,7 +80,7 @@ void main() {
     tester,
     app,
   ) async {
-    app.server.answer(call, null);
+    app.server.answer(call, memberJson('nermin'));
     await show(tester, app);
     expect(
       find.text('Kimse seçili değilse önce ailenin bir yetişkini haber alır'),
@@ -115,7 +115,7 @@ void main() {
 
     app
       ..setOnline(true)
-      ..server.answer(call, null);
+      ..server.answer(call, memberJson('nermin'));
     await tap(tester, 'Kaydet');
     expect(find.byType(FbSheet), findsNothing);
   });
@@ -144,6 +144,29 @@ void main() {
     expect(inSheet(instead), findsOneWidget);
     expect(find.textContaining('Kimse seçili değilse'), findsNothing);
     await tap(tester, 'Kemal');
+    expect(inSheet(instead), findsNothing);
+  });
+
+  testApp('whoever only stands in is not ticked, so nobody saves them', (
+    tester,
+    app,
+  ) async {
+    app.server.answer(
+      'GET $familyPath',
+      familyJson(
+        change: {
+          'ayse': appOffJson(),
+          'nermin': {
+            'closeContactIds': ['ayse'],
+            'alarmContactIds': ['mehmet'],
+          },
+        },
+      ),
+    );
+    await show(tester, app);
+    expect(places(tester), [1, 0, 0, 0, 0]);
+    // Mehmet hears an alarm as long as nobody was chosen.
+    const instead = 'Bu yüzden ailedeki diğer herkes haber alır';
     expect(inSheet(instead), findsNothing);
   });
 

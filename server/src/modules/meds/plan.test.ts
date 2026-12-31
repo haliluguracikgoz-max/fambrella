@@ -58,11 +58,61 @@ describe('another time zone', () => {
     // Noon in Istanbul is six in the evening in Tokyo.
     await travel(nermin, 'Asia/Tokyo');
     expect(table(await doses(nermin))).toEqual([
+      ['13:00', 'skipped', at('07:00').toISOString()],
       ['15:00', 'due', at('12:00').toISOString()],
       ['23:00', 'upcoming', at('17:00').toISOString()],
     ]);
     expect(nermin.phone.received).toMatchObject([{ type: 'config.changed' }]);
     expect(kit.events(nermin, 'med.changed')).toHaveLength(1);
+  });
+
+  test('home from Phoenix: no second tablet two hours after the one on the plane', async () => {
+    const { ayse, nermin } = await home();
+    await add(nermin, nermin, { times: ['09:00', '21:00'] });
+    await travel(nermin, 'America/Phoenix');
+    // On the plane, without internet: nine in the evening in Phoenix is seven in the morning at home.
+    await nermin.phone.offline();
+    const tablet = (await nermin.phone.get('/config')).reminders.find(
+      (one: Json) => one.at === at('07:00', 1).toISOString(),
+    );
+    await kit.clock.to(at('09:20', 1));
+    kit.clear();
+    await travel(nermin, 'Europe/Istanbul');
+    const both = () => doses(nermin, nermin, day(), day(1));
+    expect((await both()).map((dose) => [dose.time, dose.state, dose.at, dose.by])).toEqual([
+      ['21:00', 'missed', null, null],
+      // Nobody has answered it, the journey has taken it out of the day.
+      ['09:00', 'skipped', null, null],
+      ['21:00', 'upcoming', null, null],
+    ]);
+    // Whoever slept through it on the plane is still asked for that one, and for nothing else.
+    const { reminders } = await nermin.phone.get('/config');
+    expect(reminders.slice(0, 2).map((one: Json) => one.at)).toEqual([
+      at('07:00', 1).toISOString(),
+      at('21:00', 1).toISOString(),
+    ]);
+    expect(reminders[0].expiresAt).toBe(at('19:00', 1).toISOString());
+
+    // And the answer from the plane arrives with its own time.
+    await nermin.phone.post('/actions', { token: tablet.actions[0].token, at: at('07:02', 1) });
+    await kit.clock.to(at('12:00', 1));
+    expect(states(await both())).toEqual(['21:00 taken', '09:00 skipped', '21:00 upcoming']);
+    expect(kit.pushes(ayse).map((push) => push.title)).toEqual(['Nermin ilacını zamanında almış']);
+  });
+
+  test('a phone that was wrong about the clock for ten minutes loses no dose', async () => {
+    const { nermin } = await home();
+    await add(nermin, nermin, { times: ['09:00', '13:00', '17:00', '21:00'] });
+    await kit.clock.to(at('13:02'));
+    const [first] = await doses(nermin);
+    await answer(nermin, first, 'taken');
+    const before = table(await doses(nermin));
+    // In Tokyo it is seven in the evening. Both that are left of the day would come too soon after this one.
+    await travel(nermin, 'Asia/Tokyo');
+    expect(states(await doses(nermin))).toEqual(['17:00 skipped', '13:00 taken', '21:00 skipped']);
+    await kit.clock.advance('10m');
+    await travel(nermin, 'Europe/Istanbul');
+    expect(table(await doses(nermin))).toEqual(before);
   });
 
   test('without dates everybody reads the last week and the next, on the calendar of the person', async () => {

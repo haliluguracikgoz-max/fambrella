@@ -146,7 +146,7 @@ export function createAlarms(ctx: Ctx): Alarms {
   const isThis = (kind: string, key: string) => and(eq(table.kind, kind), eq(table.key, key));
 
   const peopleOf = async (circle: Circle, person: Member, firstIds: string[] | null): Promise<Member[]> => {
-    if (circle === 'close') return ctx.access.closeContacts(person);
+    if (circle === 'close') return ctx.access.alarmContacts(person);
     const family = await ctx.access.family(person.familyId);
     return circle === 'family' ? family : family.filter((member) => firstIds?.includes(member.id));
   };

@@ -1,43 +1,22 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from 'vitest';
 import { createKit, type TestUser } from '../testing/kit.ts';
+import { FOR_DEVELOPMENT, listenForRoutes, PUBLIC } from '../testing/routes.ts';
 import { stories } from '../modules/sos/testing.ts';
-import type { FbModule } from './ctx.ts';
 import { OPENINGS, type Opening } from './gate.ts';
 import { plus } from './time.ts';
 
-/** Every route below `/v1`, as the modules say it to Fastify. */
-const routes = new Set<string>();
-const listener: FbModule = {
-  name: 'listener',
-  async register(app) {
-    app.addHook('onRoute', ({ method, url }) => {
-      for (const one of [method].flat()) routes.add(`${one} ${url.replace(/\/$/, '')}`);
-    });
-  },
-};
+const listener = listenForRoutes();
+const { routes } = listener;
 
-/** Where nobody is signed in. A test must be told of every new one, so that none is open by mistake. */
-const PUBLIC = [
-  'POST /v1/auth/otp',
-  'POST /v1/auth/verify',
-  'POST /v1/auth/refresh',
-  'POST /v1/auth/logout',
-  'POST /v1/auth/delete',
-  'GET /v1/invites/:code',
-  'GET /v1/dev/mail',
-  'GET /v1/dev/clock',
-  'POST /v1/dev/clock',
-  'POST /v1/dev/licence',
-];
-
-const open = await createKit({ modules: [listener], env: { APP_ENV: 'development' } });
+const open = await createKit({ modules: [listener.module], env: { APP_ENV: 'development' } });
 const closed = await createKit({
-  modules: [listener],
+  modules: [listener.module],
   env: { APP_ENV: 'development', LICENCE_ALARMS: 'closed' },
 });
 type Kit = typeof open;
-const signedInRoutes = () => [...routes].filter((route) => !PUBLIC.includes(route));
+const withoutSignIn = [...PUBLIC, ...FOR_DEVELOPMENT];
+const signedInRoutes = () => [...routes.keys()].filter((route) => !withoutSignIn.includes(route));
 
 /** Calls every route with ids that do not exist, and says which ones ask for a licence. */
 async function refused(kit: Kit, who: TestUser): Promise<string[]> {
@@ -64,7 +43,7 @@ const enter = (kit: Kit, name: string) => kit.user(name, { licence: 'trial' });
 test('the list of what stays open names routes that exist, and nothing that needs no sign-in', () => {
   expect(routes.size).toBeGreaterThan(100);
   expect([...OPENINGS.keys()].filter((route) => !signedInRoutes().includes(route))).toEqual([]);
-  expect(PUBLIC.filter((route) => !routes.has(route))).toEqual([]);
+  expect(withoutSignIn.filter((route) => !routes.has(route))).toEqual([]);
 });
 
 test('during the trial everything is open', async () => {

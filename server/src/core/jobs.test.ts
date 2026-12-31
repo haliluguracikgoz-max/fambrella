@@ -14,6 +14,14 @@ ctx.jobs.handle('test.step', async ({ name }) => {
   await work(name);
   done.push(name);
 });
+ctx.jobs.handle(
+  'test.watch',
+  async ({ name }) => {
+    await work(name);
+    done.push(name);
+  },
+  { endless: true },
+);
 const plan = (key: string, wait: Parameters<typeof plus>[1], name = key) =>
   ctx.jobs.schedule({ key, kind: 'test.step', runAt: plus(clock.now(), wait), payload: { name } });
 
@@ -30,6 +38,18 @@ afterEach(() => {
   done.length = 0;
   work = async () => {};
 });
+
+/** Waits for a mail service that never answers. */
+const answer = gate();
+let hanging = 0;
+ctx.jobs.handle(
+  'test.waits',
+  async () => {
+    hanging += 1;
+    await answer.stuck;
+  },
+  { transaction: false },
+);
 
 describe('jobs', () => {
   test('run when their time has come, in order and once', async () => {
@@ -104,6 +124,40 @@ describe('jobs', () => {
     expect(row?.failedAt).not.toBeNull();
   });
 
+  test('one that looks after somebody is never given up, and goes on once its mistake is repaired', async () => {
+    work = async () => {
+      throw new Error('a mistake of ours');
+    };
+    const job = (runAt: Date) =>
+      ({ key: 'watch', kind: 'test.watch', runAt, payload: { name: 'watch' } }) as const;
+    await ctx.jobs.schedule(job(clock.now()));
+    await clock.advance('30h');
+    expect(kit.errors().filter((error) => error.givenUp)).toEqual([]);
+
+    work = async () => {};
+    await clock.advance('15m');
+    expect(done).toEqual(['watch']);
+  });
+
+  test('`ensure` begins again what was given up', async () => {
+    work = async () => {
+      throw new Error('a mistake of ours');
+    };
+    await plan('hourly', '1m');
+    await clock.advance('30h');
+    kit.errors();
+
+    work = async () => {};
+    await ctx.jobs.ensure({
+      key: 'hourly',
+      kind: 'test.step',
+      runAt: clock.now(),
+      payload: { name: 'hourly' },
+    });
+    await kit.settle();
+    expect(done).toEqual(['hourly']);
+  });
+
   test('a job belongs to the transaction it was planned in', async () => {
     await ctx.db
       .transaction(async () => {
@@ -164,6 +218,24 @@ describe('jobs', () => {
     expect(await kit.server.jobs.runNow(['test.other'])).toBe(true);
     expect(done).toEqual(['someday', 'today', 'broken']);
     await ctx.jobs.cancel('untouched');
+  });
+
+  test('those that wait for somebody else, a mail service that hangs, take no place from an alarm', async () => {
+    for (let i = 0; i < 30; i += 1) {
+      const key = `slow:${i}`;
+      await ctx.jobs.schedule({ key, kind: 'test.waits', runAt: clock.now(), payload: { name: key } });
+    }
+    kit.server.jobs.start();
+    try {
+      await expect.poll(() => hanging, { timeout: 10_000 }).toBeGreaterThan(3);
+      await plan('alarm', '0s');
+      await expect.poll(() => done, { timeout: 10_000 }).toEqual(['alarm']);
+      expect(hanging).toBe(4);
+    } finally {
+      await ctx.jobs.cancel('slow');
+      answer.release();
+      await kit.server.jobs.stop();
+    }
   });
 
   test('no more are taken than asked for, however small PostgreSQL believes the table to be', async () => {

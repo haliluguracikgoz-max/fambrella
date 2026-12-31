@@ -5,9 +5,11 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:fambrella/core/api/json.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:stream_channel/stream_channel.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 
+import 'contract.dart';
 import 'family.dart';
 
 /// What the app sent.
@@ -67,29 +69,43 @@ typedef FakeAnswer = FutureOr<Object?> Function(FakeRequest request);
 /// app.server.answer('GET $familyPath/meds', listToJson([medJson()]));
 /// app.server.on('POST $familyPath/meds', (request) => request.body);
 /// ```
+///
+/// It cannot say what the real one never says: every request and every answer is held
+/// against [Contract], and whatever does not fit fails the test at its end.
 class FakeServer implements HttpClientAdapter {
-  FakeServer() {
-    answer('GET /me', {
-      'user': userJson(),
-      'memberships': [membershipJson()],
-      'licence': licenceJson(),
-    });
+  FakeServer({this.contract = true}) {
+    addTearDown(() => expect(problems, isEmpty, reason: _why));
+    answer('GET /me', meJson());
     answer('GET /me/licence', licenceJson());
     answer('POST /me/licence/refresh', licenceJson());
-    answer('PATCH /me', userJson());
+    answer('PATCH /me', meJson());
     answer('GET $familyPath', familyJson());
     answer('GET $familyPath/locations', locationsJson());
     answer('GET $familyPath/shares', sharesJson());
     answer('GET $familyPath/places', placesJson());
     answer('GET $familyPath/checkins', listToJson(const []));
     answer('GET $familyPath/timers', listToJson(const []));
-    answer('GET $familyPath/trips', listToJson(const []));
+    answer('GET $familyPath/trips', pageJson(const []));
     answer('GET /me/devices', devicesJson());
     answer('POST /auth/otp', null);
     answer('POST /auth/verify', sessionJson());
-    answer('POST /auth/refresh', sessionJson());
+    answer('POST /auth/refresh', renewedJson());
     answer('POST /auth/logout', null);
   }
+
+  static const _why =
+      'The real server is different, see docs/api/contract.json. Either the app or the '
+      'test is wrong';
+
+  /// False only where a test invents calls of its own, to see how any call behaves.
+  final bool contract;
+
+  /// Where app, test and the real server do not fit together.
+  final problems = <String>{};
+
+  /// What the tests of this file make up on purpose, because something newer than this
+  /// app may say it one day: `FakeServer.invented.add('pet.fed')`.
+  static final invented = <String>{};
 
   final _answers = <String, FakeAnswer>{};
 
@@ -127,15 +143,30 @@ class FakeServer implements HttpClientAdapter {
   ];
 
   /// Tells the app that something changed.
-  void emit(String type, [Json data = const {}]) => sockets.last.say({
-    'id': 'event-${sockets.last.said}',
-    'type': type,
-    'familyId': familyId,
-    'data': data,
-  });
+  void emit(String type, [Json data = const {}]) {
+    _note('event', () => Contract.ours.event(type, data));
+    sockets.last.say({
+      'id': 'event-${sockets.last.said}',
+      'type': type,
+      'familyId': familyId,
+      'data': data,
+    });
+  }
+
+  void _note(String what, List<String> Function() check) {
+    if (!contract) return;
+    for (final problem in check()) {
+      final line = '$what: $problem';
+      if (!invented.any(line.contains)) problems.add(line);
+    }
+  }
 
   WebSocketChannel open(Uri url) {
-    final socket = FakeSocket(isOffline: isOffline, isSilent: isSilent);
+    final socket = FakeSocket(
+      isOffline: isOffline,
+      isSilent: isSilent,
+      onHeard: (frame) => _note('app', () => Contract.ours.frame(frame)),
+    );
     sockets.add(socket);
     return socket;
   }
@@ -166,6 +197,16 @@ class FakeServer implements HttpClientAdapter {
       ),
     );
     requests.add(request);
+    _note(
+      request.call,
+      () => Contract.ours.request(
+        request.method,
+        request.path,
+        request.query,
+        request.body,
+        isFile: options.data is FormData,
+      ),
+    );
     try {
       final answer = _answers[request.call];
       if (answer == null) {
@@ -177,10 +218,26 @@ class FakeServer implements HttpClientAdapter {
         );
       }
       final json = await answer(request);
+      _note(
+        request.call,
+        () => Contract.ours.answer(
+          request.method,
+          request.path,
+          json is Uint8List ? json : _bodyOf(json),
+        ),
+      );
       return json is Uint8List
-          ? ResponseBody.fromBytes(json, 200)
+          // With its type, as the real one: a text would be the page of a hotel Wi-Fi.
+          ? ResponseBody.fromBytes(
+              json,
+              200,
+              headers: {
+                Headers.contentTypeHeader: ['image/jpeg'],
+              },
+            )
           : _json(json == null ? 204 : 200, json);
     } on FakeError catch (e) {
+      _note(request.call, () => Contract.ours.error(e.status, e.code));
       return _json(e.status, {
         'error': {
           'code': e.code,
@@ -244,14 +301,25 @@ Json sessionJson({String me = 'ayse'}) => {
   'isNewUser': false,
 };
 
+/// The answer to `POST /auth/refresh`.
+Json renewedJson() => {
+  for (final key in ['accessToken', 'accessExpiresAt', 'refreshToken'])
+    key: sessionJson()[key],
+};
+
 /// One live connection, seen from the server.
 class FakeSocket with StreamChannelMixin<dynamic> implements WebSocketChannel {
-  FakeSocket({bool isOffline = false, bool isSilent = false})
-    : _isOffline = isOffline,
-      _isSilent = isSilent;
+  FakeSocket({
+    bool isOffline = false,
+    bool isSilent = false,
+    void Function(Json frame)? onHeard,
+  }) : _isOffline = isOffline,
+       _isSilent = isSilent,
+       _onHeard = onHeard;
 
   final bool _isOffline;
   final bool _isSilent;
+  final void Function(Json frame)? _onHeard;
   final _toApp = StreamController<dynamic>();
 
   /// What the app sent.
@@ -291,6 +359,7 @@ class FakeSocket with StreamChannelMixin<dynamic> implements WebSocketChannel {
 
   void _hear(Json message) {
     heard.add(message);
+    _onHeard?.call(message);
     if (message['type'] == 'auth' && !_isSilent) say({'type': 'ready'});
   }
 }

@@ -323,7 +323,10 @@ void main() {
       app.server.checkins(
         all(change: {for (final id in everybody.skip(1)) id: ok(id)}),
       );
-      app.server.emit('checkin.changed', {'id': 'to-kemal'});
+      app.server.emit('checkin.changed', {
+        'id': 'to-kemal',
+        'memberId': 'kemal',
+      });
       await tester.settle();
       expect(find.text('Herkes iyi'), findsWidgets);
       await tester.tap(find.text('“Derste”'));
@@ -345,9 +348,7 @@ void main() {
           'GET $familyPath',
           familyJson(
             change: {
-              'mehmet': {
-                'presence': {'state': 'paused', 'off': true},
-              },
+              'mehmet': {'presence': presenceJson('paused', off: true)},
             },
           ),
         )
@@ -604,7 +605,7 @@ void main() {
       ])
       ..on('POST $_of/answer', (_) {
         app.server.checkins([]);
-        return null;
+        return checkinJson(from: ['mehmet'], to: 'ayse', state: 'ok');
       });
     await app.open(tester, path: Links.today);
     await tester.settle();

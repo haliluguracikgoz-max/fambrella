@@ -66,7 +66,8 @@ open class FbOpenActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val core = FbCore.impl(this)
-        core.onOpen(this, link(intent), intent.getStringExtra(TAG).takeIf { trusted })
+        // What another app has put into its intent is not even looked at: some of it cannot be read without a crash.
+        core.onOpen(this, link(intent), if (trusted) intent.getStringExtra(TAG) else null)
         finish()
     }
 

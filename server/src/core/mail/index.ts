@@ -10,9 +10,9 @@ import type { MailTransport } from './transport.ts';
 /**
  * The part of the daily and monthly quota a kind leaves untouched for the more important ones. Anybody can ask for
  * codes, so they never use up what the copy of an SOS needs; a report also waits on the server; an invitation can be
- * sent as a link.
+ * sent as a link; the note about a sign-in was also told to every other device, and waits for the next day.
  */
-const LEAVES = { sos: 0, otp: 0.2, report: 0.3, invite: 0.4 } as const;
+const LEAVES = { sos: 0, otp: 0.2, report: 0.3, invite: 0.4, signIn: 0.5 } as const;
 export type MailKind = keyof typeof LEAVES;
 
 export interface Mail extends MailContent {

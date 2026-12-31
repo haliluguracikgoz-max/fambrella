@@ -269,6 +269,16 @@ void main() {
     });
   });
 
+  testApp('another app that starts ours does not choose the page', (
+    tester,
+    app,
+  ) async {
+    tester.platformDispatcher.defaultRouteNameTestValue = Links.askEverybody;
+    await app.open(tester);
+    await tester.settle();
+    expect(app.path, Links.home);
+  });
+
   group('a link from outside', () {
     testApp('opens its page', (tester, app) async {
       await app.open(tester);
@@ -396,10 +406,10 @@ void main() {
         membershipJson(),
         {
           ...membershipJson(),
-          'family': {'id': 'other', 'name': 'Demir', 'plan': 'free'},
+          'family': {'id': 'other', 'name': 'Demir'},
         },
       ];
-      app.server.answer('GET /me', {'user': userJson(), 'memberships': both});
+      app.server.answer('GET /me', meJson(memberships: both));
       await app.settings.set('user.memberships', jsonEncode(listToJson(both)));
       await app.open(tester);
       unawaited(app.router.push(Links.person('mehmet')));
