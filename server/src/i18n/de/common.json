@@ -3,6 +3,7 @@
   "fileTooLarge": "Diese Datei ist zu groß. Wähle eine kleinere.",
   "fileNotSupported": "Diese Art von Datei können wir nicht öffnen.",
   "nobodyChosen": "Wähle mindestens eine Person oder einen Kontakt. Sonst erreicht ein stilles SOS niemanden.",
+  "silentLater": "Auf diesem Handy hast du dich erst vor Kurzem angemeldet. Diese Liste ist hier ab {time} offen.",
   "consentNeeded": "Dafür brauchen wir zuerst deine Zustimmung.",
   "suspended": "Nach einer Meldung haben wir dein Konto eingeschränkt: Nachrichten, Fragen, Sirenen und Einladungen sind gesperrt, und in Listen und Kalender kannst du nichts eintragen. SOS und alles andere, was dich schützt, funktioniert weiter. Wenn das ein Irrtum ist, schreib an support@fambrella.online.",
   "removedTitle": "Du bist nicht mehr in der Familie „{family}“",
