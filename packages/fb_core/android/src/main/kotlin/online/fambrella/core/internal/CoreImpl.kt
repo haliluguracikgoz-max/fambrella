@@ -600,7 +600,7 @@ internal class CoreImpl(private val app: Context) : FbCoreApi {
     /** True when the person sees it on the screen already, for example a message in the open conversation. */
     private fun isOpen(envelope: Envelope): Boolean {
         val page = openPage ?: return false
-        return appVisible.value && notifier.isNews(envelope) && pageOf(envelope.notify?.link) == page
+        return appVisible.value && InboxRules.isNews(envelope) && pageOf(envelope.notify?.link) == page
     }
 
     /** Shows an envelope that no plugin has taken over. */

@@ -121,6 +121,18 @@ class InboxTest {
     }
 
     @Test
+    fun `only news is over once its page is open, and the notification one tries is none`() {
+        fun isNews(type: String, more: String = "", data: String = "{}") =
+            InboxRules.isNews(Envelope.parse(envelope("a", type, more, data))!!)
+        assertTrue(isNews("chat.message"))
+        assertTrue(isNews("safety.battery"))
+        // Asked for on the page it leads to: it would never be seen.
+        assertFalse(isNews("safety.test"))
+        assertFalse(isNews("siren.start", more = """"priority":"critical""""))
+        assertFalse(isNews("reminder.dose", data = """{"id":"reminder:1"}"""))
+    }
+
+    @Test
     fun `what is quiet stays on the phone, because a watch without our app would vibrate and light up`() {
         fun stays(more: String = "", data: String = "{}", sound: String = "default") = InboxRules.staysOnPhone(
             Envelope.parse(envelope("a", data = data, more = more, sound = sound))!!,
