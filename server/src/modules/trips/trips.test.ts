@@ -531,12 +531,22 @@ describe('a phone that is switched off on the way', () => {
   });
 });
 
+/** What was taken away from this phone. */
+const taken = (who: TestMember) =>
+  who.phone.received.filter((push) => push.type === 'cancel').map((push) => push.data.tag);
+const remove = async (_: typeof kit, who: TestMember) => {
+  await kit.ctx.accounts.leave(await who.me(), { removed: true });
+  await kit.settle();
+};
+
 describe('whoever leaves the family', () => {
   test('sees nobody any more, and without anybody the trip is over', async () => {
     const { ayse, mehmet, zeynep, trip } = await onTheWay();
     kit.clear();
     await leave(kit, mehmet);
     expect(await ayse.get(`/trips/${trip.id}`)).toMatchObject({ followerIds: [ayse.id], status: 'active' });
+    // Nor does his phone go on saying that he does.
+    expect(taken(mehmet)).toEqual([`trip:${trip.id}`]);
     expect(kit.pushes(zeynep, 'trip.own')).toMatchObject([{ title: 'Ayşe seni görüyor' }]);
     await mehmet.get(`/trips/${trip.id}`).fails('not_found');
     await kit.clock.advance('1m');
@@ -556,16 +566,26 @@ describe('whoever leaves the family', () => {
     });
   });
 
-  test('is seen by nobody any more', async () => {
-    const { ayse, zeynep, trip } = await onTheWay();
-    kit.clear();
-    await leave(kit, zeynep);
-    expect(await ayse.get(`/trips/${trip.id}`)).toMatchObject({ status: 'ended' });
-    expect(news(ayse)).toEqual([]);
-    const taken = ayse.phone.received.filter((push) => push.type === 'cancel');
-    expect(taken).toMatchObject([{ data: { tag: `trip:${trip.id}` } }]);
-    await kit.clock.advance('4h');
-    expect(news(ayse)).toEqual([]);
+  test('is seen by nobody any more, and both sides are told, whoever has decided it', async () => {
+    for (const goes of [leave, remove]) {
+      const { ayse, mehmet, zeynep, trip } = await onTheWay();
+      await ayse.phone.offline();
+      kit.clear();
+      await goes(kit, zeynep);
+      expect(await mehmet.get(`/trips/${trip.id}`)).toMatchObject({ status: 'ended', endedBy: 'traveller' });
+      await ayse.phone.online();
+      for (const one of [ayse, mehmet]) {
+        expect(news(one)).toEqual([
+          'Zeynep artık ailede değil | Yolculuğu bitti, konumunu artık görmüyorsun.',
+        ]);
+      }
+      expect(kit.pushes(zeynep, 'trip.own')).toMatchObject([
+        { title: 'Yolculuk bitti', body: 'Seni görecek kimse kalmadı', notify: { link: '/home' } },
+      ]);
+      expect((await zeynep.phone.get('/config')).tracking.enabled).toBe(false);
+      await kit.clock.advance('4h');
+      expect(news(ayse)).toHaveLength(1);
+    }
   });
 
   test('together with the account leaves no trace, and whoever stays knows who still sees them', async () => {
@@ -576,18 +596,21 @@ describe('whoever leaves the family', () => {
     await kit.settle();
     expect(kit.pushes(zeynep, 'trip.own')).toMatchObject([{ title: 'Ayşe seni görüyor' }]);
     await zeynep.get(`/trips/${back.id}`).fails('not_found');
-    expect(news(zeynep)).toEqual([]);
+    expect(news(zeynep)).toEqual([
+      'Mehmet artık ailede değil | Yolculuğu bitti, konumunu artık görmüyorsun.',
+    ]);
     expect(await ayse.get(`/trips/${trip.id}`)).toMatchObject({ followerIds: [ayse.id], status: 'active' });
   });
 
-  test('ends the trips of a family that is deleted without a word', async () => {
-    const { ayse, zeynep } = await onTheWay();
+  test('ends the trips of a family that is deleted, and only the traveller has something to hear', async () => {
+    const { ayse, zeynep, trip } = await onTheWay();
     kit.clear();
     await kit.ctx.accounts.deleteFamily(ayse.familyId);
     await kit.settle();
     await kit.clock.advance('4h');
     expect(news(ayse)).toEqual([]);
-    expect(kit.pushes(zeynep, 'trip.own')).toEqual([]);
+    expect(taken(ayse)).toEqual([`trip:${trip.id}`]);
+    expect(kit.pushes(zeynep, 'trip.own')).toMatchObject([{ body: 'Seni görecek kimse kalmadı' }]);
     expect((await zeynep.phone.get('/config')).tracking.enabled).toBe(false);
   });
 });

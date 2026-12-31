@@ -78,6 +78,7 @@ class _DeletePageState extends ConsumerState<DeletePage> {
     final hasFamily = ref.watch(activeFamilyProvider) != null;
     // Only the person can end what they pay. It goes on without the account.
     final paysOn = ref.watch(licenceProvider)?.renews ?? false;
+    final runsTimer = ref.watch(myTimersProvider).isNotEmpty;
     final typeWord = l10n.settingsDeleteType(word: l10n.settingsDeleteWord);
     return FbPage(
       title: l10n.settingsDeleteTitle,
@@ -98,7 +99,7 @@ class _DeletePageState extends ConsumerState<DeletePage> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (hasFamily || paysOn) ...[
+          if (hasFamily || paysOn || runsTimer) ...[
             const SizedBox(height: FbSpace.x2),
             FbPoints(
               [
@@ -108,6 +109,7 @@ class _DeletePageState extends ConsumerState<DeletePage> {
                   if (FbBuild.health) (FbIcons.pill, l10n.settingsDeleteHealth),
                   (FbIcons.siren, l10n.settingsDeleteSos),
                 ],
+                if (runsTimer) (FbIcons.timer, l10n.timersEndsPoint),
                 if (paysOn)
                   (FbIcons.creditCard, l10n.settingsDeleteSubscription),
               ],
@@ -124,7 +126,7 @@ class _DeletePageState extends ConsumerState<DeletePage> {
                 style: t.body.tinted(context.colors.inkSoft),
               ),
             )
-          else if (paysOn)
+          else if (paysOn || runsTimer)
             const SizedBox(height: 32),
           Padding(
             padding: FbSpace.page.copyWith(bottom: FbSpace.x2),

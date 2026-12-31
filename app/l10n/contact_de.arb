@@ -9,5 +9,5 @@
   "contactAdd": "Hinzufügen",
   "contactRemove": "Aus der Liste entfernen",
   "contactRemoveAsk": "{name} aus der Liste entfernen?",
-  "contactRemoveMeans": "Diese Person bekommt bei einem SOS keine SMS mehr und steht auch nicht mehr auf dem Sperrbildschirm."
+  "contactRemoveMeans": "Diese Person bekommt keine SMS mehr, wenn niemand auf ein SOS antwortet oder das Internet fehlt. Auch auf dem Sperrbildschirm steht sie nicht mehr."
 }

@@ -37,6 +37,12 @@ export const timers = pgTable(
     alerts: smallint('alerts').notNull().default(0),
     /** Still `alerted`: nobody confirmed within twelve hours. */
     finishedAt: at('finished_at'),
+    /**
+     * The close contacts and everybody in the family, by member id, at the moment in which somebody else took the person
+     * out of it. The timer goes on, and they are the ones who hear of it. Null before that.
+     */
+    closeIds: uuid('close_ids').array(),
+    familyIds: uuid('family_ids').array(),
   },
   (t) => [
     index('timers_member_idx').on(t.memberId, t.startedAt.desc()),

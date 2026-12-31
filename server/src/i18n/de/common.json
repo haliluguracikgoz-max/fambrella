@@ -7,5 +7,5 @@
   "suspended": "Nach einer Meldung haben wir dein Konto eingeschränkt: Nachrichten, Fragen, Sirenen und Einladungen sind gesperrt, und in Listen und Kalender kannst du nichts eintragen. SOS und alles andere, was dich schützt, funktioniert weiter. Wenn das ein Irrtum ist, schreib an support@fambrella.online.",
   "removedTitle": "Du bist nicht mehr in der Familie „{family}“",
   "deletedTitle": "Die Familie „{family}“ wurde gelöscht",
-  "sosReachesNobody": "{alone, select, yes {Ein SOS erreicht jetzt niemanden mehr. Tritt einer Familie bei oder leg eine neue an, damit du wieder geschützt bist.} other {Ein SOS erreicht in dieser Familie niemanden mehr.}}"
+  "sosReachesNobody": "{alone, select, yes {Ein SOS erreicht jetzt niemanden mehr. Tritt einer Familie bei oder gründe selbst eine, damit du wieder geschützt bist.} other {Ein SOS erreicht in dieser Familie niemanden mehr.}}"
 }

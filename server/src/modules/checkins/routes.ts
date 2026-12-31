@@ -4,6 +4,7 @@ import { AppError } from '../../core/errors.ts';
 import { deviceRoutes, familyRoutes, IdParam, type App } from '../../core/http.ts';
 import { Id, Items, Nothing, Time } from '../../core/shapes.ts';
 import { phoneTime } from '../../core/time.ts';
+import { endLeftTimersWithOk } from '../timers/timers.ts';
 import { answer, sayOk, settle, takeBack } from './answer.ts';
 import { ask } from './ask.ts';
 import { questionOf, questionsOf } from './questions.ts';
@@ -47,10 +48,13 @@ export async function routes(app: App, ctx: Ctx): Promise<void> {
         return questionOf(ctx, me, params.id);
       },
     );
-    routes.post('/ok', { schema: { body: Ok, response: { 204: Nothing } } }, ({ me, body, id }) => {
+    routes.post('/ok', { schema: { body: Ok, response: { 204: Nothing } } }, async ({ me, body, id }) => {
       const now = ctx.clock.now();
       const at = body.at ? phoneTime(body.at, now) : now;
-      return sayOk(ctx, me, { at, note: body.note ?? null, key: body.id ?? id });
+      await ctx.db.transaction(async () => {
+        await endLeftTimersWithOk(ctx, me.userId, at);
+        await sayOk(ctx, me, { at, note: body.note ?? null, key: body.id ?? id });
+      });
     });
   });
 
@@ -62,6 +66,7 @@ export async function routes(app: App, ctx: Ctx): Promise<void> {
       const at = phoneTime(body.at, ctx.clock.now());
       await ctx.phones.heard(device, { lastActivityAt: at });
       await ctx.phones.once(device, `ok:${key}`, async () => {
+        await endLeftTimersWithOk(ctx, device.userId, at);
         for (const me of await ctx.access.memberships(device.userId)) {
           await sayOk(ctx, me, { at, note: null, key });
         }

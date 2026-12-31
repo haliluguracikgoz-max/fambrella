@@ -1,5 +1,7 @@
+import { and, eq, inArray, isNull } from 'drizzle-orm';
 import type { Member } from '../../core/access.ts';
 import type { Ctx } from '../../core/ctx.ts';
+import { envelopes } from '../../db/schema/index.ts';
 
 /**
  * Who hears that a phone is empty or silent: the close contacts. When Fambrella is off on the phones of all of them
@@ -26,4 +28,25 @@ export async function listeners(ctx: Ctx, person: Member, memberIds: string[]): 
   if (sos.kind !== 'silent') return [];
   const leftOut = await ctx.emergencies.cutOff(person.userId);
   return memberIds.filter((id) => leftOut.has(id));
+}
+
+/** Whose main phone, among these people of one family, has not got the last message with this tag yet. */
+export async function waitingFor(ctx: Ctx, people: Member[], tag: string): Promise<string[]> {
+  const phones = await ctx.phones.main(people.map((member) => member.userId));
+  const mainOnes = [...phones.values()].map(({ device }) => device.id);
+  const rows = await ctx.db
+    .select({ memberId: envelopes.memberId })
+    .from(envelopes)
+    .where(
+      and(
+        inArray(envelopes.deviceId, mainOnes),
+        inArray(
+          envelopes.memberId,
+          people.map((member) => member.id),
+        ),
+        eq(envelopes.replaceKey, tag),
+        isNull(envelopes.deliveredAt),
+      ),
+    );
+  return rows.flatMap(({ memberId }) => memberId ?? []);
 }
