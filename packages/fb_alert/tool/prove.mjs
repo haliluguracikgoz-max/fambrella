@@ -1224,10 +1224,10 @@ const steps = {
   async byhand() {
     await mock('reset', {});
     await pin(true);
-    // Taking a permission away ends the process.
+    // Taking a permission away ends the process, and the service brings it back by itself.
+    const since = Date.now();
     await sh(`pm revoke ${APP} android.permission.SEND_SMS`);
     await unlock();
-    const since = Date.now();
     await open('harness/sync');
     result('without the permission for SMS: connected again', await connected(since), 90_000);
     await home();
@@ -1258,7 +1258,11 @@ const steps = {
     const all = await words();
     say(`there: ${all.slice(0, 400)}`);
     result('… with the words in it, ready to send', /SOS/.test(all));
-    await sh('input keyevent BACK; sleep 1; input keyevent BACK');
+    // The keyboard, the message and the list of the messages each take one.
+    for (let i = 0; i < 5 && (await isWriting()); i++) {
+      await sh('input keyevent BACK');
+      await sleep(1200);
+    }
     result('… back: the next person', await reads('SMS gönder: Zeynep', 10_000));
     await picture('byhand-next');
     await internet(true);
