@@ -126,9 +126,13 @@ class FakeCore with _Unknown implements FbCore {
     language = lang;
   }
 
+  /// What happens while the phone still clears itself, which may take a while.
+  Future<void> Function()? whileClearing;
+
   @override
   Future<void> clear() async {
     calls.add('clear');
+    await whileClearing?.call();
     session = null;
   }
 

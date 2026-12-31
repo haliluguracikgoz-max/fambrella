@@ -114,7 +114,10 @@ class _AddressScreenState extends ConsumerState<AddressScreen> {
       action: l10n.coreSignOut,
       destructive: true,
     );
-    if (yes) await ref.read(sessionProvider.notifier).signOut();
+    if (!yes) return;
+    await ref.read(sessionProvider.notifier).signOut();
+    // Not here, where the address still stands in the field.
+    if (mounted) context.go(Links.welcome);
   }
 
   @override
