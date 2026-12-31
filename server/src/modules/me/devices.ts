@@ -64,6 +64,12 @@ export async function makeMain(ctx: Ctx, me: SignedIn, id: string): Promise<Devi
   return chosen;
 }
 
+/** Signs them out everywhere but on the device in the hand. */
+export async function endOthers(ctx: Ctx, me: SignedIn): Promise<void> {
+  const ids = (await ctx.phones.all(me.id)).map(({ device }) => device.id);
+  await ctx.accounts.endDevices(ids.filter((id) => id !== me.deviceId));
+}
+
 /** Signs one of them out. Once more does no harm: only the answer to the first call was lost. */
 export async function endDevice(ctx: Ctx, me: SignedIn, id: string): Promise<void> {
   const [device] = await ctx.db

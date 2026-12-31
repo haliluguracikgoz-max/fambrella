@@ -183,4 +183,77 @@ void main() {
     expect(find.text('Bu telefon'), findsOneWidget);
     expect(find.textContaining('Alarmlar hepsinde çalar'), findsNothing);
   });
+
+  testApp('one tap signs out everywhere else, and nothing behind their back', (
+    tester,
+    app,
+  ) async {
+    const others = 'Diğer tüm cihazlardan çıkış yaptır';
+    keepDevices(app, [
+      ...newSignInJson,
+      deviceJson('tablet', kind: 'tablet', model: 'Galaxy Tab S9'),
+    ]);
+    await app.open(tester, path: Links.devices);
+    await tester.settle();
+    app.setOnline(false);
+    await tester.tap(find.text(others));
+    await tester.settle();
+    expect(find.textContaining('oturum hâlâ açık'), findsOneWidget);
+    expect(app.read(outboxProvider).items, isEmpty);
+
+    app.setOnline(true);
+    await tester.settle();
+    await tester.tap(find.text(others));
+    await tester.settle();
+    expect(app.server.called('DELETE /me/devices'), hasLength(1));
+    expect(find.text('Oturumun yalnızca bu cihazda açık'), findsWidgets);
+    expect(find.text(isOut), findsOneWidget);
+    expect(find.text(others), findsNothing);
+  });
+
+  testApp('home asks about a new sign-in until somebody has answered', (
+    tester,
+    app,
+  ) async {
+    keepDevices(app, newSignInJson);
+    await app.open(tester);
+    await tester.settle();
+    expect(find.text(isIn), findsOneWidget);
+    await tester.tap(find.text('Bu sen miydin?'));
+    await tester.settle();
+    expect(app.path, Links.devices);
+    await tester.tap(find.text('Bendim'));
+    await tester.settle();
+    app.router.go(Links.home);
+    await tester.settle();
+    expect(find.text('Bu sen miydin?'), findsNothing);
+  });
+
+  testApp('a sign-in shortly before the one on this phone is asked about too', (
+    tester,
+    app,
+  ) async {
+    Json tablet(int days) => deviceJson(
+      'tablet',
+      kind: 'tablet',
+      model: 'Galaxy Tab S9',
+      signedIn: Duration(days: days),
+    );
+    final mine = deviceJson(
+      'mine',
+      current: true,
+      main: true,
+      signedIn: const Duration(days: 2),
+    );
+    keepDevices(app, [mine, tablet(3)]);
+    await app.open(tester, path: Links.devices);
+    await tester.settle();
+    expect(find.text('Yeni giriş: Galaxy Tab S9'), findsOneWidget);
+
+    // What has been there for long is no news on a new phone.
+    keepDevices(app, [mine, tablet(40)]);
+    await tester.fling(find.byType(FbRow).first, const Offset(0, 400), 1000);
+    await tester.settle();
+    expect(find.text('Yeni giriş: Galaxy Tab S9'), findsNothing);
+  });
 }

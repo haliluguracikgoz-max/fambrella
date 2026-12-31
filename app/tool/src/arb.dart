@@ -67,6 +67,11 @@ MergeResult mergeArbs(List<ArbFile> files, List<String> languages) {
         );
       }
       if (text.trim().isEmpty) result.problems.add('$name: $key is empty');
+      if (text.contains(r'\n')) {
+        result.problems.add(
+          '$name: $key shows a backslash and an n instead of a new line',
+        );
+      }
       if (target.containsKey(key)) {
         result.problems.add('$name: $key exists twice');
       }

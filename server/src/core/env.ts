@@ -112,7 +112,9 @@ const OPEN_AT_MOST = '60d';
 
 /** Reads the environment. Production refuses to start with a missing or default value. */
 export function readEnv(source: Record<string, string | undefined>, now = new Date()): Env {
-  const env = Schema.parse(source);
+  // Our image is only for production. Without its name it would start with secrets that everybody can read here.
+  const APP_ENV = source.APP_ENV ?? (source.NODE_ENV === 'production' ? 'production' : undefined);
+  const env = Schema.parse({ ...source, APP_ENV });
   for (const [one, other] of PAIRS) {
     if (!env[one] !== !env[other]) throw new Error(`Only together: ${one}, ${other}`);
   }
