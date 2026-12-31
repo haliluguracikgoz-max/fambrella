@@ -59,7 +59,7 @@ fi
 start() {
   docker rm --force fb-server >/dev/null
   docker run --detach --name fb-server --publish 8787:8787 "${settings[@]}" --env APP_ENV=development \
-    --env S3_BUCKET= --env MEDIA_DIR=/files --volume fb-files:/files --user root \
+    --env RESEND_API_KEY= --env S3_BUCKET= --env MEDIA_DIR=/files --volume fb-files:/files --user root --env CLIENT_IP_HEADER=x-real-ip \
     --env "DATABASE_URL=postgres://postgres:image@fb-db/$1" fambrella-server >/dev/null
   for _ in $(seq 30); do health >/dev/null && return || sleep 1; done
 }
@@ -72,13 +72,19 @@ expect() {
   done
   echo "$2: $status instead of $1" && docker logs fb-server && exit 1
 }
+people=$(mktemp)
+family() { node ../tool/sim/restored.mjs "$1" http://localhost:8787 "$people"; }
 start postgres
 expect 401 'the server with its own database'
+family before
 docker exec fb-db sh -c 'createdb -U postgres old && pg_dump -U postgres postgres | psql --quiet -U postgres old' >/dev/null
 docker exec fb-server node scripts/restored.ts --yes | tee /dev/stderr | grep --quiet 'not an old one'
+family since
+sleep 5 # until a file says so, which is a job of its own
 start postgres
 expect 401 'after a step that the dump does not know'
 start old
 expect 503 'the server with the dump'
 docker exec fb-server node scripts/restored.ts --yes
 expect 401 'after the script'
+family after
