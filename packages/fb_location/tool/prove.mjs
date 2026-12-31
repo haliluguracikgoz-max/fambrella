@@ -846,10 +846,16 @@ const steps = {
     await adb(['emu', 'sensor', 'set', 'acceleration', '-39:5:20']);
     await adb(['emu', 'sensor', 'set', 'acceleration', '0:0:9.81']);
     say(`the hit took ${Date.now() - hit} ms`);
-    const found = await until(async () => (await noted(hit, /crash/i)).length > 1, 90_000, 1000);
-    result('a crash is noticed', found);
+    result('a crash is noticed', await until(async () => (await noted(hit, /crash: detected/)).length > 0, 90_000, 1000));
+    // Nobody touches the phone, so the countdown runs out.
+    const sos = await until(async () => (await calls('/device/sos', hit)).find((c) => c.body.kind === 'crash'), 60_000);
+    result('… nobody answers: the family is called after', sos && (Date.parse(sos.at) - hit) / 1000, 110, ' s');
+    await sleep(20_000);
+    const goes = (await arrived(hit)).filter((p) => p.source === 'sos').map((p) => p.recorded);
+    result('… and then a position at least every', longest(goes), 10, ' s');
     await showNotes(since);
-    await picture('crash');
+    writeFileSync(join(OUT, 'crash.png'), await adb(['exec-out', 'screencap', '-p'], { encoding: 'buffer' }));
+    await tell('sos-end');
     await mock('config', { crash: { enabled: false } });
     await putHome();
   },
