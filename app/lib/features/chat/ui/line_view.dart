@@ -54,8 +54,10 @@ class LineView extends StatelessWidget {
           container: true,
           label: context.l10n.chatNameAndTime(
             name: line.isMine
-                ? context.l10n.coreNameYou(name: author.name)
-                : author.name,
+                ? context.l10n.coreNameYou(
+                    name: context.format.isolate(author.name),
+                  )
+                : context.format.isolate(author.name),
             time: context.format.clock(line.at),
           ),
           onLongPressHint: line.isDeleted ? null : context.l10n.chatOptions,

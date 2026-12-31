@@ -64,7 +64,9 @@ class _SharingPageState extends ConsumerState<SharingPage> {
     final mode = await showFbSheet<ShareMode>(
       context,
       builder: (context) => FbSheet(
-        title: context.l10n.onboardingShareWith(name: member.firstName),
+        title: context.l10n.onboardingShareWith(
+          name: context.format.isolate(member.firstName),
+        ),
         children: [
           for (final mode in ShareMode.values)
             FbChoiceRow(
