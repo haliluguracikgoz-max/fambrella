@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:fambrella/domain/chat/chat.dart';
 import 'package:fambrella/features/chat/data/drafts.dart';
 import 'package:fambrella/modules/modules.dart';
@@ -64,7 +65,7 @@ class _TalkRow extends ConsumerWidget {
         : _lastWords(context, ref, last);
 
     final when = unsent != null
-        ? unsent.isRefused
+        ? unsent.isStuck(clock.now())
               ? Text(l10n.chatFailed, style: t.caption)
               : Semantics(
                   label: l10n.chatWaiting,
