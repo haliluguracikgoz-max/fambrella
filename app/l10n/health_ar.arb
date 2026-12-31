@@ -24,6 +24,7 @@
   "healthBackDone": "حُذفت بياناتك الصحية",
   "healthReadable": "تظهر على شاشة القفل",
   "healthReadableWhy": "يراها من يساعدك من دون رمز القفل",
+  "healthReadableAlone": "ما دام ذلك مفعّلًا، لا يظهر هناك إشعار Fambrella الدائم بحالة الاتصال",
   "healthPrivate": "لك وللمشرفين ومقدّمي الرعاية فقط",
   "healthNoHelp": "لن يعرف من يساعدك بمن يتصل",
   "healthOnlyThey": "لا يمكن لأحد سوى {name} تغيير هذا",
