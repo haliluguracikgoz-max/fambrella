@@ -540,7 +540,7 @@ class AppTest {
         play(Scene.OFF)
         pass(1_000)
         rule.onNodeWithText("Fambrella kapalı").assertIsDisplayed()
-        rule.onNode(hasText("2 saniye basılı tut", substring = true)).assertIsDisplayed()
+        rule.onNode(hasText("2\u00A0saniye basılı\u00A0tut", substring = true)).assertIsDisplayed()
     }
 
     private val noSos = "SOS çalışmaz.\nAcil durumda 112 numarasını ara"
