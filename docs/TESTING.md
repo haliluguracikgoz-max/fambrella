@@ -80,11 +80,12 @@ All times are UTC, on the virtual phone, from 30 December 2026 on; after midnigh
 | 13 | The pages for leaving, for deleting the account and for deleting the family say that a running timer ends | | no test yet |
 | 14 | Impact, countdown, SOS | alert `crash` | 09:41 right, with an invented impact |
 | 15 | A silent SOS from the sheet, a tile, the watch, the icon | test `features/sos/silent_sos_test.dart`, alert `shortcuts` | the icon 10:05: the entry is there. Tile and watch never |
-| 15 | The phone in danger stays quiet | alert `quiet`, location `sos signoutsilent`, core `lockscreen` | 15:34, 21:02 and 23:38 right: nothing the app shows changes on a connected phone. `lockscreen` 17:49 failed, but that phone had never connected |
+| 15 | The phone in danger stays quiet | alert `quiet lockscreen`, location `sos signoutsilent`, core `lockscreen` | 15:34, 21:02 and 23:38 right: nothing the app shows changes on a connected phone. alert `lockscreen` 31 December 06:37 right: the health card lies there as on any other day. core `lockscreen` 17:49 failed, but that phone had never connected |
+| 15 | A phone next to the danger gives nothing away before it is unlocked | alert `nearby` | 31 December 04:45 right: dark, still and without a card, later rounds with the sound of an ordinary message, and a touch asks for the lock. Never seen with a watch |
 | 15 | The end asks for the phone's lock | test `features/sos/silent_sos_test.dart` | on the phone only for an ordinary SOS, 15:51 right |
-| 16 | The health card without unlocking, offline | alert `lockscreen health` | `lockscreen` 23:14 right for the first time: it lies on the locked phone and can be read, also after a siren. **`health`, which opens it there without internet, was never right** (last 15:54) and has not been tried since the repair |
+| 16 | The health card without unlocking, offline | alert `lockscreen health healthboot` | `lockscreen` 31 December 06:37 right: it can be read each time the phone is lit, also after a message, a siren and during a silent SOS. `health` 06:29: opened and read without internet, in airplane mode and with a SIM, still locked, and there again afterwards. **A call from it is only seen as far as Android's own "Turn off airplane mode to make a call."; with a SIM no call was found at the other end.** `healthboot` 04:42: 2.6 s after a restart it can be read on the phone that nobody has unlocked yet; opening it there is not shown |
 | 17 | Who got an SMS, and that nobody knows yet | alert `offline airplane` | 09:10 and 10:04 right, first SMS after 8.2 s |
-| 17 | Without the permission the finished message opens | | no script |
+| 17 | Without the permission the finished message opens, and we never claim that it was sent | alert `byhand` | 31 December 06:33 right: opened, not sent, back, the next person, everybody again, sent, back, and "Haber ver" after the end. In airplane mode nothing is offered, during a silent SOS nothing opens |
 | 17 | SMS for nothing else | reading: only `SmsSender.kt` of `fb_alert` sends | |
 | 18 | Month and list | test `features/calendar/calendar_test.dart` | no phone needed |
 | 21 | The big buttons | test `features/simple/`, app | 20:46 to 20:59 right |
@@ -96,20 +97,22 @@ All times are UTC, on the virtual phone, from 30 December 2026 on; after midnigh
 
 Eight more are not about a phone and stay a matter of reading: what the store does (the price, that it renews itself and is cancelled there, that a teenager cannot take a subscription, that the store keeps the purchase), what Railway keeps and for how long (backups, the log of the calls), what Resend keeps, and how long a report stays with us, which the tests of `server/src/modules/reports` prove.
 
+**What `health` had wrong itself.** It touched a screen that Android had put out again after ten seconds. It looked only at the first lighting of the phone; Android 16 writes a notification out once and shows an icon the next time, so the step did not find a fault that was ours. After a restart it wrote its list of what is on the screen to a folder that is closed until the first unlock, and saw nothing. And `healthboot` looked for a card that the step before had switched off.
+
 ### Not shown by anything yet
 
 The most dangerous first. Whoever owns it adds the step; whatever needs a real phone is for the owner's test before the release.
 
-1. **The health card opened on the locked phone, without internet** (n-alert). Somebody helps an unconscious person, sees that there is a card, and cannot open it. It lies there since the last repair; `health` has to be tried again.
+1. **A call from the health card on the locked phone without internet, and the card opened after a restart before anybody has unlocked the phone** (n-alert). Somebody helps an unconscious person and wants to reach the family. Everything before the call is seen.
 2. **The siren on a dark, silent, locked phone within a second** (n-alert). `dark` after its last fault, and `silent` on a computer that has nothing else to do: 2.5 s may be the computer.
-3. **A silent SOS on the locked phone of somebody else gives nothing away next to the danger, and sends nothing to a watch** (n-alert, native). The phone that called is seen to stay as it was; `nearby` and core `lockscreen` are still to come.
-4. **An SOS without the permission for SMS** (n-alert). Nobody has seen the finished message open, nor that it does not open in a silent SOS.
+3. **A silent SOS sends nothing to a watch** (n-alert, native, n-widget): a real watch. On the phones it is seen; only core `lockscreen` is still to come.
+4. **An SOS on a phone whose protection is stopped and that saves battery** (n-alert). `stopped` holds the button in the open app, on the widget and on the lock, and then looks for three minutes at the dark phone. Nobody has seen it run.
 5. **The watch with a real phone** (wear, n-widget): SOS by holding, silent SOS, the alarm on the wrist.
 6. **A whole night on a table, and the battery rules of the makers**: a real phone.
 7. **A real impact, and two weeks of rides without a false one**: a real phone.
 8. **A purchase in Google Play that reaches the server**, and its end (f-settings, server): a real phone and an account of a tester.
 9. **The first start with every permission refused** (f-family): on the phone it was only seen with the position and the notifications granted.
-10. The hint for whoever lets go of the tile too soon (n-alert), vibration and flashing of the siren: a real phone.
+10. The hint for whoever lets go of the tile too soon (n-alert): found once, 10:01, and four times not. Vibration and flashing of the siren: a real phone.
 11. The page that switches inactivity on says that nobody can tell who used the phone (f-safety): the sentence is there, a test is not.
 12. The pages for leaving and deleting say that a running safety timer ends (f-safety): a widget test is enough.
 
