@@ -167,6 +167,63 @@ void main() {
     path: '/timers/timer',
     me: 'mehmet',
   );
+  // Somebody else has taken the person out of the family: the strip leads to the timer.
+  final apart = personalTimerJson(timerJson(), me: 'ayse');
+  shot(
+    'apart',
+    const [],
+    path: withoutFamily,
+    prepare: (app) => app
+      ..isOut()
+      ..server.personalTimers([apart]),
+  );
+  shot(
+    'apart-theirs',
+    const [],
+    path: '/timers/timer',
+    me: 'mehmet',
+    prepare: (app) => app
+      ..isOut()
+      ..server.personalTimers([
+        personalTimerJson(
+          timerJson(
+            started: const Duration(minutes: 33),
+            alerted: told,
+            told: alerted,
+          ),
+          me: 'mehmet',
+          point: {
+            'lat': 41.0,
+            'lng': 29.0,
+            'acc': 12,
+            'at': ago(const Duration(minutes: 2)),
+          },
+          place: 'Moda, Kadıköy',
+        ),
+      ]),
+  );
+  shot(
+    'leaving',
+    const [],
+    path: Links.family,
+    me: 'mehmet',
+    prepare: (app) => app.server.personalTimers([
+      personalTimerJson(timerJson(of: 'mehmet'), me: 'mehmet'),
+    ]),
+    act: (tester, app) async {
+      final l10n = tester.element(find.byType(FbPage).last).l10n;
+      await tester.tap(find.byTooltip(l10n.coreMore));
+      await tester.settle();
+      await tester.tap(find.text(l10n.familyLeave));
+      await tester.settle();
+    },
+  );
+  shot(
+    'account',
+    const [],
+    path: '${Links.settings}/delete',
+    prepare: (app) => app.server.personalTimers([apart]),
+  );
   shot('home-due', [
     timerJson(started: const Duration(minutes: 31)),
   ], path: Links.home);

@@ -1,7 +1,24 @@
-import 'package:fambrella/modules/modules.dart';
+import 'dart:async';
+import 'dart:convert';
 
-import 'fake_server.dart';
-import 'family.dart';
+import 'app.dart';
+
+/// Where somebody without a family stands.
+const withoutFamily = '${Links.start}/family';
+
+extension WithoutFamily on TestApp {
+  /// The family is over for the person who uses this phone.
+  void isOut() {
+    server
+      ..forget(familyPath)
+      ..answer('GET /me', {
+        'user': userJson(),
+        'memberships': <Json>[],
+        'licence': licenceJson(),
+      });
+    unawaited(settings.set('user.memberships', jsonEncode(listToJson([]))));
+  }
+}
 
 /// A timer as the server sends it: Ayşe walks home and started it [started] ago for
 /// [minutes]. [alerted] and [finished] are also "ago". The state that belongs to the time

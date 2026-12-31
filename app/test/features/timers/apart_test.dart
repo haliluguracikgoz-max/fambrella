@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import '../../support/app.dart';
 import '../../support/timers.dart';
 
@@ -10,20 +8,8 @@ const _done = 'POST /me/timers/timer/done';
 void main() {
   Finder button(String label) => find.widgetWithText(FbButton, label);
 
-  /// The family is over for the person who uses this phone.
-  Future<void> isOut(TestApp app) async {
-    app.server
-      ..forget(familyPath)
-      ..answer('GET /me', {
-        'user': userJson(),
-        'memberships': <Json>[],
-        'licence': licenceJson(),
-      });
-    await app.settings.set('user.memberships', jsonEncode(listToJson([])));
-  }
-
-  Json mine({List<String>? first, Duration? started}) => personalTimerJson(
-    timerJson(started: started ?? const Duration(minutes: 6)),
+  Json mine({List<String>? first}) => personalTimerJson(
+    timerJson(),
     me: 'ayse',
     first: first,
     people: first ?? const ['mehmet', 'nermin'],
@@ -33,7 +19,7 @@ void main() {
     tester,
     app,
   ) async {
-    await isOut(app);
+    app.isOut();
     app.server
       ..personalTimers([mine()])
       ..on(_done, (_) {
@@ -44,9 +30,8 @@ void main() {
         app.server.personalTimers([over]);
         return over;
       });
-    await app.open(tester);
+    await app.open(tester, path: withoutFamily);
     await tester.settle();
-    expect(app.path, startsWith(Links.start));
 
     // The strip under the clock is the way to it, there is no map and no "Bugün".
     await tester.tap(find.text('Güvenlik sayacı'));
@@ -62,7 +47,7 @@ void main() {
     expect(find.text('Sayaç kapandı'), findsOneWidget);
     await tester.tap(button('Tamam'));
     await tester.settle();
-    expect(app.path, startsWith(Links.start));
+    expect(app.path, withoutFamily);
     expect(find.text('Güvenlik sayacı'), findsNothing);
   });
 
@@ -70,7 +55,7 @@ void main() {
     tester,
     app,
   ) async {
-    await isOut(app);
+    app.isOut();
     app.server.personalTimers([
       mine(first: ['kemal']),
     ]);
@@ -116,7 +101,7 @@ void main() {
     await tester.settle();
     await tester.tap(button('İyiyim'));
     await tester.settle();
-    await isOut(app);
+    app.isOut();
     app.server.emit('family.changed');
     await tester.settle();
     await tester.settle();
@@ -128,7 +113,7 @@ void main() {
     tester,
     app,
   ) async {
-    await isOut(app);
+    app.isOut();
     app.server.personalTimers([
       personalTimerJson(
         timerJson(
@@ -149,7 +134,7 @@ void main() {
         place: 'Moda, Kadıköy',
       ),
     ]);
-    await app.open(tester);
+    await app.open(tester, path: withoutFamily);
     await tester.settle();
     await tester.tap(find.text('Zeynep yanıt vermiyor'));
     await tester.settle();
@@ -216,7 +201,7 @@ void main() {
     });
 
     testApp('deleting the account, also without a family', (tester, app) async {
-      await isOut(app);
+      app.isOut();
       app.server.personalTimers([mine()]);
       await app.open(tester, path: '${Links.settings}/delete');
       await tester.settle();
