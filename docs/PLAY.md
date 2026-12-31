@@ -219,8 +219,8 @@ The English sentence follows the form that Google recommends and names **every**
 
 ### 5.5 Health data (only with `FB_HEALTH`)
 
-- tr: İlaçlarını, kan grubunu, alerjilerini, hastalıklarını, notlarını ve ruh halini yalnızca sen istersen saklarız: sana hatırlatmak, kartını kilit ekranında göstermek ve kaçan bir dozu yakınlarına bildirmek için. Kabul ediyor musun? İznini geri alırsan hepsini sileriz. Fambrella tıbbi bir cihaz değildir; sağlığınla ilgili kararlar için doktoruna danış.
-- en: We store your medicines, blood type, allergies, conditions, notes and mood only if you want us to: to remind you, to show your card on the lock screen and to tell your close contacts about a missed dose. Do you agree? If you withdraw your consent, we delete all of it. Fambrella is not a medical device; ask your doctor about decisions on your health.
+- tr: İlaçlarını, kan grubunu, alerjilerini, hastalıklarını, notlarını ve ruh halini yalnızca sen istersen saklarız: sana hatırlatmak, kartını kilit ekranında göstermek ve işaretlenmeyen bir dozu yakınlarına bildirmek için. Kabul ediyor musun? İznini geri alırsan hepsini sileriz. Fambrella tıbbi bir cihaz değildir; sağlığınla ilgili kararlar için doktoruna danış.
+- en: We store your medicines, blood type, allergies, conditions, notes and mood only if you want us to: to remind you, to show your card on the lock screen and to tell your close contacts when a dose isn’t marked. Do you agree? If you withdraw your consent, we delete all of it. Fambrella is not a medical device; ask your doctor about decisions on your health.
 - Buttons: Kabul ediyorum · Şimdi değil / I agree · Not now. Nothing is ticked beforehand.
 
 ### 5.6 Silent SOS, on its start page

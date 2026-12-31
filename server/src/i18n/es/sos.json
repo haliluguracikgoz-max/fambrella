@@ -1,10 +1,10 @@
 {
   "startTitle": "{name} necesita ayuda",
   "crashTitle": "Posible accidente de {name}",
-  "crashBody": "Su teléfono detectó un golpe fuerte y después nadie respondió",
+  "crashBody": "Su teléfono detectó un golpe fuerte y después no hubo respuesta",
   "silentTitle": "No llames a su teléfono ni le escribas",
-  "silentBody": "{name} pide ayuda en silencio. Solo lo saben las personas que ves en el SOS. No se lo digas a nadie, salvo a los servicios de emergencia.",
-  "silentLateBody": "{name} pide ayuda en silencio. Inicio del SOS: {time}. Solo lo saben las personas que ves en el SOS. No se lo digas a nadie, salvo a los servicios de emergencia.",
+  "silentBody": "{name} envió un SOS silencioso. Solo lo saben quienes recibieron este aviso. No se lo digas a nadie, salvo a los servicios de emergencia.",
+  "silentLateBody": "{name} envió un SOS silencioso ({time}). Solo lo saben quienes recibieron este aviso. No se lo digas a nadie, salvo a los servicios de emergencia.",
   "noPosition": "Ubicación aún desconocida",
   "onTheMap": "Ubicación en el mapa",
   "atPlace": "{place}",
