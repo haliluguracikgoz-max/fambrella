@@ -68,6 +68,7 @@ Future<void> _whileTimePasses(
 Future<void> _hold(WidgetTester tester, TestApp app, int message) async {
   final body = ChatSamples(app.look.language).family[message]['body'] as String;
   final words = find.text(body, findRichText: true);
+  await tester.reach(words, by: 120);
   await tester.ensureVisible(words);
   await tester.pump();
   await tester.longPress(words);

@@ -4,6 +4,7 @@ import 'package:fambrella/core/ui/fb_chip.dart';
 import 'package:fambrella/core/ui/fb_icon_button.dart';
 import 'package:fambrella/core/ui/fb_icons.dart';
 import 'package:fambrella/core/ui/fb_toast.dart';
+import 'package:fambrella/core/ui/fb_whole_words.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -134,7 +135,9 @@ class _FbTextFieldState extends State<FbTextField> {
         children: [
           if (widget.label != null) ...[
             ExcludeSemantics(
-              child: Text(widget.label!, style: t.caption.tinted(c.inkSoft)),
+              child: FbWholeWords(
+                child: Text(widget.label!, style: t.caption.tinted(c.inkSoft)),
+              ),
             ),
             const SizedBox(height: 6),
           ],
@@ -192,9 +195,13 @@ class _FbTextFieldState extends State<FbTextField> {
             const SizedBox(height: 6),
             Semantics(
               liveRegion: error != null,
-              child: Text(
-                note,
-                style: t.caption.tinted(error != null ? c.sosText : c.inkSoft),
+              child: FbWholeWords(
+                child: Text(
+                  note,
+                  style: t.caption.tinted(
+                    error != null ? c.sosText : c.inkSoft,
+                  ),
+                ),
               ),
             ),
           ],

@@ -259,6 +259,21 @@ extension Settle on WidgetTester {
       await pump(const Duration(milliseconds: 100));
     }
   }
+
+  /// Scrolls until [target] can be touched. In large letters or a long language it may
+  /// stand further down than the screen reaches, or not even be built yet. Does nothing
+  /// when it is in sight. A list that starts at its end goes back with `by: 120`.
+  Future<void> reach(Finder target, {double by = -120}) async {
+    final page = find.byWidgetPredicate(
+      (widget) =>
+          widget is Scrollable &&
+          axisDirectionToAxis(widget.axisDirection) == Axis.vertical,
+    );
+    for (var i = 0; i < 40 && target.hitTestable().evaluate().isEmpty; i++) {
+      await drag(page.first, Offset(0, by), warnIfMissed: false);
+      await settle();
+    }
+  }
 }
 
 /// Nothing is written to the disk of the computer.

@@ -175,6 +175,7 @@ void main() {
     Links.home,
     looks: few,
     prepare: two,
-    act: (tester, app) => tester.tap(find.text('2 kişi yolda')),
+    act: (tester, app) =>
+        tester.tap(find.text(app.l10n.tripsManyOnTheWay(n: 2))),
   );
 }

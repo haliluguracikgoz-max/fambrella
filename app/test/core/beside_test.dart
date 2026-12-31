@@ -42,6 +42,45 @@ void main() {
     look: look,
   );
 
+  /// Two words that a translator or a date keeps on one line, and a line that is
+  /// narrower than both together.
+  testWidgets('what belongs together never breaks inside a word', (
+    tester,
+  ) async {
+    const sentence = 'Sem isso os alertas continuam${noBreakSpace}funcionando.';
+    final date = FbFormat(FbLanguage.es).date(DateTime(2026, 12, 10));
+    for (final words in [sentence, date]) {
+      final places = <Widget>[
+        FbHead(title: 'Título', subtitle: words),
+        LinkedText(words),
+        FbField(label: words),
+        FbField(helper: words),
+        FbGroup(title: words, children: const []),
+        FbProblem(words),
+        FbRow(title: words, subtitle: words, note: words),
+        FbBanner(
+          tone: FbTone.warn,
+          icon: FbIcons.bell,
+          title: words,
+          message: words,
+        ),
+      ];
+      for (final place in places) {
+        await pump(
+          tester,
+          const Look(language: FbLanguage.pt, textScale: 2),
+          (context) => SizedBox(width: 250, child: place),
+        );
+        final last = words.split(noBreakSpace).last;
+        final drawn = textsOnScreen(
+          tester,
+        ).where((t) => t.words.contains(last));
+        expect(drawn, isNotEmpty, reason: '$place');
+        expectWholeWords(tester);
+      }
+    }
+  });
+
   Rect at(WidgetTester tester, String words) =>
       tester.getRect(find.text(words));
 

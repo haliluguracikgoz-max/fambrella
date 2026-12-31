@@ -1,4 +1,5 @@
 import 'package:clock/clock.dart';
+import 'package:fambrella/features/places/ui/who_is_told.dart';
 
 import '../../support/app.dart';
 import 'places.dart';
@@ -87,7 +88,9 @@ void main() {
   Future<void> Function(WidgetTester, TestApp) choose(
     String Function(L10n l10n) kind,
   ) => (tester, app) async {
-    await tester.tap(find.text(kind(app.l10n)));
+    final row = find.text(kind(app.l10n));
+    await tester.reach(row);
+    await tester.tap(row);
     await tester.settle();
   };
   final toSchool = choose((l) => l.corePlaceSchool);
@@ -198,14 +201,8 @@ void main() {
     looks: few,
     prepare: school,
     act: (tester, app) async {
-      // In large letters it stands further down.
-      final line = find.textContaining('haber alıyor');
-      await tester.dragUntilVisible(
-        line,
-        find.byType(FbMapSheet),
-        const Offset(0, -120),
-      );
-      await tester.settle();
+      final line = find.byType(WhoIsTold);
+      await tester.reach(line);
       await tester.tap(line);
     },
   );

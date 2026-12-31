@@ -48,10 +48,7 @@ void main() {
     'everybody_pulled',
     looks: const [Look.tr, Look.trHuge],
     act: (tester, app) async {
-      await tester.drag(
-        find.text('Zeynep okulda').first,
-        const Offset(0, -400),
-      );
+      await tester.drag(find.byType(FbHandle).first, const Offset(0, -400));
     },
   );
 
@@ -115,7 +112,7 @@ void main() {
     lit: 'mehmet',
     looks: const [Look.tr, Look.trHuge],
     act: (tester, app) async {
-      await tester.drag(find.text('Mehmet yolda').first, const Offset(0, -400));
+      await tester.drag(find.byType(FbHandle).first, const Offset(0, -400));
     },
   );
   homeShot(
@@ -123,16 +120,7 @@ void main() {
     lit: 'zeynep',
     looks: few,
     act: (tester, app) async {
-      await tester.drag(
-        find
-            .text(
-              app.look.language == FbLanguage.tr
-                  ? 'Zeynep okulda'
-                  : 'Zeynep is at school',
-            )
-            .first,
-        const Offset(0, 300),
-      );
+      await tester.drag(find.byType(FbHandle).first, const Offset(0, 300));
     },
   );
   homeShot('unreachable', lit: 'kemal', looks: few);

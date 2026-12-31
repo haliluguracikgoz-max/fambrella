@@ -345,9 +345,7 @@ class FbPoints extends StatelessWidget {
                 children: [
                   _OnFirstLine(style: style, child: Icon(icon)),
                   Expanded(
-                    child: FbWholeWords(
-                      child: LinkedText(words, links: links, style: style),
-                    ),
+                    child: LinkedText(words, links: links, style: style),
                   ),
                 ],
               ),
@@ -426,7 +424,9 @@ class FbGroup extends StatelessWidget {
             padding: FbSpace.page.copyWith(bottom: 4),
             child: Semantics(
               header: true,
-              child: Text(title!, style: t.caption.tinted(c.inkSoft)),
+              child: FbWholeWords(
+                child: Text(title!, style: t.caption.tinted(c.inkSoft)),
+              ),
             ),
           ),
         for (final (i, child) in children.indexed) ...[
