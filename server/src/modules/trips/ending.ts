@@ -1,11 +1,19 @@
 import { and, eq, exists, gte, inArray, isNull, or, sql } from 'drizzle-orm';
 import type { Member } from '../../core/access.ts';
+import type { Departure } from '../../core/accounts.ts';
 import { askedElsewhere } from '../../core/asking.ts';
 import type { BusEvents } from '../../core/bus.ts';
 import type { Ctx } from '../../core/ctx.ts';
 import { AppError } from '../../core/errors.ts';
 import { tripFollowers, trips } from '../../db/schema/index.ts';
-import { clearFollowers, clearTraveller, showTraveller, tellFollowers, tellTraveller } from './news.ts';
+import {
+  clearFollowers,
+  clearTraveller,
+  showTraveller,
+  tellFollowers,
+  tellGone,
+  tellTraveller,
+} from './news.ts';
 import { knownTo, tripOf } from './seen.ts';
 import type { Trip } from './shapes.ts';
 import { tellStart } from './start.ts';
@@ -123,8 +131,12 @@ export async function endTrip(ctx: Ctx, me: Member, id: string): Promise<Trip> {
   return tripOf(ctx, me, id);
 }
 
-/** Somebody has left the family. A trip of theirs is over, and they see nobody else's any more. */
-export async function forget(ctx: Ctx, { id: memberId, familyId, userId }: Member): Promise<void> {
+/**
+ * Somebody is no longer in the family. A trip of theirs is over, and they see nobody else's any more. Nobody goes on
+ * believing that somebody sees them, or that they see somebody.
+ */
+export async function forget(ctx: Ctx, member: Member, how: Departure): Promise<void> {
+  const { id: memberId, familyId } = member;
   const now = ctx.clock.now();
   await ctx.db.transaction(async (tx) => {
     const rows = await tx
@@ -136,21 +148,35 @@ export async function forget(ctx: Ctx, { id: memberId, familyId, userId }: Membe
     await tx.delete(tripFollowers).where(eq(tripFollowers.memberId, memberId));
     const family = await ctx.access.family(familyId);
     for (const trip of running) {
-      const followers = trip.followers.filter((follower) => follower.memberId !== memberId);
-      const next: Running = { ...trip, followers };
-      const traveller = family.find((member) => member.id === trip.memberId);
       if (trip.memberId === memberId) {
-        await close(ctx, next, userId, { status: 'ended', at: now, by: 'traveller' }, idsOf(next));
-        announce(ctx, next, await knowing(ctx, next));
-        await clearFollowers(ctx, next);
-      } else if (traveller && followers.length === 0) {
-        await finish(ctx, next, traveller, { status: 'ended', at: now, by: 'nobody' });
-      } else if (traveller && followers.length < trip.followers.length) {
-        announce(ctx, next, await knowing(ctx, next));
-        await showTraveller(ctx, traveller, next);
+        await partWith(ctx, trip, { ...member, hasLeft: true }, how, now);
+        continue;
       }
+      const theirs = trip.followers.filter((follower) => follower.memberId === memberId);
+      const followers = trip.followers.filter((follower) => follower.memberId !== memberId);
+      if (theirs.length === 0) continue;
+      await clearFollowers(ctx, { ...trip, followers: theirs });
+      const next: Running = { ...trip, followers };
+      const traveller = family.find((one) => one.id === trip.memberId);
+      // They leave together, and the turn of the traveller comes.
+      if (!traveller) continue;
+      if (followers.length === 0) {
+        await finish(ctx, next, traveller, { status: 'ended', at: now, by: 'nobody' });
+        continue;
+      }
+      announce(ctx, next, await knowing(ctx, next));
+      await showTraveller(ctx, traveller, next);
     }
   });
+}
+
+async function partWith(ctx: Ctx, trip: Running, traveller: Member, how: Departure, at: Date): Promise<void> {
+  const end = { status: 'ended', at, by: 'traveller' } as const;
+  const over = await close(ctx, trip, traveller.userId, end, idsOf(trip));
+  announce(ctx, over, await knowing(ctx, over));
+  await clearFollowers(ctx, over);
+  await tellGone(ctx, traveller, over, how);
+  if (!how.account) await tellTraveller(ctx, traveller, over, 'nobody');
 }
 
 /**

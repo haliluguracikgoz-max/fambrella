@@ -7,15 +7,17 @@ import type { Presence } from '../../core/presence.ts';
 import { localDay } from '../../core/time.ts';
 import type { PhoneNews } from '../../db/schema/index.ts';
 import { whereIs, whereText } from '../sos/where.ts';
+import { waitingFor } from './listeners.ts';
 import type { SafetySettings } from './settings.ts';
 
 /** Everything people read on their phones from this module. */
 
-const tags = {
+export const tags = {
   battery: (id: string) => `battery:${id}`,
   phone: (id: string) => `phone:${id}`,
 };
 
+/** A phone that was away may show it hours later, so it says when that was. */
 export async function tellLowBattery(ctx: Ctx, person: Member, to: string[], pct: number): Promise<void> {
   await ctx.notify({
     type: 'safety.battery',
@@ -24,13 +26,22 @@ export async function tellLowBattery(ctx: Ctx, person: Member, to: string[], pct
     about: person.id,
     channel: 'safety',
     title: { key: 'safety.battery', params: { name: person.displayName, pct } },
-    body: { key: 'safety.notCharging' },
+    body: { key: 'safety.notCharging', params: { time: { time: ctx.clock.now() } } },
     tag: tags.battery(person.id),
     link: `/member/${person.id}`,
     pref: 'battery',
     data: { memberId: person.id, pct },
+    // By then the phone is charged, or is off and they hear that.
+    ttl: '12h',
   });
 }
+
+/** It is charging now. Whoever has not got the warning yet does not need it any more. */
+export const dropLowBattery = (ctx: Ctx, person: Member): Promise<void> =>
+  ctx.db.transaction(async () => {
+    const tag = tags.battery(person.id);
+    await ctx.link.withdraw(await waitingFor(ctx, await ctx.access.family(person.familyId), tag), tag);
+  });
 
 /** The phone is charged again, so nobody needs to read any longer that it was not. */
 export const forgetLowBattery = (ctx: Ctx, person: Member, memberIds: string[]) =>
@@ -44,10 +55,18 @@ export interface News {
   /** The last sign of the phone. */
   since: Date;
   isWatched: boolean;
+  /** The close contacts, when somebody else hears it because it has reached none of them. */
+  notReached: Member[];
 }
 
 export async function tellPhoneNews(ctx: Ctx, person: Member, reader: Member, about: News): Promise<void> {
   const { news, isWatched } = about;
+  const tag = tags.phone(person.id);
+  // Whoever has not heard yet that something was wrong does not need to hear that it is over.
+  if (news === 'back' && (await waitingFor(ctx, [reader], tag)).length > 0) {
+    return ctx.link.withdraw([reader.id], tag);
+  }
+  await ctx.alarms.countAnew(tag, [reader.id]);
   const words = await phoneWords(ctx, person, reader, about);
   await ctx.notify({
     type: 'safety.phone',
@@ -60,7 +79,7 @@ export async function tellPhoneNews(ctx: Ctx, person: Member, reader: Member, ab
     priority: news === 'back' ? 'low' : isWatched ? 'high' : 'normal',
     channel: 'safety',
     ...words,
-    tag: tags.phone(person.id),
+    tag,
     link: `/member/${person.id}`,
     data: { memberId: person.id, news },
   });
@@ -73,7 +92,7 @@ async function phoneWords(
   ctx: Ctx,
   person: Member,
   reader: Member,
-  { news, before, seen, since, isWatched }: News,
+  { news, before, seen, since, isWatched, notReached }: News,
 ): Promise<Pick<Notification, 'title' | 'body'>> {
   const { state, battery, lastSeenAt } = seen;
   const params = { name: person.displayName, pct: battery?.pct ?? 0 };
@@ -83,6 +102,11 @@ async function phoneWords(
   });
   const isToday = localDay(since, reader.timezone) === localDay(ctx.clock.now(), reader.timezone);
   const at = isToday ? { time: since } : { dateTime: since };
+  if (notReached.length > 0 && (news === 'off' || news === 'unreachable')) {
+    const names = { row: notReached.map((contact) => contact.displayName) };
+    const title = news === 'off' ? 'off' : state === 'off' ? 'stillOff' : 'unreachable';
+    return say(title, { key: 'safety.closeNotReached', params: { at, count: notReached.length, names } });
+  }
 
   switch (news) {
     case 'off':
@@ -99,7 +123,9 @@ async function phoneWords(
       if (before === 'paused') {
         return say('resumed', { key: isWatched ? 'safety.resumedWatch' : 'safety.connected' });
       }
-      return say('back', battery ? { key: 'safety.pct', params } : { key: 'safety.connected' });
+      return battery
+        ? say('back', { key: 'safety.pctAt', params: { ...params, time: { time: ctx.clock.now() } } })
+        : say('back', { key: 'safety.connected' });
   }
 }
 

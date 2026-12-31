@@ -30,7 +30,7 @@ Bu politika Fambrella uygulamasını ve bu web sitesini kapsar. Avrupa Birliği 
 
 | Bilgi | Ne için | Ne kadar süre |
 |---|---|---|
-| **Hesap:** e-posta adresin, adın, dilin, saat dilimin, kullanıcı numaran; eklersen telefon numaran ve fotoğrafın; koşulları ne zaman kabul ettiğin{{#health}}, sağlık bilgilerin için ne zaman rıza verdiğin{{/health}} | Giriş kodunu göndermek, seni ailene tanıtmak, acil durumda aranabilmeni sağlamak, onaylarını belgelemek | Hesabını silene kadar; giriş kodu 10 dakika |
+| **Hesap:** e-posta adresin, adın, dilin, saat dilimin, kullanıcı numaran; eklersen telefon numaran ve fotoğrafın; koşulları ne zaman kabul ettiğin{{#health}}, sağlık bilgilerin için ne zaman rıza verdiğin{{/health}} | Giriş kodunu göndermek, yeni girişleri sana haber vermek, seni ailene tanıtmak, acil durumda aranabilmeni sağlamak, onaylarını belgelemek | Hesabını silene kadar; giriş kodu 10 dakika |
 | **Aile:** ailenin adı, üyeler, roller, yakınlık dereceleri, yakın olarak seçilen üyeler, davetler ve davetlere yazılan adlar | Kimin neyi görebileceğini ve kime haber verileceğini belirlemek | Hesabını silene kadar; davetler 48 saat geçerlidir, süreleri dolduktan 30 gün sonra silinir |
 | **Konum:** tam konum, ölçümün doğruluğu, hız, yön, yükseklik, hareket türü (örneğin yürüyerek ya da araçla) | Harita, varış ve ayrılış bildirimi, yolculuk, konum geçmişi, acil durum | 30 gün; SOS sırasında gittiğin yol 90 gün; son bilinen konumun yenisi gelene kadar, en çok 30 gün |
 | **Yerler, akış ve bildirimler:** ev, okul, iş gibi yerler; varışlar, ayrılışlar ve uyarılar | Kimin nereye vardığını haber vermek, ailede olup bitenleri listelemek | Yerler sen ya da ailen silene kadar, akış ve bildirimler 90 gün |
@@ -123,7 +123,7 @@ Bilgilerini satmayız. Şu hizmetleri yalnızca Fambrella’yı çalıştırmak 
 | Hizmet | Ne yapar | Hangi bilgileri alır |
 |---|---|---|
 | **Railway** (Railway Corporation, ABD) | Sunucularımızı, veri tabanımızı ve dosyaları Amsterdam’da barındırır | Yukarıdaki bilgilerin tümü |
-| **Resend** (Plus Five Five, Inc., ABD) | Giriş ve silme kodlarını, davetleri ve SOS e-postalarını İrlanda’dan gönderir, kayıtlarını ABD’de tutar | E-posta adresin, e-postanın içeriği (SOS’ta konumun da) ve ulaşıp ulaşmadığı; 30 gün saklar |
+| **Resend** (Plus Five Five, Inc., ABD) | Giriş ve silme kodlarını, yeni giriş haberlerini, davetleri ve SOS e-postalarını İrlanda’dan gönderir, kayıtlarını ABD’de tutar | E-posta adresin, e-postanın içeriği (SOS’ta konumun da) ve ulaşıp ulaşmadığı; 30 gün saklar |
 {{#billing}}
 | **RevenueCat** (RevenueCat, Inc., ABD) | Satın almanı doğrular, hâlâ geçerli olup olmadığını bize bildirir; verileri ABD’de saklar | Lisans kodun; satın alma kaydın, yani ürün, fiyat, tarihler ve Google Play’in verdiği numara; telefonunun modeli, dili, Android ve uygulama sürümü; IP adresin ve ondan anlaşılan ülke. Adını, e-posta adresini ve haritadaki konumunu almaz |
 {{/billing}}
@@ -175,7 +175,7 @@ Fambrella herkese açık bir ağ değildir. Çocuk yalnızca kendi ailesindeki k
 ## Güvenlik {#security}
 
 - Telefonunla sunucumuz arasındaki bütün iletişim şifrelidir. Veri tabanı ve yedekler de şifreli saklanır.
-- Parola yoktur. Giriş kodları ve oturum anahtarları sunucuda okunamaz biçimde tutulur. Hesabına yeni bir cihazdan girilirse diğer cihazlarına hemen haber gider.
+- Parola yoktur. Giriş kodları ve oturum anahtarları sunucuda okunamaz biçimde tutulur. Hesabına yeni bir cihazdan girilirse diğer cihazlarına ve e-posta adresine hemen haber gider.
 - Veri tabanına internetten ulaşılamaz.
 - Teknik kayıtlara konumunu, mesajlarını{{#health}}, sağlık bilgilerini{{/health}} ya da e-posta adresini yazmayız.
 

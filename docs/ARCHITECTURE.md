@@ -41,7 +41,7 @@ We use no outside push service. Every signed-in phone keeps **one permanent conn
 
 **Being honest about it.** The server always knows whether a phone answers right now. A person counts as reached when their main device rings or when they answer on any device. A confirmation alone is not enough: a phone in a drawer confirms too. Whoever calls for help knows within 2 s of the server having it that the first phone rings. A siren or an SOS that does not ring within 10 seconds is shown as "ulaşılamıyor" to the person who needs to know, and the phone in danger sends an SMS to family members who could not be reached.
 
-**No alarm ends with nobody.** When "Yardım lazım", step 3 of a question or the alert of a safety timer has reached none of its people after 20 seconds, or none of them is in the family any more, it goes one circle further: chosen people, close contacts, whole family.
+**No alarm ends with nobody.** When "Yardım lazım", step 3 of a question or the alert of a safety timer has reached none of its people after 20 seconds, or none of them is in the family any more, it goes one circle further: chosen people, close contacts, whole family. When the phone has seen nobody for long, a question stays without an answer or somebody is not where they wanted to be, the people who care for them come before the children: close contacts, then admins and caregivers, and the whole family only 5 minutes later.
 
 **iOS later.** Apple does not let an app keep such a connection. There our server will talk directly to Apple's own push service with the same envelopes; still no Firebase.
 

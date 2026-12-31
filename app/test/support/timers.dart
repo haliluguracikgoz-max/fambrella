@@ -1,7 +1,20 @@
-import 'package:fambrella/modules/modules.dart';
+import 'dart:async';
+import 'dart:convert';
 
-import 'fake_server.dart';
-import 'family.dart';
+import 'app.dart';
+
+/// Where somebody without a family stands.
+const withoutFamily = '${Links.start}/family';
+
+extension WithoutFamily on TestApp {
+  /// The family is over for the person who uses this phone.
+  void isOut() {
+    server
+      ..forget(familyPath)
+      ..answer('GET /me', meJson(memberships: []));
+    unawaited(settings.set('user.memberships', jsonEncode(listToJson([]))));
+  }
+}
 
 /// A timer as the server sends it: Ayşe walks home and started it [started] ago for
 /// [minutes]. [alerted] and [finished] are also "ago". The state that belongs to the time
@@ -38,7 +51,57 @@ Json timerJson({
   };
 }
 
+/// The same by person, as `GET /me/timers/:id` sends it to [me]: it says itself who the
+/// people are. Those in [first] hear of it before all others.
+Json personalTimerJson(
+  Json timer, {
+  required String me,
+  List<String> people = const ['mehmet', 'nermin'],
+  List<String>? first,
+  Json? point,
+  String? place,
+}) {
+  final members = {
+    for (final one in familyJson().list('members', (one) => one))
+      one.str('id'): one,
+  };
+  Json person(String id) => {
+    'name': members[id]!['displayName'],
+    'colorIndex': members[id]!['colorIndex'],
+  };
+  final of = timer.str('memberId');
+  return {
+    ...timer,
+    'me': me,
+    'person': {...person(of), 'photoUrl': null, 'phone': members[of]!['phone']},
+    'people': [
+      for (final id in people)
+        {
+          'memberId': id,
+          ...person(id),
+          'first': (first ?? timer.strings('alertIds')).contains(id),
+        },
+    ],
+    'point': point,
+    'place': place,
+  };
+}
+
 extension FakeTimers on FakeServer {
+  /// The same in all families of the person, and in one they are out of.
+  void personalTimers(List<Json> timers) {
+    answer(
+      'GET /me/timers',
+      listToJson([
+        for (final one in timers)
+          if (one['finishedAt'] == null) one,
+      ]),
+    );
+    for (final one in timers) {
+      answer('GET /me/timers/${one['id']}', one);
+    }
+  }
+
   /// What is not over: in the list and one by one. The others only one by one.
   void timers(List<Json> timers) {
     answer(

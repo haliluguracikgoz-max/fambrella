@@ -456,7 +456,7 @@ class RequestsTest {
 
     @Test
     fun `where nobody would hear of an SOS the watch says so, unless somebody has just paid`() = test {
-        core.paused.value = true
+        core.looksPaused.value = true
         core.config.value = FakeCore.off(alarms = false)
         val call = """, "id": "w-1", "kind": "sos""""
         val closed = Result("r-1", false, "SOS çalışmaz. Acil durumda 110 numarasını ara")

@@ -45,7 +45,7 @@ function register(ctx: Ctx): void {
   });
   ctx.bus.on('silence.over', (silence) => catchUp(ctx, silence));
   // In the same transaction, because of a deleted account nothing is left afterwards.
-  ctx.accounts.onLeave((member) => forget(ctx, member));
+  ctx.accounts.onLeave((member, how) => forget(ctx, member, how));
 
   ctx.jobs.handle('trip.late', ({ tripId }) => beLate(ctx, tripId));
   ctx.jobs.handle('trip.expire', ({ tripId }) => expire(ctx, tripId));

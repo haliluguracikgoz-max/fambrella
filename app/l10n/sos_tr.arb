@@ -49,7 +49,7 @@
   "sosTextFailed": "SMS gitmedi, tekrar deneniyor",
   "sosCallPerson": "Ara",
   "sosCallSomebody": "Ara: {name}",
-  "sosSafeKnown": "Ailen güvende olduğunu biliyor",
+  "sosSafeKnown": "Ailene güvende olduğunu haber verdik",
   "sosSafeTelling": "Ailene güvende olduğunu haber veriyoruz",
   "sosMistake": "Yanlışlıkla bastım",
   "sosOver": "SOS bitti",

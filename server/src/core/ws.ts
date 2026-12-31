@@ -81,8 +81,8 @@ type ScreenFrame = z.output<typeof ScreenFrame>;
 
 const CLOSE = { internal: 1011, restart: 1012, unauthorized: 4401 } as const;
 
-/** What somebody who has left, or whose app is off, still hears about an SOS that is theirs. */
-const ABOUT_SOS = ['sos.changed', 'presence.changed', 'location.updated'];
+/** What somebody who has left, or whose app is off, still hears about an SOS or a timer that is theirs. */
+const ABOUT_DANGER = ['sos.changed', 'presence.changed', 'location.updated', 'timer.changed'];
 
 /** The map is visible: the phones it shows report this often, until a minute after the last word from the screen. */
 const WATCH = { intervalSec: 8, for: '60s' } as const;
@@ -98,7 +98,7 @@ interface Screen {
   /** What it hears of: the members this person is, and the parts of their devices to which this one belongs. */
   memberIds: Set<string>;
   /** Those of them that are over, or for which their app is off. */
-  onlySos: Set<string>;
+  onlyDanger: Set<string>;
   /** Families whose map is visible. */
   watching: Set<string>;
 }
@@ -119,7 +119,7 @@ export function createScreens(ctx: Ctx, steady: Clock): Screens & ScreenServer {
   const followNow = async (userId: string): Promise<void> => {
     if (ofUser(userId).length === 0) return;
     const active = await ctx.access.memberships(userId);
-    const left = await ctx.emergencies.stillIn(userId);
+    const left = [...(await ctx.emergencies.stillIn(userId)), ...(await ctx.accounts.stillIn(userId))];
     const idsOf = async (some: Member[]) => {
       const ids: string[] = [];
       for (const member of some) ids.push(...(await ctx.emergencies.eyes(member)));
@@ -128,12 +128,12 @@ export function createScreens(ctx: Ctx, steady: Clock): Screens & ScreenServer {
     for (const screen of ofUser(userId)) {
       const on = { userId, deviceId: screen.deviceId };
       const memberIds = await askedOn(on, () => idsOf([...active, ...left]));
-      const onlySos = await askedOn(on, () =>
+      const onlyDanger = await askedOn(on, () =>
         idsOf([...active.filter((member) => member.offSince), ...left]),
       );
       if (!screen.open) continue;
       for (const memberId of screen.memberIds) unfollow(screen, memberId);
-      Object.assign(screen, { memberIds, onlySos });
+      Object.assign(screen, { memberIds, onlyDanger });
       for (const memberId of screen.memberIds)
         byMember.set(memberId, (byMember.get(memberId) ?? new Set()).add(screen));
     }
@@ -152,7 +152,9 @@ export function createScreens(ctx: Ctx, steady: Clock): Screens & ScreenServer {
 
   const listening = (memberIds: string[], type: string): Screen[] =>
     memberIds.flatMap((id) =>
-      [...(byMember.get(id) ?? [])].filter((screen) => !screen.onlySos.has(id) || ABOUT_SOS.includes(type)),
+      [...(byMember.get(id) ?? [])].filter(
+        (screen) => !screen.onlyDanger.has(id) || ABOUT_DANGER.includes(type),
+      ),
     );
 
   const send = (screen: Screen, frame: unknown) => {
@@ -309,7 +311,7 @@ export function createScreens(ctx: Ctx, steady: Clock): Screens & ScreenServer {
         deviceId: '',
         sessionId: '',
         memberIds: new Set(),
-        onlySos: new Set(),
+        onlyDanger: new Set(),
         watching: new Set(),
       };
       screens.add(screen);

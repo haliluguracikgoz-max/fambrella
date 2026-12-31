@@ -68,6 +68,11 @@ const DISCREET = ['config.changed', 'live.start', 'live.end', 'sos.reach', 'canc
 const isDiscreet = and(inArray(table.type, DISCREET), sql`${table.body} -> 'notify' = 'null'::jsonb`);
 /** They end something on the phone of somebody else, or are the last word about a person. */
 const OUTLIVE = ['sos.end', 'siren.stop', 'cancel', 'live.end', 'member.left'];
+/**
+ * Whoever was removed keeps their safety timer, and whoever they had chosen for it hears of it. Where it ends with their
+ * leaving, the module takes this back itself.
+ */
+const EVEN_LEFT = ['timer.due', 'timer.alert', 'timer.over'];
 /** All that still goes to a phone which was signed out while an SOS reports from it. */
 const isForSos = (type: string) => DISCREET.includes(type) || type.startsWith('sos.');
 
@@ -195,12 +200,16 @@ export function createEnvelopes(ctx: Ctx) {
         .returning({ id: table.id, userId: table.userId });
     },
 
-    /** Drops what still waits, except what an SOS needs. */
+    /** Drops what still waits, except what an SOS needs, and what goes on ringing for somebody who has left. */
     async forget(whose: Whose): Promise<{ id: string; deviceId: string }[]> {
       const ids = 'memberIds' in whose ? whose.memberIds : whose.deviceIds;
       if (ids.length === 0) return [];
       const theirs = inArray('memberIds' in whose ? table.memberId : table.deviceId, ids);
-      const isOther = and(notInArray(table.type, DISCREET), not(like(table.type, 'sos.%')));
+      const isOther = and(
+        notInArray(table.type, DISCREET),
+        not(like(table.type, 'sos.%')),
+        'memberIds' in whose ? notInArray(table.type, EVEN_LEFT) : undefined,
+      );
       return ctx.db
         .delete(table)
         .where(and(theirs, isNull(table.deliveredAt), isOther))
