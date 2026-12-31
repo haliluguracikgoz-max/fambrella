@@ -58,6 +58,12 @@ Json userJson({String id = 'ayse'}) => {
   },
 };
 
+/// Ayşe before she has said yes to anything.
+Json withoutConsents() => {
+  ...userJson(),
+  'consents': {'terms': null, 'health': null},
+};
+
 /// A part of a long list. [before] leads to the next one.
 Json pageJson(List<Json> items, {String? before}) => {
   ...listToJson(items),
@@ -235,15 +241,12 @@ Json locationsJson({
       if (positions[id] case final at? when !hidden.containsKey(id))
         {
           'memberId': id,
-          'point': {
-            'at': _presence(id)['lastSeenAt'],
-            'lat': at.lat,
-            'lng': at.lng,
-            'accuracy': 14.0,
-            'motion': id == 'mehmet' ? 'vehicle' : 'still',
-            'source': id == 'mehmet' ? 'moving' : 'still',
-            'mock': false,
-          },
+          'point': pointJson(
+            at,
+            when: _presence(id)['lastSeenAt'] as String?,
+            motion: id == 'mehmet' ? 'vehicle' : 'still',
+            source: id == 'mehmet' ? 'moving' : 'still',
+          ),
           'approximate': approximate.containsKey(id),
           'radiusM': approximate[id],
         },
@@ -252,6 +255,40 @@ Json locationsJson({
     for (final MapEntry(key: id, value: reason) in hidden.entries)
       {'memberId': id, 'reason': reason},
   ],
+};
+
+/// A position as a phone has measured it, by default just now.
+Json pointJson(
+  GeoPoint at, {
+  String? when,
+  double accuracy = 14,
+  String motion = 'still',
+  String source = 'live',
+}) => {
+  'at': when ?? ago(Duration.zero),
+  'lat': at.lat,
+  'lng': at.lng,
+  'accuracy': accuracy,
+  'speed': null,
+  'heading': null,
+  'altitude': null,
+  'motion': motion,
+  'source': source,
+  'mock': false,
+};
+
+/// What the live connection says when somebody has moved.
+Json movedJson(
+  String memberId,
+  GeoPoint at, {
+  String? when,
+  String motion = 'vehicle',
+  String source = 'live',
+}) => {
+  'memberId': memberId,
+  'point': pointJson(at, when: when, motion: motion, source: source),
+  'approximate': false,
+  'radiusM': null,
 };
 
 /// The answer to `GET /families/yilmaz/shares`, seen from [me]: everybody sees everybody.

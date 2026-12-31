@@ -116,7 +116,7 @@ class SirenPress extends Notifier<Siren?> {
       (list) => list.stopped(id, clock.now()),
       () async {
         try {
-          await ref.read(apiProvider).sendNow('POST', path, body: const {});
+          await ref.read(apiProvider).sendNow('POST', path);
         } on ApiError catch (e) {
           // Otherwise there is nothing to stop any more.
           if (!e.isTemporary) return;

@@ -93,7 +93,7 @@ void main() {
             'createdBy': 'mehmet',
           },
         ])
-        ..emit('place.changed');
+        ..emit('place.changed', {'id': 'school'});
       await tester.settle();
       expect(rows(tester), ['Havuz']);
     });
@@ -146,7 +146,7 @@ void main() {
               },
             ),
           )
-          ..emit('member.changed');
+          ..emit('member.changed', {'memberId': 'zeynep'});
         await tester.settle();
       }
 
@@ -194,7 +194,7 @@ void main() {
             },
           ),
         )
-        ..answer(put, null);
+        ..on(put, (request) => request.body);
       await app.open(tester, path: Links.place('school'));
       await tester.settle();
       expect(isTicked(tester, 'Zeynep gelince haber ver'), isTrue);
@@ -396,7 +396,7 @@ void main() {
       (tester, app) async {
         app.server
           ..knowsPlaces()
-          ..answer(put, null);
+          ..on(put, (request) => request.body);
         await app.open(tester, path: Links.place('school'));
         await tester.settle();
         expect(find.byIcon(FbIcons.pencilSimple), findsNothing);
@@ -414,7 +414,7 @@ void main() {
       // Somebody else has deleted it.
       app.server
         ..keepsPlaces([])
-        ..emit('place.changed');
+        ..emit('place.changed', {'id': 'school'});
       await tester.settle();
       expect(find.byType(FbGone), findsOneWidget);
     });

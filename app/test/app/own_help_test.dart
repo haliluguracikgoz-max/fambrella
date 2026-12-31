@@ -266,7 +266,10 @@ void main() {
         app
           ..runsSos(kind: kind)
           ..knowsOf([sosJson()]);
-        app.server.emit('sos.changed', {'id': 'sos-zeynep'});
+        app.server.emit('sos.changed', {
+          'id': 'sos-zeynep',
+          'memberId': 'zeynep',
+        });
         await tester.settle();
         expect(find.byType(FbEmergencyEdge), findsOneWidget);
         for (final page in pages) {
@@ -299,10 +302,7 @@ void main() {
     await tester.settle();
     unawaited(app.router.push(Links.sos('sos-1')));
     await tester.settle();
-    app.server.answer('GET /me', {
-      'user': userJson(),
-      'memberships': [membershipJson()],
-    });
+    app.server.answer('GET /me', meJson());
     await app.wait(tester, app.read(sessionProvider.notifier).reload());
     await tester.settle();
     expect(app.path, Links.sos('sos-1'));

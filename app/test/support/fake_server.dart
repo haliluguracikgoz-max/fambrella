@@ -103,6 +103,10 @@ class FakeServer implements HttpClientAdapter {
   /// Where app, test and the real server do not fit together.
   final problems = <String>{};
 
+  /// What the tests of this file make up on purpose, because something newer than this
+  /// app may say it one day: `FakeServer.invented.add('pet.fed')`.
+  static final invented = <String>{};
+
   final _answers = <String, FakeAnswer>{};
 
   /// Everything the app asked for, oldest first.
@@ -150,7 +154,11 @@ class FakeServer implements HttpClientAdapter {
   }
 
   void _note(String what, List<String> Function() check) {
-    if (contract) problems.addAll(check().map((problem) => '$what: $problem'));
+    if (!contract) return;
+    for (final problem in check()) {
+      final line = '$what: $problem';
+      if (!invented.any(line.contains)) problems.add(line);
+    }
   }
 
   WebSocketChannel open(Uri url) {

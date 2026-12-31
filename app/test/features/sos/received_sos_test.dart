@@ -38,7 +38,7 @@ void main() {
     app.knowsOf([
       sosJson(knows: {'ayse': 'coming', 'mehmet': 'reached'}),
     ]);
-    app.server.emit('sos.changed', {'id': 'sos-zeynep'});
+    app.server.emit('sos.changed', {'id': 'sos-zeynep', 'memberId': 'zeynep'});
     await tester.settle();
     expect(said(app), ['seen', 'coming']);
     expect(find.text('Yol tarifi'), findsOneWidget);
@@ -281,14 +281,20 @@ void main() {
 
       // Hers is over: the own one goes on.
       app.knowsOf([]);
-      app.server.emit('sos.changed', {'id': 'sos-zeynep'});
+      app.server.emit('sos.changed', {
+        'id': 'sos-zeynep',
+        'memberId': 'zeynep',
+      });
       await tester.settle();
       expect(find.text('Mehmet geliyor'), findsOneWidget);
       expect(app.phone.alert.calls, isEmpty);
 
       // And the other way round: she needs help again, and the own one is over.
       app.knowsOf([sosJson()]);
-      app.server.emit('sos.changed', {'id': 'sos-zeynep'});
+      app.server.emit('sos.changed', {
+        'id': 'sos-zeynep',
+        'memberId': 'zeynep',
+      });
       await tester.settle();
       app.phone.alert.setSos(null);
       await tester.settle();
@@ -306,7 +312,7 @@ void main() {
     await tester.settle();
     expect(find.text('Zeynep yardım istiyor'), findsOneWidget);
     app.knowsOf([]);
-    app.server.emit('sos.changed', {'id': 'sos-zeynep'});
+    app.server.emit('sos.changed', {'id': 'sos-zeynep', 'memberId': 'zeynep'});
     await tester.settle();
     expect(find.text('Zeynep yardım istiyor'), findsNothing);
   });

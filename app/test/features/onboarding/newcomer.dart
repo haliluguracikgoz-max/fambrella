@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import '../../support/app.dart';
+import '../../support/safety.dart';
 
 /// The server as somebody meets it who comes for the first time: it knows nothing but
 /// what the test has done so far. For a test that begins after signing in, leave out
@@ -145,10 +146,7 @@ class Newcomer {
       ..answer('GET $path/members/$me/emergency-contacts', listToJson([]))
       ..on(
         'GET $path/members/$me/safety',
-        (_) => {
-          'inactivity': {'enabled': true},
-          'siren': {'allow': siren ?? 'family'},
-        },
+        (_) => safetyJson(siren: siren ?? 'family'),
       )
       ..on('PUT $path/members/$me/safety', (request) {
         final body = request.body! as Json;

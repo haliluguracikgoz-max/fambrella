@@ -18,11 +18,7 @@ void main() {
     tester,
     app,
   ) async {
-    app.server.answer('GET /me', {
-      'user': {...userJson(), 'consents': <String, Object?>{}},
-      'memberships': [membershipJson()],
-      'licence': licenceJson(),
-    });
+    app.server.answer('GET /me', meJson(user: withoutConsents()));
     await app.open(tester, path: Links.settings);
     await tester.pumpAndSettle();
     expect(app.read(userProvider)!.agreesTo(ConsentKind.health), isFalse);

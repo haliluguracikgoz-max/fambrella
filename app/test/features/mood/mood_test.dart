@@ -11,11 +11,8 @@ void main() {
   Finder face(String name) => find.bySemanticsLabel(name);
 
   /// From now on the server says that the person has not agreed.
-  void withoutConsent(TestApp app) => app.server.answer('GET /me', {
-    'user': {...userJson(), 'consents': <String, Object?>{}},
-    'memberships': [membershipJson()],
-    'licence': licenceJson(),
-  });
+  void withoutConsent(TestApp app) =>
+      app.server.answer('GET /me', meJson(user: withoutConsents()));
 
   /// The page belongs to another feature. Here it is two buttons.
   void teachConsentPage(TestApp app) {

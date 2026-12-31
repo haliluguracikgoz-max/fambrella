@@ -308,7 +308,11 @@ void main() {
   test('signing out leaves nothing of the person on the phone', () async {
     server
       ..answer('GET /media/photo', Uint8List.fromList([1, 2, 3]))
-      ..answer('POST $familyPath/lists/shopping/items', null);
+      // It cannot take the milk now, so the milk still waits on the phone.
+      ..on(
+        'POST $familyPath/lists/shopping/items',
+        (_) => throw const FakePage(502),
+      );
     var app = await start();
     await app.read(sessionProvider.notifier).reload();
     await _read(app, familyProvider);
@@ -323,7 +327,7 @@ void main() {
           queue: 'lists/shopping',
           method: 'POST',
           path: '$familyPath/lists/shopping/items',
-          body: {'text': 'Süt'},
+          body: {'id': 'milk', 'text': 'Süt'},
         );
     await app.read(sessionProvider.notifier).signOut();
     expect(server.called('POST /auth/logout'), hasLength(1));

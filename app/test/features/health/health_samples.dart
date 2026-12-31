@@ -109,7 +109,9 @@ class CardServer {
     ...userJson(id: me),
     'consents': {
       'terms': {'version': '2026-12-30', 'at': '2026-03-01T09:00:00.000Z'},
-      if (agreedAt != null) 'health': {'version': '2026-12-30', 'at': agreedAt},
+      'health': agreedAt == null
+          ? null
+          : {'version': '2026-12-30', 'at': agreedAt},
     },
   };
 }
