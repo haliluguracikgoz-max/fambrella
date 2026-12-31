@@ -25,10 +25,6 @@
   "@coreMore": {
     "description": "Opens further choices"
   },
-  "coreOn": "On",
-  "@coreOn": {
-    "description": "State of a switch"
-  },
   "coreOff": "Off",
   "@coreOff": {
     "description": "State of a switch"
@@ -59,11 +55,6 @@
   "@coreGoHome": {
     "description": "The same words as onboardingEnter: the tab Family is where everybody comes in"
   },
-  "coreWaitingToSend": "Waiting to be sent",
-  "@coreWaitingToSend": {
-    "description": "Something written offline"
-  },
-  "coreNotSent": "Not sent",
   "coreTabFamily": "Family",
   "coreTabMessages": "Messages",
   "coreTabToday": "Today",
@@ -114,10 +105,6 @@
   "corePlaceSince": "{place}, {since}",
   "@corePlaceSince": {
     "description": "{place} is a place name, {since} is like \"for 2 hr\""
-  },
-  "coreLastSeen": "Last seen {when}",
-  "@coreLastSeen": {
-    "description": "{when} is like \"12 min ago\""
   },
   "coreNow": "now",
   "coreJustNow": "just now",

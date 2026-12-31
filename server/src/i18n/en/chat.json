@@ -5,10 +5,8 @@
 
   "voice": "Voice message, {length}",
   "@voice": "{length} is minutes and seconds, for example 0:18.",
-  "from": "{name}: {text}",
-  "@from": "A message in the family conversation, in a notification: who wrote it and what.",
-  "withMore": "{text}\n{count, plural, one {# more unread message} other {# more unread messages}}",
-  "@withMore": "The newest message, and below it how many earlier ones are not read yet.",
+  "more": "{count, plural, one {# more unread message} other {# more unread messages}}",
+  "@more": "A small line beside the newest message in a notification: how many earlier ones are not read yet.",
   "reply": "Reply",
   "markRead": "Mark as read",
 

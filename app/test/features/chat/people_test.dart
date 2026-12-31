@@ -41,6 +41,34 @@ Future<void> _choose(WidgetTester tester, String reason) async {
 Finder _button(String label) => find.widgetWithText(FbButton, label);
 
 void main() {
+  testApp('a recording is as long in the list as in the conversation', (
+    tester,
+    app,
+  ) async {
+    final voice = {
+      ...messageJson('v', from: 'mehmet', at: at(9, 12), voiceSeconds: 9),
+      'voice': {
+        'mediaId': 'v',
+        'ms': 9400,
+        'wave': [3, 40, 100],
+      },
+    };
+    teachChat(
+      app,
+      messages: {
+        familyId: [voice],
+      },
+      conversations: [conversationJson(familyId, last: voice)],
+    );
+    await app.open(tester, path: Links.messages);
+    await tester.settle();
+    expect(find.textContaining('0:09'), findsOne);
+    app.router.push(Links.chat(familyId)).ignore();
+    await tester.settle();
+    expect(find.text('0:09').hitTestable(), findsOne);
+    expect(find.textContaining('0:10'), findsNothing);
+  });
+
   testApp('everybody has a row from the first day, the newest on top', (
     tester,
     app,

@@ -206,7 +206,7 @@ class _Tab extends StatelessWidget {
       label: [
         item.label,
         if (item.badge > 0) context.l10n.coreBadge(n: item.badge),
-      ].join(', '),
+      ].join(context.format.comma),
       excludeSemantics: true,
       onTap: onTap,
       child: InkResponse(

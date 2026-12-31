@@ -38,6 +38,7 @@ import online.fambrella.core.internal.inbox.InboxRules
 import online.fambrella.core.internal.notify.Tray.Item
 import online.fambrella.core.internal.notify.Tray.Place
 import online.fambrella.core.internal.remind.ReminderPlan
+import online.fambrella.core.int
 import online.fambrella.core.time
 
 /** [Notifier]: turns the `notify` part of an envelope into an Android notification. */
@@ -187,8 +188,12 @@ internal class NotifierImpl(
             setContentTitle(notify.title.ifBlank { texts.getString(channels.name(notify.channel)) })
             setContentText(notify.body)
             if (notify.channel == FbChannel.Chat && notify.face != null) {
-                setStyle(conversation(envelope, notify, notify.face, face, texts))
+                val talk = conversation(envelope, notify, notify.face, face, texts)
+                setStyle(talk)
+                // As long as everything unread stands here itself, nobody has to count.
+                if ((envelope.data.int("unread") ?: 0) > talk.messages.size) setSubText(notify.note)
             } else {
+                setSubText(notify.note)
                 face?.let(::setLargeIcon)
                 if (notify.body.length > ONE_LINE) setStyle(NotificationCompat.BigTextStyle().bigText(notify.body))
             }
@@ -238,15 +243,20 @@ internal class NotifierImpl(
             // Also lets it through Do Not Disturb wherever alarms may ring.
             .setCategory(if (ring == Ring.Channel) category(channel) else NotificationCompat.CATEGORY_ALARM)
 
-    /** A conversation keeps the earlier messages, so that nobody has to open the app to follow it. */
-    private fun conversation(e: Envelope, n: Notify, face: Face, picture: Bitmap?, texts: Context): NotificationCompat.Style {
+    /**
+     * A conversation keeps the earlier messages, so that nobody has to open the app to follow it. Android writes the
+     * name of the sender beside each of them, so [Notify.body] must not say it as well.
+     */
+    private fun conversation(e: Envelope, n: Notify, face: Face, picture: Bitmap?, texts: Context): NotificationCompat.MessagingStyle {
         val sender = Person.Builder().setName(face.name).setKey(e.memberId ?: face.name)
             .apply { picture?.let { setIcon(IconCompat.createWithBitmap(it)) } }.build()
-        val before = tray[e.tag]?.notification?.takeIf { envelopeOf(it) != e.id }
-            ?.let(NotificationCompat.MessagingStyle::extractMessagingStyleFromNotification)
+        val shown = tray[e.tag]?.notification
+        val before = shown?.let(NotificationCompat.MessagingStyle::extractMessagingStyleFromNotification)?.messages.orEmpty()
+            // It comes once more, for example with the photo: then the last words there are its own.
+            .let { if (shown?.let(::envelopeOf) == e.id) it.dropLast(1) else it }
         val me = Person.Builder().setName(texts.getString(R.string.fb_core_me)).setKey("me").build()
         val style = NotificationCompat.MessagingStyle(me)
-        before?.messages?.takeLast(7)?.forEach(style::addMessage)
+        before.takeLast(7).forEach(style::addMessage)
         style.addMessage(n.body, e.at?.let(host::onPhone) ?: System.currentTimeMillis(), sender)
         // With the family's or the group's name as title there are more than two people.
         if (n.title.isNotBlank() && n.title != face.name) style.setConversationTitle(n.title).setGroupConversation(true)

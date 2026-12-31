@@ -1,7 +1,6 @@
 import { eq } from 'drizzle-orm';
 import type { Ctx } from '../../core/ctx.ts';
-import type { Text, TextParam } from '../../core/i18n.ts';
-import { readPrefs } from '../../core/notify.ts';
+import { readPrefs, type Words } from '../../core/notify.ts';
 import { plus, type Duration } from '../../core/time.ts';
 import { families, type MessageRow } from '../../db/schema/index.ts';
 import { unread, type View } from './view.ts';
@@ -30,24 +29,11 @@ const length = (ms: number) => {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 };
 
-/** Words that may run in the other direction than the sentence around them. */
-const apart = (text: string) => `\u2068${text}\u2069`;
-
-/** The newest message, and how many more are waiting. In the family conversation with the name of the author. */
-function words(view: View, row: MessageRow, author: string, count: number): Text | string {
-  const said: TextParam =
-    row.voiceMs === null
-      ? preview(row.body ?? '')
-      : { key: 'chat.voice', params: { length: length(row.voiceMs) } };
-  const text: TextParam =
-    view.row.kind === 'direct'
-      ? said
-      : {
-          key: 'chat.from',
-          params: { name: apart(author), text: typeof said === 'string' ? apart(said) : said },
-        };
-  return count > 1 ? { key: 'chat.withMore', params: { text, count: count - 1 } } : text;
-}
+/** Only what was said. The phone writes the name of the author, `face`, in front of it by itself. */
+const words = (row: MessageRow): Words =>
+  row.voiceMs === null
+    ? preview(row.body ?? '')
+    : { key: 'chat.voice', params: { length: length(row.voiceMs) } };
 
 /** Tells everybody else that something was written, but nobody whose app is off: they hear nothing of the family. */
 export async function tellPhones(ctx: Ctx, view: View, row: MessageRow): Promise<void> {
@@ -99,7 +85,8 @@ export async function tellPhones(ctx: Ctx, view: View, row: MessageRow): Promise
       evenFrozen: true,
       channel: 'chat',
       title: kind === 'family' ? (family?.name ?? '') : author,
-      body: words(view, row, author, count),
+      body: words(row),
+      ...(count > 1 && { note: { key: 'chat.more', params: { count: count - 1 } } }),
       tag: tagOf(id),
       link: `/chat/${id}`,
       buttons: [
@@ -108,7 +95,7 @@ export async function tellPhones(ctx: Ctx, view: View, row: MessageRow): Promise
       ],
       ttl: WORTH,
       listed: false,
-      data: payload,
+      data: { ...payload, unread: count },
     });
   }
 }
