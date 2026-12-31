@@ -267,7 +267,8 @@ extension Settle on WidgetTester {
 /// Nothing is written to the disk of the computer.
 class FakeMedia implements MediaStore {
   @override
-  Future<File> file(String url) => throw const FileSystemException('no files');
+  Future<File> file(String url, {String? ending}) =>
+      throw const FileSystemException('no files');
 
   @override
   Future<void> clear() async {}
