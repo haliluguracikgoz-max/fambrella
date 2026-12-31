@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // A stand-in for the Fambrella server, for people who work on the native plugins.
 // It implements docs/api/device.md (calls and link) without any dependency and can misbehave on purpose.
+// What it says has the shape of docs/api/contract.json: app/test/core/harness_test.dart compares them.
 //
 //   node packages/harness/mock-server.mjs                 start on port 8788, control page on http://localhost:8788
 //   node packages/harness/mock-server.mjs help            commands to steer the running server from a second terminal
@@ -107,7 +108,7 @@ function start() {
       if (!body?.id) return bad('id');
       const again = state.sos?.id === body.id;
       state.sos = { ...(again ? state.sos : {}), ...body, startedAt: again ? state.sos.startedAt : iso(), endedAt: null };
-      return [200, { items: [{ ...state.sos, familyId: 'f-1', memberId: 'm-ayse', responses: [{ memberId: 'm-mehmet', delivered: false, seenAt: null, comingAt: null }] }] }];
+      return [200, { items: [sosShape(state.sos)] }];
     }
     if (method === 'POST' && /^\/device\/sos\/[^/]+\/end$/.test(p)) {
       if (state.sos) state.sos.endedAt = iso();
@@ -115,7 +116,7 @@ function start() {
     }
     if (key === 'POST /device/checkins') {
       if (!body?.id || !Array.isArray(body.memberIds)) return bad('id or memberIds');
-      return [200, { items: body.memberIds.map((toId) => ({ id: randomUUID(), kind: 'ask', fromIds: ['m-ayse'], toId, askedAt: iso(serverNow()), step: 1, state: 'open' })) }];
+      return [200, { items: body.memberIds.map(checkinShape) }];
     }
     if (key === 'POST /device/pause') {
       if (typeof body?.paused !== 'boolean') return bad('paused');
@@ -127,6 +128,26 @@ function start() {
     }
     return [404, error('not_found', 'Bulunamadı')];
   }
+
+  /** The own SOS as the family sees it. Nobody has been reached yet: `send sos.reach` says who was. */
+  const sosShape = ({ id, kind = 'sos', point: where = null, startedAt, endedAt, reason = null, smsSentTo = [] }) => ({
+    id, familyId: 'f-1', memberId: 'm-ayse', kind, startedAt, endedAt, endedBy: endedAt && 'm-ayse', reason: endedAt && (reason ?? 'safe'),
+    person: { name: 'Ayşe', colorIndex: 0, photoUrl: null, phone: null },
+    point: where && {
+      speed: null, heading: null, altitude: null, motion: 'unknown', ...where,
+      at: where.at ?? startedAt, accuracy: where.accuracy ?? 1000, source: 'sos', mock: where.mock ?? false,
+    },
+    place: null, note: null, track: [],
+    responses: [{ memberId: 'm-mehmet', name: 'Mehmet', reached: false, sms: smsSentTo.length > 0, seenAt: null, comingAt: null }],
+  });
+  const checkinShape = (toId) => {
+    const now = serverNow();
+    return {
+      id: randomUUID(), kind: 'ask', fromIds: ['m-ayse'], toId, note: null, noteFromId: null, askedAt: iso(now), quietSince: null,
+      shownAt: null, reachable: true, step: 1, loud: false, steps: [0, 5, 10, 15].map((n) => iso(now + n * 60_000)), nextStepAt: iso(now + 300_000),
+      firstIds: [], told: [], state: 'open', endedBy: null, endedAt: null, answeredAt: null, answerNote: null, closedBy: null,
+    };
+  };
 
   const error = (code, message) => ({ error: { code, message, details: {} } });
   const bad = (what) => [400, error('invalid_request', `invalid: ${what}`)];
@@ -504,7 +525,7 @@ function start() {
   function sampleConfig() {
     const member = (memberId, name, colorIndex, more) => ({
       memberId, name, colorIndex, photoUrl: null, state: 'ok', placeName: null, since: null,
-      lastSeenAt: iso(), battery: { pct: 80, charging: false }, phone: null, ...more,
+      off: false, lastSeenAt: iso(), battery: { pct: 80, charging: false }, phone: null, ...more,
     });
     return {
       version: 1,
@@ -614,17 +635,17 @@ function start() {
           ],
         },
         data: {
-          sosId, name: 'Zeynep', phone: silent ? null : '+90 555 000 00 02', kind: o.kind ?? 'sos', quiet, point: point(), place: 'Okul', startedAt: iso(serverNow()),
+          sosId, name: 'Zeynep', phone: silent ? null : '+90 555 000 00 02', kind: o.kind ?? 'sos', quiet, point: point(), place: 'Okul', startedAt: iso(serverNow()), alertedAt: iso(serverNow()),
           comingToken: `coming-${sosId}`, seenToken: `seen-${sosId}`,
         },
       };
     },
-    'sos.update': (o) => ({ ...base('sos.update', 'high', o), data: { sosId: o.sosId ?? '?', point: point() } }),
-    'sos.end': (o) => ({ ...base('sos.end', 'high', o), data: { sosId: o.sosId ?? '?', reason: 'safe' } }),
+    'sos.update': (o) => ({ ...base('sos.update', 'high', o), data: { sosId: o.sosId ?? '?', point: point(), place: null } }),
+    'sos.end': (o) => ({ ...base('sos.end', 'high', o), data: { sosId: o.sosId ?? '?', reason: 'safe', endedBy: 'm-zeynep' } }),
     'sos.reach': (o) => ({
       ...base('sos.reach', 'high', o),
       data: {
-        sosId: o.sosId ?? state.sos?.id ?? '?', reached: ['m-mehmet', 'm-zeynep'], seen: ['m-zeynep'], coming: [],
+        sosId: o.sosId ?? state.sos?.id ?? '?', reached: ['m-mehmet', 'm-zeynep'], seen: ['m-zeynep'], coming: [], comingAt: {}, complete: true,
         unreached: [{ memberId: 'm-nermin', name: 'Nermin', phone: '+90 555 000 00 04' }],
       },
     }),
@@ -652,7 +673,7 @@ function start() {
           channel: 'safety', title: 'Güvenlik sayacı doldu', body: 'İyi olduğunu bildir', tag: `timer:${timerId}`, link: `/timers/${timerId}`,
           sound: 'urgent', face: null, actions: [{ id: 'ok', label: 'İyiyim', kind: 'server', token: `ok-${timerId}` }],
         },
-        data: { timerId, okToken: `ok-${timerId}`, graceSec: 120 },
+        data: { timerId, okToken: `ok-${timerId}`, graceSec: 120, people: ['m-mehmet', 'm-nermin'] },
       };
     },
     'timer.alert': (o) => {
@@ -673,13 +694,15 @@ function start() {
         channel: 'checkin', title: 'Nermin yardım istiyor', body: 'Nasılsın sorusuna "Yardım lazım" dedi', tag: `help:${n()}`, link: '/member/m-nermin',
         sound: 'urgent', face: face('Nermin', 2), actions: [{ id: 'call', label: 'Ara', kind: 'dial', phone: '+90 555 000 00 04' }],
       },
+      data: { checkinId: 'c-2', memberId: 'm-nermin' },
     }),
     arrival: (o) => ({
-      ...base('place.arrived', 'normal', o), memberId: 'm-zeynep',
+      ...base('place.event', 'normal', o), memberId: 'm-zeynep',
       notify: {
         channel: 'arrivals', title: 'Zeynep okula vardı', body: '08.52', tag: `arrival:${n()}`, link: '/member/m-zeynep',
         sound: 'arrive', face: face('Zeynep', 3, true), actions: [],
       },
+      data: { placeId: 'p-school', memberId: 'm-zeynep', kind: 'arrive' },
     }),
     chat: (o) => ({
       ...base('chat.message', 'normal', o),
@@ -688,13 +711,15 @@ function start() {
         face: face('Mehmet', 5),
         actions: [{ id: 'reply', label: 'Yanıtla', kind: 'server', token: `silent-reply-${n()}`, input: 'text' }],
       },
+      data: { conversationId: 'c-1', messageId: `m-${n()}` },
     }),
     battery: (o) => ({
-      ...base('battery.low', 'high', o), memberId: 'm-can',
+      ...base('safety.battery', 'high', o), memberId: 'm-can',
       notify: {
         channel: 'safety', title: 'Can: pil %9', body: 'Telefon yakında kapanabilir', tag: 'battery:m-can', link: '/member/m-can',
         sound: 'default', face: face('Can', 7), actions: [{ id: 'call', label: 'Ara', kind: 'dial', phone: '+90 555 000 00 03' }],
       },
+      data: { memberId: 'm-can', pct: 9 },
     }),
     'config.changed': (o) => ({ ...base('config.changed', 'low', o), data: { version: state.config.version } }),
     'live.start': (o) => {

@@ -27,7 +27,7 @@ BigPhone bigButtons(
   app.settings.set('user.simple', 'on');
   if (!isNew) app.settings.set('user.simple.intro', 'done');
   useBigButtons(app, isOn: true, who: who, change: change, more: more);
-  app.server.answer(sayOk, const <String, Object?>{});
+  app.server.answer(sayOk, null);
   // The next answer about the family says the same as this one.
   app.server.on(changeNermin, (request) {
     final isOn = (request.body! as Json)['simpleMode'] as bool;

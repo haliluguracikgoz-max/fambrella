@@ -40,10 +40,7 @@ void main() {
     '/settings/me',
     looks: const [Look.tr],
     prepare: (app) => app.server
-      ..answer('GET /me', {
-        'user': {...userJson(), 'phone': null},
-        'memberships': [membershipJson()],
-      })
+      ..answer('GET /me', meJson(user: {...userJson(), 'phone': null}))
       ..answer(
         'GET $familyPath',
         familyJson(

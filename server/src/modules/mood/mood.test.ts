@@ -40,7 +40,8 @@ describe('choosing a face', () => {
     const { ayse } = await family({ members: { ayse: 'owner' } });
     const day = today();
 
-    await ayse.put('/mood', { day, level: 4, note: 'İyi' });
+    // Some apps copy a zero character along, and the database does not take it.
+    expect(await ayse.put('/mood', { day, level: 4, note: 'İ\0yi\0' })).toMatchObject({ note: 'İyi' });
     await ayse.put('/mood', { day, level: 5, note: '' });
 
     expect((await ayse.get('/moods', { from: day, to: day })).items).toMatchObject([
