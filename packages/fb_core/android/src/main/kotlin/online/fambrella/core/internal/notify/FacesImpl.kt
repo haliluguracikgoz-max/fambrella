@@ -61,11 +61,8 @@ internal class FacesImpl(
         return cached(face, sizePx)
     }
 
-    /** True when there is a photo that is not on the phone yet, or only an old copy of it. */
-    fun needsLoading(face: Face): Boolean {
-        val file = face.photoUrl?.let(::fileOf) ?: return false
-        return System.currentTimeMillis() - file.lastModified() > KEEP_MS
-    }
+    /** True when there is a photo that is not on the phone yet. */
+    fun needsLoading(face: Face): Boolean = face.photoUrl?.let(::fileOf)?.exists() == false
 
     /** Deletes all photos, for sign-out. */
     fun clear() {
@@ -128,14 +125,7 @@ internal class FacesImpl(
         return BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
     }
 
-    /** The address may carry a signature that changes every time; the photo behind it does not. */
-    private fun fileOf(url: String): File {
-        val hash = MessageDigest.getInstance("SHA-256").digest(url.substringBefore('#').withoutSignature().toByteArray())
-        return File(folder, hash.take(16).joinToString("") { "%02x".format(it) })
-    }
-
-    private fun String.withoutSignature(): String =
-        if (contains("X-Amz-", ignoreCase = true) || contains("Signature=", ignoreCase = true)) substringBefore('?') else this
+    private fun fileOf(url: String): File = File(folder, nameOf(url))
 
     // ------------------------------------------------------------------ drawing
 
@@ -185,7 +175,6 @@ internal class FacesImpl(
     companion object {
         private const val STORED_PX = 256
         private const val MAX_BYTES = 8L * 1024 * 1024
-        private const val KEEP_MS = 7 * 24 * 3600_000L
         private const val INK = 0xFF141E33.toInt()
 
         /** The colours of the family members, see `docs/DESIGN.md`. */
@@ -195,6 +184,13 @@ internal class FacesImpl(
         )
 
         private val TURKISH: Locale = Locale.forLanguageTag("tr")
+
+        /**
+         * The name of the photo on this phone. What follows the `?` changes twice a week, the photo behind it never does.
+         */
+        fun nameOf(photoUrl: String): String =
+            MessageDigest.getInstance("SHA-256").digest(photoUrl.substringBefore('?').toByteArray())
+                .take(16).joinToString("") { "%02x".format(it) }
 
         /**
          * The first letter of a name. A whole one, so that no accent is lost and no emoji cut in half, and in every

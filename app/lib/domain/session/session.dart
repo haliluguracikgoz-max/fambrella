@@ -152,7 +152,7 @@ class SessionController extends Notifier<Session> implements TokenSource {
     final saved = SavedSession.fromJson(answer! as Json);
     final before = _knownPerson();
     // Somebody else takes over the phone.
-    if (before != null && before.id != saved.user.id) await end();
+    if (before != null && before.id != saved.user.id) await _end();
     await _keep(saved);
     // Until the server has said it: rather closed for a moment than open.
     final soLong = clock.now().add(const Duration(days: 7));
@@ -285,7 +285,11 @@ class SessionController extends Notifier<Session> implements TokenSource {
       // about the sign-in: its restart, a hotel Wi-Fi, a certificate that is not ours.
       if (e.status != 401) throw e.isOffline ? e : const ApiError.offline();
       if (!isStillOurs()) return _saved?.accessToken;
-      await _askAgain();
+      if (_isLeaving) {
+        _isRefused = true;
+      } else {
+        await _askAgain();
+      }
       return null;
     }
   }
@@ -293,13 +297,14 @@ class SessionController extends Notifier<Session> implements TokenSource {
   /// When the server has ended this phone itself, the native side has already cleared
   /// itself, perhaps long ago with the app closed. Then nothing stays here either.
   Future<void> forgetIfEndedElsewhere() async {
-    if (await isEndedElsewhere(ref.read(fbCoreProvider))) {
+    if (_isLeaving) return;
+    if (await isEndedElsewhere(ref.read(fbCoreProvider)) && !_isLeaving) {
       await _forget(wasRemoved: true);
     }
   }
 
   /// The person signs out on this phone.
-  Future<void> signOut() async {
+  Future<void> signOut() => leave(() async {
     if (_saved case final saved?) {
       try {
         await _api
@@ -309,12 +314,37 @@ class SessionController extends Notifier<Session> implements TokenSource {
         // Without internet the phone forgets everything all the same.
       }
     }
-    await end();
+    return true;
+  });
+
+  /// True while the person signs out or deletes the account here. The server refuses this
+  /// phone from that moment on, often before its answer is here, and must not be taken for
+  /// one that wants a new code or for a sign-out from another device.
+  bool _isLeaving = false;
+
+  /// The server wanted a new code meanwhile.
+  bool _isRefused = false;
+
+  /// [tell] says to the server that the person leaves, and answers whether they are gone
+  /// from there now. Only then this phone forgets them.
+  Future<bool> leave(Future<bool> Function() tell) async {
+    var isGone = false;
+    _isLeaving = true;
+    _isRefused = false;
+    try {
+      isGone = await tell();
+      if (isGone) await _end();
+      return isGone;
+    } finally {
+      _isLeaving = false;
+      // They are still here. What was passed over meanwhile was meant after all.
+      if (!isGone) await (_isRefused ? _askAgain() : forgetIfEndedElsewhere());
+    }
   }
 
   /// Stops the native side and forgets everything about the person. Only for somebody who
   /// signs out here, deletes the account here or takes over the phone.
-  Future<void> end() async {
+  Future<void> _end() async {
     if (_saved == null && _knownPerson() == null) return;
     // First, so that no position is sent any more whatever happens next.
     await quietly(ref.read(fbCoreProvider).clear);

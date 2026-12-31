@@ -92,6 +92,51 @@ void main() {
       expect(app.phone.core.calls, contains('clear'));
     }
 
+    testApp('the phone is refused before it knows that the account is gone', (
+      tester,
+      app,
+    ) async {
+      app.server
+        ..answer('GET $familyPath', familyJson(who: ['ayse']))
+        ..on(
+          'POST /auth/refresh',
+          (_) => throw const FakeError(401, 'unauthorized'),
+        )
+        ..on(call, (_) async {
+          app.phone.core
+            ..isEndedElsewhere = true
+            ..emit(const SessionRevoked());
+          await app.read(apiProvider).freshToken(force: true);
+          return null;
+        });
+      await openPage(tester, app);
+      await delete(tester);
+      expectNothingLeft(app);
+      expect(app.read(sessionProvider), isA<SignedOut>());
+      expect((app.read(sessionProvider) as SignedOut).wasRemoved, isFalse);
+      expect(find.text(app.l10n.settingsDeleted), findsOne);
+    });
+
+    testApp('whoever has to sign in again first still has the account', (
+      tester,
+      app,
+    ) async {
+      app.server
+        ..answer('GET $familyPath', familyJson(who: ['ayse']))
+        ..on(
+          'POST /auth/refresh',
+          (_) => throw const FakeError(401, 'unauthorized'),
+        )
+        ..on(call, (_) => throw const FakeError(401, 'unauthorized'));
+      await openPage(tester, app);
+      await delete(tester);
+      expect(app.path, Links.signIn);
+      expect((app.read(sessionProvider) as SignedOut).before, isNotNull);
+      expect(app.settings['user.sample'], 'x');
+      expect(app.phone.core.calls, isNot(contains('clear')));
+      expect(find.text(app.l10n.settingsDeleted), findsNothing);
+    });
+
     testApp('without others: the word, one tap, the welcome page', (
       tester,
       app,

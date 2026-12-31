@@ -265,6 +265,61 @@ void main() {
       expect(app.path, Links.welcome);
     });
 
+    testApp('is no sign-out from elsewhere and asks for no new code', (
+      tester,
+      app,
+    ) async {
+      await app.open(tester);
+      await leaveTraces(app);
+      // The server refuses the phone before its answer is here, and again later.
+      Future<void> refused() async {
+        app
+          ..refuseSession()
+          ..phone.core.isEndedElsewhere = true
+          ..phone.core.emit(const SessionRevoked());
+        await app.read(apiProvider).freshToken(force: true);
+      }
+
+      app.phone.core.whileClearing = refused;
+      app.server.on('POST /auth/logout', (_) async {
+        await refused();
+        return null;
+      });
+      final paths = <String>{};
+      app.router.routerDelegate.addListener(() {
+        paths.add(app.path);
+      });
+      await app.wait(tester, app.session.signOut());
+      await tester.pumpAndSettle();
+
+      expect(app.server.called('POST /auth/refresh'), hasLength(2));
+      expect(paths, {Links.welcome});
+      expect(find.text(removed), findsNothing);
+      expect((app.read(sessionProvider) as SignedOut).before, isNull);
+      expect(hasTraces(app), isFalse);
+    });
+
+    testApp('instead of signing in again leads to the welcome page', (
+      tester,
+      app,
+    ) async {
+      await app.open(tester);
+      app.refuseSession();
+      await app.renew(tester);
+      await tester.pumpAndSettle();
+      expect(app.path, Links.signIn);
+      expect(find.text('ayse@example.com'), findsOne);
+
+      await tester.tap(
+        find.text('Bu telefondan çıkış yap', findRichText: true),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(app.l10n.coreSignOut).last);
+      await tester.pumpAndSettle();
+      expect(app.path, Links.welcome);
+      expect((app.read(sessionProvider) as SignedOut).before, isNull);
+    });
+
     testApp('works without internet', (tester, app) async {
       await app.open(tester);
       app.setOnline(false);

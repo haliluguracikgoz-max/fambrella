@@ -6,6 +6,7 @@ import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import online.fambrella.core.internal.notify.FacesImpl
@@ -327,6 +328,14 @@ class InitialTest {
         assertEquals("\uD83D\uDC75", FacesImpl.initialOf("\uD83D\uDC75 "))
         assertEquals("E\u0301", FacesImpl.initialOf("e\u0301lif"))
         assertEquals("م", FacesImpl.initialOf("محمد"))
+    }
+
+    @Test
+    fun `a photo is the same under its next address`() {
+        val photo = "https://api.example.com/v1/media/b"
+        assertEquals(FacesImpl.nameOf(photo), FacesImpl.nameOf("$photo?until=1&key=x"))
+        assertEquals(FacesImpl.nameOf("$photo?until=1&key=x"), FacesImpl.nameOf("$photo?until=2&key=y"))
+        assertNotEquals(FacesImpl.nameOf(photo), FacesImpl.nameOf("${photo}c?until=1&key=x"))
     }
 }
 

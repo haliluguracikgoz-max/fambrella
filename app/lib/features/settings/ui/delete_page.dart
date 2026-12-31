@@ -36,12 +36,18 @@ class _DeletePageState extends ConsumerState<DeletePage> {
       _problem = null;
     });
     try {
-      await ref.read(apiProvider).delete('/me', {'confirm': true});
+      await session.leave(() async {
+        try {
+          await ref.read(apiProvider).delete('/me', {'confirm': true});
+        } on ApiError catch (e) {
+          final isGone = _isUnsure && e.code == ApiErrorCode.unauthorized;
+          if (!isGone) rethrow;
+        }
+        return true;
+      });
     } on ApiError catch (e) {
-      final isGone = _isUnsure && e.code == ApiErrorCode.unauthorized;
-      if (!isGone) return _explain(e);
+      return _explain(e);
     }
-    await session.end();
     if (app.mounted) showFbToast(app, l10n.settingsDeleted);
   }
 
