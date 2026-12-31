@@ -41,13 +41,13 @@ void putOff(BuildContext context, WidgetRef ref, DoseSlot slot) {
   );
 }
 
-/// Says it, on whatever page, when the server did not take an answer.
-Widget? tellRefusedAnswers(BuildContext context, WidgetRef ref) {
+/// Says it, on whatever page, when an answer does not count.
+Widget? tellNotCounted(BuildContext context, WidgetRef ref) {
   // The big buttons say it themselves, on a page that waits until it is read.
   if (ref.watch(simpleModeProvider)) return null;
-  ref.listen(refusedAnswersProvider, (_, refused) {
-    final error = refused.valueOrNull;
-    if (error != null) showFbToast(context, error.text(context.l10n));
+  ref.listen(notCountedProvider, (_, news) {
+    final why = news.valueOrNull;
+    if (why != null) showFbToast(context, why.text(context.l10n));
   });
   return null;
 }

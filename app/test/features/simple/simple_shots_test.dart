@@ -304,6 +304,39 @@ void main() {
       await tester.settle();
     },
   );
+  // The sentence comes from the server, in the language of the phone.
+  for (final (looks, message) in const [
+    (
+      [Look.tr, Look.trDark, Look.trHuge],
+      'Göz damlası: Ayşe bu dozu zaten alındı olarak işaretledi, saat 09:32.',
+    ),
+    (
+      [Look.en],
+      'Göz damlası: Ayşe already marked this dose as taken, at 09:32.',
+    ),
+  ]) {
+    shot(
+      'medicine marked before',
+      path: meds,
+      looks: looks,
+      huge: const [],
+      prepare: (app) {
+        bigButtons(app);
+        MedsServer(app, [
+          dueNow('drops', 'Göz damlası', '2 damla'),
+        ]).isTakenBefore(
+          'drops-0-0930',
+          by: 'ayse',
+          at: today(9, 32),
+          message: message,
+        );
+      },
+      act: (tester, app) async {
+        await tester.tap(find.text(app.l10n.simpleMedTook));
+        await tester.settle();
+      },
+    );
+  }
   shot(
     'medicine put off',
     path: meds,

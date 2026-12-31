@@ -4,6 +4,11 @@ import 'package:collection/collection.dart';
 import 'package:fambrella/core/storage/settings_store.dart';
 import 'package:fambrella/modules/modules.dart';
 
+/// So long before the one on this phone a sign-in is still asked about. Whoever got in
+/// secretly could otherwise sign this phone out and in again, and theirs would be the
+/// older one.
+const _before = Duration(days: 30);
+
 /// The newest sign-in on another device that the person has not looked at yet.
 final newSignInProvider = Provider.autoDispose<Device?>((ref) {
   final devices = ref.watch(devicesProvider).valueOrNull?.value ?? const [];
@@ -13,7 +18,8 @@ final newSignInProvider = Provider.autoDispose<Device?>((ref) {
   return devices
       .where(
         (device) =>
-            device.signedInAt.isAfter(here.signedInAt) &&
+            !device.isCurrent &&
+            device.signedInAt.isAfter(here.signedInAt.subtract(_before)) &&
             !known.contains(device._signIn),
       )
       .sortedBy((device) => device.signedInAt)
@@ -60,6 +66,22 @@ Future<void> signOutDevice(WidgetRef ref, Device device) async {
       (all) => [
         for (final other in all)
           if (other.id != device.id) other,
+      ],
+      () async {},
+    ),
+  );
+}
+
+/// Ends the sign-in everywhere but here, with one call: whoever does this may be in a
+/// hurry.
+Future<void> signOutOthers(WidgetRef ref) async {
+  final devices = ref.read(devicesProvider.notifier);
+  await ref.read(apiProvider).sendNow('DELETE', '/me/devices');
+  unawaited(
+    devices.change(
+      (all) => [
+        for (final device in all)
+          if (device.isCurrent) device,
       ],
       () async {},
     ),

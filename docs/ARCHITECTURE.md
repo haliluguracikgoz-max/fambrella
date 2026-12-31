@@ -101,6 +101,18 @@ We deploy several times a day, and somebody may be calling for help in just that
 
 `tool/sim/handover.mjs` measures it with two servers on one database and somebody who calls for help every half second (`docs/TESTING.md`), and `core/neighbour.test.ts` tells the stories.
 
+### When the database is away
+
+For a second while it restarts, for a minute when something is wrong, or without a word because its machine is gone. The server goes on, because every phone hangs on it, and nothing that a phone has said is lost.
+
+- **Phones stay connected.** What one says over the link is tried again every two seconds for five minutes; a call gets a 500 and the phone repeats it. An SOS is stored together with its alarms or not at all, so nobody hears it twice and nobody counts as reached who was not. The person sees after 8 seconds that the server does not answer, and the phone sends its SMS.
+- **What was to happen happens afterwards.** Jobs that broke off run as soon as it is back. A listener of the bus that could not do its work is told again, so it must not mind hearing the same twice.
+- **Nobody is judged by our silence.** After more than a minute without a database it is as after a start of the server: for 20 minutes no phone counts as unreachable or switched off and nobody as too quiet, and for 5 minutes no dose as missed.
+- **It is noticed.** `/health` says no when nothing got through for five minutes, and Railway starts the server anew. A server that starts without a database says no at once, waits, and begins when it is there. A connection that is silent for more than a minute is given up, because no query may take so long.
+- **Jobs that look after somebody are never given up** (`endless`): the watch over a silent phone, over inactivity, over doses, and what a backup must not undo. All others are after eight tries in four and a half hours.
+
+`core/broken.test.ts` breaks the connection at the worst moments, `core/together.test.ts` lets two things go wrong at once, and `tool/sim/test/broken.test.mjs` does it to the real server.
+
 ## App structure
 
 ```

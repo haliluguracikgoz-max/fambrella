@@ -20,6 +20,7 @@ class _DevicesPageState extends ConsumerState<DevicesPage> {
   /// The new one that was signed out here.
   Device? _signedOut;
   bool _isBusy = false;
+  bool _isEndingOthers = false;
   String? _problem;
 
   @override
@@ -43,6 +44,21 @@ class _DevicesPageState extends ConsumerState<DevicesPage> {
       if (mounted) setState(() => _problem = e.stillSignedIn(context.l10n));
     } finally {
       if (mounted) setState(() => _isBusy = false);
+    }
+  }
+
+  Future<void> _signOutOthers(Device? newest) async {
+    setState(() {
+      _isEndingOthers = true;
+      _problem = null;
+    });
+    try {
+      await signOutOthers(ref);
+      if (mounted) setState(() => _signedOut = newest);
+    } on ApiError catch (e) {
+      if (mounted) setState(() => _problem = e.stillSignedIn(context.l10n));
+    } finally {
+      if (mounted) setState(() => _isEndingOthers = false);
     }
   }
 
@@ -75,7 +91,7 @@ class _DevicesPageState extends ConsumerState<DevicesPage> {
                 if (newest != null)
                   _NewSignIn(
                     newest,
-                    isBusy: _isBusy,
+                    isBusy: _isBusy || _isEndingOthers,
                     problem: _problem,
                     onSignOut: () => _signOut(newest),
                     onMine: () => _wasMe(newest),
@@ -87,6 +103,21 @@ class _DevicesPageState extends ConsumerState<DevicesPage> {
                     _DeviceRow(device, isOnly: devices.length == 1),
               ],
             ),
+            // With one other device its own row does the same.
+            if (devices.length > 2)
+              Padding(
+                padding: FbSpace.page.copyWith(top: FbSpace.x4),
+                child: FbButton.outline(
+                  l10n.settingsSignOutOthers,
+                  busy: _isEndingOthers,
+                  onPressed: _isBusy ? null : () => _signOutOthers(newest),
+                ),
+              ),
+            if (newest == null && _problem != null)
+              Padding(
+                padding: FbSpace.page.copyWith(top: FbSpace.x2),
+                child: Problem(_problem!),
+              ),
             if (devices.length > 1) PageNote(l10n.settingsDevicesNote),
           ],
         ),
@@ -348,7 +379,8 @@ class _DeviceSheetState extends ConsumerState<_DeviceSheet> {
   }
 }
 
-extension on Device {
+/// How a device is called and drawn, here and on the banner at home.
+extension DeviceWords on Device {
   IconData get icon => switch (kind) {
     DeviceKind.phone => FbIcons.deviceMobile,
     DeviceKind.tablet => FbIcons.deviceTablet,

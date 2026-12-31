@@ -77,5 +77,5 @@ final medsModule = FeatureModule(
           family.canSee(member, Private.meds),
     ),
   ],
-  overlay: tellRefusedAnswers,
+  overlay: tellNotCounted,
 );
