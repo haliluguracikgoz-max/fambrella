@@ -234,6 +234,8 @@ A phone that may not look, lying in the dark (`prove.mjs access sos`). Each time
 
 A silent SOS on a phone whose position nobody may see: first position after 4 s, then one every 5 s, none after it is over, and not one word of ours changes.
 
+A battery at 14 % reaches the server after 1 s and is not told again at 13 %. With Android's battery saver on, somebody who walks away is noticed after 75 s, 105 metres from home (`prove.mjs battery saver`).
+
 ### Not proven yet: what only a real phone can show about location
 
 `node packages/fb_location/tool/prove.mjs` proves a day on the virtual phone. That phone has no sensor for significant motion, no positions from Wi-Fi and masts, a processor that never sleeps, and nobody ever drove with it. So nobody can say yet how soon a real phone notices that it leaves, what a day costs, or how often the crash detector is wrong.
