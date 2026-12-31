@@ -1,6 +1,7 @@
 package online.fambrella.wear.core
 
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
 import online.fambrella.watchlink.Action
 import online.fambrella.watchlink.ActionKind
@@ -108,10 +109,7 @@ class Reducer(private val newId: () -> String) {
         if (alerts.isEmpty()) return this
         val left = alerts
             .filterNot { silentRunning || openEmergency != null && it.kind in QUESTIONS }
-            .map {
-                if (it.memberId !in hiding) it
-                else it.copy(phone = null, actions = it.actions.filterNot { action -> action.kind == ActionKind.DIAL })
-            }
+            .map { if (it.memberId in hiding) it.unringable() else it }
         return if (left == alerts) this else copy(alerts = left)
     }
 
@@ -467,6 +465,7 @@ class Reducer(private val newId: () -> String) {
         if (envelope.id in state.handled) return Step(state)
         val seen = state.remember(envelope.id)
         if (envelope.type == Envelope.SOS_END) return sosEnded(seen, envelope, now)
+        if (envelope.isNearDanger) return Step(seen.without(envelope))
         // The phone forwards nothing that has run out, and it corrects its clock. This watch does not: in an emergency it must
         // not trust its own.
         if (!envelope.critical && envelope.isLate(now)) return Step(seen)
@@ -477,6 +476,21 @@ class Reducer(private val newId: () -> String) {
         if (state.alerts.any { it.key == alert.key && it.coming && it.sosKind == alert.sosKind && it.alarm == alert.alarm }) return Step(seen)
         return Step(seen.withAlert(state.family?.let { alert.checkedAgainst(it) } ?: alert))
     }
+
+    /** The danger may stand next to the wearer. Of this nothing ever shows on the wrist, only on the phone, once that is unlocked. */
+    private val Envelope.isNearDanger: Boolean get() = (data["quiet"] as? JsonPrimitive)?.booleanOrNull == true
+
+    /** A card from when the wearer was further away goes as well, without a word. And nothing offers to ring the one who hides. */
+    private fun WatchState.without(envelope: Envelope): WatchState {
+        val sosId = (envelope.data["sosId"] as? JsonPrimitive)?.contentOrNull
+        return copy(
+            alerts = alerts
+                .filterNot { it.key == envelope.notify?.tag || sosId != null && it.subject == sosId }
+                .map { if (sosId != null && it.memberId != null && it.memberId == envelope.memberId) it.unringable() else it },
+        )
+    }
+
+    private fun Alert.unringable(): Alert = copy(phone = null, actions = actions.filterNot { it.kind == ActionKind.DIAL })
 
     private fun Envelope.isLate(now: Long) = (expiresAt?.toMillis() ?: Long.MAX_VALUE) < now
 
@@ -501,6 +515,7 @@ class Reducer(private val newId: () -> String) {
         // Neither during a silent one nor after it may anything show.
         val secret = running?.kind == SosKind.SILENT || silent(end.sosId) in state.handled || over.state.silentRunning
         if (own && known || secret) return over
+        if (envelope.isNearDanger) return over.copy(state = over.state.without(envelope))
         val shown = state.alerts.find { it.subject == end.sosId && (it.kind == AlertKind.SOS || it.kind == AlertKind.SOS_CLOSED) }
         // Too late to be news, except for whoever still has the call for help before their eyes.
         val late = envelope.isLate(now)
@@ -547,8 +562,8 @@ class Reducer(private val newId: () -> String) {
                     .copy(name = it.fromName, body = it.message ?: notify?.body, yesToken = it.answerToken)
             }
             Envelope.SOS_START -> read<SosStartData>()?.let {
-                card(AlertKind.SOS, now, ends(now), if (it.quiet) 0 else RINGS).copy(
-                    name = it.name, subject = it.sosId, sosKind = it.kind, alarm = it.alertedAt, quiet = it.quiet, place = it.place,
+                card(AlertKind.SOS, now, ends(now), RINGS).copy(
+                    name = it.name, subject = it.sosId, sosKind = it.kind, alarm = it.alertedAt, place = it.place,
                     // A ringing phone could betray somebody who hides.
                     phone = if (it.kind == SosKind.SILENT) null else it.phone,
                     yesToken = it.comingToken, seenToken = it.seenToken,

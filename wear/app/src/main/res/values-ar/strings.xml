@@ -156,11 +156,11 @@
     <string name="sos_ending">جارٍ إنهاء النداء</string>
     <string name="sos_ending_away">عائلتك لا\u00A0تعرف\u00A0بعد، وستعرف أنك\u00A0بأمان فور عودة الاتصال بهاتفك.</string>
 
-    <string name="done_ok">وصل الخبر إلى\u00A0عائلتك</string>
+    <string name="done_ok">أرسلنا الخبر إلى\u00A0عائلتك</string>
     <string name="done_asked">تم إرسال السؤال</string>
-    <string name="done_help">تم إخبار المقرّبين\u00A0منك</string>
+    <string name="done_help">أرسلنا الخبر إلى\u00A0المقرّبين\u00A0منك</string>
     <string name="done_answered">تم الإرسال</string>
-    <string name="done_coming">عائلتك تعرف أنك في\u00A0الطريق</string>
+    <string name="done_coming">أرسلنا إلى\u00A0عائلتك أنك في\u00A0الطريق</string>
     <string name="done_opened">تم الفتح على\u00A0هاتفك</string>
     <string name="done_call">يجب الضغط على زر\u00A0الاتصال في\u00A0هاتفك</string>
     <string name="done_sos_over">انتهى النداء</string>

@@ -766,11 +766,11 @@ class AppTest {
     }
 
     @Test
-    fun `it stays dark and still when the danger may stand next to the wearer`() = onAndroid13 {
+    fun `nothing at all comes to the wrist when the danger may stand next to the wearer`() = onAndroid13 {
         play(Scene.SILENT_NEAR)
         assertFalse(app.light.isHeld)
         assertFalse(shaken)
-        assertEquals(NotificationManager.IMPORTANCE_LOW, importance)
+        assertEquals(0, notices.size)
         assertEquals(emptyList<String>(), opened())
     }
 

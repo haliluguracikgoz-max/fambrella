@@ -108,8 +108,8 @@ class AlertNotice(private val context: Context) {
 
     /**
      * [Buzzer] shakes the wrist in the rhythm of the alert. The channel does it too, should the app be held back, but not
-     * like an alarm for good news. A quiet alert only lies in the list: danger may stand next to the wearer, and with more
-     * importance than this the system itself may light up the glass for it.
+     * like an alarm for good news. A quiet alert only lies in the list: with more importance than this the system itself may
+     * light up the glass for it.
      */
     private fun channel(words: Context, alert: Alert): String {
         val (id, name) = when {

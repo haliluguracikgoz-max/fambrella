@@ -85,7 +85,8 @@ class TextsTest {
             "reach_reached" to "state_reached", "reach_sms" to "state_texted", "reach_unreached" to "state_unreached",
         )
         // Only here it is another one: "Ayşe: Angekommen" next to "Mehmet: Kommt" would read as if Ayşe were there already.
-        val apart = mapOf("de" to setOf("reach_reached"))
+        // And in Portuguese the phone still says that the family knows. "Avisamos" is on its way there from the branch l-pt.
+        val apart = mapOf("de" to setOf("reach_reached"), "pt" to setOf("done_coming"))
         fun String.plain() = replace("\\'", "’").replace(Regex("\\\\u20[0-9a-f]{2}|[\u00AD\u200F]"), "").replace('\u00A0', ' ').trim()
         val packages = mapOf(
             "alert" to same,

@@ -111,10 +111,11 @@ class Watch(var phone: Phone = Phone.CONNECTED) {
     fun sosOver(
         id: String = "s-9", reason: String = "safe", endedBy: String? = "m-ayse", whose: String? = "m-ayse",
         title: String? = "Ayşe güvende", sound: String = "soft", envelope: String = "e-end-$id", lasts: Long = 12 * 3_600_000L,
+        quiet: Boolean = false,
     ) = alert(
         """{"id":"$envelope","type":"sos.end","memberId":${whose?.let { "\"$it\"" }},"at":"${now.toIso()}","expiresAt":"${(now + lasts).toIso()}",
         "notify":${title?.let { """{"title":"$it","tag":"sos:$id","sound":"$sound"}""" }},
-        "data":{"sosId":"$id","reason":"$reason","endedBy":${endedBy?.let { "\"$it\"" }}}}""",
+        "data":{"sosId":"$id","quiet":$quiet,"reason":"$reason","endedBy":${endedBy?.let { "\"$it\"" }}}}""",
     )
 
     /** Critical, but the watch has no page of its own for it: it brings its words and its buttons along. */

@@ -31,7 +31,7 @@ enum class Scene(
     SOS("Alert: Ayşe calls for help", summary = { ayseCalls() }, alert = { sos() }),
     CRASH("Alert: Ayşe may have been in a crash", summary = { ayseCalls(SosKind.CRASH) }, alert = { crash() }),
     SILENT_SOS("Alert: Ayşe’s silent SOS", summary = { ayseCalls(SosKind.SILENT) }, alert = { silentSos() }),
-    SILENT_NEAR("Alert: the same, close by and without a sound", summary = { ayseCalls(SosKind.SILENT) }, alert = { silentSos(near = true) }),
+    SILENT_NEAR("The same, close by: nothing may show", summary = { ayseCalls(SosKind.SILENT) }, alert = { silentSos(near = true) }),
     SAFE("Alert: Ayşe is safe again", alert = { safe() }),
     EXPIRED("Alert: Ayşe’s SOS has run out", summary = { ayseCalls() }, alert = { expired() }),
     ENDED("Alert: Mehmet has ended the wearer’s SOS", alert = { endedForMe() }),

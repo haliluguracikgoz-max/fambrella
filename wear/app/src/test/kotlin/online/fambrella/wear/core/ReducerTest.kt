@@ -909,15 +909,34 @@ class ReducerTest {
         assertEquals("+905550000005", Watch().critical(phone = "+905550000005", type = "timer.alert").state.alerts.single().phone)
     }
 
-    @Test fun `close to somebody who hides an SOS comes without a shake, and so does its end`() {
+    @Test fun `close to somebody who hides nothing of it ever shows on the wrist, not even its end`() {
         val watch = Watch().summary(members = reachable).sosFrom(kind = "silent", quiet = true)
-        val alert = watch.state.alerts.single()
-        assertTrue(alert.quiet && alert.silent)
-        assertEquals(watch.now, alert.buzzUntil)
-        assertNull("a ringing phone could betray them", alert.phone)
+        assertTrue(watch.state.alerts.isEmpty())
+        watch.sosOver(quiet = true)
+        assertTrue(watch.state.alerts.isEmpty())
+        assertNull(watch.state.notice)
+        assertTrue("${watch.felt}", watch.felt.isEmpty())
+    }
+
+    @Test fun `whoever comes close to somebody who hides loses the card, and has it again further away`() {
+        val watch = Watch().summary(members = reachable).sosFrom(kind = "silent")
+        assertEquals(1, watch.state.alerts.size)
+        watch.sosFrom(kind = "silent", quiet = true, envelope = "e-near")
+        assertTrue(watch.state.alerts.isEmpty())
+        watch.sosFrom(kind = "silent", envelope = "e-far")
+        assertEquals(watch.now + 60_000, watch.state.alerts.single().buzzUntil)
+        watch.sosOver(quiet = true)
+        assertTrue(watch.state.alerts.isEmpty())
+        // Also whoever is on the way: they are there now.
+        val helper = Watch().sosFrom(kind = "silent").on(Event.AnswerAlert("sos:s-9")).answer().sosFrom(kind = "silent", quiet = true, envelope = "e-near")
+        assertTrue(helper.state.alerts.isEmpty())
+    }
+
+    @Test fun `nobody is offered to ring somebody whose silent SOS is over without their word`() {
+        val watch = Watch().summary(members = reachable).sosFrom(kind = "silent")
+        assertNull("a ringing phone could betray them", watch.state.alerts.single().phone)
         watch.sosOver(reason = "expired", endedBy = null, title = "Ayşe güvende olduğunu bildirmedi")
         assertNull(watch.state.alerts.single().phone)
-        assertTrue("${watch.felt}", watch.felt.isEmpty())
         assertTrue(Watch().sosOver(sound = "none").felt.isEmpty()) // the card itself was closed before
     }
 
@@ -936,7 +955,7 @@ class ReducerTest {
     }
 
     @Test fun `a silent SOS that becomes loud is news also for whoever is on the way`() {
-        val watch = Watch().sosFrom(kind = "silent", quiet = true).on(Event.AnswerAlert("sos:s-9")).answer().sosFrom(envelope = "e-loud")
+        val watch = Watch().sosFrom(kind = "silent").on(Event.AnswerAlert("sos:s-9")).answer().sosFrom(envelope = "e-loud")
         val alert = watch.state.alerts.single()
         assertFalse("nobody counts on what they said to the silent one", alert.coming)
         assertFalse(alert.silent)

@@ -299,7 +299,7 @@ Nobody may be offered a call to somebody whose SOS is silent. The watch takes th
 
 The server rings again after one and after three minutes at whoever has not reacted, with a new `id` and the same `alertedAt`. After "Geliyorum" the watch leaves those out. A later `alertedAt` is another call for help: the watch rings again in any case, because the server no longer counts on the earlier answer.
 
-A silent one: the watch says first of all not to call and not to write, and offers no call. `quiet` means that the wearer is close by: the card then comes without a sound and without a shake.
+A silent one: the watch says first of all not to call and not to write, and offers no call. `quiet` means that the wearer is close by, and the danger may stand next to them: nothing of it ever shows on a watch. The phone need not send it. Should it come, as here, the watch drops it and closes the card it may have from before, without a word; the same with a `sos.end` that has `quiet`.
 
 ```json
 {

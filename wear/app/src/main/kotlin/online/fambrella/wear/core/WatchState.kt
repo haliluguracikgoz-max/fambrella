@@ -170,7 +170,7 @@ data class Alert(
     val sosKind: SosKind? = null,
     /** When the server gave this alarm. It rings again for the same one, but an answer to it does not count for a later one. */
     val alarm: String? = null,
-    /** Without a sound and without a shake: the wearer is close to somebody who hides. */
+    /** Without a sound and without a shake: the end of an SOS that came late, or that the server wants to be silent. */
     val quiet: Boolean = false,
     val place: String? = null,
     val phone: String? = null,
