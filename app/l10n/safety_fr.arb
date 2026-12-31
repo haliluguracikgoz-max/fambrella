@@ -17,7 +17,7 @@
   "safetyNoSignalThen": "{who, select, you{Nous vous prévenons, de jour comme de nuit} both{Nous vous prévenons, de jour comme de nuit} family{Nous vous prévenons, de jour comme de nuit} other{Nous prévenons les proches de confiance, de jour comme de nuit}}",
   "safetyBattery": "Batterie à {level}",
   "safetyBatteryThen": "{who, select, you{Nous vous prévenons aussi quand le téléphone s’éteint} both{Nous vous prévenons aussi quand le téléphone s’éteint} family{Nous vous prévenons aussi quand le téléphone s’éteint} other{Nous prévenons aussi les proches de confiance quand le téléphone s’éteint}}",
-  "safetySeesIt": "Si vous modifiez quelque chose, {name} le saura",
+  "safetySeesIt": "Si vous modifiez quelque chose, nous prévenons {name}",
   "safetySos": "Si vous lancez un SOS",
   "safetySosThen": "{n, plural, =0{Nous prévenons toute votre famille} one{Nous prévenons toute votre famille, et {n} contact d’urgence si personne ne répond} other{Nous prévenons toute votre famille, et {n} contacts d’urgence si personne ne répond}}",
   "safetySosThenAlone": "{n, plural, =0{Ajoutez un contact d’urgence à prévenir} one{Nous prévenons {n} contact d’urgence} other{Nous prévenons {n} contacts d’urgence}}",

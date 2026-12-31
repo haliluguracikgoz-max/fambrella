@@ -115,7 +115,7 @@
   "sosNamesComing": "{n, plural, =1{{names} arrive} other{{names} arrivent}}",
   "sosNamesSaw": "{n, plural, =1{{names} a vu la liste} other{{names} ont vu la liste}}",
   "sosWhoFromNow": "Qui peut la voir maintenant ?",
-  "sosWhoFromNowChild": "Si vous désactivez, les admins le sauront.",
+  "sosWhoFromNowChild": "Si vous désactivez le partage, nous prévenons les admins.",
   "sosFinish": "Terminer",
   "sosPeopleTitle": "Qui reçoit votre SOS silencieux ?",
   "sosPeopleOnlyYou": "Personne d’autre ne voit ce choix.",
