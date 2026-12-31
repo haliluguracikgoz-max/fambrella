@@ -88,7 +88,7 @@ internal data class AlertBoard(
     fun noticed(key: String): AlertBoard = change(key) { it.copy(noticed = true) }
 
     /** What may be seen above the lock screen, by anybody. */
-    fun inPublic(): AlertBoard = with(alerts.filter { !it.isQuiet })
+    fun inPublic(): AlertBoard = with(alerts.filter { !it.isNeutral })
 
     /** The person wants to see this one. */
     fun picked(key: String): AlertBoard = if (this[key] == null) this else change(key) { it.copy(open = true) }.copy(topKey = key)

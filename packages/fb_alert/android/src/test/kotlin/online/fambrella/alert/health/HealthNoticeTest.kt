@@ -99,6 +99,29 @@ class HealthNoticeTest {
         assertEquals(2, laid.size)
     }
 
+    @Test fun `whoever has read it, or answered a siren above the lock screen, finds it there again`() {
+        notice.follow(config(1))
+        unlock()
+        dark()
+        keyguard.setKeyguardLocked(true)
+        notice.uncovered()
+        assertEquals(3, laid.size, "at once")
+        repeat(3) { dark() }
+        assertEquals(4, laid.size, "and once more in the dark")
+        // Not before the siren is answered.
+        shade.notify("alert", 7, core.notifier.builder(FbChannel.Sos, Ring.Alarm).build())
+        notice.uncovered()
+        assertEquals(4, laid.size)
+        shade.cancel("alert", 7)
+        dark()
+        assertEquals(5, laid.size)
+        // On a phone in use there is no lock screen to lay it on.
+        keyguard.setKeyguardLocked(false)
+        notice.uncovered()
+        dark()
+        assertEquals(5, laid.size)
+    }
+
     @Test fun `a phone without any lock screen is not unlocked each time it lights up`() {
         notice.follow(config(1))
         repeat(3) {

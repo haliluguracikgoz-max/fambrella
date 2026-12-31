@@ -21,6 +21,7 @@ import online.fambrella.core.Ring
  * Android 16 writes out one thing there, the most important of those that are new. What has been seen is an icon in a
  * pill below, and whoever wants to help does not look for a card in it. So it is laid there anew when the screen goes
  * dark, but only once after the phone was unlocked: what has come to the locked phone since then stays where it is.
+ * A page of ours above the lock screen counts as unlocking, see [uncovered].
  */
 internal class HealthNotice(
     private val app: Context,
@@ -78,6 +79,18 @@ internal class HealthNotice(
         // Only Android itself can send these three. The unlocking comes from its lock screen, which is an app of its own: a
         // receiver that is closed to other apps never hears of it.
         ContextCompat.registerReceiver(app, screen, changes, ContextCompat.RECEIVER_EXPORTED)
+    }
+
+    /**
+     * A page of ours has lain above the lock screen, the card itself or the siren of somebody who is looking for this
+     * person. Android then takes everything on the lock screen for seen, and whoever needs the card next, or once more,
+     * would find an icon. So it is laid there anew at once, and again when the screen goes dark.
+     */
+    fun uncovered() {
+        if (!keyguard.isKeyguardLocked) return
+        unlocked = true
+        onDark()
+        unlocked = true
     }
 
     private fun onDark() {

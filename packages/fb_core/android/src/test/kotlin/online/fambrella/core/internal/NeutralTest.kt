@@ -11,6 +11,7 @@ import java.time.Instant
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.CoroutineScope
@@ -67,7 +68,7 @@ class NeutralTest {
 
     @Test
     fun `it says neither who has called nor for what, not even in what Android keeps`() = runBlocking {
-        assertTrue(notifier.show(sos(quiet = true)))
+        assertTrue(notifier.show(sos(quiet = true, more = ""","neutral":{}""")))
         val shown = lies("sos:s")
         for (n in listOf(shown, shown.publicVersion)) {
             assertEquals(name to null, n.title() to n.text())
@@ -89,10 +90,29 @@ class NeutralTest {
     }
 
     @Test
-    fun `what is not quiet can be read without unlocking, as before`() = runBlocking {
-        val shown = notifier.builder(sos(quiet = false), Ring.Card).build()
-        assertEquals("Arama, mesaj atma" to "Zeynep sessiz SOS gönderdi.", shown.title() to shown.text())
-        assertEquals(Notification.VISIBILITY_PUBLIC, shown.visibility)
-        assertEquals(1, shown.actions.size)
+    fun `without those words it looks as always, quiet or not, because less than usual would be a trace`() = runBlocking {
+        for (quiet in listOf(false, true)) {
+            val shown = notifier.builder(sos(quiet = quiet), Ring.Card).build()
+            assertEquals("Arama, mesaj atma" to "Zeynep sessiz SOS gönderdi.", shown.title() to shown.text())
+            assertEquals(Notification.VISIBILITY_PUBLIC, shown.visibility)
+            assertEquals(1, shown.actions.size)
+            assertNotNull(shown.getLargeIcon())
+            // Only the sound, the vibration and the light are missing, and it stays on this device.
+            assertEquals(if (quiet) Notification.GROUP_ALERT_SUMMARY else Notification.GROUP_ALERT_ALL, shown.groupAlertBehavior)
+            assertEquals(quiet, NotificationCompat.getLocalOnly(shown))
+        }
+    }
+
+    @Test
+    fun `also a message on the other devices of the person looks as always and is not heard`() = runBlocking {
+        fun message(more: String) = Envelope.parse(
+            """{"id":"m","type":"chat.message","priority":"high","familyId":"f-1","notify":{"channel":"chat","title":"Mehmet","body":"Neredesin?",
+            "tag":"chat:c","sound":"default","link":"/chat/c","face":{"name":"Mehmet","color":5}},"data":{"chatId":"c"$more}}""",
+        )!!
+        val usual = notifier.builder(message("")).build()
+        val quiet = notifier.builder(message(""","quiet":true""")).build()
+        assertEquals(usual.title() to usual.text(), quiet.title() to quiet.text())
+        assertEquals(usual.channelId, quiet.channelId)
+        assertEquals(Notification.GROUP_ALERT_SUMMARY, quiet.groupAlertBehavior)
     }
 }

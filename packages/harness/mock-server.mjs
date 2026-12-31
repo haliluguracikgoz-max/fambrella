@@ -623,6 +623,8 @@ function start() {
       const sosId = o.sosId ?? `sos-${n()}`;
       const silent = o.kind === 'silent';
       const quiet = o.quiet === true || o.quiet === 'on';
+      // For a helper so close by that the danger may stand next to them, too.
+      const neutral = o.neutral === true || o.neutral === 'on';
       return {
         ...base('sos.start', 'critical', o), memberId: 'm-zeynep',
         notify: {
@@ -637,6 +639,7 @@ function start() {
         data: {
           sosId, name: 'Zeynep', phone: silent ? null : '+90 555 000 00 02', kind: o.kind ?? 'sos', quiet, point: point(), place: 'Okul', startedAt: iso(serverNow()), alertedAt: iso(serverNow()),
           comingToken: `coming-${sosId}`, seenToken: `seen-${sosId}`,
+          ...(neutral && { neutral: { title: 'Fambrella', body: 'Sana bir mesaj var' } }),
         },
       };
     },

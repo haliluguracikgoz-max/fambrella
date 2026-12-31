@@ -5,6 +5,7 @@ import online.fambrella.core.Envelope
 import online.fambrella.core.Notify
 import online.fambrella.core.Priority
 import online.fambrella.core.bool
+import online.fambrella.core.obj
 import online.fambrella.core.text
 
 /** Where received envelopes are kept until they have been handled, and their ids for longer. */
@@ -43,8 +44,18 @@ internal object InboxRules {
         return tag?.substringAfterLast(':') ?: envelope.id
     }
 
-    /** True when an alert comes without any sound, because the person in danger must not be given away. */
+    /**
+     * True when something comes without a sound, a vibration or light, because the person in danger must not be given
+     * away. Everything on their other devices comes like this, and looks as on any other day: a tablet that says less
+     * than usual would be a trace.
+     */
     fun isQuiet(envelope: Envelope): Boolean = envelope.data.bool("quiet") == true
+
+    /**
+     * True for a helper who is so close by that the danger may stand next to them, too. Then the notification says
+     * nothing but the words the server has written for this, and the rest is only to be seen on the unlocked phone.
+     */
+    fun isNeutral(envelope: Envelope): Boolean = isQuiet(envelope) && envelope.data.obj("neutral") != null
 
     /**
      * True for what must not leave this phone. Without our app on a watch Android sends it every notification by itself,

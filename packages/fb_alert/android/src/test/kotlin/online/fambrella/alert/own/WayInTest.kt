@@ -3,6 +3,7 @@ package online.fambrella.alert.own
 import android.app.Activity
 import android.app.Application
 import android.app.KeyguardManager
+import android.content.ComponentName
 import android.app.Notification
 import android.app.NotificationManager
 import android.content.Intent
@@ -26,6 +27,7 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
 import online.fambrella.alert.AlertPart
 import online.fambrella.alert.card.AlertActivity
+import online.fambrella.alert.card.NeutralActivity
 import online.fambrella.alert.own.OwnWay.State
 import online.fambrella.alert.ui.SosRing
 import online.fambrella.core.Envelope
@@ -248,7 +250,31 @@ class WayInTest {
         val power = phone.getSystemService(PowerManager::class.java)
         lock.setKeyguardLocked(true)
         shadowOf(power).turnScreenOn(false)
-        val near = call(""""type":"sos.start","data":{"sosId":"%s","kind":"silent","name":"Zeynep","quiet":true}""", loudest = false)
+        // First her own tablet: it is only quiet, because a card with less on it than usual would be a trace.
+        val hers = """"type":"sos.start","data":{"sosId":"%s","kind":"silent","name":"Zeynep","quiet":true}"""
+        val tablet = call(hers, loudest = false)
+        pass(1500)
+        assertNotNull(note(tablet)).let {
+            assertNull(it.fullScreenIntent)
+            assertFalse(power.isInteractive, "it stays dark")
+            assertFalse(vibrator.isVibrating)
+            assertEquals("Başlık" to "Metin", "${it.extras.getCharSequence("android.title")}" to "${it.extras.getCharSequence("android.text")}")
+            assertEquals(Notification.VISIBILITY_PUBLIC, it.visibility)
+            assertEquals(AlertActivity::class.java.name, shadowOf(it.contentIntent).savedIntent.component?.className)
+        }
+        part.alerts.over("sos:$tablet")
+        shadowOf(power).turnScreenOn(true)
+        val lit = call(hers, loudest = false)
+        assertTrue(pass(3000) { note(lit)?.fullScreenIntent != null }, "on a lit screen the card comes as always")
+        assertFalse(vibrator.isVibrating)
+        part.alerts.over("sos:$lit")
+        val siren1 = call(""""type":"siren.start","data":{"sirenId":"%s","ringSec":60,"quiet":true}""", loudest = false)
+        assertTrue(pass(3000) { note(siren1)?.fullScreenIntent != null })
+        assertEquals("Başlık", "${note(siren1)!!.extras.getCharSequence("android.title")}", "a siren that nobody hears is not one that was missed")
+        assertFalse(vibrator.isVibrating)
+        part.alerts.over("siren:$siren1")
+        shadowOf(power).turnScreenOn(false)
+        val near = call(""""type":"sos.start","data":{"sosId":"%s","kind":"silent","name":"Zeynep","quiet":true,"neutral":{"title":"Fambrella","body":"Sana bir mesaj var"}}""", loudest = false)
         pass(1500)
         val there = assertNotNull(note(near))
         assertNull(there.fullScreenIntent)
@@ -266,7 +292,13 @@ class WayInTest {
         assertTrue(pass(3000) { card2.get().isFinishing }, "nor when it is the only one left")
         card2.pause().stop().destroy()
         // A touch asks for the lock first.
-        val touched = Robolectric.buildActivity(AlertActivity::class.java, shadowOf(there.contentIntent).savedIntent).setup()
+        val way = shadowOf(there.contentIntent).savedIntent
+        assertEquals(NeutralActivity::class.java.name, way.component?.className)
+        // Android asks for the lock only before a page that may not be shown above it. The sign for that is hidden in the SDK.
+        fun isAboveLock(page: Class<*>) = phone.packageManager.getActivityInfo(ComponentName(phone, page), 0).flags and 0x800000 != 0
+        assertTrue(isAboveLock(AlertActivity::class.java))
+        assertFalse(isAboveLock(NeutralActivity::class.java))
+        val touched = Robolectric.buildActivity(NeutralActivity::class.java, way).setup()
         pass(1000)
         assertNull(ring(touched.get()), "still locked")
         lock.setKeyguardLocked(false)
@@ -276,6 +308,14 @@ class WayInTest {
         assertTrue(touched.get().isFinishing, "locked with the page open: the next unlocking does not bring it back")
         touched.destroy()
         lock.setKeyguardLocked(false)
+        // Unlocked, and a siren is over: the other one does not come up by itself.
+        call(calls[0]).let { id ->
+            val card3 = Robolectric.buildActivity(AlertActivity::class.java).setup()
+            assertTrue(pass(3000) { ring(card3.get()) != null })
+            part.alerts.over("siren:$id")
+            assertTrue(pass(3000) { card3.get().isFinishing }, "only a touch opens it")
+            card3.pause().stop().destroy()
+        }
         over()
     }
 
