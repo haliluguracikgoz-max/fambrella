@@ -1,12 +1,23 @@
 import { and, desc, eq, gt, inArray, isNotNull, lte, ne, or, sql } from 'drizzle-orm';
 import type { Member } from '../../core/access.ts';
+import { askedBy } from '../../core/asking.ts';
 import type { Ctx } from '../../core/ctx.ts';
 import { AppError } from '../../core/errors.ts';
 import { conversationMembers as seats, conversations, messages } from '../../db/schema/index.ts';
 import { advance, fetched } from './marks.ts';
 import { tagOf } from './phones.ts';
 import type { Conversation, ConversationChange } from './shapes.ts';
-import { directId, enter, isWritable, look, newest, toMessage, unread, visible, type View } from './view.ts';
+import {
+  directId,
+  enter,
+  isWritable,
+  look,
+  newest,
+  toMessage,
+  unreadHere,
+  visible,
+  type View,
+} from './view.ts';
 
 /** The names behind old messages, for whoever could still see them. */
 async function formerPeople(ctx: Ctx, view: View): Promise<Conversation['former']> {
@@ -26,7 +37,7 @@ async function toConversation(ctx: Ctx, me: Member, view: View): Promise<Convers
   const { row, mine, people } = view;
   const last = await newest(ctx, view);
   const isBlocked = mine.blockedAt !== null;
-  const count = (await unread(ctx, row.id, [mine.id])).get(mine.id) ?? 0;
+  const count = await unreadHere(ctx, row.id, mine);
   return {
     id: row.id,
     kind: row.kind,
@@ -123,7 +134,11 @@ export async function markRead(ctx: Ctx, me: Member, id: string, messageId: stri
         ),
       )
       .limit(1);
-    if (heard && !(await unread(ctx, id, [me.id])).has(me.id)) await ctx.link.withdraw([me.id], tagOf(id));
+    if (!heard || (await unreadHere(ctx, id, view.mine)) > 0) return;
+    // During a silent SOS their other devices must not notice that somebody reads here.
+    const isHeld = (await ctx.emergencies.heldFrom(me.userId)).size > 0;
+    const onlyDevice = isHeld ? askedBy()?.deviceId : undefined;
+    await ctx.link.withdraw([me.id], tagOf(id), { onlyDevice });
   });
 }
 

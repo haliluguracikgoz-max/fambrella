@@ -168,6 +168,21 @@ class AlertBoardTest {
         assertNotNull(board.top)
     }
 
+    @Test fun `on another device of somebody who hides nothing rings, and everything is there`() {
+        val calls = mapOf(
+            "siren.start" to """{"sirenId":"s","ringSec":30,"quiet":true}""",
+            "timer.alert" to """{"timerId":"t","quiet":true}""",
+            "timer.due" to """{"timerId":"t","graceSec":120,"quiet":true}""",
+            "checkin.ask" to """{"checkinId":"c","level":2,"quiet":true}""",
+            "checkin.help" to """{"checkinId":"c","quiet":true}""",
+        )
+        for ((type, data) in calls) {
+            val board = AlertBoard().arrived(alert(type, data))
+            assertNull(board.sounding, type)
+            assertNotNull(board.top, type)
+        }
+    }
+
     @Test fun `the safety timer from the server and from the phone itself are one alert`() {
         val board = AlertBoard()
             .arrived(alert("reminder.timer", """{"id":"r"}""", tag = "timer:t"))

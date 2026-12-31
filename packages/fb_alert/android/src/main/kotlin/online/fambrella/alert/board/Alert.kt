@@ -179,11 +179,14 @@ internal data class Alert(
         fun of(envelope: Envelope, now: Moment): Alert? {
             val data = envelope.data
             val critical = envelope.priority == Priority.Critical
-            fun alert(kind: Kind, key: String, ringMs: Long = RING_MS) = Alert(key, kind, envelope.tag, envelope.raw, now, ringMs)
+            // Next to the danger, or on another device of somebody who has called for help in silence.
+            val quiet = data.bool("quiet") == true
+            fun alert(kind: Kind, key: String, ringMs: Long = RING_MS) =
+                Alert(key, kind, envelope.tag, envelope.raw, now, if (quiet) 0 else ringMs)
             return when (envelope.type) {
                 AlertTypes.SIREN_START ->
                     alert(Kind.Siren, "siren:${data.text("sirenId")}", (data.int("ringSec") ?: 60).coerceIn(5, 180) * 1000L)
-                AlertTypes.SOS_START -> alert(Kind.Sos, "sos:${data.text("sosId")}", if (data.bool("quiet") == true) 0 else RING_MS)
+                AlertTypes.SOS_START -> alert(Kind.Sos, "sos:${data.text("sosId")}")
                 AlertTypes.TIMER_ALERT -> alert(Kind.Timer, "timer:${data.text("timerId")}")
                 // From the server and from the phone's own alarm: one reminder, held together by the tag.
                 AlertTypes.TIMER_DUE, AlertTypes.REMINDER_TIMER -> if (!critical) null else {

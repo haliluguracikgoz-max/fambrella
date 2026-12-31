@@ -38,6 +38,8 @@ export const emergencies = pgTable(
     snapshot: jsonb('snapshot'),
     /** And from when on the phone looks unreachable to them, as if it had really said nothing for so long. */
     unreachableAt: at('unreachable_at'),
+    /** The last thing the person did meanwhile that they can see. The phone was there then, also for them. */
+    actedAt: at('acted_at'),
   },
   (t) => [
     primaryKey({ columns: [t.familyId, t.sosId] }),

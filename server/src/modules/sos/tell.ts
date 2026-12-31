@@ -304,12 +304,17 @@ export async function tellPerson(
       data,
     });
   } else {
-    await ctx.link.send([sos.userId], {
+    const end = {
       type: 'sos.end',
       priority: 'high',
       replaceKey: `${tagOf(sos.id)}:reach`,
       expiresAt: plus(ctx.clock.now(), LASTS),
       data,
-    });
+    } as const;
+    if (sos.kind !== 'silent') return ctx.link.send([sos.userId], end);
+    // No other device of theirs has heard of it, so none may hear that it is over.
+    const silence = (await ctx.emergencies.silences(sos.userId)).find(({ sosId }) => sosId === sos.id);
+    for (const onlyDevice of silence?.callers ?? [])
+      await ctx.link.send([sos.userId], { ...end, onlyDevice });
   }
 }
