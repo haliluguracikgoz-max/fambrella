@@ -214,12 +214,16 @@ internal class SosPages(context: Context) {
         val coming = people.filter { it.state == State.Coming }
         val seen = people.filter { it.state == State.Seen || it.state == State.Coming }
         val seenLine = if (seen.size == 1) s(R.string.fb_alert_sos_seen_one, seen[0].face.name) else many(R.plurals.fb_alert_sos_seen_many, seen.size)
+        val ringing = people.filter { it.state == State.Reached }
+        val family = around.setup.members.map { it.memberId }.toSet()
         val offline = s(R.string.fb_alert_sos_offline).takeIf { !around.online }
         val alarms = r.sms.filter { it.what != Sms.What.Clear }
         return when {
             coming.size == 1 -> s(R.string.fb_alert_sos_coming_one, coming[0].face.name) to (coming[0].setOff ?: seenLine.takeIf { seen.size > 1 })
             coming.isNotEmpty() -> many(R.plurals.fb_alert_sos_coming_many, coming.size) to seenLine.takeIf { seen.size > coming.size }
             seen.isNotEmpty() -> seenLine to null
+            // The first phone that rings is not the whole family yet, unless there is nobody else in it.
+            ringing.size == 1 && people.count { it.key in family } > 1 -> s(R.string.fb_alert_sos_one_rings, ringing[0].face.name) to null
             SosPlan.someoneKnows(r) -> s(R.string.fb_alert_sos_reached) to null
             around.byHand.isNotEmpty() -> s(R.string.fb_alert_text_ready) to offline
             SosPlan.nobodyKnows(r, around.now) && !around.radioOff ->

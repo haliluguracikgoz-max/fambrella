@@ -14,12 +14,13 @@ import {
   tellGone,
   tellTraveller,
 } from './news.ts';
-import { knownTo, tripOf } from './seen.ts';
+import { believed, knownTo, tripOf } from './seen.ts';
 import type { Trip } from './shapes.ts';
 import { tellStart } from './start.ts';
 import {
   announce,
   askAbout,
+  callersOf,
   during,
   elsewhere,
   hearing,
@@ -27,6 +28,7 @@ import {
   isRunning,
   knowing,
   secretly,
+  themselves,
   watch,
   withFollowers,
   type Running,
@@ -46,7 +48,7 @@ export async function finish(ctx: Ctx, trip: Running, traveller: Member, end: En
   const known = isUp ? idsOf(trip) : await hearing(ctx, trip);
   const missedEnd = isNews && (await secretly(ctx, traveller)) !== null;
   const over = await close(ctx, trip, traveller.userId, end, known, missedEnd);
-  await tellEnd(ctx, traveller, over, [memberId]);
+  await tellEnd(ctx, traveller, over, isNews ? [memberId] : await themselves(ctx, traveller, trip));
   const event = { tripId, familyId, memberId, followerIds: idsOf(trip), destName, at };
   if (end.status === 'arrived') {
     await tellTraveller(ctx, traveller, over, 'arrived');
@@ -109,8 +111,10 @@ export async function tellEnd(
   const data = { tripId, name: destName };
   if (status === 'arrived') await ctx.feed.add({ ...line, type: 'trip.arrived', data });
   else if (endedBy) await ctx.feed.add({ ...line, type: 'trip.ended', data: { ...data, by: endedBy } });
-  const themselves = evenFrozen ? [memberId] : await ctx.emergencies.readers(memberId, [memberId]);
-  announce(ctx, trip, readers, themselves);
+  const own = evenFrozen
+    ? await themselves(ctx, traveller, trip)
+    : await ctx.emergencies.readers(memberId, [memberId]);
+  announce(ctx, trip, readers, own);
   await tellFollowers(
     ctx,
     traveller,
@@ -133,51 +137,104 @@ export async function endTrip(ctx: Ctx, me: Member, id: string): Promise<Trip> {
 
 /**
  * Somebody is no longer in the family. A trip of theirs is over, and they see nobody else's any more. Nobody goes on
- * believing that somebody sees them, or that they see somebody.
+ * believing that somebody sees them, or that they see somebody. That is also so for whoever does not know yet that a
+ * trip has ended, because they are left out of a silent SOS.
  */
 export async function forget(ctx: Ctx, member: Member, how: Departure): Promise<void> {
   const { id: memberId, familyId } = member;
-  const now = ctx.clock.now();
   await ctx.db.transaction(async (tx) => {
+    const isKeptBack = and(eq(tripFollowers.tripId, trips.id), eq(tripFollowers.missedEnd, true));
+    const missed = exists(
+      tx
+        .select({ one: sql`1` })
+        .from(tripFollowers)
+        .where(isKeptBack),
+    );
     const rows = await tx
       .select()
       .from(trips)
-      .where(and(eq(trips.familyId, familyId), isRunning))
+      .where(and(eq(trips.familyId, familyId), or(isRunning, trips.missedEnd, missed)))
       .for('update');
-    const running = await withFollowers(ctx, rows);
-    await tx.delete(tripFollowers).where(eq(tripFollowers.memberId, memberId));
-    const family = await ctx.access.family(familyId);
-    for (const trip of running) {
-      if (trip.memberId === memberId) {
-        await partWith(ctx, trip, { ...member, hasLeft: true }, how, now);
-        continue;
-      }
-      const theirs = trip.followers.filter((follower) => follower.memberId === memberId);
-      const followers = trip.followers.filter((follower) => follower.memberId !== memberId);
-      if (theirs.length === 0) continue;
-      await clearFollowers(ctx, { ...trip, followers: theirs });
-      const next: Running = { ...trip, followers };
-      const traveller = family.find((one) => one.id === trip.memberId);
-      // They leave together, and the turn of the traveller comes.
+    const here = await ctx.access.family(familyId);
+    // When all leave together it is one after the other. Whoever was before this member has no trip any more.
+    const leaving = how.family.slice(how.family.findIndex((one) => one.id === memberId));
+    const those: { trip: Running; truth: Running; traveller: Member }[] = [];
+    for (const truth of await withFollowers(ctx, rows)) {
+      const traveller = [...here, ...leaving].find((one) => one.id === truth.memberId);
       if (!traveller) continue;
-      if (followers.length === 0) {
-        await finish(ctx, next, traveller, { status: 'ended', at: now, by: 'nobody' });
+      const trip = truth.endedAt ? await believed(ctx, truth, traveller, how.family) : truth;
+      if (trip) those.push({ trip, truth, traveller });
+    }
+    await tx.delete(tripFollowers).where(eq(tripFollowers.memberId, memberId));
+    for (const { trip, truth, traveller } of those) {
+      if (traveller.id === memberId) {
+        await partWith(ctx, trip, truth, traveller, how);
         continue;
       }
-      announce(ctx, next, await knowing(ctx, next));
-      await showTraveller(ctx, traveller, next);
+      const gone = truth.followers.filter((follower) => follower.memberId === memberId);
+      if (gone.length === 0) continue;
+      await clearFollowers(ctx, { ...truth, followers: gone });
+      // Otherwise the turn of the traveller comes.
+      if (here.includes(traveller)) await loseOne(ctx, trip, truth, traveller, memberId);
     }
   });
 }
 
-async function partWith(ctx: Ctx, trip: Running, traveller: Member, how: Departure, at: Date): Promise<void> {
+/** `trip` is as whoever hears of it now knows it, `truth` as it is, see `believed`. */
+async function partWith(
+  ctx: Ctx,
+  trip: Running,
+  truth: Running,
+  traveller: Member,
+  how: Departure,
+): Promise<void> {
+  const at = ctx.clock.now();
   const end = { status: 'ended', at, by: 'traveller' } as const;
-  const over = await close(ctx, trip, traveller.userId, end, idsOf(trip));
-  announce(ctx, over, await knowing(ctx, over));
+  const gone = { ...traveller, hasLeft: true };
+  let over: Running = { ...trip, status: 'ended', endedAt: at, endedBy: 'traveller' };
+  // Whoever has heard of the end goes on reading that one, and all the others this one, see `knownTo`.
+  if (truth.endedAt) await putAway(ctx, truth, at);
+  else over = await close(ctx, truth, traveller.userId, end, idsOf(truth));
+  const own = truth.endedAt ? await unaware(ctx, traveller, truth) : await themselves(ctx, traveller, truth);
+  announce(ctx, over, await knowing(ctx, over), own);
   await clearFollowers(ctx, over);
-  await tellGone(ctx, traveller, over, how);
-  if (!how.account) await tellTraveller(ctx, traveller, over, 'nobody');
+  await tellGone(ctx, gone, over, how);
+  if (how.account || own.length === 0) return;
+  await tellTraveller(ctx, gone, over, 'nobody', truth.endedAt ? await callersOf(ctx, traveller) : []);
 }
+
+/** One of those who see the trip is gone. */
+async function loseOne(
+  ctx: Ctx,
+  trip: Running,
+  truth: Running,
+  traveller: Member,
+  goneId: string,
+): Promise<void> {
+  const left = truth.followers.filter(({ memberId }) => memberId !== goneId);
+  const next: Running = { ...trip, followers: trip.followers.filter((one) => left.includes(one)) };
+  const end = { status: 'ended', at: ctx.clock.now(), by: 'nobody' } as const;
+  if (!truth.endedAt) {
+    if (left.length === 0) return finish(ctx, next, traveller, end);
+    announce(ctx, next, await knowing(ctx, next), await themselves(ctx, traveller, next));
+    return showTraveller(ctx, traveller, next);
+  }
+  const own = await unaware(ctx, traveller, truth);
+  const callers = await callersOf(ctx, traveller);
+  if (left.length > 0) {
+    announce(ctx, next, await knowing(ctx, next), own);
+    if (own.length > 0) await showTraveller(ctx, traveller, { ...next, followers: left }, callers);
+  } else if (own.length > 0) {
+    // Nobody but the traveller can look at it any more, so this is the truth from now on.
+    const over = await close(ctx, next, traveller.userId, end, []);
+    await tellEnd(ctx, traveller, over, own);
+    await tellTraveller(ctx, traveller, over, 'nobody', callers);
+  }
+}
+
+/** The devices of the traveller on which a trip goes on that has ended during a silent SOS. */
+const unaware = async (ctx: Ctx, traveller: Member, truth: Running): Promise<string[]> =>
+  truth.missedEnd ? elsewhere(ctx, traveller) : [];
 
 /**
  * For whoever was left out it begins only now, and nobody sets off for a time that has passed. The next position says when

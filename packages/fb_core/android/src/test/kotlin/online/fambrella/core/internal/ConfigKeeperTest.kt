@@ -42,6 +42,7 @@ class ConfigKeeperTest {
     private var answer: HttpResult = HttpResult.Unreachable("x")
     private var asked = 0
     private val taken = mutableListOf<Long>()
+    private val gone = mutableListOf<String>()
 
     private fun TestScope.now(): Instant = Instant.ofEpochMilli(START + currentTime)
 
@@ -52,8 +53,9 @@ class ConfigKeeperTest {
             answer
         },
         object : ConfigKeeper.Host {
-            override suspend fun onNew(config: DeviceConfig) {
+            override suspend fun onNew(config: DeviceConfig, left: Set<String>) {
                 taken += config.version
+                gone += left
             }
 
             override fun note(event: String, detail: String) = Unit
@@ -164,5 +166,22 @@ class ConfigKeeperTest {
 
     private companion object {
         const val START = 1_800_000_000_000L
+    }
+
+    @Test
+    fun `says which families the person no longer belongs to, also after a restart`() = runTest {
+        fun of(n: Long, vararg ids: String) = version(n, ""","owner":{"families":[${ids.joinToString { """{"familyId":"$it"}""" }}]}""")
+        answer = of(1, "f-1", "f-2")
+        keeper().fetch()
+        assertEquals(emptyList(), gone)
+        val again = keeper().also { it.load() }
+        answer = of(2, "f-2")
+        again.fetch()
+        assertEquals(listOf("f-1"), gone)
+        answer = of(3)
+        again.fetch()
+        assertEquals(listOf("f-1", "f-2"), gone)
+        again.fetch()
+        assertEquals(2, gone.size)
     }
 }

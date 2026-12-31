@@ -476,7 +476,7 @@ describe('deleting a family', () => {
     if (!viewer) throw new Error('nobody got it');
     const { items } = await ctx.positions.current(viewer.member, [person]);
     expect(items[0]?.point).toMatchObject({ lat: 41 });
-    const { all, silent } = await ctx.emergencies.smsRecipients(can.userId);
+    const { all, silent } = await ctx.emergencies.smsRecipients(can.userId, { evenLeft: true });
     expect(silent.map(({ name }) => name)).toEqual(['Mehmet']);
     expect(all).toEqual(silent);
 
@@ -488,7 +488,10 @@ describe('deleting a family', () => {
     expect(await row(familyId)).toBeUndefined();
     await mehmet.phone.online();
     expect(titles(mehmet)).toEqual(['Yılmaz ailesi silindi', 'Can is safe']);
-    expect(await ctx.emergencies.smsRecipients(can.userId)).toEqual({ all: [], silent: [] });
+    expect(await ctx.emergencies.smsRecipients(can.userId, { evenLeft: true })).toEqual({
+      all: [],
+      silent: [],
+    });
   });
 });
 
@@ -547,7 +550,7 @@ describe('deleting an account', () => {
     await can.phone.at({ lat: 41, lng: 29 });
     const { items } = await ctx.positions.current(await ayse.me(), [person]);
     expect(items[0]?.point).toMatchObject({ lat: 41 });
-    expect((await ctx.emergencies.smsRecipients(can.userId)).all).toHaveLength(2);
+    expect((await ctx.emergencies.smsRecipients(can.userId, { evenLeft: true })).all).toHaveLength(2);
 
     await endSos(sosId);
     expect(await personOf(can)).toBeDefined();

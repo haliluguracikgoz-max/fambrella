@@ -367,7 +367,7 @@ export function createDeviceConfig(ctx: Ctx): DeviceConfigService {
       // The main device goes on as if it still counted, when another one has called in silence.
       const enabled = (isLocating || (isMain && isMuted)) && (viewerCount > 0 || live !== null);
       const recipients = canCall
-        ? await ctx.emergencies.smsRecipients(device.userId)
+        ? await ctx.emergencies.smsRecipients(device.userId, { evenLeft: !isMuted })
         : { all: [], silent: [] };
       const inOrder = parts.reminders.toSorted((a, b) => a.at.getTime() - b.at.getTime());
       const reminders = inOrder.slice(0, MAX_REMINDERS).map(({ memberId, link, ...reminder }) => {

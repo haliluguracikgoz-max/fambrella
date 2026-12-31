@@ -9,5 +9,5 @@
   "contactAdd": "Añadir",
   "contactRemove": "Quitar de la lista",
   "contactRemoveAsk": "¿Quitar a {name} de la lista?",
-  "contactRemoveMeans": "Ya no recibirá un SMS durante un SOS ni aparecerá en la ficha de la pantalla de bloqueo."
+  "contactRemoveMeans": "Ya no recibirá un SMS si nadie responde a un SOS o si no hay internet. Tampoco aparecerá en la ficha de la pantalla de bloqueo."
 }

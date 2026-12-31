@@ -39,6 +39,8 @@ import online.fambrella.core.internal.notify.Tray.Item
 import online.fambrella.core.internal.notify.Tray.Place
 import online.fambrella.core.internal.remind.ReminderPlan
 import online.fambrella.core.int
+import online.fambrella.core.obj
+import online.fambrella.core.text
 import online.fambrella.core.time
 
 /** [Notifier]: turns the `notify` part of an envelope into an Android notification. */
@@ -182,6 +184,7 @@ internal class NotifierImpl(
     override suspend fun builder(envelope: Envelope, ring: Ring?): NotificationCompat.Builder {
         val how = ring ?: ringOf(envelope)
         val notify = envelope.notify ?: return builder(FbChannel.Family, how)
+        if (InboxRules.isQuiet(envelope)) return neutral(envelope, notify, how)
         val texts = host.texts()
         val face = notify.face?.let { faces.cached(it, FACE_PX) }
         return builder(notify.channel, how).apply {
@@ -207,13 +210,7 @@ internal class NotifierImpl(
             setOngoing(notify.ongoing)
             if (notify.sound == Notify.Sound.None && how == Ring.Channel) setSilent(true)
             for (action in notify.actions) addAction(button(action, envelope, texts))
-            addExtras(
-                Bundle().apply {
-                    putString(EXTRA_ENVELOPE, envelope.id)
-                    putString(EXTRA_SUBJECT, InboxRules.subject(envelope))
-                    if (isNews(envelope)) putString(EXTRA_PAGE, pageOf(notify.link))
-                },
-            )
+            addExtras(about(envelope, notify))
             setGroup(if (notify.ongoing) null else Bundles.of(notify.channel, how, asks = notify.actions.any(::isAnswer)))
             // After a restart or a flight Android mutes every app for a while, but not its reminders.
             if (how == Ring.Channel && ReminderPlan.idOf(envelope) != null) setCategory(NotificationCompat.CATEGORY_REMINDER)
@@ -234,6 +231,30 @@ internal class NotifierImpl(
                 setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             }
         }
+    }
+
+    /** What we have to know of a notification later. Nobody reads it. */
+    private fun about(e: Envelope, notify: Notify) = Bundle().apply {
+        putString(EXTRA_ENVELOPE, e.id)
+        putString(EXTRA_SUBJECT, InboxRules.subject(e))
+        if (isNews(e)) putString(EXTRA_PAGE, pageOf(notify.link))
+        putString(EXTRA_FAMILY, familyOf(e))
+        putBoolean(EXTRA_IN_DANGER, e.type == "sos.start")
+    }
+
+    /**
+     * Whoever is the danger may stand next to this phone. So it says neither who has called nor for what, not even in
+     * what it keeps to itself: Android's history of notifications shows that as well. The page behind it says all of it.
+     */
+    private fun neutral(e: Envelope, notify: Notify, how: Ring): NotificationCompat.Builder {
+        val words = e.data.obj("neutral")
+        fun said() = builder(notify.channel, how).setColor(INK)
+            .setContentTitle(words?.text("title")?.ifBlank { null } ?: context.applicationInfo.loadLabel(context.packageManager))
+            .setContentText(words?.text("body"))
+        return said().setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setPublicVersion(said().build())
+            .setContentIntent(host.open(notify.link ?: "/home", e.tag)).setAutoCancel(true)
+            .setSilent(true).setLocalOnly(true)
+            .addExtras(about(e, notify).apply { putBoolean(EXTRA_NEUTRAL, true) })
     }
 
     override fun builder(channel: FbChannel, ring: Ring): NotificationCompat.Builder =
@@ -336,6 +357,16 @@ internal class NotifierImpl(
     /** The person is looking at this page of the app: what lies there about it is not news any more. */
     suspend fun removePage(page: String) = removeWhere { it.notification.extras.getString(EXTRA_PAGE) == page }
 
+    /**
+     * Takes away what these families have left behind, also on the lock screen: the person does not belong to them any
+     * more, and nobody else shall read their names. Only somebody who still needs help stays. The server goes on telling
+     * about such an SOS, and also when it is over.
+     */
+    suspend fun removeFamilies(left: Set<String>) = removeWhere {
+        val about = it.notification.extras
+        about.getString(EXTRA_FAMILY) in left && !about.getBoolean(EXTRA_IN_DANGER)
+    }
+
     /** Takes everything away that is not about an SOS of this phone, for a sign-out in the middle of one. */
     suspend fun removeOthers() = removeWhere { !it.place.urgent || envelopeOf(it.notification) != null }
 
@@ -386,7 +417,10 @@ internal class NotifierImpl(
 
         override fun heading(group: String, newest: Notification): Notification =
             NotificationCompat.Builder(context, newest.channelId).setSmallIcon(R.drawable.fb_core_umbrella).setColor(newest.color)
-                .setContentTitle(manager.getNotificationChannel(newest.channelId)?.name)
+                .setContentTitle(
+                    if (newest.extras.getBoolean(EXTRA_NEUTRAL)) newest.extras.getCharSequence(Notification.EXTRA_TITLE)
+                    else manager.getNotificationChannel(newest.channelId)?.name,
+                )
                 .setGroup(group).setGroupSummary(true).setSilent(true)
                 // It says nothing about anybody. Alone on a watch it would look like something of its own.
                 .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
@@ -414,6 +448,10 @@ internal class NotifierImpl(
     /** True for what must not lie there unnoticed because a chat message came in the same second. */
     private fun needsHearing(e: Envelope) = e.notify?.channel == FbChannel.Checkin || ReminderPlan.idOf(e) != null
 
+    /** The family it is about. A reminder of this phone names it only in its link. */
+    private fun familyOf(e: Envelope): String? =
+        e.familyId ?: e.notify?.link?.let { Uri.parse(it) }?.takeIf(Uri::isHierarchical)?.getQueryParameter("family")
+
     /** True for a button that answers somebody, and does not only open something. */
     private fun isAnswer(action: Action) = action is Action.Server || action is Action.Snooze
 
@@ -430,7 +468,7 @@ internal class NotifierImpl(
     /** How the core itself shows an envelope that nobody has taken over. */
     fun ringOf(e: Envelope): Ring = when {
         e.priority != Priority.Critical && e.notify?.sound != Notify.Sound.Urgent -> Ring.Channel
-        // It fills the screen, but no sound may give away the one who has called for help.
+        // No sound may give away the one who has called for help.
         InboxRules.isQuiet(e) -> Ring.Card
         else -> Ring.Alarm
     }
@@ -464,6 +502,9 @@ internal class NotifierImpl(
         private const val EXTRA_ENVELOPE = "online.fambrella.envelope"
         private const val EXTRA_SUBJECT = "online.fambrella.subject"
         private const val EXTRA_PAGE = "online.fambrella.page"
+        private const val EXTRA_FAMILY = "online.fambrella.family"
+        private const val EXTRA_IN_DANGER = "online.fambrella.inDanger"
+        private const val EXTRA_NEUTRAL = "online.fambrella.neutral"
         private const val FACE_PX = 160
         private const val ONE_LINE = 40
         private const val RING_SECONDS = 60

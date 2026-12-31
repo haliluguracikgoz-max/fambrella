@@ -41,7 +41,7 @@ internal object Samples {
 
     fun silent(
         title: String = "Arama, mesaj atma",
-        body: String = "Zeynep sessizce yardım istiyor. Bunu yalnızca listedekiler biliyor, başka kimseye söyleme.",
+        body: String = "Zeynep sessiz SOS gönderdi. Bunu yalnızca bu bildirimi alanlar biliyor, acil yardım ekipleri dışında kimseye söyleme.",
     ) = envelope(
         "sos.start", title, body, face("Zeynep", 4),
         """{"sosId":"s-2","name":"Zeynep","phone":null,"kind":"silent","quiet":false,"startedAt":"2026-12-30T18:41:00.000Z","comingToken":"c","seenToken":"s"}""",

@@ -465,6 +465,7 @@ void main() {
     ) async {
       // Mine is paid, so I could call for help myself. That says nothing about Kemal.
       app.server.answer('GET /me', {
+        'silentSosFrom': null,
         'user': userJson(),
         'memberships': [membershipJson()],
         'licence': licenceJson(state: 'active', alarmsWhenOff: false),

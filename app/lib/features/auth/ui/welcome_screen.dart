@@ -50,8 +50,8 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
     // Good news is said large, a reason in the size of a title.
     final (title, line, isLarge) = switch ((session, invited)) {
       (_, final invited?) => (
-        invited.title(l10n),
-        [invited.line(l10n), ?trial].join('\n'),
+        invited.title(context.format),
+        [invited.line(context.format), ?trial].join('\n'),
         true,
       ),
       (SignedOut(wasRemoved: true), _) => (

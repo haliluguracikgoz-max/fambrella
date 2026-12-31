@@ -16,6 +16,8 @@ internal data class Card(
     val people: List<Face> = emptyList(),
     /** The likely answer first. */
     val buttons: List<Button> = emptyList(),
+    /** The way to the person's own SOS. Whoever is asked how they are has it among the answers. */
+    val ownSos: Boolean = false,
     /** Another alert that waits. */
     val behind: Behind? = null,
 ) {
@@ -62,10 +64,13 @@ internal sealed interface Press {
     /** After a suspected crash: help, at once. */
     data object GetHelp : Press
     data object StartSos : Press
+
+    /** Opens the page with the button for the own SOS, and starts nothing. */
+    data object OwnSos : Press
     data class Pick(val key: String) : Press
     data object Close : Press
 
-    /** For a button in a notification. [Open], [Pick] and [Close] never get there. */
+    /** For a button in a notification. [Open], [OwnSos], [Pick] and [Close] never get there. */
     fun putInto(intent: Intent): Intent = when (this) {
         is Answer -> intent.putExtra(TOKEN, token).putExtra(ID, id)
         is Call -> intent.putExtra(PHONE, phone)

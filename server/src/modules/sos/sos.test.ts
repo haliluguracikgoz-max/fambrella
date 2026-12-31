@@ -254,6 +254,7 @@ describe('who has heard it', () => {
       coming: [],
       comingAt: {},
       complete: false,
+      quiet: [],
       unreached: [],
     };
     expect(reach(zeynep)).toEqual(early);

@@ -1,8 +1,10 @@
 package online.fambrella.alert.health
 
 import android.app.Application
+import android.app.KeyguardManager
 import android.app.Notification
 import android.app.NotificationManager
+import android.content.Context
 import android.content.Intent
 import android.os.Looper
 import androidx.core.app.NotificationCompat
@@ -62,7 +64,15 @@ class HealthNoticeTest {
         shadowOf(Looper.getMainLooper()).idle()
     }
 
-    private fun unlock() = happens(Intent.ACTION_USER_PRESENT)
+    private val keyguard = shadowOf(app.getSystemService(KeyguardManager::class.java))
+
+    /** The screen comes on, and Android says that somebody is there: at once where there is no lock screen. */
+    private fun unlock(from: Boolean = true) {
+        keyguard.setKeyguardLocked(from)
+        happens(Intent.ACTION_SCREEN_ON)
+        keyguard.setKeyguardLocked(false)
+        happens(Intent.ACTION_USER_PRESENT)
+    }
 
     private fun dark() = happens(Intent.ACTION_SCREEN_OFF)
 
@@ -87,6 +97,15 @@ class HealthNoticeTest {
         // Nor by a change of the settings, which has nothing to do with the card.
         notice.follow(config(2))
         assertEquals(2, laid.size)
+    }
+
+    @Test fun `a phone without any lock screen is not unlocked each time it lights up`() {
+        notice.follow(config(1))
+        repeat(3) {
+            unlock(from = false)
+            dark()
+        }
+        assertEquals(1, laid.size)
     }
 
     @Test fun `an alert that nobody has answered comes before it`() {
@@ -128,6 +147,12 @@ class HealthNoticeTest {
         unlock()
         dark()
         assertEquals(1, laid.size)
+    }
+
+    @Test fun `it hears of the unlocking, which Android's lock screen sends as an app of its own`() {
+        notice.follow(config(1))
+        val ears = shadowOf(app).registeredReceivers.single { it.intentFilter.hasAction(Intent.ACTION_USER_PRESENT) }
+        assertTrue(ears.flags and Context.RECEIVER_EXPORTED != 0)
     }
 
     @Test fun `whoever wipes it off gets it back`() {

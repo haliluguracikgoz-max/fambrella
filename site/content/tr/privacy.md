@@ -79,10 +79,10 @@ Biri senin tam konumunu hangi saatlerde görebildiyse konum geçmişinde de yaln
 {{#health}}
 ## Sağlık bilgileri {#health}
 
-İlaçların, sağlık kartın ve ruh halin özel nitelikli kişisel veridir. Bunları yalnızca açık rızanla işleriz. Uygulama rızanı ayrı bir ekranda, bir kez sorar. Bu bilgileri senin yerine başka biri girerse soru senin telefonunda çıkar. Sen evet diyene kadar onları yalnızca giren kişi görür; hayır dersen silinir. Rıza vermesen de uygulamanın geri kalanını kullanabilirsin.
+İlaçların, sağlık kartın ve ruh halin özel nitelikli kişisel veridir. Bunları yalnızca açık rızanla işleriz. Uygulama rızanı ayrı bir sayfada, bir kez sorar. Bu bilgileri senin yerine başka biri girerse soru senin telefonunda çıkar. Sen evet diyene kadar onları yalnızca giren kişi görür; hayır dersen silinir. Rıza vermesen de uygulamanın geri kalanını kullanabilirsin.
 
 - Rızanı istediğin an uygulamada ya da bize yazarak geri alabilirsin. O zaman sağlık kayıtlarının hepsi silinir. İlaçlarını, sağlık kartını ve ruh hali kayıtlarını kendin de silebilirsin. Rızanı geri alman, o ana kadar yapılan işlemleri hukuka aykırı kılmaz.
-- Yöneticiler senin ilaçlarını ve sağlık kartını görebilir ve düzenleyebilir. Bakıcılar ilaçlarını görebilir ve düzenleyebilir, sağlık kartını ise yalnızca görebilir. Yakın olarak seçilen üyeler de ilaçlarını görebilir; bir doz kaçarsa ya da ilaç azalırsa onlara haber verilir. Ruh halini ve notunu bütün ailen görür; kötü bir günde yakınlarına ayrıca haber verilir.
+- Yöneticiler senin ilaçlarını ve sağlık kartını görebilir ve düzenleyebilir. Bakıcılar ilaçlarını görebilir ve düzenleyebilir, sağlık kartını ise yalnızca görebilir. Yakın olarak seçilen üyeler de ilaçlarını görebilir; işaretlenmeyen bir doz olursa ya da ilaç azalırsa onlara haber verilir. Ruh halini ve notunu bütün ailen görür; kötü bir günde yakınlarına ayrıca haber verilir.
 - Sağlık kartının kilit ekranında görünüp görünmeyeceğini sen seçersin. Görünsün dersen telefonunu eline alan herkes, kilidi açmadan kartı okuyabilir. Kartta acil durum kişilerin de görünür; üçten az eklediysen kalan yerleri yakınların alır.
 
 {{/health}}
@@ -106,7 +106,7 @@ Meşru menfaate dayanan işlemeye itiraz edebilirsin. Hakkında yalnızca otomat
 
 - **Bütün üyeler:** adını, fotoğrafını, rolünü, telefon numaranı; telefonunun pil, ses ve bağlantı durumunu; {{#health}}ruh halini, {{/health}}SOS uyarılarını, aile sohbetini, ortak takvimi, listeleri ve yerleri.{{#billing}} Ücretsiz ya da ödenmiş günün kalmazsa senin telefonunda Fambrella’nın kapalı olduğunu da görürler; uygulama nedenini söylemez.{{/billing}}
 - **Konumunu paylaştıkların:** nerede olduğunu. Tam konumunu paylaşıyorsan varış ve ayrılışlarını, o zamana ait konum geçmişini de görürler. Bir yerin sayfasında, senin oraya varışının ve oradan ayrılışının kimlere bildirildiği yazar.
-- **Yakınların:** bir sorun olunca önce haber alsın diye seçilen üyeler. Kimse seçilmediyse ailenin ana yöneticisi yakının sayılır; ana yöneticinin yakını ise aileye ilk katılan yetişkindir. Azalan pil, {{#health}}kaçırılan doz, {{/health}}yanıtsız kalan “Nasılsın?” ve hareketsizlik uyarıları önce onlara gider.{{#health}} İlaçlarını da görürler.{{/health}}
+- **Yakınların:** bir sorun olunca önce haber alsın diye seçilen üyeler. Kimse seçilmediyse ailenin ana yöneticisi yakının sayılır; ana yöneticinin yakını ise aileye ilk katılan yetişkindir. Azalan pil, {{#health}}işaretlenmeyen doz, {{/health}}yanıtsız kalan “Nasılsın?” ve hareketsizlik uyarıları önce onlara gider.{{#health}} İlaçlarını da görürler.{{/health}}
 - **Yöneticiler:** ayrıca {{#health}}ilaçlarını, sağlık kartını, {{/health}}güvenlik ayarlarını ve telefonunun koruma durumunu. Çocukların ve aile büyüklerinin acil durum kişilerini de görürler. Senin bir bilgini değiştirirlerse bunu kimin yaptığı sana bildirilir.
 - {{#health}}**Bakıcılar:** ayrıca ilaçlarını ve sağlık kartını. Çocukların ve aile büyüklerinin acil durum kişilerini de görürler.{{/health}}{{^health}}**Yardımcılar:** ayrıca çocukların ve aile büyüklerinin acil durum kişilerini.{{/health}}
 - **Yolculuk, güvenlik sayacı ve sessiz SOS:** yalnızca senin seçtiğin kişiler. İstisnalar yukarıda, konum bölümünde yazar. Bir üye, acil durumda ailede kimin haber alacağını kendisi seçebilir.
@@ -203,7 +203,7 @@ Başvurunu reddedersek, yanıtımız yetersiz kalırsa ya da süresinde gelmezse
 
 ## Verilerini indirme ve hesap silme {#export}
 
-İkisi de uygulamada, **Menü > Ayarlar > Gizlilik ve verilerim** ekranında:
+İkisi de uygulamada, **Menü > Ayarlar > Gizlilik ve verilerim** sayfasında:
 
 - **Verilerimi indir:** bilgilerini tek bir dosyada alırsın. Sessiz SOS’la ilgili bilgiler hiç kimsenin dosyasında yer almaz, çünkü dosyayı başka biri görebilir. Başkalarının bize bildirdikleri de yer almaz, çünkü bildirenleri koruruz. İkisini de bize e-postayla sorabilirsin.
 - **Hesabımı sil:** hesabını ve bilgilerini siler. Uygulamaya ulaşamıyorsan hesabını [Hesap silme](page:delete) sayfasından da silebilirsin.

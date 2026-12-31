@@ -534,6 +534,10 @@ class _PanelContent extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         textAlign: TextAlign.center,
+                        textDirection: directionOf(
+                          label,
+                          Directionality.of(context),
+                        ),
                         style: context.type.caption.tinted(labelColor()),
                       ),
                     ),

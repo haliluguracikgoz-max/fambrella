@@ -143,10 +143,11 @@ internal class PhoneState(private val app: Context) : DeviceInfo {
                 names[intent.action]?.let(heard)
             }
         }
-        // All of these come from the system, which reaches receivers that are closed to other apps.
+        // Only Android itself can send these. Still the receiver has to be open to other apps: the unlocking comes from
+        // Android's lock screen, which is an app of its own, and a closed receiver hears only the system.
         runCatching {
             ContextCompat.registerReceiver(
-                app, receiver, IntentFilter().apply { names.keys.forEach(::addAction) }, ContextCompat.RECEIVER_NOT_EXPORTED,
+                app, receiver, IntentFilter().apply { names.keys.forEach(::addAction) }, ContextCompat.RECEIVER_EXPORTED,
             )
         }
     }

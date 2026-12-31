@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { feature } from '../lib/accept.mjs';
+import { shift } from '../lib/geo.mjs';
 import { sleep } from '../lib/time.mjs';
 import { AT, SELIN, ids, knows, same, soon, sosOf } from './stage.mjs';
 
@@ -59,13 +60,26 @@ export default feature(17, 'SOS by SMS', ({ proves, onPhone }) => {
   onPhone('Without the permission to send SMS, or in a build without it, the finished message opens and needs one tap, but never during a silent SOS, when nothing may appear on the screen.', 'the messages app');
   onPhone('SMS are sent for nothing else, never to invite, remind or locate.', 'only the phone sends them, the server cannot');
 
-  proves('For a silent SOS the SMS goes only to those who were chosen for it (15).', async (stage) => {
+  proves('For a silent SOS the SMS goes only to those who were chosen for it (15), and as long as the server could say who is near, not to them, because an SMS rings and shows the name.', async (stage) => {
+    const { world } = stage;
     const { mehmet, zeynep } = await withSelin(stage);
     await zeynep.put(`/members/${zeynep.id}/silent-sos`, { to: ids(mehmet), contacts: 'all' });
     await zeynep.phone.configured(({ sos }) => sos.silentSmsRecipients.length === 2, { what: 'the choice' });
     zeynep.network.lose();
     await zeynep.phone.sos({ kind: 'silent' });
     same(numbers(zeynep), [mehmet.number, SELIN.phone]);
+    zeynep.network.back();
+    await mehmet.phone.envelopes.next('sos.start', { within: '15 s' });
+    await zeynep.phone.safe();
+    await mehmet.phone.envelopes.next('sos.end', { within: '15 s' });
+    zeynep.phone.sms = [];
+
+    // He has come home, where the danger may be too.
+    await mehmet.phone.goTo(shift(AT.school, 100, 60));
+    await zeynep.phone.sos({ kind: 'silent' });
+    await zeynep.phone.envelopes.next(({ type, data }) => type === 'sos.reach' && data.quiet.includes(mehmet.id), { within: '15 s', what: 'that Mehmet is near' });
+    await world.pass('3.5 min', { step: '30 s' });
+    assert.deepEqual(numbers(zeynep), [SELIN.phone]);
   });
 
   proves('It also works the other way round: a family member whose phone does not ring within **20 s** gets the SOS as an SMS from the phone in danger.', async (stage) => {

@@ -98,6 +98,7 @@ const _yesterday = Duration(days: 1);
 /// The server says [licence] wherever it speaks about it.
 void setLicence(TestApp app, Json licence, {String me = 'ayse'}) => app.server
   ..answer('GET /me', {
+    'silentSosFrom': null,
     'user': userJson(id: me),
     'memberships': [membershipJson(me: me)],
     'licence': licence,
