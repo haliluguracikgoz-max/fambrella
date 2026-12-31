@@ -13,8 +13,8 @@ import type { Logger } from './log.ts';
  *   }
  */
 export interface NeighbourNews {
-  /** We could not listen for a while. Whatever may have been said then has to be looked up. */
-  missed: Record<never, never>;
+  /** We could not listen for so long. Whatever may have been said then has to be looked up. */
+  missed: { seconds: number };
 }
 export type NewsType = keyof NeighbourNews;
 
@@ -25,6 +25,8 @@ export type NewsType = keyof NeighbourNews;
  */
 export interface Neighbour {
   isThere(): boolean;
+  /** False while the connection on which we listen is broken: the database is away, or was until a moment ago. */
+  hears(): boolean;
   /**
    * Inside a transaction the other one hears it when that is stored. Does nothing while there is no other. False when
    * it is too long for this way.
@@ -73,6 +75,8 @@ export function createNeighbour(ctx: { db: Db; url: string; log: Logger }, pace 
   let state: 'before' | 'running' | 'over' = 'before';
   /** The connection on which we listen; null while there is none. */
   let ear: pg.Client | null = null;
+  /** When we last had one, or began to look for one. */
+  let deafSince = 0;
   let answered = () => {};
   let timer: NodeJS.Timeout | undefined;
 
@@ -139,6 +143,7 @@ export function createNeighbour(ctx: { db: Db; url: string; log: Logger }, pace 
     client.on('end', () => {
       if (ear !== client) return;
       ear = null;
+      deafSince = performance.now();
       void listenAgain();
     });
     try {
@@ -159,7 +164,7 @@ export function createNeighbour(ctx: { db: Db; url: string; log: Logger }, pace 
     } while (!(await listen()));
     if (!isRunning()) return;
     await sayQuietly('here');
-    await call('missed', {});
+    await call('missed', { seconds: (performance.now() - deafSince) / 1000 });
   };
 
   const tick = () => {
@@ -171,6 +176,7 @@ export function createNeighbour(ctx: { db: Db; url: string; log: Logger }, pace 
 
   return {
     isThere,
+    hears: () => !isRunning() || ear !== null,
     async tell(type, news) {
       return !isThere() || say(type, news);
     },
@@ -183,6 +189,7 @@ export function createNeighbour(ctx: { db: Db; url: string; log: Logger }, pace 
     async start() {
       if (state !== 'before') return;
       state = 'running';
+      deafSince = performance.now();
       timer = setInterval(tick, pace.sayMs);
       timer.unref();
       const answer = new Promise<void>((resolve) => {

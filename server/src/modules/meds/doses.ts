@@ -167,12 +167,12 @@ export async function setClock(ctx: Ctx, person: Member, notBefore = ctx.clock.n
   });
 }
 
-export async function onClock(ctx: Ctx, memberId: string, startedAt: Date): Promise<void> {
+export async function onClock(ctx: Ctx, memberId: string): Promise<void> {
   const person = await activeMember(ctx, memberId);
   if (!person || !(await hasAgreed(ctx, person.userId))) return;
   await alone(ctx, memberId, async () => {
     const moved = await followTimezone(ctx, person);
-    const hearing = plus(startedAt, HEAR_FIRST);
+    const hearing = plus(ctx.phones.openSince(), HEAR_FIRST);
     if (ctx.clock.now() >= hearing) await markMissed(ctx, person);
     await writeAhead(ctx, person);
     await checkStock(ctx, person);

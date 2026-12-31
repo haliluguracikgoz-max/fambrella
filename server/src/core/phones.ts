@@ -70,6 +70,8 @@ export interface Phones {
    * for 20 minutes nobody is. Deadlines that people have set do not wait.
    */
   judgeAt(due: Date): Date;
+  /** Since when phones can tell us something: the start of this server, or the end of an outage of the database. */
+  openSince(): Date;
   /** A new sign-in on this device: what it said before means nothing any more. */
   startAfresh(deviceId: string): Promise<void>;
   /**
@@ -83,9 +85,14 @@ export interface Phones {
 /** After so long without a word a phone counts as unreachable. */
 export const SILENT_AFTER = '45m';
 const PATIENCE = '20m';
+/** Phones come through a shorter outage of the database without noticing much. */
+const OUTAGE_SEC = 60;
 
 export function createPhones(ctx: Ctx): Phones {
   let startedAt = ctx.clock.now();
+  ctx.neighbour.on('missed', ({ seconds }) => {
+    if (seconds > OUTAGE_SEC) startedAt = ctx.clock.now();
+  });
 
   /** During a silent SOS only those who know of it may notice what the phone really does. Null: everybody. */
   const seenBy = async (userId: string): Promise<string[] | null> => {
@@ -293,8 +300,9 @@ export function createPhones(ctx: Ctx): Phones {
     judgeAt(due) {
       // In development the clock can be set back.
       startedAt = earlier(startedAt, ctx.clock.now());
-      return later(due, plus(startedAt, PATIENCE));
+      return later(due, plus(phones.openSince(), PATIENCE));
     },
+    openSince: () => (ctx.neighbour.hears() ? startedAt : ctx.clock.now()),
 
     async startAfresh(deviceId) {
       await ctx.db.delete(deviceState).where(eq(deviceState.deviceId, deviceId));
