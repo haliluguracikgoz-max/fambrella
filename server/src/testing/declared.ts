@@ -20,7 +20,7 @@ function inside(text: string, start: number): string {
 function split(body: string, mark: string): string[] {
   const parts = [''];
   let depth = 0;
-  for (const letter of body) {
+  for (const letter of body.replaceAll('=>', '')) {
     if ('{([<'.includes(letter)) depth++;
     if ('})]>'.includes(letter)) depth--;
     if (letter === mark && depth === 0) parts.push('');

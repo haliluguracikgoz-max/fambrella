@@ -371,6 +371,8 @@ void main() {
       await tester.settle();
       expect(find.text('Böyle çalışır'), findsOneWidget);
       expect(find.text('Kimseye haber gitmedi'), findsOneWidget);
+      // What she will read on the day on which somebody else asks in silence.
+      expect(find.textContaining('“Yeni bir mesajın var”'), findsOneWidget);
       expect(app.phone.alert.calls, isEmpty);
       expect(
         app.server.requests.where((call) => call.method != 'GET'),

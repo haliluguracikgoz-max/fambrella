@@ -23,13 +23,20 @@ class _Page extends ConsumerWidget {
     return FbPage(
       title: l10n.sosPeopleTitle,
       subtitle: l10n.sosPeopleOnlyYou,
-      body: switch (ref.watch(silentChoiceProvider)) {
-        AsyncValue(valueOrNull: final choice?) => _Choice(choice),
-        AsyncValue(:final error?) => FbErrorState(
-          error: error,
-          onRetry: () => ref.invalidate(silentChoiceProvider),
+      body: switch (ref.watch(silentChoiceOpensProvider)) {
+        final from? => FbMessage(
+          icon: FbIcons.clock,
+          title: l10n.sosPeopleLaterTitle(date: context.format.date(from)),
+          body: l10n.sosPeopleLater,
         ),
-        _ => const FbSkeletonRows(),
+        null => switch (ref.watch(silentChoiceProvider)) {
+          AsyncValue(valueOrNull: final choice?) => _Choice(choice),
+          AsyncValue(:final error?) => FbErrorState(
+            error: error,
+            onRetry: () => ref.invalidate(silentChoiceProvider),
+          ),
+          _ => const FbSkeletonRows(),
+        },
       },
     );
   }

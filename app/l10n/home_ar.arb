@@ -18,5 +18,9 @@
   "homeSwitchOn": "تشغيل الحماية",
   "homeAlone": "تحت المظلّة متّسع للجميع",
   "homeAloneBody": "عندما ينضمّ أحد إلى العائلة، يرى كلٌّ منكما الآخر هنا.",
-  "homeAloneInvite": "دعوة شخص"
+  "homeAloneInvite": "دعوة شخص",
+  "homeKept": "{n, plural, zero{مكان {names} جاهز} one{مكان {names} جاهز} two{مكان {names} جاهز} few{أماكن {names} جاهزة} many{أماكن {names} جاهزة} other{أماكن {names} جاهزة}}",
+  "homeKeptNameless": "{n, plural, zero{الدعوة جاهزة} one{الدعوة جاهزة} two{الدعوتان جاهزتان} few{الدعوات جاهزة} many{الدعوات جاهزة} other{الدعوات جاهزة}}",
+  "homeKeptBody": "بعد الانضمام، سترون بعضكم هنا.",
+  "homeKeptOpen": "{n, plural, zero{فتح الدعوة} one{فتح الدعوة} two{فتح الدعوتين} few{فتح الدعوات} many{فتح الدعوات} other{فتح الدعوات}}"
 }

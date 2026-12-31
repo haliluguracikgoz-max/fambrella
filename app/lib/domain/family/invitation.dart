@@ -42,11 +42,12 @@ class Invitation {
   String get inviterFirstName => inviterName.trim().split(RegExp(r'\s+')).first;
 
   /// "Ayşe seni davet ediyor"
-  String title(L10n l10n) => l10n.coreInviteTitle(name: inviterFirstName);
+  String title(FbFormat format) =>
+      format.l10n.coreInviteTitle(name: format.isolate(inviterFirstName));
 
   /// "Bizimkiler ailesine, aile büyüğü olarak"
-  String line(L10n l10n) => l10n.coreInviteLine(
-    family: inSentence(familyName, l10n),
+  String line(FbFormat format) => format.l10n.coreInviteLine(
+    family: format.isolate(inSentence(familyName, format.l10n)),
     // Without health nobody is paid to care, somebody only helps.
     role: role == Role.caregiver && !FbBuild.health ? 'helper' : role.name,
   );

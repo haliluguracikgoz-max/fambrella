@@ -260,6 +260,18 @@ async function alarmed(when) {
   }
 }
 
+/** After how many seconds the server hears that these [states] of the protection apply, or null. */
+async function serverTold(since, states, within = 120_000) {
+  const isIt = (all) => all && Object.entries(states).every(([guard, state]) => all[guard] === state);
+  const when = await until(async () => {
+    const link = (await mock('state'))?.links.find((l) => Date.parse(l.openedAt) >= since && isIt(l.protection));
+    const life = (await calls('/device/heartbeat', since)).find((c) => isIt(c.body.protection));
+    const times = [link?.openedAt, life?.at].filter(Boolean).map((t) => Date.parse(t));
+    return times.length ? Math.min(...times) : null;
+  }, within, 1000);
+  return when && (when - since) / 1000;
+}
+
 /** Restarts the phone with a code. [meanwhile] happens when it is off. Says when that began and when Android was there again. */
 async function restart(meanwhile) {
   say(await sh(`locksettings set-disabled false; locksettings set-pin ${PIN}`));
@@ -631,17 +643,6 @@ const steps = {
    * the dark. The family has to hear the truth: that the phone may not look, and never an old place as a new one.
    */
   async access() {
-    /** After how many seconds the server knows that these two are [states], from a sign of life or from the greeting. */
-    const told = async (since, states) => {
-      const isIt = (all) => all && Object.entries(states).every(([guard, state]) => all[guard] === state);
-      const when = await until(async () => {
-        const link = (await mock('state'))?.links.find((l) => Date.parse(l.openedAt) >= since && isIt(l.protection));
-        const life = (await calls('/device/heartbeat', since)).find((c) => isIt(c.body.protection));
-        const times = [link?.openedAt, life?.at].filter(Boolean).map((t) => Date.parse(t));
-        return times.length ? Math.min(...times) : null;
-      }, 120_000, 1000);
-      return when && (when - since) / 1000;
-    };
     /** Drives away with a phone that may not look, and is put back home. */
     const goesUnseen = async () => {
       const since = Date.now();
@@ -656,13 +657,13 @@ const steps = {
     await screenOff();
     let since = Date.now();
     await sh('cmd location set-location-enabled false');
-    result('location switched off: the server knows after', await told(since, { location: 'missing' }), 40, ' s');
+    result('location switched off: the server knows after', await serverTold(since, { location: 'missing' }), 40, ' s');
     say(`the notification: ${await shown()}`);
     await goesUnseen();
     await picture('location-off');
     since = Date.now();
     await sh('cmd location set-location-enabled true');
-    result('switched on again: the server knows after', await told(since, { location: 'ok' }), 40, ' s');
+    result('switched on again: the server knows after', await serverTold(since, { location: 'ok' }), 40, ' s');
     result('… a position after', await position(since, () => true, 90_000).then((p) => p && (p.came - since) / 1000), 90, ' s');
     result('… Google watches the places again', await until(async () => (await noted(since, /^watches/)).length, 60_000, 1000));
 
@@ -676,7 +677,7 @@ const steps = {
       await permission(name, false);
       // Android's own screen takes both away.
       if (name === 'ACCESS_COARSE_LOCATION') await permission('ACCESS_BACKGROUND_LOCATION', false);
-      result(`allowed ${what}: Android ends the process, the server knows after`, await told(since, states), 60, ' s');
+      result(`allowed ${what}: Android ends the process, the server knows after`, await serverTold(since, states), 60, ' s');
       await sleep(5000);
       say(`the notification: ${await shown()}`);
       if (name === 'ACCESS_FINE_LOCATION') {
@@ -699,7 +700,7 @@ const steps = {
     await open('harness/sync');
     await screenOff();
     result('allowed again: a good position after', await position(since, (p) => p.accuracy < 50, 90_000).then((p) => p && (p.recorded - since) / 1000), 60, ' s');
-    result('… the server knows after', await told(since, { location: 'ok', backgroundLocation: 'ok' }), 60, ' s');
+    result('… the server knows after', await serverTold(since, { location: 'ok', backgroundLocation: 'ok' }), 60, ' s');
     say(`the notification: ${await shown()}`);
   },
 
@@ -709,7 +710,7 @@ const steps = {
     say(`battery saver: ${(await sh('dumpsys power')).split('\n').filter((l) => /mIsBatterySaver|LocationMode|location_mode/i.test(l)).slice(0, 4).join(' ').trim()}`);
     await settle();
     const since = Date.now();
-    const walk = leave([HOME[0] + 0.0035, HOME[1]], WALK);
+    const walk = leave([HOME[0] + 0.00225, HOME[1]], WALK);
     await seeMoving('battery saver, somebody walks away with it', since, 150);
     await walk;
     await describe('on foot with battery saver', since, Date.now());
@@ -840,15 +841,21 @@ const steps = {
     await mock('config', { crash: { enabled: true, sensitivity: 'normal', countdownSec: 30 } });
     const since = Date.now();
     await settle();
-    await leave([HOME[0] + 0.02, HOME[1]], 14);
+    await leave([HOME[0] + 0.014, HOME[1]], 14);
     const hit = Date.now();
     await adb(['emu', 'sensor', 'set', 'acceleration', '-39:5:20']);
     await adb(['emu', 'sensor', 'set', 'acceleration', '0:0:9.81']);
     say(`the hit took ${Date.now() - hit} ms`);
-    const found = await until(async () => (await noted(hit, /crash/i)).length > 1, 90_000, 1000);
-    result('a crash is noticed', found);
+    result('a crash is noticed', await until(async () => (await noted(hit, /crash: detected/)).length > 0, 90_000, 1000));
+    // Nobody touches the phone, so the countdown runs out.
+    const sos = await until(async () => (await calls('/device/sos', hit)).find((c) => c.body.kind === 'crash'), 60_000);
+    result('… nobody answers: the family is called after', sos && (Date.parse(sos.at) - hit) / 1000, 110, ' s');
+    await sleep(20_000);
+    const goes = (await arrived(hit)).filter((p) => p.source === 'sos').map((p) => p.recorded);
+    result('… and then a position at least every', longest(goes), 10, ' s');
     await showNotes(since);
-    await picture('crash');
+    writeFileSync(join(OUT, 'crash.png'), await adb(['exec-out', 'screencap', '-p'], { encoding: 'buffer' }));
+    await tell('sos-end');
     await mock('config', { crash: { enabled: false } });
     await putHome();
   },
@@ -861,10 +868,17 @@ const steps = {
     result('without Google: connected', await connected(Date.now() - 1000, 180_000));
     await settle();
     const since = Date.now();
-    const walk = leave([HOME[0] + 0.0035, HOME[1]], WALK);
-    await seeMoving('… somebody walks away with it', since, 150);
-    await walk;
-    await describe('on foot without Google', since, Date.now());
+    const drive = leave([HOME[0] + 0.008, HOME[1]], CAR);
+    await seeMoving('… somebody drives away with it', since, 60);
+    await drive;
+    const there = Date.now();
+    // On the way it sends several at a time.
+    await position(there, (p) => p.motion === 'still', 180_000);
+    const { points, hole } = (await describe('by car without Google', since, there)) ?? {};
+    // The rule is one every 15 seconds, and the drive goes on for 45 after it was noticed.
+    result('… three positions or more on the way', (points?.filter((p) => p.motion === 'vehicle').length ?? 0) >= 3);
+    result('… the longest time without one', hole, 35, ' s');
+    seeStaying('… it stands', await arrived(since), there, Date.now(), where(there).at, true);
     await showNotes(since);
     say(await sh('pm enable com.google.android.gms'));
     await putHome();
@@ -946,40 +960,70 @@ const steps = {
     await sh('settings put system screen_off_timeout 30000; settings put global stay_on_while_plugged_in 0');
     const hadNone = (await sh('locksettings get-disabled')).trim() === 'true';
     // A lock screen that is there now stays until it was opened once more.
-    await sh('locksettings set-disabled true; input keyevent WAKEUP; sleep 1; wm dismiss-keyguard; sleep 2');
+    await sh('locksettings set-disabled true; input keyevent WAKEUP; sleep 1; wm dismiss-keyguard; sleep 2; input keyevent HOME');
     await lock();
     await nobody('no lock at all, the screen goes on and dark again', 40_000, wake);
-    await somebody('no lock at all, and somebody goes on touching it', 200, async () => {
+    const kind = await somebody('no lock at all, and somebody goes on touching it', 200, async () => {
       await wake();
       for (const since = Date.now(); Date.now() - since < 185_000 && !(await signs(since)).length; await sleep(4000)) {
         await sh('input swipe 500 900 500 700 200');
       }
       say(`the screen: ${(await sh('dumpsys power')).match(/mWakefulness=\w+/)?.[0]}, a lock screen: ${await isLocked() ? 'yes' : 'no'}`);
     });
+    result('… and not because they touch our own app', kind === 'unlock');
     for (const [name, value] of Object.entries(before)) await sh(value === 'null' ? `settings delete ${name}` : `settings put ${name} ${value}`);
     await sh(`input keyevent HOME; locksettings set-disabled ${hadNone}`);
     await mock('config', { inactivity: { enabled: false }, question: false });
   },
 
   /** A phone that moves counts only when somebody walks with it: first in a car, and then on foot from there. */
-  async carried() {
+  async carried(parts = ['car', 'foot']) {
     await mock('config', { inactivity: { enabled: true }, question: true });
     await settle();
     let since = Date.now();
     const signs = async () => (await calls('/device/activity', since)).map((c) => c.body.kind);
     const said = (words) => until(async () => (await noted(since, words)).length > 0, 60_000, 1000);
-    const there = [HOME[0] + 0.018, HOME[1]];
-    await leave(there, 20);
-    result('driven about by a car: the phone has listened for steps', await said(/nobody walks with it/));
-    result('… and calls it nobody', !(await signs()).length);
-    since = Date.now();
-    // It listens again after four minutes.
-    const walk = go([there[0] + 0.0065, there[1]], 2.4);
-    await Promise.all([walk, playSteps(300_000)]);
-    result('on foot from there: somebody walks with it', await said(/somebody walks with it/));
-    result('… and that is a sign of the person', (await signs()).includes('motion'));
-    await showNotes(since);
+    let there = HOME;
+    if (parts.includes('car')) {
+      // Only somebody who is on the move for more than a minute is asked about.
+      there = [HOME[0] + 0.036, HOME[1]];
+      await leave(there, 20);
+      result('driven about by a car: the phone has listened for steps', await said(/nobody walks with it/));
+      result('… and calls it nobody', !(await signs()).length);
+      await showNotes(since);
+    }
+    if (parts.includes('foot')) {
+      since = Date.now();
+      // It listens again after four minutes.
+      const walk = go([there[0] + 0.0065, there[1]], 2.4);
+      await Promise.all([walk, playSteps(300_000)]);
+      result('on foot from there: somebody walks with it', await said(/somebody walks with it/));
+      result('… and that is a sign of the person', (await signs()).includes('motion'));
+      await showNotes(since);
+    }
     await mock('config', { inactivity: { enabled: false }, question: false });
+    await putHome();
+  },
+
+  /** Half of it, for a short turn. */
+  driven: () => steps.carried(['car']),
+
+  /** The permission is taken away and given back in the settings of Android, and nobody opens the app. */
+  async givenback() {
+    const all = ['ACCESS_COARSE_LOCATION', 'ACCESS_FINE_LOCATION', 'ACCESS_BACKGROUND_LOCATION'];
+    await sh('input keyevent HOME');
+    await screenOff();
+    let since = Date.now();
+    for (const name of all.toReversed()) await permission(name, false);
+    result('taken away: the server knows after', await serverTold(since, { location: 'missing' }), 60, ' s');
+    await sleep(5000);
+    since = Date.now();
+    for (const name of all) await permission(name, true);
+    result('given back, nobody opens the app: a position after',
+      await position(since, (p) => p.accuracy < 50, 420_000).then((p) => p && (p.came - since) / 1000), 360, ' s');
+    result('… the server knows after', await serverTold(since, { location: 'ok', backgroundLocation: 'ok' }, 60_000), 360, ' s');
+    say(`the notification: ${await shown()}`);
+    await showNotes(since);
   },
 
   /** Somebody switches the phone off. The last step of a turn, because after it there is no phone any more. */
@@ -1002,9 +1046,9 @@ const steps = {
       await sleep(20_000);
       const since = Date.now();
       await sh('dumpsys batterystats --reset');
-      await sleep(360_000);
+      await sleep(300_000);
       await count(name);
-      say(`six minutes ${words}: ${(await calls('/device', since)).map((c) => c.path.split('/').at(-1)).join(', ') || 'no call'}`);
+      say(`five minutes ${words}: ${(await calls('/device', since)).map((c) => c.path.split('/').at(-1)).join(', ') || 'no call'}`);
       await showNotes(since);
     }
   },
@@ -1044,6 +1088,8 @@ const somebody = async (what, most, happens) => {
   await happens();
   const [sign] = (await until(async () => (await signs(since)).length && signs(since), most * 1000, 500)) || [];
   result(`${what}: a person after`, sign && (Date.parse(sign.at) - since) / 1000, most, ' s');
+  if (sign) say(`the phone calls it "${sign.body.kind}"`);
+  return sign?.body.kind;
 };
 
 /** The button at the side: only after that the lock screen comes at once. After any other dark screen it takes its time. */

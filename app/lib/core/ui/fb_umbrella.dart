@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:fambrella/core/l10n/l10n.dart';
 import 'package:fambrella/core/theme/fb_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
@@ -681,6 +682,7 @@ class _PersonState extends State<_Person> with SingleTickerProviderStateMixin {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
+            textDirection: directionOf(place.name, Directionality.of(context)),
             textScaler: widget.textScaler,
             style: context.type.label.tinted(widget.color),
           ),

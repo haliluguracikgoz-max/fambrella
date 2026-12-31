@@ -13,7 +13,7 @@
   "healthAskMedicine": "{name} added a medicine for you",
   "healthAskCard": "{name} filled in your health card",
   "healthAskNobody": "Until you agree, only the person who entered it can see it.",
-  "healthAskWhy": "We store your medicines, blood type, allergies, conditions, notes and mood only if you want us to: to remind you, to show your card on the lock screen and to tell your close contacts about a missed dose.",
+  "healthAskWhy": "We store your medicines, blood type, allergies, conditions, notes and mood only if you want us to: to remind you, to show your card on the lock screen and to tell your close contacts when a dose isn’t marked.",
   "@healthAskWhy": {
     "description": "docs/PLAY.md 5.5, word for word."
   },

@@ -54,7 +54,7 @@ O SMS sai pela sua linha, e a operadora pode cobrar por ele. O Fambrella só env
 
 ### Quando usar o SOS silencioso? {#silent-sos}
 
-Quando fazer barulho for perigoso para você. Você encontra essa opção na tela do SOS. Seu celular não faz nenhum som, e nada na tela mostra que você pediu ajuda. Quem recebe o alerta vê primeiro “Não ligue nem mande mensagem” e, depois, onde você está.{{^sms}} No SOS silencioso, nenhum SMS é enviado, porque nada pode aparecer na tela.{{/sms}}
+Quando fazer barulho for perigoso para você. Você encontra essa opção na tela do SOS. Seu celular não faz nenhum som, e nada na tela mostra que você pediu ajuda. Quem recebe o alerta vê primeiro “Não ligue nem mande mensagem” e, depois, onde você está. Os celulares perto de você não tocam, porque o perigo também pode estar ao lado dessas pessoas: até serem desbloqueados, só mostram “Você tem uma nova mensagem”. Se você receber isso do Fambrella, abra na hora.{{^sms}} No SOS silencioso, nenhum SMS é enviado, porque nada pode aparecer na tela.{{/sms}}
 
 Em uma emergência, cada membro pode escolher quem da família será avisado. Ninguém mais pode ver essa escolha, nem mesmo os admins.
 

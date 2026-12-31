@@ -98,6 +98,16 @@ test('a silent one: only to whoever is meant to know, and to nobody who may be s
   expect(subjects(kemal)).toEqual([]);
   expect(subjects(can)).toEqual([]);
 
+  // Ayşe has gone there. The mail that it is over would say all of it on a phone next to the danger.
+  kit.clear();
+  const { id: another } = await help(zeynep, { kind: 'silent', point: fix(HOME) });
+  await kit.clock.advance('1m');
+  await ayse.phone.at(HOME);
+  await end(zeynep, another);
+  expect(subjects(ayse)).toEqual(['Arama, mesaj atma: Zeynep sessizce yardım istiyor']);
+  await kit.clock.advance('1m');
+  await ayse.phone.at(FAR);
+
   // Made loud it is news for everybody, also for whoever has read of the silent one.
   kit.clear();
   const next = await help(zeynep, { kind: 'silent', point: fix(HOME) });

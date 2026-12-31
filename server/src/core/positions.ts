@@ -207,11 +207,20 @@ export function createPositions(ctx: Ctx): Positions {
     const wasSeenSince = (at: Date) => sightsNow.some(({ view, since }) => view !== 'none' && since <= at);
     if (copied && !wasSeenSince(copied.at)) return;
     const silences = await ctx.emergencies.silences(device.userId);
+    // A stopped phone says where it is only during an SOS. It may take a moment to hear that a silent one is over.
+    const isStopped = silences.length > 0 && (await ctx.phones.state(device))?.paused;
+    const wordsUntil = isStopped ? await ctx.emergencies.justEnded(device.userId) : null;
     // Neither what was recorded meanwhile nor what arrives meanwhile: their connection to the phone is gone.
     const isKept = (viewerId: string, at: Date) =>
       !isCutOff(silences, viewerId, at) && !isCutOff(silences, viewerId, now);
-    /** A gap for them is a gap on the other devices of the person too: those must not show these points. */
-    const themselves = silences.length > 0 ? await ctx.access.memberships(device.userId) : [];
+    /**
+     * A gap for them is a gap on the other devices of the person too: those must not show these points. Not even after
+     * somebody has taken the person out of the family meanwhile.
+     */
+    const themselves =
+      silences.length > 0
+        ? await ctx.db.select({ id: members.id }).from(members).where(eq(members.userId, device.userId))
+        : [];
     const secretParts = (moments: (Date | undefined)[]) =>
       themselves.flatMap(({ id }) => {
         const silence = silences.find((one) => moments.some((at) => at && isCutOff([one], id, at)));
@@ -224,6 +233,7 @@ export function createPositions(ctx: Ctx): Positions {
     const worthKeeping = new Map<number, LocPoint>();
     for (const point of points) {
       const at = phoneTime(point.at, now);
+      if (wordsUntil && at > wordsUntil) continue;
       // `sos` would tell whoever sees the point anyway that there is one.
       const source = point.source === 'sos' ? 'live' : point.source;
       if (at > oldest(now) && (live || watched(at))) worthKeeping.set(at.getTime(), { ...point, at, source });

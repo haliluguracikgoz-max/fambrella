@@ -42,6 +42,15 @@ void main() {
     expect(find.text('Pzt 28'), findsOneWidget);
   });
 
+  testApp(
+    'in Arabic a day has its whole name, one letter beside a number says nothing',
+    (tester, app) async {
+      await open(tester, app);
+      expect(find.text('الاثنين\u00A028'), findsOneWidget);
+    },
+    look: Look.ar,
+  );
+
   testApp('somebody who has only just joined has no days before that', (
     tester,
     app,

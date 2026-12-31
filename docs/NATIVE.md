@@ -216,13 +216,14 @@ Without a licence and signed out, debug build, the same evening (`prove.mjs off 
 | An own SOS without a licence | first position after 1 s, none after it is over |
 | The licence is paid | a position after 0 to 2 s, Google watches the places again |
 | Signed out during an own SOS, loud or silent | first position after 2 to 4 s, then at least one every 6 s, none after it is over |
-| What a silent one shows then | "Signed out", nothing else of ours; Android's own location sign stands in the status bar |
+| What a silent one shows then | "Signed out", nothing else of ours; in the status bar stand Android's own location sign and the one for vibrate, because `fb_alert` turns the ringer down |
 
 Restarted with a PIN and never opened, and then in deep sleep (`prove.mjs reboot doze`). The deep sleep was switched on by command, and a lost Wi-Fi told the virtual phone that it leaves, because it has no motion sensor:
 
 | | Before the PIN is typed | In deep sleep |
 | --- | --- | --- |
 | A siren, an SOS of somebody else | shown in less than a second | shown in less than a second, and it goes on sleeping |
+| Nobody can reach it for | 44 s: Android starts in 35, the line stands 9 s later, and a siren sent meanwhile is shown 1 s after that | |
 | First position after the start | 11 s, from Android itself | |
 | Somebody drives away | noticed after 35 s | noticed after 34 s |
 | An own silent SOS | first position after 4 s | |
@@ -239,8 +240,28 @@ A phone that may not look, lying in the dark (`prove.mjs access sos`). Each time
 | Allowed only roughly | 3 s | "Yaklaşık konumun 3 kişiyle paylaşılıyor", a position said to be 2000 m wide (no drive here) |
 | Not allowed at all | 6 s | "Konum izni yok, nerede olduğunu kimse göremiyor" |
 | Allowed again | 2 s, a good position after 33 s, once the app was opened | |
+| Allowed again, and nobody opens the app (`givenback`) | 235 s, a position 3 s later. Android tells no app about it, so the phone looks whenever the server is heard, every 4 minutes on Wi-Fi | "Konumun 3 kişiyle paylaşılıyor" |
 
-A silent SOS on a phone whose position nobody may see: first position after 4 s, then one every 5 s, none after it is over, and not one word of ours changes.
+A silent SOS on a phone whose position nobody may see: first position after 4 s, then one every 5 s, none after it is over, and not one word of ours changes. In the status bar the same two signs appear, for location and for vibrate.
+
+A battery at 14 % reaches the server after 1 s and is not told again at 13 %. With Android's battery saver on, somebody who walks away is noticed after 75 s, 105 metres from home (`prove.mjs battery saver`). Somebody who switches the phone off is told to the server after 1 s (`goodbye`).
+
+On a phone without any lock screen the light alone is nobody. Somebody who goes on touching another app is a person after 121 s (`nolock`). Played steps count as somebody who walks with the phone and as a sign of the person (`carried`); what a real pocket feels like nobody knows yet.
+
+At rest on the table for five minutes, release build of the harness, and then the same without a licence, so that only `fb_core` works (`prove.mjs idle`):
+
+| | With location | Only the core |
+| --- | --- | --- |
+| Heard from and sent to the server | one ping | one ping |
+| Phone kept awake by us | 0.07 s | 0.02 s |
+| Processor | 0.10 s | 0.04 s |
+| Satellites | one look of 7 s, "still here" | none |
+
+The virtual phone looks with satellites because it has no positions from Wi-Fi and masts. Nothing here can be turned into per cent of a real battery.
+
+With Google Play services switched off (`nogoogle`) Android itself has to do: a drive is noticed after 28 to 35 s, then a position every 15 to 19 s, and standing at the goal after 78 s. The places are told by those positions only.
+
+A drive that ends with a blow, played on the virtual accelerometer (`crash`): the detector is ready as soon as the drive is noticed, asks 23 s after the blow, and when nobody answers for 30 s the family is called 53 and 54 s after it (two tries), with a position every 5 s from then on. This shows that the way from the sensor to the family works. It says nothing about how a real crash feels to a phone.
 
 ### Not proven yet: what only a real phone can show about location
 

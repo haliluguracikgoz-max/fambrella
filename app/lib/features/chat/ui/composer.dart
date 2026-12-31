@@ -6,7 +6,6 @@ import 'package:fambrella/domain/chat/chat.dart';
 import 'package:fambrella/features/chat/data/drafts.dart';
 import 'package:fambrella/features/chat/data/typing.dart';
 import 'package:fambrella/features/chat/ui/hold_to_talk.dart';
-import 'package:fambrella/features/chat/ui/message_words.dart';
 import 'package:fambrella/features/chat/ui/quick_replies_screen.dart';
 import 'package:fambrella/features/chat/ui/voice_player.dart';
 import 'package:fambrella/modules/modules.dart';

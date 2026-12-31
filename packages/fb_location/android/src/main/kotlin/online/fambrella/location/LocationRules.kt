@@ -49,6 +49,9 @@ internal data class Situation(
     /** Positions may leave the phone. */
     val isShared: Boolean get() = isAttended && (hasSos || isTracked || isLive)
 
+    /** What the person has set in Android. Nobody tells us when that changes, and the family has to hear it. */
+    val allowed: List<Boolean> get() = listOf(mayExactly, mayRoughly, mayAlways, isLocationOn)
+
     /** Somebody or something needs positions. A crash can only be told from the exact speed. */
     val isNeeded: Boolean get() = isShared || isInUse && detectsCrashes && mayExactly
 
