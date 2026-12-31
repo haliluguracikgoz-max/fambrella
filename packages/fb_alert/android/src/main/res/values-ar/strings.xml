@@ -50,9 +50,11 @@
     <string name="fb_alert_sos_goes_to">يصل موقعك إلى عائلتك</string>
     <string name="fb_alert_sos_longer">اضغط مدة أطول قليلًا</string>
     <string name="fb_alert_sos_ask">بدء نداء الاستغاثة؟</string>
+    <string name="fb_alert_sos_own">زر SOS الخاص بك</string>
     <string name="fb_alert_sos_start">بدء النداء</string>
     <string name="fb_alert_sos_on">النداء مستمر</string>
     <string name="fb_alert_sos_sending">جارٍ الإرسال</string>
+    <string name="fb_alert_sos_one_rings">هاتف %1$s يرن</string>
     <string name="fb_alert_sos_reached">وصل النداء إلى عائلتك</string>
     <string name="fb_alert_sos_seen_one">شوهد النداء على هاتف %1$s</string>
     <plurals name="fb_alert_sos_seen_many">

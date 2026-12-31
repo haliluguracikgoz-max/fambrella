@@ -5,7 +5,7 @@ import { IdParam, userRoutes, type App } from '../../core/http.ts';
 import type { SignedIn } from '../../core/identity.ts';
 import { Licence } from '../../core/licence.ts';
 import { uploadedFile } from '../../core/media/upload.ts';
-import { line, Nothing } from '../../core/shapes.ts';
+import { line, Nothing, Time } from '../../core/shapes.ts';
 import { CONSENTS } from '../../db/schema/index.ts';
 import { changeMe, ProfileEdit } from './change.ts';
 import { deleteAccount } from './deletion.ts';
@@ -14,7 +14,13 @@ import { exportOf } from './export.ts';
 import { changePhoto } from './photo.ts';
 import { Membership, membershipsOf, Profile, profileOf } from './profile.ts';
 
-const Me = z.object({ user: Profile, memberships: z.array(Membership), licence: Licence });
+const Me = z.object({
+  user: Profile,
+  memberships: z.array(Membership),
+  licence: Licence,
+  /** From when on this device shows and changes who gets a silent SOS. Null: it does already. */
+  silentSosFrom: Time.nullable(),
+});
 const Devices = z.object({ items: z.array(DeviceView) });
 const KindParam = z.object({ kind: z.enum(CONSENTS) });
 const Answer = z.object({ version: line(40), given: z.boolean() });
@@ -23,10 +29,11 @@ const File = z.instanceof(Buffer);
 
 /** Everything here is about the person who calls, whatever family they are in. */
 export async function routes(app: App, ctx: Ctx): Promise<void> {
-  const meOf = async ({ id }: SignedIn) => ({
+  const meOf = async ({ id, deviceId }: SignedIn) => ({
     user: await profileOf(ctx, id),
     memberships: await membershipsOf(ctx, id),
     licence: await ctx.licence.of(id),
+    silentSosFrom: await ctx.emergencies.opensAt({ userId: id, deviceId }),
   });
 
   await userRoutes(app, ctx, (routes) => {

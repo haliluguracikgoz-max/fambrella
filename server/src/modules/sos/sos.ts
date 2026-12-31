@@ -21,6 +21,7 @@ import type { HelpCall, Sos } from './shapes.ts';
 import {
   alarm,
   familiesOf,
+  isUnheard,
   LASTS,
   openFamilies,
   refresh,
@@ -31,14 +32,16 @@ import {
   tellPosition,
 } from './tell.ts';
 import { addToTrack, isNews } from './track.ts';
+import type { Round } from './types.ts';
 import { ownView, seenBy } from './view.ts';
 import { whereIs } from './where.ts';
 import { endedBy, type Ending } from './words.ts';
 
 /** Nothing older is opened: a phone keeps a call it could not send for a day. */
 const OLDEST_CALL = '24h';
-/** Whoever has not reacted to the alarm is told twice more. */
-const AGAIN_AFTER = ['60s', '180s'] as const;
+/** Whoever has not reacted to the alarm is told twice more, and a last time if a silent one has reached nobody by then. */
+const AGAIN_AFTER: Round[] = ['60s', '180s'];
+const UNHEARD_AFTER: Round = '10m';
 /** "Yanlışlıkla bastım" is often said only after "Güvendeyim". So long it still counts. */
 const CORRECTED_WITHIN = '10m';
 const KEPT = '90d';
@@ -207,12 +210,12 @@ async function tellEverybody(
     runAt: plus(now, REPORT_AFTER),
     payload,
   });
-  for (const wait of AGAIN_AFTER) {
+  for (const round of kind === 'silent' ? [...AGAIN_AFTER, UNHEARD_AFTER] : AGAIN_AFTER) {
     await ctx.jobs.schedule({
-      key: `${tag}:again:${wait}`,
+      key: `${tag}:again:${round}`,
       kind: 'sos.again',
-      runAt: plus(now, wait),
-      payload,
+      runAt: plus(now, round),
+      payload: { sosId, round },
     });
   }
   await ctx.jobs.schedule({ key: `${tag}:expire`, kind: 'sos.expire', runAt: plus(now, LASTS), payload });
@@ -369,11 +372,14 @@ export async function moved(ctx: Ctx, { userId, points }: BusEvents['location.re
   });
 }
 
-/** Whoever has not reacted is told once more. */
-export async function remind(ctx: Ctx, sosId: string): Promise<void> {
+/** Whoever has not reacted is told once more. Who is close by may have changed, and the phone in danger has to know. */
+export async function remind(ctx: Ctx, sosId: string, round: Round = '60s'): Promise<void> {
   const emergency = await claim(ctx, sosId);
   if (!emergency) return;
-  await alarm(ctx, emergency, await openFamilies(ctx, emergency), true);
+  const families = await openFamilies(ctx, emergency);
+  if (round === UNHEARD_AFTER && !(await isUnheard(ctx, emergency, families))) return;
+  await alarm(ctx, emergency, families, { again: true, ...(round !== '60s' && { ifUnheard: 'message' }) });
+  if (emergency.sos.kind === 'silent') await report(ctx, emergency);
 }
 
 export async function reportNow(ctx: Ctx, sosId: string): Promise<void> {

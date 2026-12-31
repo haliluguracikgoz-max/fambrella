@@ -69,6 +69,10 @@
   "sosTryRunning": "Practice",
   "sosTryDone": "This is how it works",
   "sosTryNobody": "Nobody was told",
+  "sosTryNear": "In a silent SOS, phones close by don’t ring. They only say “You have a new message”. If you see that, open it right away.",
+  "@sosTryNear": {
+    "description": "At the end of the practice, for the day on which somebody else needs help. The words in quotation marks are those of \"neutral\" in the server's sos.json: they have to be the same."
+  },
   "sosTryReal": "I really need help",
   "sosTryMenu": "Practise an SOS",
   "sosMistakeTelling": "We are letting your family know",
@@ -155,5 +159,14 @@
   "sosPeopleNobody": "Choose at least one person or contact. Otherwise a silent SOS would reach nobody.",
   "sosPeopleChangeTitle": "Change your choice?",
   "sosPeopleChangeBody": "{n, plural, =1{{names} will no longer get the text message.} other{{names} will no longer get the text message.}}",
-  "sosPeopleChange": "Change"
+  "sosPeopleChange": "Change",
+  "sosPeopleLaterTitle": "This list opens on {date}",
+  "@sosPeopleLaterTitle": {
+    "description": "On a phone that was signed in on less than seven days ago, instead of who gets the silent SOS. The same for everybody, whether they have chosen somebody or not. {date}: a day, without a time.",
+    "placeholders": {"date": {"type": "String"}}
+  },
+  "sosPeopleLater": "This phone was signed in on a short time ago. To keep you safe the list stays closed here for 7 days, so that nobody else who signs in can see it. Until then everything stays as it was: a silent SOS goes to the people you chose, or to your whole family if you never chose.",
+  "@sosPeopleLater": {
+    "description": "Below it. It must not sound as if there were a choice, or as if there were none: somebody else may be reading this."
+  }
 }

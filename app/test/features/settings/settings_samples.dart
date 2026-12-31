@@ -125,6 +125,7 @@ void keepDevices(TestApp app, List<Json> devices) {
 /// A server that says [licence] about whoever is signed in.
 void setLicence(TestApp app, Json licence, {String me = 'ayse'}) => app.server
   ..answer('GET /me', {
+    'silentSosFrom': null,
     'user': userJson(id: me),
     'memberships': [membershipJson(me: me)],
     'licence': licence,

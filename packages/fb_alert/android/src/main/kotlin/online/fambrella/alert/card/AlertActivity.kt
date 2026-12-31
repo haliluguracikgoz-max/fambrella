@@ -8,6 +8,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.view.KeyEvent
 import androidx.core.view.ViewCompat
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
@@ -17,6 +18,7 @@ import kotlinx.coroutines.yield
 import online.fambrella.alert.board.Alert
 import online.fambrella.alert.board.AlertBoard
 import online.fambrella.alert.own.OwnWay
+import online.fambrella.alert.own.SosActivity
 import online.fambrella.alert.ring.Tune
 import online.fambrella.alert.ui.CardView
 import online.fambrella.alert.ui.FullScreen
@@ -70,19 +72,32 @@ internal class AlertActivity : FullScreen(), WithoutPerson {
     /** Opened from a notification, perhaps with one of its buttons. */
     private suspend fun take(intent: Intent) {
         val key = intent.data?.schemeSpecificPart ?: return
+        if (alerts.board.value[key]?.isQuiet == true && !unlocked()) return
         val press = Press.of(intent) ?: return alerts.picked(key)
         // The dialler and the question for the lock need a screen that is there.
         yield()
         press(key, press)
     }
 
+    /** Asks the person to unlock the phone, and says whether they did. */
+    private suspend fun unlocked(): Boolean {
+        if (!isLocked()) return true
+        // The question for the lock needs a screen that is there.
+        yield()
+        val answer = CompletableDeferred<Boolean>()
+        part.dialler.unlocked(this, otherwise = { answer.complete(false) }) { answer.complete(true) }
+        return answer.await()
+    }
+
     private fun render(board: AlertBoard) {
-        val card = cards.top(board, part.around()) ?: return finishAndRemoveTask()
+        val card = cards.top(if (isLocked()) board.inPublic() else board, part.around()) ?: return finishAndRemoveTask()
         if (part.front === this) part.cardSeen()
         shine(board.sounding != null)
         if (card == shown) return
         val another = card.key != shown?.key || card.title != shown?.title
         shown = card
+        // Before anything of it can be seen.
+        aboveLock(board[card.key]?.isQuiet != true)
         view.show(card, ::photo) { press(card.key, it) }
         isFilled = true
         // A screen reader reads the title of what has just appeared.
@@ -93,6 +108,14 @@ internal class AlertActivity : FullScreen(), WithoutPerson {
     override fun onStart() {
         super.onStart()
         part.cardSeen()
+        // Meanwhile somebody may have locked the phone, and not everything may be seen there.
+        if (isFilled) render(alerts.board.value)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        // Whoever unlocks the phone next may not be alone. It opens again only when somebody touches its notification.
+        if (alerts.board.value[shown?.key]?.isQuiet == true) finishAndRemoveTask()
     }
 
     private fun photo(face: Face, sizePx: Int, use: (android.graphics.Bitmap) -> Unit) {
@@ -112,6 +135,7 @@ internal class AlertActivity : FullScreen(), WithoutPerson {
             Press.Emergency -> { alerts.silenced(key); part.dialler.emergency(this) }
             is Press.Open -> { alerts.silenced(key); open(press.link) }
             Press.StartSos -> part.startSos()
+            Press.OwnSos -> SosActivity.start(this)
             is Press.Pick -> alerts.picked(press.key)
             Press.Close -> alerts.closed(key)
         }

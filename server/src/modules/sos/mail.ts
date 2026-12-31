@@ -32,7 +32,7 @@ export async function mail(ctx: Ctx, sosId: string, about: 'start' | 'loud' | 'e
     if (!here || (here.endedAt !== null) !== (about === 'end')) continue;
     // Whoever is close by may be sharing a screen with the danger.
     const readers = receivers
-      .filter(({ member, quiet }) => (about === 'end' ? mailed.includes(member.id) : !quiet))
+      .filter(({ member, quiet }) => !quiet && (about !== 'end' || mailed.includes(member.id)))
       .map(({ member }) => member);
     if (readers.length === 0) continue;
     const content = here.reason

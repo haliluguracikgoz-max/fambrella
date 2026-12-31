@@ -2,25 +2,32 @@ package online.fambrella.alert.own
 
 import android.app.Activity
 import android.app.Application
+import android.app.KeyguardManager
 import android.app.Notification
 import android.app.NotificationManager
 import android.content.Intent
 import android.content.pm.ShortcutManager
 import android.os.Looper
+import android.os.PowerManager
 import android.os.SystemClock
 import android.os.Vibrator
 import android.view.MotionEvent
+import android.view.View
+import android.view.ViewGroup
+import android.widget.TextView
 import java.time.Duration
 import kotlin.concurrent.thread
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
 import online.fambrella.alert.AlertPart
 import online.fambrella.alert.card.AlertActivity
 import online.fambrella.alert.own.OwnWay.State
+import online.fambrella.alert.ui.SosRing
 import online.fambrella.core.Envelope
 import online.fambrella.core.FbPerson
 import online.fambrella.core.SosEnd
@@ -86,6 +93,11 @@ class WayInTest {
     /** Whether we have opened the card ourselves since the last look. */
     private fun cardOpened(): Boolean = generateSequence { shadowOf(phone).nextStartedActivity }.toList()
         .any { it.component?.className == AlertActivity::class.java.name }
+
+    private fun views(view: View): Sequence<View> =
+        sequenceOf(view) + if (view is ViewGroup) (0 until view.childCount).asSequence().flatMap { views(view.getChildAt(it)) } else emptySequence()
+
+    private fun ring(card: Activity): View? = views(card.window.decorView).firstOrNull { it is SosRing }
 
     private fun <A : Activity> ActivityController<A>.finished() {
         get().finish()
@@ -187,6 +199,27 @@ class WayInTest {
         app.pause().stop()
         over()
 
+        // Above the lock screen there may be nothing but the card of the other one. The way stands in its corner.
+        for (what in calls.filter { "sos.start" in it || "siren.start" in it }.also { assertEquals(2, it.size) }) {
+            val tag = call(what)
+            val open = Robolectric.buildActivity(AlertActivity::class.java).setup()
+            assertTrue(pass(3000) { ring(open.get()) != null }, "$what: the way to the own SOS")
+            cardOpened()
+            val before = part.driver.current.value?.id
+            assertTrue(ring(open.get())!!.performClick())
+            assertEquals(SosActivity::class.java.name, shadowOf(phone).nextStartedActivity?.component?.className)
+            assertEquals(before, part.driver.current.value?.id, "$what: it only opens the page")
+            open.pause()
+            val page = Robolectric.buildActivity(SosActivity::class.java, SosActivity.intent(phone)).setup()
+            open.stop()
+            assertTrue(pass(3000) { lies(tag) }, "$what: it makes room for the page")
+            page.finished()
+            assertTrue(pass(3000) { fills(tag) || cardOpened() }, "$what: the page is left, and the call is back")
+            open.get().finish()
+            open.destroy()
+            over()
+        }
+
         // The app is open, on its own page with the button.
         app.restart().resume()
         part.way.showsInApp(true)
@@ -208,5 +241,43 @@ class WayInTest {
         touch(MotionEvent.ACTION_UP)
         assertTrue(pass(2000, ::cardOpened), "the finger is gone")
         over()
+        app.pause().stop()
+
+        // The danger may stand next to this person, too. The phone lies there, locked and dark, and stays so.
+        val lock = shadowOf(phone.getSystemService(KeyguardManager::class.java))
+        val power = phone.getSystemService(PowerManager::class.java)
+        lock.setKeyguardLocked(true)
+        shadowOf(power).turnScreenOn(false)
+        val near = call(""""type":"sos.start","data":{"sosId":"%s","kind":"silent","name":"Zeynep","quiet":true}""", loudest = false)
+        pass(1500)
+        val there = assertNotNull(note(near))
+        assertNull(there.fullScreenIntent)
+        assertFalse(cardOpened())
+        assertFalse(power.isInteractive)
+        assertFalse(vibrator.isVibrating)
+        assertNull(there.actions)
+        assertTrue(listOf("Zeynep", "Başlık", "Metin").none { it in there.extras.toString() + there.publicVersion.extras }, "it says nothing")
+        // A siren may be seen there, but not who else waits.
+        val siren = call(calls[0])
+        val card2 = Robolectric.buildActivity(AlertActivity::class.java).setup()
+        assertTrue(pass(3000) { ring(card2.get()) != null })
+        assertFalse(card2.get().reads("Zeynep"), "nothing of it above the lock screen")
+        part.alerts.over("siren:$siren")
+        assertTrue(pass(3000) { card2.get().isFinishing }, "nor when it is the only one left")
+        card2.pause().stop().destroy()
+        // A touch asks for the lock first.
+        val touched = Robolectric.buildActivity(AlertActivity::class.java, shadowOf(there.contentIntent).savedIntent).setup()
+        pass(1000)
+        assertNull(ring(touched.get()), "still locked")
+        lock.setKeyguardLocked(false)
+        assertTrue(pass(3000) { ring(touched.get()) != null && touched.get().reads("Metin") }, "unlocked: all of it")
+        lock.setKeyguardLocked(true)
+        touched.pause().stop()
+        assertTrue(touched.get().isFinishing, "locked with the page open: the next unlocking does not bring it back")
+        touched.destroy()
+        lock.setKeyguardLocked(false)
+        over()
     }
+
+    private fun Activity.reads(words: String) = views(window.decorView).any { it is TextView && words in it.text }
 }

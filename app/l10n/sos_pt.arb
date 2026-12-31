@@ -57,6 +57,7 @@
   "sosTryRunning": "Treino",
   "sosTryDone": "É assim que funciona",
   "sosTryNobody": "Ninguém foi avisado",
+  "sosTryNear": "Em um SOS silencioso, os celulares por perto não tocam: só mostram “Você tem uma nova mensagem”. Se isso aparecer para você, abra na hora.",
   "sosTryReal": "Preciso de ajuda de verdade",
   "sosTryMenu": "Treinar o SOS",
   "sosMistakeTelling": "Estamos avisando sua família",
@@ -112,6 +113,7 @@
   "sosNamesSaw": "{n, plural, =1{{names} viu a lista} other{{names} viram a lista}}",
   "sosWhoFromNow": "Quem pode ver a partir de agora?",
   "sosWhoFromNowChild": "Se você desativar, vamos avisar os admins.",
+  "sosTextStays": "O SMS enviado continua nas mensagens do seu celular. Se quiser, apague por lá.",
   "sosFinish": "Concluir",
   "sosPeopleTitle": "Quem recebe seu SOS silencioso?",
   "sosPeopleOnlyYou": "Só você vê esta escolha.",
@@ -124,8 +126,11 @@
   "sosPeopleGone": "Não está mais no grupo, recebe o SMS",
   "sosPeopleLeftOut": "Quem ficar de fora não fica sabendo de nada. Quando o SOS terminar, volta a ver onde você está, a não ser que você desative isso ao encerrar.",
   "sosPeopleOutside": "Quem não é da família também recebe um SMS se faltar internet, se nenhum dos celulares que você escolheu tocar ou se ninguém reagir em 3 minutos.",
+  "sosPeopleTextsStay": "Se seu celular enviar um SMS, ele fica nas mensagens do aparelho. Para que ninguém veja, apague quando estiver em segurança.",
   "sosPeopleNobody": "Escolha pelo menos uma pessoa ou um contato. Sem isso, um SOS silencioso não chega a ninguém.",
   "sosPeopleChangeTitle": "Mudar sua escolha?",
   "sosPeopleChangeBody": "{n, plural, =1{{names} não vai mais receber o SMS.} other{{names} não vão mais receber o SMS.}}",
-  "sosPeopleChange": "Mudar"
+  "sosPeopleChange": "Mudar",
+  "sosPeopleLaterTitle": "Esta lista abre em {date}",
+  "sosPeopleLater": "Faz pouco tempo que a conta foi conectada neste celular. Para proteger você, a lista fica fechada aqui por 7 dias: se outra pessoa entrar na conta, ela não consegue ver. Até lá, tudo continua como estava: um SOS silencioso vai para quem você escolheu ou, se você nunca escolheu, para toda a sua família."
 }
