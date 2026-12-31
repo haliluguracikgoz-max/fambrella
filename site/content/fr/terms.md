@@ -59,7 +59,7 @@ Les alertes dépendent d’Internet, du réseau mobile, du signal satellite, de 
 - **Inactivité, minuteur de sécurité, batterie et arrivées :** ces alertes peuvent venir en retard ou ne pas venir du tout.
 - **Position :** elle peut être fausse ou ancienne. Regardez l’heure indiquée à côté.
 
-Ne faites pas de Fambrella votre seule protection. Regardez de temps en temps l’écran **État de la protection** dans l’application : il montre si votre téléphone peut recevoir les alertes.
+Ne faites pas de Fambrella votre seule protection. Regardez de temps en temps la page **État de la protection** dans l’application : elle montre si votre téléphone peut recevoir les alertes.
 
 {{#health}}
 ## Santé {#health}
@@ -74,7 +74,7 @@ Fambrella n’est pas un dispositif médical : l’application ne pose pas de d
 - Les abus sexuels sur des enfants et leur exploitation sexuelle sont strictement interdits. Si quelqu’un demande ou partage des contenus de ce type, ou approche un enfant dans ce but, nous fermons aussitôt son compte et signalons les faits aux autorités compétentes.
 - N’essayez pas d’entrer dans le compte de quelqu’un d’autre, de perturber le service ou de contourner sa sécurité.
 
-Vous pouvez nous signaler dans l’application un message, une photo ou une personne qui vous dérange, et tout contenu illégal ; personne dans votre famille ne l’apprend. Vous pouvez aussi écrire à {{email}}. Nous ne pouvons pas lire les signalements immédiatement ; ceux qui concernent la sécurité d’un enfant passent en premier. En cas de danger, appelez le 112 ou le numéro d’urgence local. Nous pouvons suspendre ou fermer un compte qui ne respecte pas ces règles. Nous envoyons d’abord un avertissement, sauf si la sécurité de quelqu’un est en jeu. Un compte suspendu ne permet plus d’écrire des messages, de demander « Ça va ? », de déclencher une sirène, d’inviter quelqu’un, ni de changer de nom ou de photo. Le SOS, le partage de position, les rappels et la réception des alertes continuent de fonctionner.
+Si un message, une photo ou une personne vous dérange, ou si vous voyez un contenu illégal, vous pouvez nous le signaler dans l’application. Votre signalement va seulement à l’équipe de Fambrella. Si nous suspendons un compte pour cette raison, la personne concernée apprend qu’il y a eu un signalement, mais nous ne disons jamais qui l’a envoyé. Vous pouvez aussi écrire à {{email}}. Nous ne pouvons pas lire les signalements immédiatement ; ceux qui concernent la sécurité d’un enfant passent en premier. En cas de danger, appelez le 112 ou le numéro d’urgence local. Nous pouvons retirer un message, un enregistrement ou une photo contraire à ces règles, et suspendre ou fermer le compte. Avant de le suspendre, nous envoyons un avertissement, sauf si la sécurité de quelqu’un est en jeu. Un compte suspendu ne permet plus d’écrire des messages, de demander « Ça va ? », de déclencher une sirène, d’inviter quelqu’un, ni de changer ce que les autres voient, comme le nom, la photo, les listes, le calendrier ou les lieux. Le SOS, le partage de position, les rappels et la réception des alertes continuent de fonctionner.
 
 ## Contenus et logiciel {#content}
 
