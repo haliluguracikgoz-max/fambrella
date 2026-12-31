@@ -22,13 +22,13 @@ import online.fambrella.core.Ring
  * pill below, and whoever wants to help does not look for a card in it. That holds for the second look, too: somebody
  * lights up the phone, sees the card, fetches help, and then there is only an icon. So it is laid there anew every time
  * the screen goes dark. It is the least important thing there, so whatever is new comes before it.
+ *
+ * During an own silent SOS all of this goes on: an icon where the card lies on any other day would be a trace.
  */
 internal class HealthNotice(
     private val app: Context,
     private val core: FbCoreApi,
     private val health: Health,
-    /** An own silent SOS runs: nothing on the phone may change. */
-    private val hushed: () -> Boolean,
 ) {
     private val notes = app.getSystemService(NotificationManager::class.java)
     private val keyguard = app.getSystemService(KeyguardManager::class.java)
@@ -71,7 +71,7 @@ internal class HealthNotice(
     }
 
     private fun layAnew() {
-        if (isOn && !hushed() && !isAlertThere()) put(health.texts(app))
+        if (isOn && !isAlertThere()) put(health.texts(app))
     }
 
     /** An alert of ours that nobody has answered yet always comes before the card. */

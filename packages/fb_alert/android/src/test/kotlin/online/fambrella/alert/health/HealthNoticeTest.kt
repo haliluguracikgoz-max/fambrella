@@ -32,7 +32,6 @@ class HealthNoticeTest {
     private val app: Application = RuntimeEnvironment.getApplication()
     private val shade = app.getSystemService(NotificationManager::class.java)
     private val laid = mutableListOf<Notification>()
-    private var hushed = false
 
     private val core = object : FbCoreApi by nothing() {
         override val notifier = object : Notifier by nothing() {
@@ -50,7 +49,7 @@ class HealthNoticeTest {
             override fun cancel(tag: String) = shade.cancel(tag, 1)
         }
     }
-    private val notice = HealthNotice(app, core, Health(app, core, Dialler(app))) { hushed }
+    private val notice = HealthNotice(app, core, Health(app, core, Dialler(app)))
 
     @AfterTest fun end() = notice.follow(null)
 
@@ -106,16 +105,6 @@ class HealthNoticeTest {
             dark()
             assertEquals(2, laid.size, "$channel")
         }
-    }
-
-    @Test fun `during an own silent SOS nothing on the phone changes`() {
-        notice.follow(config(1))
-        hushed = true
-        dark()
-        assertEquals(1, laid.size)
-        hushed = false
-        dark()
-        assertEquals(2, laid.size)
     }
 
     @Test fun `only for whoever has switched it on`() {
