@@ -92,7 +92,7 @@ describe('what the family sends her meanwhile', () => {
     // "Buradayım" on the tablet is an answer like on any other day.
     if (siren) await tablet.phone.press(siren, 'answer');
     expect(await state()).toBe('answered');
-    expect(kit.pushes(kemal, 'siren.answered')).toMatchObject([{ title: 'Zeynep: “Buradayım”' }]);
+    expect(kit.pushes(kemal, 'siren.answered')).toMatchObject([{ title: 'Zeynep: Buradayım' }]);
   });
 
   test('reminders come there without a sound until it is over', async () => {
@@ -128,7 +128,7 @@ describe('what is done on the tablet', () => {
     expect(members.find((one: Json) => one.id === zeynep.id).presence.lastSeenAt).toBe(before);
   });
 
-  test('a silent press there joins the one that runs, and shows nothing of where she is', async () => {
+  test('a silent press there joins the one that runs, and from then on neither of the two shows where she is', async () => {
     const { zeynep, tablet, hers, his } = await family();
     const { id } = await silently(zeynep);
     await kit.clock.advance('5m');
@@ -138,10 +138,12 @@ describe('what is done on the tablet', () => {
 
     expect((await silently(tablet)).id).toBe(id);
     await kit.clock.advance('5m');
-    await zeynep.phone.at(north(900));
+    await zeynep.phone.at({ ...north(500), lng: 29.039 });
+    await kit.clock.advance('5m');
+    await zeynep.phone.at({ ...north(900), lng: 29.039 });
     // Nobody can say any more which of the two she is holding.
     expect(await his.points()).toBe(there);
-    expect(await hers.points()).toBe(there);
+    expect(await hers.points()).toBe(phone);
   });
 });
 
