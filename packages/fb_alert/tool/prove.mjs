@@ -200,7 +200,12 @@ async function openHealthCard(name) {
   for (const fact of ['Penisilin', 'Astım', 'Ventolin', 'Mehmet']) result(`… it says ${fact}`, all.includes(fact));
   result('… still locked', (await front()).includes('HealthActivity') && (await isLocked()));
   await sh('input keyevent BACK');
-  result('… back: the lock screen, not the app', !!(await until(async () => !(await front()).includes('fambrella'), 5000)) && (await isLocked()));
+  // By what can be read. Android's list of pages goes on naming the last one of ours behind the lock.
+  let seen = '';
+  const left = await until(async () => (seen = await words()) && !/Penisilin|Harness/.test(seen), 8000, 500);
+  await picture(`${name}-back`);
+  result('… back: the lock screen, not the app', !!left && (await isLocked()));
+  if (!left) say(`there is: ${seen.slice(0, 200)}, in front ${await front()}`);
   return hit;
 }
 
@@ -219,9 +224,17 @@ async function callFromCard(name, hit) {
   result('a touch on somebody only asks', (await front()).includes('HealthActivity') && !(await phoned()));
   // The question goes away after four seconds, and the picture may have taken them.
   await sleep(4000);
+  const since = await phoneTime();
   await sh(`input tap ${who.x} ${who.y}; sleep 0.7; input tap ${who.x} ${who.y}`);
-  const call = await until(phoned, 8000, 500);
+  await sleep(1000);
   await picture(name);
+  const call = await until(phoned, 8000, 500);
+  if (!call) {
+    say(`no call at the other end; the phone shows: ${(await words()).slice(0, 200)}`);
+    const log = (await adb(['logcat', '-d', '-v', 'epoch', '-b', 'main,system,events,radio'])).split('\n');
+    const told = log.filter((l) => Number(l.match(/\d+\.\d+/)?.[0]) * 1000 >= since && /telecom|telephony|dial|incall/i.test(l) && /disconnect|cause|fail|new_outgoing|placeCall|ACTION_CALL|state/i.test(l));
+    for (const line of told.slice(0, 25)) say(`  ${line.trim().replace(/[+]?90 ?555[ \d]*/g, '(number)').slice(0, 220)}`);
+  }
   return call;
 }
 
@@ -1402,6 +1415,8 @@ const steps = {
   async healthboot() {
     await mock('reset', {});
     await pin(true);
+    // The step before may have switched it off.
+    await mock('config', {});
     const isThere = async () => (await notifications()).some((n) => n.tag === 'health');
     result('the health card is there', !!(await until(isThere, 60_000, 1000)));
     await airplane(true);
