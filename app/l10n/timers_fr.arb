@@ -26,7 +26,7 @@
   "timersTheyStarted": "Minuteur démarré",
   "timersLapsed": "12 heures ont passé, l’alerte est terminée",
   "timersOkWaitsUntil": "{n, plural, other{Sans Internet d’ici {time}, nous préviendrons {names}}}",
-  "timersToldOk": "Les personnes prévenues savent que vous allez bien",
+  "timersToldOk": "Nous avons dit aux personnes prévenues que vous allez bien",
   "timersNobody": "Personne à prévenir pour l’instant",
   "timersNobodyMeans": "Invitez quelqu’un dans votre famille. Nous pourrons alors prévenir cette personne quand le temps sera écoulé.",
   "timersInvite": "Inviter",
