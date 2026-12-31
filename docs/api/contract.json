@@ -23184,7 +23184,9 @@
   "sos.end": {
    "sosId": "string",
    "reason": "SosReason",
-   "endedBy": "string | null"
+   "endedBy": "string | null",
+   "quiet?": "true",
+   "neutral?": "Neutral"
   },
   "sos.endedHere": {
    "sosId": "string"
@@ -23195,6 +23197,7 @@
    "phone": "string | null",
    "kind": "SosKind",
    "quiet": "boolean",
+   "neutral?": "Neutral",
    "point": "LocPoint | null",
    "place": "string | null",
    "startedAt": "Date",
