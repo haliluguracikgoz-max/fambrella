@@ -144,7 +144,6 @@ extension Emergencies on TestApp {
     Map<String, String> knows = const {},
     List<SosSms> sms = const [],
     List<String> unreached = const [],
-    List<String> near = const [],
   }) {
     List<String> those(Set<String> states) => [
       for (final MapEntry(key: id, value: state) in knows.entries)
@@ -159,7 +158,6 @@ extension Emergencies on TestApp {
         reached: those({'reached', 'seen', 'coming'}),
         seen: those({'seen', 'coming'}),
         coming: those({'coming'}),
-        near: near,
         unreached: [
           for (final id in unreached)
             SosUnreached(

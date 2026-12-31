@@ -113,7 +113,6 @@
   "sosNobodySaw": "Henüz kimse görmedi",
   "sosNamesComing": "{n, plural, other{{names} geliyor}}",
   "sosNamesSaw": "{n, plural, other{{names} gördü}}",
-  "sosNamesNear": "{n, plural, other{{names} yakınında, haberi sessizce aldı}}",
   "sosWhoFromNow": "Bundan sonra kimler görsün?",
   "sosWhoFromNowChild": "Kapatınca yöneticilere haber gider.",
   "sosTextStays": "Gönderilen SMS telefonundaki mesajlarda duruyor. Oradan silebilirsin.",
