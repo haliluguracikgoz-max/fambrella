@@ -300,7 +300,7 @@ class ForWhom extends ConsumerWidget {
     final mail = ref.watch(userProvider)?.email;
     if (mail == null) return const SizedBox.shrink();
     return Text(
-      context.l10n.licenceForMail(mail: context.format.isolate(mail)),
+      context.l10n.licenceForMail(mail: context.format.address(mail)),
       style: context.type.caption.tinted(context.colors.inkSoft),
     );
   }

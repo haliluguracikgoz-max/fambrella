@@ -71,6 +71,14 @@ void main() {
     expectWholeWords(tester);
     await pump(tester, Builder(builder: title), width: 320);
     expect(() => expectWholeWords(tester), complains('is broken inside'));
+
+    // Somebody has fallen asleep on the keyboard.
+    await pump(
+      tester,
+      Builder(builder: (context) => words(context, 'm' * 60)),
+      width: 320,
+    );
+    expectWholeWords(tester);
   });
 
   testWidgets('words that wrap between each other are fine', (tester) async {

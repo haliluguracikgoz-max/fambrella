@@ -34,8 +34,13 @@ List<String> wordsWithoutRoom(WidgetTester tester) {
   ];
 }
 
+/// Smaller than this nobody can read it, and a word somebody wrote that would have to be
+/// is broken.
+const _smallest = 11.0;
+
 String? _problemOf(TextOnScreen text, double page) {
   if (text.brokenWord case final word?) {
+    if (text.isWiderThan(page * text.styleSize / _smallest)) return null;
     return '"$word" is broken inside, on a line of ${text.room.round()}: '
         '"${text.words}"';
   }

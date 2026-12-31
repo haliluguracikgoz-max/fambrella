@@ -82,7 +82,7 @@ class _NamePageState extends ConsumerState<NamePage> {
     final yes = await confirmFb(
       context,
       title: l10n.onboardingOtherTitle,
-      message: l10n.onboardingOtherBody(email: context.format.isolate(email)),
+      message: l10n.onboardingOtherBody(email: context.format.address(email)),
       action: l10n.coreSignOut,
     );
     if (yes) await ref.read(sessionProvider.notifier).signOut();

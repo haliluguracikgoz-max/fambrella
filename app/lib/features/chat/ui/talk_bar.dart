@@ -142,11 +142,13 @@ class _Words extends ConsumerWidget {
       children: [
         Semantics(
           header: true,
-          child: Text(
-            talk.title,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: t.heading,
+          child: FbWholeWords(
+            child: Text(
+              talk.title,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: t.heading,
+            ),
           ),
         ),
         FbLiveBuilder(

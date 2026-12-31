@@ -4,7 +4,8 @@ import 'package:flutter_test/flutter_test.dart' show Finder;
 
 /// The finders of Flutter, for words as one types them. The app writes a number and its
 /// word with a space that never breaks, and puts what reads in the other direction into
-/// isolates. A test need not know: `find.text('5 dk önce')` finds both.
+/// isolates. An address may break after its "@". A test need not know:
+/// `find.text('5 dk önce')` finds all of them.
 const find = FbFinders._();
 
 /// `expect` of Flutter with the same tolerance, for a text or a list of texts.
@@ -15,7 +16,7 @@ void expect(Object? actual, Object? matcher, {String? reason, Object? skip}) =>
 String plain(String words) => words
     .replaceAll('\u00A0', ' ')
     .replaceAll('\u202F', ' ')
-    .replaceAll(RegExp('[\u2066-\u2069]'), '');
+    .replaceAll(RegExp('[\u200B\u2066-\u2069]'), '');
 
 Object? _plain(Object? value) => switch (value) {
   final String words => plain(words),

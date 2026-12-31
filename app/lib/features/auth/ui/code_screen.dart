@@ -109,7 +109,7 @@ class _CodeScreenState extends ConsumerState<CodeScreen> {
             FbStepTitle(
               l10n.authCodeTitle,
               below: LinkedText(
-                l10n.authCodeTo(email: context.format.isolate(sent.email)),
+                l10n.authCodeTo(email: context.format.address(sent.email)),
                 style: context.type.body.tinted(context.colors.inkSoft),
                 links: {'change': () => fbGoBack(context)},
               ),
