@@ -202,6 +202,37 @@ void main() {
     expect(mic.calls.last, 'dispose', reason: 'nobody needs it any more');
   });
 
+  _testVoice('Android closes the app: what waited is there again', (d, mic) {
+    Recording? afterRestart() {
+      d.app.container.invalidate(recorderProvider(familyId));
+      expect(d.now.isIdle, isTrue);
+      d.time.flushMicrotasks();
+      return d.now.recording;
+    }
+
+    d.done(d.recorder.hold());
+    mic.hear(wave);
+    d.time.elapse(_second * 5);
+    d.done(d.recorder.interrupt());
+    final said = d.now.recording!;
+    for (var i = 0; i < 2; i++) {
+      final found = afterRestart()!;
+      expect(found.id, said.id);
+      expect(found.path, said.path);
+      expect(found.length, said.length);
+      expect(found.wave, said.wave);
+      expect(d.now.stop, RecorderStop.interruption, reason: 'it says why');
+    }
+
+    // Thrown away, brought back, sent.
+    d.done(d.recorder.discard());
+    expect(afterRestart(), isNull);
+    d.recorder.restore(said);
+    expect(afterRestart(), isNotNull);
+    expect(d.done(d.recorder.take())!.id, said.id);
+    expect(afterRestart(), isNull);
+  });
+
   _testVoice('less than a second is not worth keeping', (d, mic) {
     d.done(d.recorder.hold());
     d.time.elapse(const Duration(milliseconds: 700));

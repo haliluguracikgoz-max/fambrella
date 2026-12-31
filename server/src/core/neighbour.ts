@@ -34,7 +34,10 @@ export interface Neighbour {
 }
 
 export interface NeighbourServer extends Neighbour {
-  /** Before the first phone comes: resolves as soon as the other one knows of us, or when there seems to be none. */
+  /**
+   * Before the first phone comes: resolves as soon as the other one knows of us, or when there seems to be none. While
+   * the database is away nobody can know, and it goes on trying.
+   */
   start(): Promise<void>;
   /** Called whenever the last other one has gone, whether it said so or just fell silent. */
   onGone(listener: () => Promise<void>): void;
@@ -180,13 +183,11 @@ export function createNeighbour(ctx: { db: Db; url: string; log: Logger }, pace 
       state = 'running';
       timer = setInterval(tick, pace.sayMs);
       timer.unref();
-      if (!(await listen())) {
-        void listenAgain();
-        return;
-      }
       const answer = new Promise<void>((resolve) => {
         answered = resolve;
       });
+      if (!(await listen())) await listenAgain();
+      if (!isRunning()) return;
       await sayQuietly('here');
       await Promise.race([answer, sleep(pace.answerMs)]);
     },
