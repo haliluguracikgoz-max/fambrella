@@ -11,6 +11,11 @@ interface Words {
   body: Text;
 }
 
+export interface Neutral {
+  title: string;
+  body: string;
+}
+
 /** Short facts on one line. */
 const oneLine = (facts: Text[]): Text =>
   facts.reduce((first, second) => ({ key: 'sos.both', params: { first, second } }));
