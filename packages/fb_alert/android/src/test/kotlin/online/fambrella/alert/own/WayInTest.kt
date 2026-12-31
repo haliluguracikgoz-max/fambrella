@@ -77,7 +77,7 @@ class WayInTest {
     private fun call(what: String, loudest: Boolean = true): String {
         val id = "e${number++}"
         val envelope = Envelope.parse(
-            """{"v":1,"id":"$id","priority":"critical","memberId":"m-$id","notify":{"channel":"sos","title":"Başlık","body":"Metin","tag":"$id"},${what.format(id)}}""",
+            """{"v":1,"id":"$id","priority":"critical","memberId":"m-$id","notify":{"channel":"sos","sound":"${if (loudest) "urgent" else "none"}","title":"Başlık","body":"Metin","tag":"$id"},${what.format(id)}}""",
         )!!
         thread(isDaemon = true) { runBlocking { part.alerts.arrived(envelope) } }
         assertTrue(pass(10_000) { note(id) != null && (!loudest || part.alerts.board.value.sounding?.tag == id) }, "the alert $id is there")
@@ -275,7 +275,7 @@ class WayInTest {
         assertFalse(vibrator.isVibrating)
         part.alerts.over("siren:$siren1")
         shadowOf(power).turnScreenOn(false)
-        val near = call(""""type":"sos.start","data":{"sosId":"%s","kind":"silent","name":"Zeynep","quiet":true,"neutral":{"title":"Fambrella","body":"Sana bir mesaj var"}}""", loudest = false)
+        val near = call(""""type":"sos.start","data":{"sosId":"%s","kind":"silent","name":"Zeynep","quiet":true,"neutral":{"title":"Fambrella","body":"Yeni bir mesajın var"}}""", loudest = false)
         pass(1500)
         val there = assertNotNull(note(near))
         assertNull(there.fullScreenIntent)
@@ -288,7 +288,7 @@ class WayInTest {
         // Nobody has looked for minutes: the same words once more, and this time heard, as any message on this phone.
         val later = Envelope.parse(
             """{"v":1,"id":"later","type":"sos.start","priority":"critical","memberId":"m-$near","notify":{"channel":"sos","sound":"default","title":"Başlık","body":"Metin","tag":"$near"},
-            "data":{"sosId":"$near","kind":"silent","name":"Zeynep","quiet":true,"neutral":{"title":"Fambrella","body":"Sana bir mesaj var"}}}""",
+            "data":{"sosId":"$near","kind":"silent","name":"Zeynep","quiet":true,"neutral":{"title":"Fambrella","body":"Yeni bir mesajın var"}}}""",
         )!!
         thread(isDaemon = true) { runBlocking { part.alerts.arrived(later) } }
         assertTrue(pass(5000) { note(near)?.groupAlertBehavior == Notification.GROUP_ALERT_ALL }, "it may be heard")

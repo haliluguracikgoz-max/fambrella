@@ -1217,6 +1217,55 @@ const steps = {
     read(over);
   },
 
+  /**
+   * Whoever does not let Fambrella write text messages sends the finished one by hand, one person after the other. In a
+   * silent SOS nothing of that may be seen.
+   */
+  async byhand() {
+    await mock('reset', {});
+    await pin(true);
+    // Taking a permission away ends the process.
+    await sh(`pm revoke ${APP} android.permission.SEND_SMS`);
+    await unlock();
+    const since = Date.now();
+    await open('harness/sync');
+    result('without the permission for SMS: connected again', await connected(since), 90_000);
+    await home();
+    await internet(false);
+    await sleep(4000);
+    const isWriting = async () => /messaging|mms/i.test(await front());
+
+    await touchTile('Sessiz SOS');
+    let seen = false;
+    for (const end = Date.now() + 25_000; Date.now() < end && !seen; await sleep(500)) {
+      const now = await front();
+      seen = now.includes('fambrella') || /messaging|mms/i.test(now);
+    }
+    result('a silent SOS without internet: no message is offered, nothing comes up', !seen && !(await notifications()).some((n) => /SMS/.test(n.title + n.text)));
+    await picture('byhand-silent');
+    await tell('sos-end');
+    await sleep(3000);
+
+    await askForHelp();
+    result('a loud one: the page offers the finished message', await reads('SMS gönder: Mehmet', 25_000));
+    await picture('byhand-offer');
+    await tap('SMS gönder: Mehmet');
+    await sleep(1500);
+    if (!(await isWriting())) await sh(`input text ${PIN}; input keyevent ENTER`);
+    result('… after the lock the SMS app opens', !!(await until(isWriting, 15_000, 500)));
+    await sleep(1500);
+    await picture('byhand-message');
+    const all = await words();
+    say(`there: ${all.slice(0, 400)}`);
+    result('… with the words in it, ready to send', /SOS/.test(all));
+    await sh('input keyevent BACK; sleep 1; input keyevent BACK');
+    result('… back: the next person', await reads('SMS gönder: Zeynep', 10_000));
+    await picture('byhand-next');
+    await internet(true);
+    await tell('sos-end');
+    await sh(`pm grant ${APP} android.permission.SEND_SMS`);
+  },
+
   /** Airplane mode: nothing can go out, and as soon as it is off everything does. */
   async airplane() {
     await mock('reset', {});
@@ -1395,11 +1444,21 @@ const steps = {
     result(`… it says "${mine?.title}" and "${mine?.text}"`, !!mine && !TELLS.test(mine.title + mine.text));
     await send({ sosId: sos.data.sosId });
     result('… the next round: still dark and still', (await isDark(4)) && (await isStill()));
+    // Nobody has looked for minutes and nobody else is left: the same words, and now a phone may say "ding" for them.
+    await adb(['logcat', '-b', 'events', '-c']);
+    await lay();
+    await send({ sosId: sos.data.sosId, 'notify.sound': 'default' });
+    await sleep(2500);
+    const heard = (await adb(['logcat', '-b', 'events', '-d', '-s', 'notification_alert'])).split('\n').filter((l) => l.includes(sos.notify.tag));
+    say(`what Android has made of it: ${heard.join(' ').slice(0, 300)}`);
+    const later = (await notifications()).find((n) => n.tag === sos.notify.tag);
+    result(`… a later one is heard, as a message: channel ${later?.channel}`, heard.length > 0 && /chat/.test(later?.channel ?? ''));
+    result('… and still says nothing, without a card', !!later && !TELLS.test(later.title + later.text) && !(await front()).includes('AlertActivity'));
     await sh('input keyevent WAKEUP');
     await sleep(2500);
     await picture('nearby-locked');
     result('… nothing of it on the lock screen', !(await told('lock screen')));
-    result('… but that there is something', (await words()).includes('Sana bir mesaj var'));
+    result('… but that there is something', (await words()).includes('Yeni bir mesajın var'));
     result('… touched: it asks for the lock and says nothing', (await tap(mine?.title ?? '?')) && !(await sleep(2500)) && !(await told('after the touch')));
     await picture('nearby-asks');
     await sh(`input text ${PIN}; input keyevent ENTER`);
