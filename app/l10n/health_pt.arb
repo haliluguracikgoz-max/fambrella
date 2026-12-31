@@ -24,6 +24,7 @@
   "healthBackDone": "Seus dados de saúde foram apagados",
   "healthReadable": "Visível na tela de bloqueio",
   "healthReadableWhy": "Quem for ajudar vê a ficha sem precisar de senha",
+  "healthReadableAlone": "Com isso ativado, o aviso de conexão do Fambrella não aparece ali",
   "healthPrivate": "Só você, os admins e quem ajuda a cuidar podem ver",
   "healthNoHelp": "Quem for ajudar você não vai saber para quem ligar",
   "healthOnlyThey": "Só {name} pode mudar isto",
