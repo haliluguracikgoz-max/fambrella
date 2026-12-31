@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
 import { feature } from '../lib/accept.mjs';
-import { AT, near, running, soon } from './stage.mjs';
+import { AT, ids, near, prescribe, running, runsOut, soon, wordsOf } from './stage.mjs';
 
 const TABLET = { kind: 'tablet', model: 'Galaxy Tab S10' };
 
@@ -95,8 +96,66 @@ export default feature(0, 'Signing in, and several devices', ({ proves, onPhone,
     assert.deepEqual((await zeynep.sees(ayse)).closeContactIds, [mehmet.id]);
   });
 
+  proves('If nobody was chosen and Fambrella is off on the phone of that one, the next adult stands in, but only for alarms, the battery and a phone that cannot be reached: not for anything about health, and not for a siren that only close contacts may sound.', async (stage) => {
+    const { dev, household, world } = stage;
+    const { ayse, zeynep, mehmet, nermin } = await household({ ayse: 'owner', zeynep: 'child', mehmet: 'adult', nermin: 'elder' });
+    await nermin.app.consent('health');
+    await nermin.setSafety(nermin, { siren: { allow: 'close' }, unreachable: { tellClose: true } });
+    await world.until('08:00');
+    await prescribe(nermin, nermin, { stock: { left: 6, perDose: 1 } });
+    await runsOut(stage, ayse);
+    for (const { phone } of [mehmet, zeynep]) phone.envelopes.clear();
+
+    const HEALTH = /Tansiyon|A\+|penisilin/i;
+    await nermin.put(`/members/${nermin.id}/health-card`, { bloodType: 'A+', allergies: ['Penisilin'], conditions: [], notes: null, birthDate: null, includeMeds: true, showOnLockScreen: true });
+    /** Tries every door to what belongs to health, and the siren. */
+    const finds = async (person) => {
+      const days = `from=${world.today()}&to=${world.today()}`;
+      const open = [];
+      const pages = { medicines: `/meds?memberId=${nermin.id}`, doses: `/doses?memberId=${nermin.id}&${days}`, card: `/members/${nermin.id}/health-card`, today: '/today', feed: '/feed' };
+      for (const [name, path] of Object.entries(pages)) {
+        const { body } = await person.app.ask('GET', `/families/${person.fid}${path}`);
+        if (HEALTH.test(JSON.stringify(body))) open.push(name);
+      }
+      const { status, body } = await person.app.ask('POST', `/families/${person.fid}/sirens`, { id: randomUUID(), memberIds: ids(nermin) });
+      if (status === 200 && body.targets[0].state !== 'not_allowed') open.push('siren');
+      return open;
+    };
+    assert.deepEqual(await finds(mehmet), []);
+    await world.until('09:31');
+    assert.doesNotMatch(wordsOf(await mehmet.hears(null, 'Nermin')), HEALTH);
+    await nermin.put('/mood', { day: world.today(), level: 1, note: null });
+    await mehmet.phone.envelopes.none('mood.low');
+    // The faces themselves are for the whole family (20): he opens what the child opens too, and nothing beyond it.
+    const [his, hers] = await Promise.all([mehmet, zeynep].map((person) => person.list(`/moods?from=${world.today()}&to=${world.today()}`)));
+    assert.deepEqual(his.map(({ memberId, level }) => [memberId, level]), [[nermin.id, 1]]);
+    assert.deepEqual(his, hers);
+
+    await nermin.phone.batteryAt(12);
+    await mehmet.hears('safety', 'Nermin', 'pil');
+    await zeynep.make('/checkins', { memberIds: ids(nermin) });
+    await nermin.phone.press(await nermin.phone.envelopes.next('checkin.ask'), 'Yardım lazım');
+    await mehmet.phone.alarms.next('checkin.help');
+    await nermin.phone.switchOff({ lastWords: false });
+    await world.pass('50 min', { step: '10 min' });
+    await mehmet.hears(null, 'Nermin', 'ulaşılam');
+
+    // Ayşe pays, and is the only one again who hears and may see it
+    await dev.licence(ayse.email, 'active');
+    await ayse.phone.configured(({ off }) => off === false, { what: 'that it is on again' });
+    nermin.phone.switchOn();
+    await nermin.phone.link.diary.next('welcome');
+    for (const { phone } of [ayse, mehmet]) phone.envelopes.clear();
+    assert.deepEqual(await finds(mehmet), []);
+    assert.deepEqual(await finds(ayse), ['medicines', 'doses', 'card', 'feed', 'siren']);
+    await nermin.phone.batteryAt(80, { charging: true });
+    await nermin.phone.batteryAt(11);
+    await ayse.hears('safety', 'Nermin', 'pil');
+    await mehmet.phone.envelopes.none('safety.battery');
+  }, { within: '3 min' });
+
   onPhone('*Critical*: sound and full-screen even when the phone is silent or on Do Not Disturb.', 'the sound and the full screen');
-  always('This is kept for SOS, siren, "Yardım lazım", the alert of a safety timer and the last step of an unanswered question (close contacts only), and on the person\'s own phone for the louder question and the timer that has run out.');
+  always('This is kept for SOS, siren, "Yardım lazım", the alert of a safety timer and the last step of an unanswered question (for the close contacts, and for others only when none of these is reached, see 6), and on the person\'s own phone for the louder question and the timer that has run out.');
 
   proves('*Reached*: the person\'s main device really rang, or they answered on any device. That a phone has received something is not enough, because a phone in a drawer receives too.', async ({ household }) => {
     const { ayse, nermin } = await household({ ayse: 'owner', nermin: 'elder' });
@@ -180,4 +239,42 @@ export default feature(0, 'Signing in, and several devices', ({ proves, onPhone,
     await soon(() => assert.equal(thief.phone.signedOut, true));
     assert.equal((await thief.app.ask('GET', '/me')).status, 401);
   });
+
+  proves('An e-mail says that and when somebody signed in, for whoever has no other device or finds it signed out; which device it was stands only in the app, because somebody else may read the mails.', async ({ newcomer, dev, world }) => {
+    const ayse = await newcomer('ayse');
+    const told = async () => (await dev.mail(ayse.email)).filter(({ kind }) => kind !== 'otp');
+    assert.deepEqual(await told(), [], 'the first time is no news');
+    await ayse.app.signOut();
+    await world.pass('2 min');
+    await ayse.signIn({ model: 'Pixel 9' }); // nobody is there who could be told on a phone
+    const mail = await soon(async () => {
+      const [found] = await told();
+      assert.ok(found, 'no mail');
+      return found;
+    });
+    const text = `${mail.subject}\n${mail.text}`;
+    assert.match(text, /\d\d[.:]\d\d/, 'the time');
+    assert.doesNotMatch(text, /Pixel|Konumun/);
+
+    // Also when another device is there: whoever has stolen the code may have signed it out before anybody looks.
+    await world.pass('2 min');
+    await ayse.signIn(TABLET);
+    await soon(async () => assert.equal((await told()).length, 2));
+    assert.doesNotMatch((await told()).map(({ text }) => text).join(), /Galaxy|tablet/i);
+  });
+
+  onPhone('The page of devices shows the new one lit, also one from the 30 days before the sign-in on this phone, until the person has said "Bendim" or has signed it out, the home screen has a banner until then, and one tap signs out all other devices.', 'the page and the banner');
+  proves('one tap signs out all other devices.', async ({ newcomer }) => {
+    const ayse = await newcomer('ayse');
+    const others = [await ayse.signIn({ model: 'Pixel 9' }), await ayse.signIn(TABLET)];
+    const [mine] = ayse.handsets;
+    await mine.app.delete('/me/devices');
+    for (const { app, phone } of others) {
+      await soon(() => assert.equal(phone.signedOut, true));
+      assert.equal((await app.ask('GET', '/me')).status, 401);
+    }
+    const { items } = await mine.app.get('/me/devices');
+    assert.deepEqual(items.map(({ current, main }) => [current, main]), [[true, true]], 'and this one tells where she is');
+  });
+  explains('So nobody signs in unnoticed, and nobody has to look for it weeks later.');
 });

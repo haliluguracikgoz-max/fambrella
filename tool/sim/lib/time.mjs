@@ -123,6 +123,14 @@ export class World {
     this.#ahead = serverTime - Date.now() + BLINK;
   }
 
+  /**
+   * A phone has heard what time it is. It may know of a jump before the answer about it is here. What was long on its way
+   * is too early, so the latest is right.
+   */
+  heard(serverTime) {
+    this.#ahead = Math.max(this.#ahead, serverTime - Date.now() + BLINK);
+  }
+
   /** Something takes this long, and nobody minds how it goes by. */
   wait(duration) {
     return this.movable ? this.pass(duration) : sleep(duration);

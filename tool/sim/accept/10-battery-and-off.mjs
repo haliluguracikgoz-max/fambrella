@@ -89,6 +89,36 @@ export default feature(10, 'Low battery and phone off', ({ proves }) => {
     await ayse.hears(null, 'Zeynep');
   }, { within: '3 min' });
 
+  proves('When a phone is off or cannot be reached and none of the close contacts is *reached* with this within **20 s**, the admins and caregivers are told; if there is none of these, or none of them is reached within **5 min**, the whole family. All of it is as quiet as for the close contacts: nobody is woken for an empty battery.', async ({ household, world }) => {
+    const { ayse, mehmet, elif, kemal, zeynep, nermin } = await household({ ayse: 'owner', mehmet: 'admin', elif: 'caregiver', kemal: 'adult', zeynep: 'child', nermin: 'elder' });
+    const all = [ayse, mehmet, elif, kemal, zeynep];
+    const wasOff = async () => {
+      nermin.phone.switchOn();
+      await nermin.phone.link.diary.next('welcome', { within: '10 s' });
+      for (const { phone } of all) phone.envelopes.clear();
+    };
+    ayse.network.lose();
+    await nermin.phone.switchOff();
+    await world.pass('5.5 min');
+    await world.pass('21 s');
+    for (const person of [mehmet, elif]) await person.hears(null, 'Nermin');
+    await world.pass('6 min');
+    for (const person of [kemal, zeynep]) await person.hearsNothing(null, 'Nermin');
+    await wasOff();
+
+    // the admin and the caregiver are away too, and the phone says nothing any more
+    await nermin.setSafety(nermin, { unreachable: { tellClose: true } });
+    for (const { network } of [mehmet, elif]) network.lose();
+    nermin.network.lose();
+    await world.pass('46 min', { step: '11.5 min' });
+    await world.pass('21 s');
+    await world.pass('5.5 min', { step: '1 min' });
+    for (const person of [kemal, zeynep]) {
+      await person.hears(null, 'Nermin');
+      await person.phone.alarms.none();
+    }
+  }, { within: '3 min' });
+
   proves('Somebody whose last device was signed out is unreachable from that moment.', async ({ household }) => {
     const { ayse, zeynep } = await household(FAMILY);
     await zeynep.app.signOut();
