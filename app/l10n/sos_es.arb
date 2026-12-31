@@ -59,6 +59,7 @@
   "sosTryRunning": "Prueba",
   "sosTryDone": "Así funciona",
   "sosTryNobody": "No se avisó a nadie",
+  "sosTryNear": "En un SOS silencioso, los teléfonos cercanos no suenan. Solo muestran «Tienes un mensaje nuevo». Si lo ves, ábrelo enseguida.",
   "sosTryReal": "Necesito ayuda de verdad",
   "sosTryMenu": "Probar el SOS",
   "sosMistakeTelling": "Se lo estamos diciendo a tu familia",
@@ -131,5 +132,7 @@
   "sosPeopleNobody": "Elige al menos a una persona o a un contacto. Si no, un SOS silencioso no llegaría a nadie.",
   "sosPeopleChangeTitle": "¿Cambiar tu selección?",
   "sosPeopleChangeBody": "{n, plural, one{{names} ya no recibirá el SMS.} other{{names} ya no recibirán el SMS.}}",
-  "sosPeopleChange": "Cambiar"
+  "sosPeopleChange": "Cambiar",
+  "sosPeopleLaterTitle": "Esta lista se abrirá el {date}",
+  "sosPeopleLater": "Se inició sesión en este teléfono hace poco. Para protegerte, esta lista permanece cerrada aquí durante 7 días; así, si otra persona inicia sesión, tampoco podrá verla. Hasta entonces todo sigue igual: un SOS silencioso llega a quienes elegiste o, si nunca elegiste, a toda tu familia."
 }

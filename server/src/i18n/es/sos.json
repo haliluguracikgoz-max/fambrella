@@ -5,6 +5,7 @@
   "silentTitle": "No llames a su teléfono ni le escribas",
   "silentBody": "{name} envió un SOS silencioso. Solo lo saben quienes recibieron este aviso. No se lo digas a nadie, salvo a los servicios de emergencia.",
   "silentLateBody": "{name} envió un SOS silencioso ({time}). Solo lo saben quienes recibieron este aviso. No se lo digas a nadie, salvo a los servicios de emergencia.",
+  "neutral": "Tienes un mensaje nuevo",
   "noPosition": "Ubicación aún desconocida",
   "onTheMap": "Ubicación en el mapa",
   "atPlace": "{place}",
