@@ -204,6 +204,7 @@ describe('admins and caregivers before everybody else', () => {
     expect(await kit.ctx.alarms.reached('alarm:again', [zeynep.id, elif.id])).toEqual(new Set([zeynep.id]));
     await kit.ctx.alarms.countAnew('alarm:again', [zeynep.id]);
     expect(await kit.ctx.alarms.reached('alarm:again', [zeynep.id])).toEqual(new Set());
+    await kit.ctx.alarms.stop('test.slow', keyOf(kemal, 'again'));
   });
 
   test('of somebody who was taken out of the family, those who were around them then', async () => {
