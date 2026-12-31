@@ -82,7 +82,7 @@ internal class AlertPart private constructor(val app: Context) : AlertPort {
     val core: FbCoreApi = FbCore.get(app)
     val dialler = Dialler(app)
     val health = Health(app, core, dialler)
-    private val healthNotice = HealthNotice(app, core, health, hushed = { driver.quiet.value })
+    val healthNotice = HealthNotice(app, core, health, hushed = { driver.quiet.value })
     private val clock = PhoneClock(app, core::now)
     private val audio = app.getSystemService(AudioManager::class.java)
     private val keeper = Keeper(listOf(Volume(audio), RingerMode(audio)), NotesOnDisk(core.storage.context))
