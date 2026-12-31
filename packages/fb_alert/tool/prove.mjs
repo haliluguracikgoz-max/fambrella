@@ -1287,7 +1287,7 @@ const steps = {
       for (const end = Date.now() + seconds * 1000; Date.now() < end; await sleep(200)) if (await isAwake()) return false;
       return true;
     };
-    const send = (more = {}) => alert('sos.start', { kind: 'silent', quiet: true, ...more }, 'shown');
+    const send = (more = {}) => alert('sos.start', { kind: 'silent', quiet: true, neutral: true, ...more }, 'shown');
     const told = async (what) => {
       const all = await words();
       say(`${what}: ${all.slice(0, 300)}`);
@@ -1300,6 +1300,17 @@ const steps = {
     await sh('settings put secure notification_history_enabled 0');
     await sleep(1000);
     await sh('settings put secure notification_history_enabled 1');
+    // First what comes to the other devices of the person herself: as always, only that nobody notices it from afar.
+    await lay();
+    await send({ neutral: false });
+    result('quiet alone: the phone stays dark', await isDark(6));
+    result('… without a sound', await isStill());
+    await sh('input keyevent WAKEUP');
+    await sleep(2500);
+    await picture('quiet-locked');
+    result('… and on the lock screen it looks as always', await told('quiet alone'));
+    await takeBack();
+
     await lay();
     const { envelope: sos } = await send();
     result('a silent SOS next door: the phone stays dark', await isDark(6));
@@ -1312,6 +1323,7 @@ const steps = {
     await sleep(2500);
     await picture('nearby-locked');
     result('… nothing of it on the lock screen', !(await told('lock screen')));
+    result('… but that there is something', (await words()).includes('Sana bir mesaj var'));
     result('… touched: it asks for the lock and says nothing', (await tap(mine?.title ?? '?')) && !(await sleep(2500)) && !(await told('after the touch')));
     await picture('nearby-asks');
     await sh(`input text ${PIN}; input keyevent ENTER`);
