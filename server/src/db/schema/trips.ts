@@ -57,6 +57,12 @@ export const trips = pgTable(
     isSilent: boolean('is_silent').notNull().default(false),
     /** Of the module `checkins`: the question whether they are OK, once they are late. */
     checkinId: uuid('checkin_id'),
+    /**
+     * It began or ended on the phone from which the traveller has called for help in silence. All their other devices
+     * learn it when that is over, like the followers who were left out.
+     */
+    missedStart: boolean('missed_start').notNull().default(false),
+    missedEnd: boolean('missed_end').notNull().default(false),
     /** When they said that they are fine. */
     answeredAt: at('answered_at'),
     endedAt: at('ended_at'),

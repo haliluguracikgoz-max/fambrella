@@ -393,7 +393,8 @@ describe('who has to do it', () => {
     expect(texts(can)).toEqual([]);
   });
 
-  test('hears nothing from somebody whose silent SOS leaves them out', async () => {
+  // The list itself shows it to everybody. A message or a line that did not come would tell them of the silent SOS.
+  test('hears as always from somebody whose silent SOS leaves them out', async () => {
     const { ayse, mehmet, can, nermin, market, tasks } = await family();
     await kit.ctx.emergencies.choose(await nermin.me(), { to: [ayse.id], contacts: 'all' });
     const { userId, phone } = nermin;
@@ -411,10 +412,10 @@ describe('who has to do it', () => {
     await nermin.patch(`/lists/${tasks}/items/${id}`, { done: true });
     await kit.clock.advance('1m');
     expect(texts(ayse)).toEqual(['Nermin senden bir şey istiyor | Süt']);
-    expect(texts(mehmet)).toEqual(['Can senden bir şey istiyor | Ekmek']);
+    expect(texts(mehmet)).toEqual(['Senden 2 şey isteniyor | Süt, Ekmek']);
     const done = async (who: TestMember) =>
       (await who.get('/feed')).items.filter(({ type }: Json) => type === 'task.done').length;
-    expect([await done(ayse), await done(mehmet)]).toEqual([1, 0]);
+    expect([await done(ayse), await done(mehmet)]).toEqual([1, 1]);
   });
 
   test('must be in this family, and whoever leaves has nothing to do any more', async () => {

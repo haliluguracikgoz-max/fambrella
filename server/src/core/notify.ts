@@ -86,6 +86,10 @@ export interface Notification<T extends NotificationType = NotificationType> ext
   data: NotificationTypes[T] | ((receiver: Member) => NotificationTypes[T]);
   /** The switch that turns it off. */
   pref?: NotificationPref;
+  /** Not to these devices, for example because one of them has called for help in silence. */
+  exceptDevices?: string[];
+  /** To this device alone. */
+  onlyDevice?: string | undefined;
 }
 /** Everybody gets it in their own language and time zone. Stored with the surrounding transaction, sent after it. */
 export type Notify = <T extends NotificationType>(notification: Notification<T>) => Promise<void>;
@@ -195,7 +199,8 @@ export function createNotify(ctx: Ctx): { notify: Notify; tellPerson: TellPerson
       about?: Member | undefined;
       buttons?: (Button | PersonalButton)[] | undefined;
       data: Record<string, unknown>;
-      exceptDevice?: string | undefined;
+      exceptDevice?: string | string[] | undefined;
+      onlyDevice?: string | undefined;
     },
   ): Promise<void> => {
     const { type, channel, tag, once, ongoing, priority = 'normal', ttl = '24h', listed = true } = message;
@@ -203,7 +208,7 @@ export function createNotify(ctx: Ctx): { notify: Notify; tellPerson: TellPerson
       throw new Error(`${type}: only a listed notification can be sent once`);
     const { userId, member } = address;
     const link = message.link === undefined ? null : linkFor(address, message.link);
-    const { about, buttons = [], data, exceptDevice } = more;
+    const { about, buttons = [], data, exceptDevice, onlyDevice } = more;
     const write = (words: Words) =>
       typeof words === 'string' ? words : ctx.t(address, words.key, words.params);
     const title = write(message.title);
@@ -216,12 +221,14 @@ export function createNotify(ctx: Ctx): { notify: Notify; tellPerson: TellPerson
       link,
       ...(once && { once }),
     };
-    if (listed && !(await list(address, entry))) return;
+    // The list is the same on all devices, so what only one of them may know is not in it.
+    if (listed && !onlyDevice && !(await list(address, entry))) return;
     await ctx.link.send([userId], {
       type,
       ...(member && { familyId: member.familyId, memberId: member.id }),
       ...(about && { subjectId: about.id }),
       exceptDevice,
+      onlyDevice,
       priority,
       expiresAt: plus(ctx.clock.now(), ttl),
       notify: {
@@ -247,7 +254,19 @@ export function createNotify(ctx: Ctx): { notify: Notify; tellPerson: TellPerson
   };
 
   return {
-    notify: ({ familyId, to, about, evenFrozen, evenLeft, buttons, data, pref, ...message }) =>
+    notify: ({
+      familyId,
+      to,
+      about,
+      evenFrozen,
+      evenLeft,
+      buttons,
+      data,
+      pref,
+      exceptDevices,
+      onlyDevice,
+      ...message
+    }) =>
       ctx.db.transaction(async () => {
         const everybody = await ctx.access.everybody(familyId);
         const subject = everybody.find((member) => member.id === about);
@@ -263,6 +282,8 @@ export function createNotify(ctx: Ctx): { notify: Notify; tellPerson: TellPerson
             about: subject,
             buttons,
             data: typeof data === 'function' ? data(member) : data,
+            exceptDevice: exceptDevices,
+            onlyDevice,
           });
         }
       }),

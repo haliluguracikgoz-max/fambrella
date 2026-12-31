@@ -47,7 +47,7 @@
   "feedEventsAdded": "{n, plural, one{{n} novedad en el calendario} other{{n} novedades en el calendario}}",
   "feedEventNewTime": "Nueva hora: {time}",
   "feedEventNewDay": "Nueva fecha: {day}",
-  "feedEventRemoved": "Se canceló",
+  "feedEventRemoved": "Ya no está en el calendario",
   "feedJoined": "{n, plural, one{Se unió a la familia} other{Se unieron a la familia}}",
   "feedMemberLeft": "Salió de la familia",
   "feedMemberRemoved": "Ya no está en la familia",

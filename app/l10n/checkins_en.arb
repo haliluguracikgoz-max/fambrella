@@ -25,7 +25,7 @@
   "checkinsLate": "You were due to arrive by now, so we’re checking in",
 
   "checkinsFamilyTold": "We’ve told your family",
-  "checkinsFamilyToldLater": "Your family will know once there is internet",
+  "checkinsFamilyToldLater": "We’ll tell your family once there is internet",
   "checkinsFamilyUnseen": "Your family will see it later",
   "@checkinsFamilyUnseen": {
     "description": "After “I’m OK”, in place of “Your family knows”, while Fambrella is off or stopped on the phones of everybody else: nobody was told, but it is written down. The same words as simpleOkUnseen."

@@ -61,18 +61,6 @@ String _withoutPunctuation(String found) {
   return found.substring(0, end);
 }
 
-final _letter = RegExp(r'\p{L}', unicode: true);
-final _rightToLeft = RegExp('[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]');
-
-/// A message runs the way its first letter does, whatever the language of the app is.
-/// Without letters it runs like everything [around] it.
-TextDirection directionOf(String text, TextDirection around) =>
-    switch (_letter.firstMatch(text)?[0]) {
-      null => around,
-      final letter when _rightToLeft.hasMatch(letter) => TextDirection.rtl,
-      _ => TextDirection.ltr,
-    };
-
 final _emoji = RegExp(
   r'^(?:\p{Emoji_Presentation}|\p{Extended_Pictographic}\uFE0F'
   r'|[\u{1F1E6}-\u{1F1FF}]{2}|[\d#*]\uFE0F?\u20E3)',

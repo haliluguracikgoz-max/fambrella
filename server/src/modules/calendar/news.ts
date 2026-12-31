@@ -88,6 +88,7 @@ async function tellPeople(
         familyId: me.familyId,
         to: [receiver.id],
         about: me.id,
+        evenFrozen: true,
         channel: 'calendar',
         title: heading,
         body: lines.filter((line) => line !== null).join(' · '),
@@ -124,13 +125,13 @@ async function writeFeed(ctx: Ctx, me: Member, before: Glimpse | null, after: Gl
   const startsAt = when.allDay ? when.startDay : when.startsAt.toISOString();
   const data: FeedTypes['event.added'] = { eventId: event.id, title, kind, allDay: when.allDay, startsAt };
   const now = ctx.clock.now();
-  // Also the subject: during a silent SOS whoever is left out reads nothing that a dead phone could not have sent.
   const entry = {
     familyId: me.familyId,
     actorId: me.id,
     subjectId: me.id,
     data,
     visibleTo: 'family' as const,
+    evenFrozen: true,
   };
   const added = `event.added:${event.id}`;
 

@@ -4,6 +4,7 @@ import type { Contact } from '../../core/silentChoices.ts';
 import { members } from '../../db/schema/index.ts';
 import type { Json } from '../../testing/client.ts';
 import { createKit, type TestMember } from '../../testing/kit.ts';
+import { openWith, say } from '../chat/testing.ts';
 import { FAR, fix, HOME, north, SCHOOL, stories } from './testing.ts';
 
 /**
@@ -78,7 +79,7 @@ describe('Ayşe is meant to hear of it', () => {
     expect(alarms(ayse)).toMatchObject([
       {
         title: 'Arama, mesaj atma',
-        body: `Zeynep sessiz SOS gönderdi, SOS ${at.local()} saatinde başladı. Bunu yalnızca bu bildirimi alanlar biliyor, acil yardım ekipleri dışında kimseye söyleme.`,
+        body: `Zeynep sessiz SOS gönderdi, saat ${at.local()}. Bunu yalnızca bu bildirimi alanlar biliyor, acil yardım ekipleri dışında kimseye söyleme.`,
       },
     ]);
   });
@@ -234,6 +235,70 @@ describe('Kemal finds nothing, see also `silentSosTraces.test.ts`', () => {
       expect(alarms(member)[0]?.body).toContain('yalnızca bu bildirimi alanlar');
     }
     expect(JSON.stringify(await kemal.get('/'))).not.toContain('"sos"');
+  });
+});
+
+describe('what she does with her own hand meanwhile', () => {
+  /** When Kemal believes that her phone was there last, at the two places that say it. */
+  const lastSeen = async (kemal: TestMember, zeynep: TestMember): Promise<string> => {
+    const { presence } = (await kemal.get('/')).members.find((one: Json) => one.id === zeynep.id);
+    const { link } = await kemal.get(`/members/${zeynep.id}/protection`);
+    expect(link.lastSeenAt).toBe(presence.lastSeenAt);
+    return presence.lastSeenAt;
+  };
+
+  test('her phone was there for that moment, and not for what he cannot see', async () => {
+    const { kemal, ayse, zeynep } = await family();
+    const at = from();
+    const alone = await openWith(kemal, zeynep);
+    const apart = await openWith(ayse, zeynep);
+    await silently(zeynep);
+    const before = await lastSeen(kemal, zeynep);
+
+    await kit.clock.advance('10m');
+    await say(zeynep, apart, 'Kemal burada, polisi ara');
+    await zeynep.phone.beat();
+    expect(await lastSeen(kemal, zeynep)).toBe(before);
+
+    await kit.clock.advance('1m');
+    await say(zeynep, alone, 'Geç kalacağım');
+    expect(await lastSeen(kemal, zeynep)).toBe(at('11m'));
+    // And not a moment longer: only the message was there.
+    await kit.clock.advance('10m');
+    await zeynep.phone.at(north(500));
+    await zeynep.phone.beat();
+    expect(await lastSeen(kemal, zeynep)).toBe(at('11m'));
+  });
+
+  test('what waited for the internet counts from when she did it, never from later than now', async () => {
+    const { kemal, zeynep } = await family();
+    const at = from();
+    await silently(zeynep);
+    await kit.clock.advance('20m');
+    await zeynep.phone.post('/ok', { at: at('12m') });
+    expect(await lastSeen(kemal, zeynep)).toBe(at('12m'));
+    // An older one takes nothing back, and a clock that is fast promises nothing.
+    await zeynep.phone.post('/ok', { at: at('5m') });
+    expect(await lastSeen(kemal, zeynep)).toBe(at('12m'));
+    await zeynep.phone.post('/ok', { at: at('50m') });
+    expect(await lastSeen(kemal, zeynep)).toBe(at('20m'));
+  });
+
+  test('a phone he believes to be lost is back for that moment, and is lost again as late as any other', async () => {
+    const { kemal, zeynep } = await family();
+    await zeynep.phone.beat();
+    const alone = await openWith(kemal, zeynep);
+    await silently(zeynep);
+    const state = async () =>
+      (await kemal.get('/')).members.find((one: Json) => one.id === zeynep.id).presence.state;
+    await kit.clock.advance('46m');
+    expect(await state()).toBe('unreachable');
+    await say(zeynep, alone, 'Geç kalacağım');
+    expect(await state()).toBe('ok');
+    await kit.clock.advance('44m');
+    expect(await state()).toBe('ok');
+    await kit.clock.advance('2m');
+    expect(await state()).toBe('unreachable');
   });
 });
 

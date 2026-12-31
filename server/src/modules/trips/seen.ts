@@ -1,12 +1,13 @@
 import { and, desc, eq, exists, lt, or, sql, type SQL } from 'drizzle-orm';
 import type { Member } from '../../core/access.ts';
+import { askedElsewhere } from '../../core/asking.ts';
 import type { Ctx } from '../../core/ctx.ts';
 import { AppError } from '../../core/errors.ts';
 import type { Text } from '../../core/i18n.ts';
 import type { Words } from '../../core/notify.ts';
 import { page, readCursor } from '../../core/shapes.ts';
 import { plus } from '../../core/time.ts';
-import { tripFollowers, trips } from '../../db/schema/index.ts';
+import { members, tripFollowers, trips } from '../../db/schema/index.ts';
 import { whereIs, whereText } from '../sos/where.ts';
 import { isBelievable } from './eta.ts';
 import type { Trip, TripQuery, Way } from './shapes.ts';
@@ -33,7 +34,12 @@ export async function tripsOf(ctx: Ctx, me: Member, { status, memberId, limit, b
       and(
         known(ctx, me),
         memberId === undefined ? undefined : eq(trips.memberId, memberId),
-        status && or(isRunning, follows(ctx, me, eq(tripFollowers.missedEnd, true))),
+        status &&
+          or(
+            isRunning,
+            and(eq(trips.memberId, me.id), trips.missedEnd),
+            follows(ctx, me, eq(tripFollowers.missedEnd, true)),
+          ),
         cursor
           ? or(lt(trips.startedAt, cursor.at), and(eq(trips.startedAt, cursor.at), lt(trips.id, cursor.id)))
           : undefined,
@@ -119,15 +125,34 @@ export async function toTrip(ctx: Ctx, reader: Member, trip: Running): Promise<T
  * Whoever is left out of a silent SOS of the traveller hears nothing the phone says meanwhile. What they missed they
  * learn when it is over, as if the phone had only then found its connection again. Until then the trip goes on for
  * them as it does without a word: late, and closed in the end.
+ *
+ * The same goes for the traveller on every device but the one that called. When the traveller is no longer in the family,
+ * it is over for everybody. `traveller`: as they were before that, if they leave at this very moment.
  */
-export async function knownTo(ctx: Ctx, member: Member, trip: Running): Promise<Running | null> {
+export async function knownTo(
+  ctx: Ctx,
+  member: Member,
+  trip: Running,
+  traveller?: Member,
+): Promise<Running | null> {
   const follower = trip.followers.find(({ memberId }) => memberId === member.id);
+  if (follower) return asSeenBy(ctx, member, trip, follower, traveller);
+  const isHidden = (await ctx.emergencies.hiddenFrom(member, [member])).has(member.id);
+  const known = isHidden ? await asSeenBy(ctx, member, trip, trip, traveller) : trip;
   // Their own phone is in their hand.
-  if (!follower) return { ...trip, isSilent: false };
-  const { missedStart, missedEnd } = follower;
-  if (!missedStart && !missedEnd && !trip.isSilent) return trip;
+  return known && { ...known, isSilent: false };
+}
 
-  const traveller = (await ctx.access.everybody(trip.familyId)).find(({ id }) => id === trip.memberId);
+async function asSeenBy(
+  ctx: Ctx,
+  member: Member,
+  trip: Running,
+  { missedStart, missedEnd }: Pick<Running, 'missedStart' | 'missedEnd'>,
+  as?: Member,
+): Promise<Running | null> {
+  if (!missedStart && !missedEnd && !trip.isSilent) return trip;
+  const everybody = as ? [] : await ctx.access.everybody(trip.familyId);
+  const traveller = as ?? everybody.find(({ id }) => id === trip.memberId);
   if (!traveller) return trip;
   const learned = (at: Date) => ctx.emergencies.knownFrom(member, traveller, at);
   const startedAt = missedStart ? await learned(trip.startedAt) : trip.startedAt;
@@ -139,7 +164,42 @@ export async function knownTo(ctx: Ctx, member: Member, trip: Running): Promise<
   const known = { ...trip, startedAt, isSilent };
   if (!missedEnd || !trip.endedAt) return known;
   const endedAt = await learned(trip.endedAt);
+  const leftAt = traveller.hasLeft ? await leftAtOf(ctx, traveller) : null;
+  if (leftAt && leftAt < closesAt(trip) && !(endedAt && endedAt <= leftAt)) {
+    return { ...known, status: 'ended', endedAt: leftAt, endedBy: 'traveller' };
+  }
   return endedAt && endedAt < closesAt(trip) ? { ...known, endedAt } : withoutWord(known, ctx.clock.now());
+}
+
+async function leftAtOf(ctx: Ctx, { id }: Member): Promise<Date | null> {
+  const [row] = await ctx.db.select({ leftAt: members.leftAt }).from(members).where(eq(members.id, id));
+  return row?.leftAt ?? null;
+}
+
+/**
+ * A trip that has ended during a silent SOS, as it goes on for those who have not heard of that: they are its followers
+ * here, and if there are none it goes on at least on the other devices of the traveller. Null: everybody knows.
+ */
+export async function believed(
+  ctx: Ctx,
+  truth: Running,
+  traveller: Member,
+  family: Member[],
+): Promise<Running | null> {
+  const goesOn = async (member: Member) => {
+    const known = await knownTo(ctx, member, truth, traveller);
+    return known !== null && (!known.endedAt || known.endedBy === 'time');
+  };
+  const followers = [];
+  for (const follower of truth.followers.filter((one) => one.missedEnd)) {
+    const member = family.find((one) => one.id === follower.memberId);
+    if (member && (await goesOn(member))) followers.push(follower);
+  }
+  const isOpenElsewhere =
+    truth.missedEnd && (await askedElsewhere(traveller.userId, () => goesOn(traveller)));
+  return followers.length > 0 || isOpenElsewhere
+    ? { ...withoutWord(truth, ctx.clock.now()), followers }
+    : null;
 }
 
 /** What has become of a trip by now when nothing more was heard. */

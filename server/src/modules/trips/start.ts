@@ -1,5 +1,6 @@
 import { and, eq, or } from 'drizzle-orm';
 import type { Member } from '../../core/access.ts';
+import { askedOn } from '../../core/asking.ts';
 import type { Ctx } from '../../core/ctx.ts';
 import { AppError } from '../../core/errors.ts';
 import type { LocPoint, Point } from '../../core/shapes.ts';
@@ -7,16 +8,19 @@ import { plus } from '../../core/time.ts';
 import { places, tripFollowers, trips } from '../../db/schema/index.ts';
 import { sideOf } from '../places/stay.ts';
 import { estimate, isBelievable, roundedTime } from './eta.ts';
+import { finish } from './ending.ts';
 import { showTraveller, tellFollowers } from './news.ts';
-import { tripOf } from './seen.ts';
+import { knownTo, tripOf } from './seen.ts';
 import type { Dest, Estimate, NewTrip, Trip } from './shapes.ts';
 import {
   announce,
   circleOf,
+  during,
   hearing,
   isRunning,
   listenFrom,
   LONGEST,
+  secretly,
   shownMetres,
   watch,
   withFollowers,
@@ -61,6 +65,7 @@ export async function startTrip(ctx: Ctx, me: Member, wanted: NewTrip): Promise<
         memberId: me.id,
         status: 'active',
         startedAt: now,
+        missedStart: (await secretly(ctx, me)) !== null,
         dueAt,
         awaitedAt: dueAt ?? etaAt,
         heardAt: ahead?.here.at ?? null,
@@ -116,7 +121,7 @@ export async function tellStart(
     // Twice when somebody learns it later.
     once: `trip:${tripId}:started:${startedAt.getTime()}`,
   });
-  announce(ctx, trip, readers);
+  announce(ctx, trip, readers, await ctx.emergencies.readers(memberId, [memberId]));
   await tellFollowers(ctx, traveller, trip, 'started');
 }
 
@@ -155,16 +160,36 @@ async function lookAhead(
  * has to be ended first.
  */
 async function already(ctx: Ctx, me: Member, id: string | undefined): Promise<Trip | null> {
+  const isOpen = or(isRunning, trips.missedEnd, id === undefined ? undefined : eq(trips.id, id));
   const rows = await ctx.db
     .select()
     .from(trips)
-    .where(and(eq(trips.memberId, me.id), id === undefined ? isRunning : or(isRunning, eq(trips.id, id))));
+    .where(and(eq(trips.memberId, me.id), isOpen));
   const mine = await withFollowers(ctx, rows);
   const same = mine.find((trip) => trip.id === id);
   if (same) return tripOf(ctx, me, same.id);
-  const [other] = mine;
-  if (!other) return null;
-  throw new AppError('conflict', { text: { key: 'trips.alreadyRunning' }, details: { tripId: other.id } });
+  for (const trip of mine) {
+    const known = await knownTo(ctx, me, trip);
+    if (known && !known.endedAt) {
+      throw new AppError('conflict', { text: { key: 'trips.alreadyRunning' }, details: { tripId: trip.id } });
+    }
+    if (!known && !trip.endedAt) await endInSilence(ctx, me, trip.id);
+  }
+  return null;
+}
+
+/**
+ * This device must not say that a trip is running, which was started on the phone that has called for help in silence.
+ * There is only one at a time, so that one is over, and only that phone and whoever knows of the SOS hears of it.
+ */
+async function endInSilence(ctx: Ctx, { userId }: Member, id: string): Promise<void> {
+  const caller = await ctx.emergencies.caller(userId);
+  if (!caller) return;
+  await askedOn({ userId, deviceId: caller.deviceId }, () =>
+    during(ctx, eq(trips.id, id), (trip, traveller) =>
+      finish(ctx, trip, traveller, { status: 'ended', at: ctx.clock.now(), by: 'traveller' }),
+    ),
+  );
 }
 
 const refused = (key: 'trips.nobodyChosen' | 'trips.dueInPast' | 'trips.dueTooFar') =>

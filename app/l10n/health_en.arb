@@ -13,7 +13,7 @@
   "healthAskMedicine": "{name} added a medicine for you",
   "healthAskCard": "{name} filled in your health card",
   "healthAskNobody": "Until you agree, only the person who entered it can see it.",
-  "healthAskWhy": "We store your medicines, blood type, allergies, conditions, notes and mood only if you want us to: to remind you, to show your card on the lock screen and to tell your close contacts about a missed dose.",
+  "healthAskWhy": "We store your medicines, blood type, allergies, conditions, notes and mood only if you want us to: to remind you, to show your card on the lock screen and to tell your close contacts when a dose isn’t marked.",
   "@healthAskWhy": {
     "description": "docs/PLAY.md 5.5, word for word."
   },
@@ -55,6 +55,10 @@
   "healthReadableWhy": "Whoever helps you sees it without a code",
   "@healthReadableWhy": {
     "description": "While the switch is on."
+  },
+  "healthReadableAlone": "While this is on, Fambrella’s connection notice isn’t shown there",
+  "@healthReadableAlone": {
+    "description": "Below healthReadableWhy, only while the switch is on. \"There\" is the lock screen in the title of the switch. The notice is the permanent notification (\"Connected to your family\", \"No connection\"). It stays in the status bar and in the list, and messages and alerts are still shown on the lock screen."
   },
   "healthPrivate": "Only you, admins and caregivers see it",
   "@healthPrivate": {

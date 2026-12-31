@@ -259,6 +259,7 @@ void main() {
       ..runsSos(
         kind: SosKind.silent,
         knows: {'nermin': 'coming', 'kemal': 'seen', 'zeynep': 'seen'},
+        sms: texts(SosSmsState.sent),
       ),
   );
   shotScreen(

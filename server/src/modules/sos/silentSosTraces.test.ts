@@ -34,8 +34,17 @@ async function everything(kit: Kit, people: People, ids: string[]): Promise<Reco
     to: plus(now, '24h').toISOString(),
     state: 'recent',
   };
+  const received = kemal.phone.received.map(({ type, priority, notify, data }) => ({
+    type,
+    priority,
+    notify,
+    data,
+  }));
+  const isQuiet = ({ type }: Json) => type === 'config.changed';
   const seen: Record<string, Json> = {
-    phone: kemal.phone.received.map(({ type, priority, notify, data }) => ({ type, priority, notify, data })),
+    phone: received.filter((one) => !isQuiet(one)),
+    // Nobody sees or hears these, and within the same moment they have no order.
+    'phone, unseen': received.filter(isQuiet),
     app: kit.events(kemal).map(({ type, at, data }) => ({ type, at, data })),
     mails: kit.mails(kemal.email).map(({ subject, text }) => ({ subject, text })),
   };
@@ -80,6 +89,7 @@ function plain(seen: Record<string, Json>, people: People): Json {
       .replaceAll(people.kemal.familyId, 'family')
       .replaceAll(/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/g, 'id')
       .replaceAll(/"[\w-]{40,}(\.[\w-]+)*"/g, '"token"')
+      .replaceAll(/"(code|url)":"[^"]*"/g, '"$1":"of an invitation"')
       // The phones here answer at once. One that was spared takes a second or two, as in real life: `checkins/spared.ts`.
       .replaceAll(/(T\d\d:\d\d:\d)\d\.(?!000)\d{3}Z/g, '$10.000Z')
       // Where his own circle lies hangs on a secret of his own.
@@ -218,6 +228,224 @@ test('for Kemal her phone has lost its connection, and nothing else', async () =
     ]),
   );
 }, 120_000);
+
+/**
+ * The same with everything she can do on purpose. What he can see of it stays visible, all of it and with all that
+ * belongs to it, and in the world in which her phone is really lost, it is there each time only for as long as it takes
+ * to say this one thing. What is held back from him is held back everywhere: there it never happens.
+ */
+async function liveOnPurpose(kit: Kit, isSilent: boolean): Promise<Moment[]> {
+  const { addPlaces, end, help } = stories(kit);
+  const people = await kit.family({
+    members: { kemal: 'owner', ayse: 'admin', zeynep: 'admin', can: 'child' },
+  });
+  const { kemal, ayse, zeynep, can } = people;
+  const { clock } = kit;
+  const together = kemal.familyId;
+  const day = () => localDay(clock.now(), 'Europe/Istanbul');
+  const inHours = (hours: number) => plus(clock.now(), `${hours}h`).toISOString();
+  await addPlaces(kemal);
+  const placeId = (await kemal.get('/places')).items[0].id;
+  for (const member of [kemal, ayse, zeynep, can]) await member.phone.at(HOME);
+  await zeynep.phone.beat();
+
+  for (const who of [kemal, ayse, zeynep, can]) {
+    await who.user.put('/me/consents/health', { version: '1', given: true });
+    if (who !== can) await who.put('/mood', { day: day(), level: 4 });
+  }
+  const her = (path: string) => `/members/${zeynep.id}${path}`;
+  await zeynep.put(her('/silent-sos'), { to: [ayse.id], contacts: 'all' });
+  await zeynep.put(her('/close-contacts'), { memberIds: [ayse.id, kemal.id] });
+  const card = {
+    bloodType: 'A+',
+    allergies: ['Fıstık'],
+    conditions: [],
+    notes: null,
+    birthDate: null,
+    includeMeds: true,
+    showOnLockScreen: true,
+  };
+  await zeynep.put(her('/health-card'), card);
+  const local = (hours: number) =>
+    new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Istanbul', timeStyle: 'short' }).format(
+      plus(clock.now(), `${hours}h`),
+    );
+  const { id: medId } = await zeynep.post('/meds', {
+    memberId: zeynep.id,
+    name: 'Ventolin',
+    dose: '1 puf',
+    times: [local(1), local(4)],
+    days: { kind: 'daily' },
+    stock: { left: 12, perDose: 1, warnDays: 5 },
+  });
+  const alone = await openWith(kemal, zeynep);
+  const apart = await openWith(ayse, zeynep);
+  const listId = randomUUID();
+  await kemal.post('/lists', { id: listId, kind: 'shopping', title: 'Pazar' });
+  const bread = (await kemal.post(`/lists/${listId}/items`, { text: 'Ekmek' })).id;
+  const eggs = (await kemal.post(`/lists/${listId}/items`, { text: 'Yumurta' })).id;
+  const { id: tripId } = await zeynep.post('/trips', {
+    id: randomUUID(),
+    dest: { name: 'Okul', ...FAR },
+    followerIds: [kemal.id],
+  });
+  const { id: timerId } = await zeynep.post('/timers', {
+    minutes: 60,
+    note: 'Bodrumdayım',
+    alertIds: [ayse.id],
+  });
+  await clock.advance('1m');
+  kit.clear();
+
+  const sosId = randomUUID();
+  const moments: Moment[] = [];
+  const look = async (what: string) => {
+    const seen = plain(
+      await everything(kit, people, [sosId, together, alone, medId, tripId, timerId]),
+      people,
+    );
+    moments.push({ what, seen });
+  };
+  const does = async (what: string, act: () => PromiseLike<unknown>) => {
+    await clock.advance('1m');
+    if (!isSilent) await zeynep.phone.get('/config');
+    await act();
+    await look(what);
+  };
+  const waiting: (() => PromiseLike<unknown>)[] = [];
+  /** What he hears of afterwards waits on her phone in the other world until that is back. */
+  const inSilence = async (
+    what: string,
+    act: (at: string) => PromiseLike<unknown>,
+    { isToldLater = false } = {},
+  ) => {
+    await clock.advance('1m');
+    const at = clock.now().toISOString();
+    if (isSilent) await act(at);
+    else if (isToldLater) waiting.push(() => act(at));
+    await look(`${what}, in silence`);
+  };
+  /** Her phone is there all the time, and Kemal must not find out. */
+  const later = async (minutes: number) => {
+    for (let left = minutes; left > 0; left -= 10) {
+      await clock.advance(`${Math.min(left, 10)}m`);
+      if (isSilent) await zeynep.phone.beat();
+    }
+    await look(`${minutes} minutes later`);
+  };
+  const doses = async () => (await zeynep.get('/doses', { memberId: zeynep.id })).items;
+  const takeDose = async (at: string) => {
+    const [first] = (await doses()).filter((one: Json) => one.day === day() && one.at === null);
+    await zeynep.post(`/doses/${first.id}`, { state: 'taken', at });
+  };
+
+  if (isSilent) await help(zeynep, { id: sosId, kind: 'silent', point: fix(HOME) });
+  else await zeynep.phone.offline();
+  await later(12);
+
+  // Nothing of these reaches him.
+  await inSilence('a mood', () => zeynep.put('/mood', { day: day(), level: 1, note: 'Yorgunum' }));
+  await inSilence('no mood', () => zeynep.delete(`/moods/${day()}`));
+  await inSilence('the end of the trip', () => zeynep.post(`/trips/${tripId}/end`), { isToldLater: true });
+  const dest = { name: 'Sinema', ...north(3000) };
+  await inSilence('another trip', () => zeynep.post('/trips', { dest, followerIds: [kemal.id] }));
+  await inSilence('a word to Ayşe', () => say(zeynep, apart, 'Kemal burada, polisi ara'));
+  await inSilence('more time', () => zeynep.post(`/timers/${timerId}/extend`, { minutes: 15 }));
+  await inSilence('her own replies', () => zeynep.put('/quick-replies', { items: ['Yoldayım'] }));
+  await later(35);
+  await inSilence('a dose', takeDose, { isToldLater: true });
+  await later(20);
+
+  // Everything of these does.
+  const change = (path: string, body: Json) => zeynep.patch(`/lists/${listId}${path}`, body);
+  let wordId = '';
+  await does('she writes to him', async () => {
+    ({ id: wordId } = await say(zeynep, alone, 'Geç kalacağım'));
+  });
+  await does('she takes it back', () => zeynep.delete(`/messages/${wordId}`));
+  await does('she says that she is fine, on the widget', () =>
+    zeynep.phone.post('/ok', { at: clock.now().toISOString() }),
+  );
+  await does('she ticks the bread', () => change(`/items/${bread}`, { done: true }));
+  await does('she ticks the last thing', () => change(`/items/${eggs}`, { done: true }));
+  await does('she asks him for milk', () =>
+    zeynep.post(`/lists/${listId}/items`, { id: randomUUID(), text: 'Süt', assigneeId: kemal.id }),
+  );
+  await does('she gives the list a name', () => change('', { title: 'Hafta sonu' }));
+  await later(50);
+  await does('she takes the ticked things off', () => zeynep.post(`/lists/${listId}/clear-done`, {}));
+  await does('she takes the list away', () => zeynep.delete(`/lists/${listId}`));
+  let eventId = '';
+  const event = { kind: 'appointment', allDay: false, startsAt: inHours(30), endsAt: null };
+  const both = [kemal.id, zeynep.id];
+  await does('she writes into the calendar', async () => {
+    ({ id: eventId } = await zeynep.post('/events', { ...event, title: 'Diş hekimi', memberIds: both }));
+  });
+  await later(20);
+  await does('she moves it', () => zeynep.patch(`/events/${eventId}`, { startsAt: inHours(40) }));
+  await does('she removes it', () => zeynep.delete(`/events/${eventId}`));
+  await does('she asks him how he is', () =>
+    zeynep.post('/checkins', { id: randomUUID(), memberIds: [kemal.id], note: null }),
+  );
+  const siren = randomUUID();
+  await does('she lets his phone ring', () =>
+    zeynep.post('/sirens', { id: siren, memberIds: [kemal.id], message: 'Beni ara' }),
+  );
+  await does('she stops it', () => zeynep.post(`/sirens/${siren}/stop`));
+  await does('she has a new entry on her card', () =>
+    zeynep.put(her('/health-card'), { ...card, bloodType: 'B+' }),
+  );
+  await does('she gets another medicine', () =>
+    zeynep.patch(`/meds/${medId}`, { dose: '2 puf', note: 'Aç karnına' }),
+  );
+  await does('she has a new box', () => zeynep.post(`/meds/${medId}/restock`, { add: 30 }));
+  await does('she has a new name', () => zeynep.user.patch('/me', { displayName: 'Zeyno' }));
+  await does('she is no longer shown to him', () => zeynep.put(`/shares/${kemal.id}`, { mode: 'off' }));
+  await does('she is shown to him again', () => zeynep.put(`/shares/${kemal.id}`, { mode: 'precise' }));
+  await does('she makes the place larger', () => zeynep.patch(`/places/${placeId}`, { radiusM: 250 }));
+  const { items } = await kemal.post('/checkins', { id: randomUUID(), memberIds: [zeynep.id], note: null });
+  await does('she answers him', () => zeynep.post(`/checkins/${items[0].id}/answer`, { answer: 'ok' }));
+  const added: string[] = [];
+  await does('she adds what the family has together', async () => {
+    const gym = { name: 'Spor', kind: 'other', ...north(5000), radiusM: 150 };
+    const pill = { memberId: zeynep.id, name: 'Demir', dose: '1 tablet', times: [local(6)] };
+    const { id: invited } = await zeynep.post('/invites', { role: 'adult', name: 'Deniz' });
+    added.push(`/invites/${invited}`);
+    added.push(`/places/${(await zeynep.post('/places', gym)).id}`);
+    added.push(`/meds/${(await zeynep.post('/meds', { ...pill, days: { kind: 'daily' }, stock: null })).id}`);
+  });
+  await does('she takes it away again', async () => {
+    for (const path of added) await zeynep.delete(path);
+  });
+  await does('she decides who is told', async () => {
+    const neighbour = { id: randomUUID(), name: 'Komşu', phone: '+905550000091', relation: null };
+    await zeynep.put(her('/emergency-contacts'), { items: [neighbour] });
+    await zeynep.put(her('/close-contacts'), { memberIds: [ayse.id] });
+    const safety = await zeynep.get(her('/safety'));
+    await zeynep.put(her('/safety'), { ...safety, battery: { alertPct: 20 } });
+  });
+  await later(70);
+
+  if (isSilent) await end(zeynep, sosId);
+  else await zeynep.phone.online();
+  await zeynep.phone.beat();
+  for (const act of waiting) await act();
+  await clock.advance('1s');
+  await zeynep.phone.at(north(100));
+  await look('it is over');
+  return moments;
+}
+
+test('what she does on purpose is there with all that belongs to it, or not at all', async () => {
+  const silent = await liveOnPurpose(silentWorld, true);
+  const lost = await liveOnPurpose(lostWorld, false);
+  expect(silent.map(({ what }) => what)).toEqual(lost.map(({ what }) => what));
+  for (const [index, { what, seen }] of silent.entries()) {
+    for (const [where, answer] of Object.entries(seen)) {
+      expect.soft({ what, where, answer }).toEqual({ what, where, answer: lost[index]?.seen[where] });
+    }
+  }
+}, 240_000);
 
 /** How often the server lets her phone speak in the two minutes after it is back, in seconds. Kemal follows her trip. */
 async function pacesAfterwards(kit: Kit, isSilent: boolean): Promise<(number | null)[]> {

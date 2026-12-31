@@ -30,11 +30,15 @@ The table at the end counts:
 - **failed**: with the difference and the last things the phones did. `tool/check.sh` names the file with the whole log.
 - **untested**: nobody has written a test.
 
-Chapters 1 to 23 are the features, 0 is signing in, 24 what concerns all of them. 25 is about strangers and people who left, 26 about calls that come twice, 27 tells stories across several features, 28 walks the ways of Google's reviewers in `store/console/reviewer.md`, 29 is the subscription.
+Chapters 1 to 23 are the features, 0 is signing in, 24 what concerns all of them. 25 is about strangers and people who left, 26 about calls that come twice, 27 tells stories across several features, 30 whole evenings, 28 walks the ways of Google's reviewers in `store/console/reviewer.md`, 29 is the subscription.
 
 Every test has people and a family of its own, and moves the clock of its server: hours pass in seconds. Whatever a test is about, it also fails when a phone was refused something it did by itself, got a notification with a hole in its text, was woken by something that is no emergency, or when a name, a position, a text or a token stands in the server's log.
 
 Two comparisons are worth knowing, because they find what nobody thought of. `accept/compare.mjs` lets two families live through the same and lists every difference one member could see: so somebody who is left out of a silent SOS cannot tell it from a phone that is switched off. And 26 sends every call twice.
+
+A few tests need more than a family, and say so with `alone`: a server of their own (`true`), with other variables (`env`), or by the real clock (`today`), because the scripts in `server/scripts/` cannot be told that it is 2027. There a test can stop the server, put an old copy of the database back or close an account, as we would.
+
+**The long stories (30) keep a diary.** After every step it says for each person what their phones show and whether it rings, and everything else is an error: a word too many, somebody who was forgotten, an alarm in the night. `node tool/sim/accept.mjs 30 --tell` prints it with the real sentences, and is the quickest way to read what a family goes through when grandmother falls, a teenager leaves, or a phone is lost.
 
 ## The licence in the app
 
@@ -45,6 +49,69 @@ Two comparisons are worth knowing, because they find what nobody thought of. `ac
 `node tool/sim/family.mjs` starts a server on port 8787 with a family in Istanbul that has seven days behind it, and prints an invitation for a real phone. It goes on with its day and takes commands such as `sos nermin`, `battery can 9` or `trip ayse ev`; `help` lists them. The homes and schools are public places, and the numbers belong to nobody.
 
 `licence mehmet ended` shows what the app looks like when somebody has not paid, on their phone and on all the others. It also works for any address, so for your own phone too.
+
+## What only a phone can show
+
+For the last walk through the whole app. The sentences are those that `family` counts as "on a phone". `<harness.apk>` is the harness of `packages/harness`, and each script has the steps `setup` and `tidy` around the ones named here:
+
+- **alert**: `node packages/fb_alert/tool/prove.mjs <harness.apk> …`
+- **core**: `node packages/harness/prove.mjs <harness.apk> …`
+- **location**: `node packages/fb_location/tool/prove.mjs <harness.apk> …`
+- **app**: the app itself on the phone of `tool/phone.sh`, with `node tool/sim/family.mjs` as its family
+- **medicine**: `node tool/sim/on-phone/medicine.mjs <app-debug.apk>`, the finished app with the real server
+- **test**: a widget test below `app/test/`. It shows what a page says, so no phone is needed.
+
+All times are UTC, on the virtual phone, from 30 December 2026 on; after midnight the day stands with them. "Right" means every line of that step. The logs and pictures are not in the repository. The fall of a phone, a real SIM and a real night are in [NATIVE.md](NATIVE.md), "Not proven yet".
+
+| | Sentence | Shown by | Last seen |
+|---|---|---|---|
+| 0 | *Critical*: sound and full screen, silent or not | alert `silent dnd dark` | `dnd` 15:35 right. `silent` 15:50: at full volume, but 2.5 s late, and Android's list of players did not call it an alarm. `dark` 15:52 right, 16:10 not |
+| 0 | The page of devices with the new one lit, the banner on the home screen | test `features/settings/devices_test.dart` | no phone needed |
+| 1 | Positions older than 5 minutes show their age | test `domain/person_words_test.dart`, app | 20:46 to 20:59 right |
+| 2 | The page of a medicine says who is told, no page says that it was forgotten | test `features/meds/hearers_test.dart`; the reminder itself: medicine | no phone needed for the page. The reminder in the finished app: pictures of 31 December 01:34, the written result of that turn is missing |
+| 3 | The siren at full volume, silent, Do Not Disturb, with a card | alert `silent dnd awake killed again twice call` | 09:07 to 15:50, right except the 2.5 s above. Never seen: vibration, flashing |
+| 3 | Who may sound it is asked in the first minutes | test `features/onboarding/first_minutes_test.dart` | no phone needed |
+| 4 | "Danger" shows the emergency number first | test `features/chat/people_test.dart` | no phone needed |
+| 5 | Hold for 2 s, letting go cancels | test `core/hold_button_test.dart`, alert `tile`, app | app 20:46 to 20:59 right. `tile` 15:50: the hint for whoever lets go too soon was not found, three times |
+| 5 | The emergency number of the country in the dialler | alert `tile` | 15:51 right, above the lock screen |
+| 6 | Only what a person does counts | location `unlock nolock person`, `packages/fb_alert/tool/nobody.mjs` | 23:36 right, typing the code too; without a lock screen 31 December 00:59 right. A siren, a medicine and a loud question on a phone nobody touches: 23:33 right |
+| 6, 24 | The pages say what counts, and what stopping the protection means | test `features/protection/protection_test.dart` for the second | 6 has no test |
+| 13 | A timer without connection says that it did not start | test `features/timers/timers_test.dart` | no phone needed |
+| 13 | The pages for leaving, for deleting the account and for deleting the family say that a running timer ends | | no test yet |
+| 14 | Impact, countdown, SOS | alert `crash` | 09:41 right, with an invented impact |
+| 15 | A silent SOS from the sheet, a tile, the watch, the icon | test `features/sos/silent_sos_test.dart`, alert `shortcuts` | the icon 10:05: the entry is there. Tile and watch never |
+| 15 | The phone in danger stays quiet | alert `quiet`, location `sos signoutsilent`, core `lockscreen` | 15:34, 21:02 and 23:38 right: nothing the app shows changes on a connected phone. `lockscreen` 17:49 failed, but that phone had never connected |
+| 15 | The end asks for the phone's lock | test `features/sos/silent_sos_test.dart` | on the phone only for an ordinary SOS, 15:51 right |
+| 16 | The health card without unlocking, offline | alert `lockscreen health` | `lockscreen` 23:14 right for the first time: it lies on the locked phone and can be read, also after a siren. **`health`, which opens it there without internet, was never right** (last 15:54) and has not been tried since the repair |
+| 17 | Who got an SMS, and that nobody knows yet | alert `offline airplane` | 09:10 and 10:04 right, first SMS after 8.2 s |
+| 17 | Without the permission the finished message opens | | no script |
+| 17 | SMS for nothing else | reading: only `SmsSender.kt` of `fb_alert` sends | |
+| 18 | Month and list | test `features/calendar/calendar_test.dart` | no phone needed |
+| 21 | The big buttons | test `features/simple/`, app | 20:46 to 20:59 right |
+| 22 | The watch | | no script, never seen with a phone |
+| 24 | One permission after the other, our own page before the position | test `features/onboarding/first_minutes_test.dart`, app | 20:46 to 20:59, but the position and the notifications had been granted before |
+| 29 | The page of the licence, the single year from 13 to 17 | test `features/licence/licence_test.dart`, app | 20:46 to 20:59 with the Test Store: the page, a failed purchase, a running subscription |
+| 29 | A phone without connection never locks itself | test `domain/licence_test.dart` | no phone needed |
+| 29 | RevenueCat gets a number and nothing else | test `features/licence/revenuecat_shop_test.dart` | no phone needed |
+
+Eight more are not about a phone and stay a matter of reading: what the store does (the price, that it renews itself and is cancelled there, that a teenager cannot take a subscription, that the store keeps the purchase), what Railway keeps and for how long (backups, the log of the calls), what Resend keeps, and how long a report stays with us, which the tests of `server/src/modules/reports` prove.
+
+### Not shown by anything yet
+
+The most dangerous first. Whoever owns it adds the step; whatever needs a real phone is for the owner's test before the release.
+
+1. **The health card opened on the locked phone, without internet** (n-alert). Somebody helps an unconscious person, sees that there is a card, and cannot open it. It lies there since the last repair; `health` has to be tried again.
+2. **The siren on a dark, silent, locked phone within a second** (n-alert). `dark` after its last fault, and `silent` on a computer that has nothing else to do: 2.5 s may be the computer.
+3. **A silent SOS on the locked phone of somebody else gives nothing away next to the danger, and sends nothing to a watch** (n-alert, native). The phone that called is seen to stay as it was; `nearby` and core `lockscreen` are still to come.
+4. **An SOS without the permission for SMS** (n-alert). Nobody has seen the finished message open, nor that it does not open in a silent SOS.
+5. **The watch with a real phone** (wear, n-widget): SOS by holding, silent SOS, the alarm on the wrist.
+6. **A whole night on a table, and the battery rules of the makers**: a real phone.
+7. **A real impact, and two weeks of rides without a false one**: a real phone.
+8. **A purchase in Google Play that reaches the server**, and its end (f-settings, server): a real phone and an account of a tester.
+9. **The first start with every permission refused** (f-family): on the phone it was only seen with the position and the notifications granted.
+10. The hint for whoever lets go of the tile too soon (n-alert), vibration and flashing of the siren: a real phone.
+11. The page that switches inactivity on says that nobody can tell who used the phone (f-safety): the sentence is there, a test is not.
+12. The pages for leaving and deleting say that a running safety timer ends (f-safety): a widget test is enough.
 
 ## A server on the internet
 

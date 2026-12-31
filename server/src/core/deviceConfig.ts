@@ -24,7 +24,7 @@ export const Reminder = z.object({
   channel: z.enum(CHANNELS),
   link: z.string().nullable(),
   tag: z.string(),
-  sound: z.enum(['soft', 'urgent']),
+  sound: z.enum(['none', 'soft', 'urgent']),
   repeatEveryMin: z.number().int().positive().nullable(),
   /** After this it lies there silently, with its buttons, until `expiresAt`. */
   repeatUntil: Time.nullable(),
@@ -347,7 +347,11 @@ export function createDeviceConfig(ctx: Ctx): DeviceConfigService {
       const main = members[0] ?? null;
       const owner: DeviceOwner = { ...device, deviceId: device.id, members, leftMembers, main };
       const isOff = !device.isEnding && (await ctx.licence.isOff(device.userId));
-      const own = await ctx.emergencies.running(device.userId);
+      const running = await ctx.emergencies.running(device.userId);
+      // Only on the phone it was started on, because the other devices must not mention a silent one.
+      const own = running?.kind !== 'silent' || running.deviceId === device.id ? running : null;
+      // Somebody who hides may have this one with them.
+      const isMuted = running !== null && own === null;
       const canCall = !isOff || own !== null || ctx.env.LICENCE_ALARMS === 'open';
       const parts = isOff ? NOTHING : await collect(owner);
 
@@ -360,14 +364,19 @@ export function createDeviceConfig(ctx: Ctx): DeviceConfigService {
       const live = await ctx.live.forDevice(device);
       const isLocating = (await ctx.phones.locating(device.userId)) === device.id;
       const isMain = await ctx.phones.isMain(device);
-      const enabled = isLocating && (viewerCount > 0 || live !== null);
+      // The main device goes on as if it still counted, when another one has called in silence.
+      const enabled = (isLocating || (isMain && isMuted)) && (viewerCount > 0 || live !== null);
       const recipients = canCall
-        ? await ctx.emergencies.smsRecipients(device.userId)
+        ? await ctx.emergencies.smsRecipients(device.userId, { evenLeft: !isMuted })
         : { all: [], silent: [] };
       const inOrder = parts.reminders.toSorted((a, b) => a.at.getTime() - b.at.getTime());
       const reminders = inOrder.slice(0, MAX_REMINDERS).map(({ memberId, link, ...reminder }) => {
         const familyId = members.find((member) => member.id === memberId)?.familyId;
-        return { ...reminder, link: link !== null && familyId ? linkInFamily(link, familyId) : link };
+        return {
+          ...reminder,
+          ...(isMuted && { sound: 'none' as const }),
+          link: link !== null && familyId ? linkInFamily(link, familyId) : link,
+        };
       });
 
       return {
@@ -400,7 +409,6 @@ export function createDeviceConfig(ctx: Ctx): DeviceConfigService {
         crash: { ...parts.crash, enabled: isMain && parts.crash.enabled },
         battery: parts.battery,
         sos: {
-          // Only here, because the other devices must not mention a silent one.
           activeId: own?.deviceId === device.id ? own.sosId : null,
           holdMs: 2000,
           serverTimeoutMs: 8000,

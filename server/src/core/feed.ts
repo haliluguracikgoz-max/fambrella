@@ -2,6 +2,7 @@ import { and, eq, like, or } from 'drizzle-orm';
 import { z } from 'zod';
 import { feedEntries } from '../db/schema/index.ts';
 import type { Ctx } from './ctx.ts';
+import { isPart } from './readers.ts';
 import { Id, Time } from './shapes.ts';
 import { earlier } from './time.ts';
 
@@ -87,7 +88,6 @@ export interface Feed {
 }
 
 type Row = typeof feedEntries.$inferSelect;
-const without = (ids: string[], others: string[]) => ids.filter((id) => !others.includes(id));
 
 /**
  * Whoever is left out of a silent SOS must not notice that an entry changes or goes: a phone that has lost its
@@ -96,13 +96,14 @@ const without = (ids: string[], others: string[]) => ids.filter((id) => !others.
 export function createFeed(ctx: Ctx): Feed {
   /** These readers lose the entry. The others keep it as it is, and it no longer goes by its key. */
   const takeFrom = async (row: Row, memberIds: string[]) => {
-    const left = without(row.visibleTo, memberIds);
+    const { left, lost } = await ctx.emergencies.replace(row.subjectId, row.visibleTo, memberIds);
+    if (lost.length === 0 && row.onceKey === null) return;
     const isRow = eq(feedEntries.id, row.id);
     const kept = { visibleTo: left, onceKey: null, keptOf: row.onceKey ?? row.keptOf };
     await (left.length === 0
       ? ctx.db.delete(feedEntries).where(isRow)
       : ctx.db.update(feedEntries).set(kept).where(isRow));
-    ctx.ws.toMembers(without(row.visibleTo, left), {
+    ctx.ws.toMembers(lost, {
       type: 'feed.changed',
       familyId: row.familyId,
       data: { id: row.id },
@@ -117,9 +118,7 @@ export function createFeed(ctx: Ctx): Feed {
       .from(feedEntries)
       .where(and(eq(feedEntries.familyId, familyId), eq(feedEntries.keptOf, onceKey)))
       .for('update');
-    for (const row of older) {
-      if (row.visibleTo.some((id) => visibleTo.includes(id))) await takeFrom(row, visibleTo);
-    }
+    for (const row of older) await takeFrom(row, visibleTo);
   };
 
   return {
@@ -128,15 +127,15 @@ export function createFeed(ctx: Ctx): Feed {
       const happenedAt = at ? earlier(at, now) : now;
       const family = await ctx.access.family(familyId);
       const mayHear = async (memberIds: string[]) =>
-        subjectId && !evenFrozen ? ctx.emergencies.mayHear(subjectId, memberIds, happenedAt) : memberIds;
+        subjectId && !evenFrozen ? ctx.emergencies.readers(subjectId, memberIds, happenedAt) : memberIds;
       /** Nobody sees what happened before they joined. */
-      const readersAt = (moment: Date) =>
-        mayHear(
-          family
-            .filter((member) => visibleTo === 'family' || visibleTo.includes(member.id))
-            .filter((member) => member.joinedAt <= moment)
-            .map((member) => member.id),
-        );
+      const readersAt = async (moment: Date) => {
+        const there = family
+          .filter((member) => visibleTo === 'family' || visibleTo.includes(member.id))
+          .filter((member) => member.joinedAt <= moment)
+          .map((member) => member.id);
+        return [...(await mayHear(there)), ...(visibleTo === 'family' ? [] : visibleTo.filter(isPart))];
+      };
 
       /** The entry that is already there keeps its place and gets the new data, for everybody who hears of it. */
       const change = async (key: string): Promise<Row | undefined> => {
@@ -144,9 +143,9 @@ export function createFeed(ctx: Ctx): Feed {
         const [old] = await ctx.db.select().from(feedEntries).where(isIt).for('update');
         if (!old) return undefined;
         const hear = await mayHear(old.visibleTo);
-        const newer = { data, visibleTo: [...hear, ...without(await readersAt(old.at), hear)] };
+        const newer = { data, visibleTo: [...new Set([...hear, ...(await readersAt(old.at))])] };
         const { id, ...rest } = old;
-        if (hear.length === old.visibleTo.length) {
+        if (old.visibleTo.every((reader) => hear.includes(reader))) {
           const isRow = eq(feedEntries.id, id);
           const [changed] = await ctx.db.update(feedEntries).set(newer).where(isRow).returning();
           return changed;
@@ -208,7 +207,7 @@ export function createFeed(ctx: Ctx): Feed {
         for (const row of rows) {
           const { subjectId, visibleTo } = row;
           const hear =
-            subjectId && !evenFrozen ? await ctx.emergencies.mayHear(subjectId, visibleTo) : visibleTo;
+            subjectId && !evenFrozen ? await ctx.emergencies.readers(subjectId, visibleTo) : visibleTo;
           await takeFrom(row, hear);
         }
       }),

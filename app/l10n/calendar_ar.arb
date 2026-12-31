@@ -22,7 +22,7 @@
   "calendarLastDay": "آخر يوم",
   "calendarReminder": "التذكير",
   "calendarWhenRemind": "متى نذكّرك؟",
-  "calendarRemindHour": "يصل التذكير الساعة {time}.",
+  "calendarRemindHour": "يصل التذكير الساعة\u00a0{time}.",
   "calendarBefore": "{time} قبل الموعد",
   "calendarAtStart": "عند البداية",
   "calendarSameDay": "في اليوم نفسه",
