@@ -2,6 +2,9 @@ import type { LocPoint } from '../../core/shapes.ts';
 import type { SosKind, SosReason } from '../../db/schema/index.ts';
 import type { Neutral } from './words.ts';
 
+/** How long after the alarm. */
+export type Round = '60s' | '180s' | '10m';
+
 /** What this module announces and adds to the shared lists. Other modules listen, so do not rename. */
 
 declare module '../../core/bus.ts' {
@@ -58,7 +61,7 @@ declare module '../../core/jobs.ts' {
     /** Ten seconds after everybody was told: say who has been reached. */
     'sos.report': { sosId: string };
     /** Whoever has not reacted is told once more. */
-    'sos.again': { sosId: string };
+    'sos.again': { sosId: string; round?: Round };
     'sos.expire': { sosId: string };
     'sos.mail': { sosId: string; about: 'start' | 'loud' | 'end' };
   }

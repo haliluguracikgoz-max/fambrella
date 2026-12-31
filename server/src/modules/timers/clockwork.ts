@@ -110,6 +110,7 @@ export async function raise(ctx: Ctx, timer: Timer, among: { without?: Member } 
     about: person,
     first: chosen.map(({ id }) => id),
     duringSilentSos: isElsewhere ? 'leftOut' : 'known',
+    insteadOf: timer.status === 'alerted' ? alarmKey(timer) : undefined,
   });
   return alerted;
 }

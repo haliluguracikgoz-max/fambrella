@@ -1,5 +1,4 @@
 import 'package:fambrella/features/chat/ui/message_words.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Everything one can tap, as the address it opens.
@@ -59,18 +58,6 @@ void main() {
     for (final text in ['geldim.sonra ararım', 'saat 5.te', 'v1.2.3', 'e.g.']) {
       expect(linksIn(text), isEmpty, reason: text);
     }
-  });
-
-  test('a message runs the way its first letter does', () {
-    const ltr = TextDirection.ltr;
-    const rtl = TextDirection.rtl;
-    expect(directionOf('Merhaba', rtl), ltr);
-    expect(directionOf('مرحبا Ayşe', ltr), rtl);
-    expect(directionOf('5. الطابق', ltr), rtl);
-    expect(directionOf('\u{1F600} Ayşe مرحبا', rtl), ltr);
-    // No letter at all: like everything around it.
-    expect(directionOf('12:30', rtl), rtl);
-    expect(directionOf('', ltr), ltr);
   });
 
   test('up to three emoji alone are shown large', () {

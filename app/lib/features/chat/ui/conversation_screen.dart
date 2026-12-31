@@ -407,8 +407,10 @@ class _Skeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
     label: context.l10n.coreLoading,
-    child: const Align(
-      alignment: Alignment.bottomCenter,
+    // Where a long notice in large type leaves little room, the upper ones go.
+    child: const SingleChildScrollView(
+      reverse: true,
+      physics: NeverScrollableScrollPhysics(),
       child: Padding(
         padding: EdgeInsets.fromLTRB(20, 0, 20, 12),
         child: FbSkeletonPulse(

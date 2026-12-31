@@ -2,6 +2,6 @@
   "@@locale": "ar",
   "closeTitle": "{whose, select, mine{من نخبره عنك أولًا؟} other{من نخبره عن {name} أولًا؟}}",
   "closeNobody": "إذا لم تختر أحدًا، نخبر أولًا شخصًا بالغًا من العائلة",
-  "closeOff": "{n, plural, zero{{names}: Fambrella متوقف على الهاتف} one{{names}: Fambrella متوقف على الهاتف} two{{names}: Fambrella متوقف على الهاتفين} few{{names}: Fambrella متوقف على هواتفهم} many{{names}: Fambrella متوقف على هواتفهم} other{{names}: Fambrella متوقف على هواتفهم}}",
+  "closeOff": "{n, plural, zero{{names}: Fambrella متوقف على الهاتف} one{{names}: Fambrella متوقف على الهاتف} two{{names}: Fambrella متوقف على الهاتفين} few{Fambrella متوقف على هواتف {names}} many{Fambrella متوقف على هواتف {names}} other{Fambrella متوقف على هواتف {names}}}",
   "closeInstead": "{who, select, family{لذلك نخبر كل الآخرين في العائلة} other{في الوقت الحالي لن يصل الخبر إلى أحد}}"
 }

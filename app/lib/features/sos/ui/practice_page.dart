@@ -59,6 +59,7 @@ class _PracticePageState extends ConsumerState<PracticePage> {
       hasBar: true,
       title: isOver ? l10n.sosTryDone : news.title(format),
       line: isOver ? l10n.sosTryNobody : l10n.sosTryBody,
+      note: isOver ? l10n.sosTryNear : null,
       people: [
         for (final one in news.family)
           FbShelterPerson(

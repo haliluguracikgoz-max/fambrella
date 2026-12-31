@@ -20,6 +20,7 @@ void main() {
   /// What `GET /me` says about the families.
   void isIn(TestApp app, List<Json> memberships) =>
       app.server.answer('GET /me', {
+        'silentSosFrom': null,
         'user': userJson(id: 'zeynep'),
         'memberships': memberships,
         'licence': licenceJson(),

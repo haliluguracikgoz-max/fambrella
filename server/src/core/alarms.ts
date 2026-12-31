@@ -110,7 +110,8 @@ export interface Alarms {
    * `duringSilentSos`: while the person is in a silent SOS, `known` tells only those who know of it. With `leftOut`,
    * and for an alarm that was raised before the SOS, it goes on as if there were none for those who were left out;
    * whoever knows of the SOS gets nothing, and counts as reached when their phone answers: if it does not, others are
-   * looked for as usual.
+   * looked for as usual. `insteadOf`: the key of the one that this replaces, because whoever had heard that is gone. It
+   * goes on for the same people.
    */
   raise<K extends AlarmKind>(alarm: {
     kind: K;
@@ -119,6 +120,7 @@ export interface Alarms {
     about: Member;
     first?: string[];
     duringSilentSos?: DuringSilentSos;
+    insteadOf?: string | undefined;
   }): Promise<string[]>;
   /** It is over: nobody else is told. */
   stop(kind: AlarmKind, key: string): Promise<void>;
@@ -291,9 +293,11 @@ export function createAlarms(ctx: Ctx): Alarms {
       handlers.set(kind, { tell, circles, peopleThen });
     },
 
-    raise: ({ kind, key, payload, about, first, duringSilentSos = 'known' }) =>
+    raise: ({ kind, key, payload, about, first, duringSilentSos = 'known', insteadOf }) =>
       ctx.db.transaction(async (tx) => {
         const isSilent = (await ctx.emergencies.knowers(about.userId)) !== null;
+        const [before] =
+          insteadOf === undefined ? [] : await tx.select().from(table).where(isThis(kind, insteadOf));
         const { rowCount } = await tx
           .insert(table)
           .values({
@@ -304,7 +308,7 @@ export function createAlarms(ctx: Ctx): Alarms {
             payload,
             firstIds: first ?? null,
             // Whoever is left out of an SOS that starts now has seen this one begin, so they must see it go on.
-            duringSilentSos: isSilent ? duringSilentSos : 'leftOut',
+            duringSilentSos: isSilent ? (before?.duringSilentSos ?? duringSilentSos) : 'leftOut',
             createdAt: ctx.clock.now(),
           })
           .onConflictDoNothing();

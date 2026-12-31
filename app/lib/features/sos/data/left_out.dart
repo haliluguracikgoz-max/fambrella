@@ -21,8 +21,9 @@ class LeftOut {
 }
 
 /// In all families of this person. Asked anew each time and never kept on the phone, like
-/// the choice itself.
+/// the choice itself, and nobody as long as this phone does not show that one.
 final leftOutProvider = FutureProvider.autoDispose<List<LeftOut>>((ref) async {
+  if (ref.watch(silentChoiceOpensProvider) != null) return const [];
   final api = ref.watch(apiProvider);
   Future<List<LeftOut>> ask(String familyId, String myId) async {
     final path = '/families/$familyId';

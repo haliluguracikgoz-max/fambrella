@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:fambrella/features/sos/data/left_out.dart';
 import 'package:fambrella/features/sos/data/own_sos.dart';
+import 'package:fambrella/features/sos/data/silent_choice.dart';
 import 'package:fambrella/features/sos/ui/fleeting.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
@@ -146,8 +147,10 @@ class _SilentEndPageState extends ConsumerState<SilentEndPage> {
     (one) => one.state != SosSmsState.none && one.state != SosSmsState.waiting,
   );
 
-  /// "Nermin geliyor, Kemal ve Zeynep gördü"
-  String _whoKnows(BuildContext context, SosProgress sos) {
+  /// "Nermin geliyor, Kemal ve Zeynep gördü", and below it who is close by, because no
+  /// sound has told them. On a phone that does not show the choice yet only who comes: from
+  /// all the others one could tell who was left out.
+  String? _whoKnows(BuildContext context, SosProgress sos) {
     final format = context.format;
     final l10n = format.l10n;
     final news = ownNews(ref, sos, format.now);
@@ -155,14 +158,25 @@ class _SilentEndPageState extends ConsumerState<SilentEndPage> {
       for (final one in news.helpers)
         if (one.state == state) format.isolate(one.name),
     ];
+    final showsAll = ref.watch(silentChoiceOpensProvider) == null;
     final coming = names(FbPersonState.coming);
-    final seen = names(FbPersonState.seen);
-    if (coming.isEmpty && seen.isEmpty) return l10n.sosNobodySaw;
-    return [
+    final seen = showsAll ? names(FbPersonState.seen) : const <String>[];
+    final near = [
+      if (showsAll)
+        for (final one in news.helpers)
+          if (sos.near.contains(one.id) && !one.knows) format.isolate(one.name),
+    ];
+    final answered = [
       if (coming.isNotEmpty)
         l10n.sosNamesComing(n: coming.length, names: format.names(coming)),
       if (seen.isNotEmpty)
         l10n.sosNamesSaw(n: seen.length, names: format.names(seen)),
     ].join(format.comma);
+    final lines = [
+      if (answered.isNotEmpty) answered else if (showsAll) l10n.sosNobodySaw,
+      if (near.isNotEmpty)
+        l10n.sosNamesNear(n: near.length, names: format.names(near)),
+    ];
+    return lines.isEmpty ? null : lines.join('\n');
   }
 }

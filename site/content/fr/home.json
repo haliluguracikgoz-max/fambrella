@@ -61,7 +61,7 @@
     "figure": { "from": "Claire vous demande", "question": "Ça va ?", "ok": "Je vais bien", "help": "J’ai besoin d’aide" },
     "items": [
       { "title": "Sans réponse", "text": "Nous posons d’abord la question une deuxième fois. Ensuite, nous prévenons les proches de confiance, puis toute la famille." },
-      { "only": "health", "title": "Médicaments", "text": "Un rappel à l’heure, même sans Internet. Si une prise est manquée ou si une boîte se vide, nous prévenons aussi les proches de confiance." },
+      { "only": "health", "title": "Médicaments", "text": "Un rappel à l’heure, même sans Internet. Si une prise n’est pas notée ou si une boîte se vide, nous prévenons aussi les proches de confiance." },
       { "title": "Inactivité", "text": "À activer si vous voulez. En journée, si personne n’utilise un téléphone ni ne marche avec pendant des heures, il demande d’abord à son propriétaire si tout va bien. Sans réponse, nous prévenons les proches de confiance." },
       { "title": "{{#health}}Fiche médicale{{/health}}{{^health}}Fiche d’urgence{{/health}}", "text": "{{#health}}Groupe sanguin, allergies{{/health}}{{^health}}Nom{{/health}} et contacts d’urgence. Sur l’écran verrouillé aussi, si la personne le souhaite." },
       { "title": "Mode simplifié", "text": "Pour les personnes peu à l’aise avec un téléphone : un seul écran et quelques gros boutons. Ni menu ni carte." }

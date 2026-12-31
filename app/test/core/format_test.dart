@@ -1,5 +1,6 @@
 import 'package:clock/clock.dart';
 import 'package:fambrella/core/l10n/l10n.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/plain_words.dart' show plain;
@@ -53,6 +54,18 @@ void main() {
       }
     }
     expect(FbFormat(FbLanguage.tr).shortWeekday(days.first), 'Pzt');
+  });
+
+  test('what somebody typed runs the way its first letter does', () {
+    const ltr = TextDirection.ltr;
+    const rtl = TextDirection.rtl;
+    expect(directionOf('Merhaba', rtl), ltr);
+    expect(directionOf('مرحبا Ayşe', ltr), rtl);
+    expect(directionOf('5. الطابق', ltr), rtl);
+    expect(directionOf('\u{1F600} Ayşe مرحبا', rtl), ltr);
+    // No letter at all: like everything around it.
+    expect(directionOf('12:30', rtl), rtl);
+    expect(directionOf('', ltr), ltr);
   });
 
   test('a recording is as long as the server says it is', () {

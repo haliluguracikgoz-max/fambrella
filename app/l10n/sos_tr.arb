@@ -59,6 +59,7 @@
   "sosTryRunning": "Alıştırma",
   "sosTryDone": "Böyle çalışır",
   "sosTryNobody": "Kimseye haber gitmedi",
+  "sosTryNear": "Sessiz SOS’ta yakındaki telefonlar çalmaz, yalnızca “Yeni bir mesajın var” der. Görürsen hemen aç.",
   "sosTryReal": "Gerçekten yardım lazım",
   "sosTryMenu": "SOS alıştırması",
   "sosMistakeTelling": "Ailene bunu haber veriyoruz",
@@ -112,6 +113,7 @@
   "sosNobodySaw": "Henüz kimse görmedi",
   "sosNamesComing": "{n, plural, other{{names} geliyor}}",
   "sosNamesSaw": "{n, plural, other{{names} gördü}}",
+  "sosNamesNear": "{n, plural, other{{names} yakınında, haberi sessizce aldı}}",
   "sosWhoFromNow": "Bundan sonra kimler görsün?",
   "sosWhoFromNowChild": "Kapatınca yöneticilere haber gider.",
   "sosTextStays": "Gönderilen SMS telefonundaki mesajlarda duruyor. Oradan silebilirsin.",
@@ -131,5 +133,7 @@
   "sosPeopleNobody": "En az bir kişi seç. Yoksa sessiz SOS kimseye ulaşmaz.",
   "sosPeopleChangeTitle": "Seçim değişsin mi?",
   "sosPeopleChangeBody": "{n, plural, other{{names} artık SMS almaz.}}",
-  "sosPeopleChange": "Değiştir"
+  "sosPeopleChange": "Değiştir",
+  "sosPeopleLaterTitle": "Bu liste {date} tarihinde açılır",
+  "sosPeopleLater": "Bu telefona yeni giriş yapıldı. Seni korumak için bu liste burada 7 gün kapalı kalır, senden başkası giriş yaptıysa bile onu göremez. O zamana kadar her şey eskisi gibi: sessiz SOS seçtiklerine, hiç seçim yapmadıysan bütün ailene gider."
 }

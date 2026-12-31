@@ -55,6 +55,7 @@ void closeApp(TestApp app, {String me = 'ayse'}) {
   );
   app.server
     ..answer('GET /me', {
+      'silentSosFrom': null,
       'user': userJson(id: me),
       'memberships': [membershipJson(me: me)],
       'licence': ended,

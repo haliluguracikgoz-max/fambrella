@@ -203,7 +203,8 @@ export async function isReachable(ctx: Ctx, person: Member, viewer?: Member): Pr
   const silence = (await ctx.emergencies.silences(person.userId)).find(({ until }) => until === null);
   const isSelf = viewer?.userId === person.userId && !(await ctx.emergencies.isAway(person.userId));
   // Without anybody who was left out the person themselves is among those who know: then it is a day like any other.
-  if (silence && !isSelf && !silence.knowers.has((viewer ?? person).id)) {
+  const isLeftOut = silence && !isSelf && !silence.knowers.has((viewer ?? person).id);
+  if (isLeftOut && !(await ctx.emergencies.isReplaced(person.userId))) {
     const lastWord = new Date(silence.from.getTime() - 1);
     return lastWord > since || (silence.actedAt !== null && silence.actedAt > since);
   }
