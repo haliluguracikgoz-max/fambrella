@@ -1,7 +1,7 @@
 import { asc, inArray, type SQL } from 'drizzle-orm';
 import type { Member } from '../../core/access.ts';
 import type { Ctx } from '../../core/ctx.ts';
-import { allBut } from '../../core/readers.ts';
+import { allBut, onlyOn } from '../../core/readers.ts';
 import { plus } from '../../core/time.ts';
 import { tripFollowers, trips, type TripRow } from '../../db/schema/index.ts';
 
@@ -67,7 +67,13 @@ export async function watch(ctx: Ctx, traveller: Member, trip: Running): Promise
   const { id: tripId, awaitedAt } = trip;
   const reason = `trip:${tripId}`;
   const until = closesAt(trip);
-  await ctx.grants.give({ subjectId: traveller.id, viewerIds: await knowing(ctx, trip), reason, until });
+  await ctx.grants.give({
+    subjectId: traveller.id,
+    viewerIds: await knowing(ctx, trip),
+    reason,
+    until,
+    secret: (await onlyKnownOn(ctx, traveller, trip)) !== null,
+  });
   await ctx.live.request(traveller.userId, { reason, until, intervalSec: EVERY_SEC });
   const payload = { tripId };
   await ctx.jobs.schedule({ key: `${reason}:expire`, kind: 'trip.expire', runAt: until, payload });
@@ -110,15 +116,14 @@ export async function knowing(ctx: Ctx, trip: Running): Promise<string[]> {
 
 /**
  * `to`: `hearing` for what the phone said, `knowing` for what the clock says. Nobody else learns that there is news.
- * `themselves`: the traveller, or for what the phone said during a silent SOS only that phone, see `secretly`.
+ * `own`: the traveller, or for what the phone said during a silent SOS only that phone, see `secretly` and `themselves`.
  */
 export const announce = (
   ctx: Ctx,
   { id, familyId, memberId }: Running,
   to: string[],
-  themselves = [memberId],
-): void =>
-  ctx.ws.toMembers([...themselves, ...to], { type: 'trip.changed', familyId, data: { id, memberId } });
+  own = [memberId],
+): void => ctx.ws.toMembers([...own, ...to], { type: 'trip.changed', familyId, data: { id, memberId } });
 
 /**
  * The phone from which the traveller has called for help in silence, if what they do now must not be seen on any other
@@ -131,6 +136,26 @@ export async function secretly(
   if ((await ctx.emergencies.readers(id, [id])).includes(id)) return null;
   return (await ctx.emergencies.caller(userId))?.deviceId ?? null;
 }
+/**
+ * The only device of the traveller that knows of this trip, because it has begun during their silent SOS and that goes
+ * on. Null: all of them know of it.
+ */
+export async function onlyKnownOn(
+  ctx: Ctx,
+  { userId }: Pick<Member, 'userId'>,
+  { missedStart }: Pick<Running, 'missedStart'>,
+): Promise<string | null> {
+  const caller = missedStart ? await ctx.emergencies.caller(userId) : null;
+  return caller?.isSilent ? caller.deviceId : null;
+}
+/** For what the clock says or somebody else has done: the traveller wherever the trip is known. */
+export async function themselves(ctx: Ctx, traveller: Member, trip: Running): Promise<string[]> {
+  const deviceId = await onlyKnownOn(ctx, traveller, trip);
+  return [deviceId ? onlyOn(traveller.id, deviceId) : traveller.id];
+}
+/** The phones that called for help in silence. They know already what the others hear only now. */
+export const callersOf = async (ctx: Ctx, { userId }: Member): Promise<string[]> =>
+  (await ctx.emergencies.silences(userId)).flatMap(({ callers }) => callers);
 /** The other devices of the traveller, when a silent SOS has hidden something from them. */
 export async function elsewhere(ctx: Ctx, { id, userId }: Member): Promise<string[]> {
   const caller = await ctx.emergencies.caller(userId);

@@ -323,7 +323,9 @@ describe('after yesterday’s backup was put back', SLOW, () => {
     });
 
     const phonesOf = async (who: TestMember) =>
-      (await kit.ctx.emergencies.smsRecipients(who.userId)).silent.map(({ name }) => name).toSorted();
+      (await kit.ctx.emergencies.smsRecipients(who.userId, { evenLeft: true })).silent
+        .map(({ name }) => name)
+        .toSorted();
     expect(await phonesOf(ayse)).toEqual(['Can', 'Komşu', 'Zeynep']);
     // She has left nobody out, so nothing changes for her.
     expect(await phonesOf(zeynep)).toEqual(['Ayşe', 'Can', 'Kayınvalide', 'Komşu', 'Mehmet']);
