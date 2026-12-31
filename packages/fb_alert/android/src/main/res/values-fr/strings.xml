@@ -16,14 +16,14 @@
     <!-- Siren -->
     <string name="fb_alert_siren_title">%1$s vous cherche</string>
     <string name="fb_alert_siren_missed">%1$s vous cherchait</string>
-    <string name="fb_alert_siren_answered">%1$s sait que vous êtes là</string>
-    <string name="fb_alert_waits_for_connection">Votre famille le saura dès que la connexion reviendra</string>
+    <string name="fb_alert_siren_answered">Nous avons dit à %1$s que vous êtes là</string>
+    <string name="fb_alert_waits_for_connection">L’information partira dès que la connexion reviendra</string>
 
     <!-- Somebody else needs help -->
     <string name="fb_alert_sos_title">%1$s a besoin d’aide</string>
     <string name="fb_alert_silent_title">Ne l’appelez pas, ne lui écrivez pas</string>
     <string name="fb_alert_silent_line">%1$s demande de l’aide en silence</string>
-    <string name="fb_alert_coming_told">Votre famille sait que vous arrivez</string>
+    <string name="fb_alert_coming_told">Nous avons dit à votre famille que vous arrivez</string>
     <string name="fb_alert_now">à l’instant</string>
     <string name="fb_alert_km_away">À %1$s\u00A0km</string>
 
@@ -52,7 +52,7 @@
     <string name="fb_alert_sos_on">SOS en cours</string>
     <string name="fb_alert_sos_sending">Envoi en cours</string>
     <string name="fb_alert_sos_one_rings">Ça sonne chez %1$s</string>
-    <string name="fb_alert_sos_reached">Votre famille est prévenue</string>
+    <string name="fb_alert_sos_reached">Votre famille a reçu votre SOS</string>
     <string name="fb_alert_sos_seen_one">%1$s l’a vu</string>
     <plurals name="fb_alert_sos_seen_many">
         <item quantity="one">%1$d\u00A0personne l’a vu</item>
@@ -80,8 +80,8 @@
     <string name="fb_alert_safe">Je suis en sécurité</string>
     <string name="fb_alert_hold">Appuyez longuement</string>
     <string name="fb_alert_mistake">J’ai appuyé par erreur</string>
-    <string name="fb_alert_sos_over_safe">Votre famille sait que vous êtes en sécurité</string>
-    <string name="fb_alert_sos_over_mistake">Votre famille sait que c’était une erreur</string>
+    <string name="fb_alert_sos_over_safe">Nous avons dit à votre famille que vous êtes en sécurité</string>
+    <string name="fb_alert_sos_over_mistake">Nous avons dit à votre famille que c’était une erreur</string>
     <string name="fb_alert_sos_over">Le SOS est terminé</string>
     <string name="fb_alert_owner_title">Confirmez que c’est bien vous</string>
     <string name="fb_alert_text_ready">SMS prêt</string>

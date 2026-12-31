@@ -1,4 +1,4 @@
-import { and, arrayContains, asc, desc, eq, inArray, lt, or, sql } from 'drizzle-orm';
+import { and, arrayOverlaps, asc, desc, eq, inArray, lt, or, sql } from 'drizzle-orm';
 import type { Member } from '../../core/access.ts';
 import type { Ctx } from '../../core/ctx.ts';
 import { AppError } from '../../core/errors.ts';
@@ -143,7 +143,7 @@ export async function eventsOf(ctx: Ctx, me: Member, query: EventQuery) {
         eq(placeEvents.familyId, me.familyId),
         memberId === undefined ? undefined : eq(placeEvents.memberId, memberId),
         placeId === undefined ? undefined : eq(placeEvents.placeId, placeId),
-        arrayContains(placeEvents.visibleTo, [me.id]),
+        arrayOverlaps(placeEvents.visibleTo, await ctx.emergencies.eyes(me)),
         cursor
           ? or(
               lt(placeEvents.at, cursor.at),

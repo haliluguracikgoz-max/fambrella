@@ -33,7 +33,12 @@ export async function tripsOf(ctx: Ctx, me: Member, { status, memberId, limit, b
       and(
         known(ctx, me),
         memberId === undefined ? undefined : eq(trips.memberId, memberId),
-        status && or(isRunning, follows(ctx, me, eq(tripFollowers.missedEnd, true))),
+        status &&
+          or(
+            isRunning,
+            and(eq(trips.memberId, me.id), trips.missedEnd),
+            follows(ctx, me, eq(tripFollowers.missedEnd, true)),
+          ),
         cursor
           ? or(lt(trips.startedAt, cursor.at), and(eq(trips.startedAt, cursor.at), lt(trips.id, cursor.id)))
           : undefined,
@@ -119,14 +124,25 @@ export async function toTrip(ctx: Ctx, reader: Member, trip: Running): Promise<T
  * Whoever is left out of a silent SOS of the traveller hears nothing the phone says meanwhile. What they missed they
  * learn when it is over, as if the phone had only then found its connection again. Until then the trip goes on for
  * them as it does without a word: late, and closed in the end.
+ *
+ * The same goes for the traveller on every device but the one that called.
  */
 export async function knownTo(ctx: Ctx, member: Member, trip: Running): Promise<Running | null> {
   const follower = trip.followers.find(({ memberId }) => memberId === member.id);
+  if (follower) return asSeenBy(ctx, member, trip, follower);
+  const isHidden = (await ctx.emergencies.hiddenFrom(member, [member])).has(member.id);
+  const known = isHidden ? await asSeenBy(ctx, member, trip, trip) : trip;
   // Their own phone is in their hand.
-  if (!follower) return { ...trip, isSilent: false };
-  const { missedStart, missedEnd } = follower;
-  if (!missedStart && !missedEnd && !trip.isSilent) return trip;
+  return known && { ...known, isSilent: false };
+}
 
+async function asSeenBy(
+  ctx: Ctx,
+  member: Member,
+  trip: Running,
+  { missedStart, missedEnd }: Pick<Running, 'missedStart' | 'missedEnd'>,
+): Promise<Running | null> {
+  if (!missedStart && !missedEnd && !trip.isSilent) return trip;
   const traveller = (await ctx.access.everybody(trip.familyId)).find(({ id }) => id === trip.memberId);
   if (!traveller) return trip;
   const learned = (at: Date) => ctx.emergencies.knownFrom(member, traveller, at);

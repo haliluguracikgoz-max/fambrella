@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray, isNull, lt, ne, or, sql } from 'drizzle-orm';
+import { and, arrayOverlaps, desc, eq, inArray, isNull, lt, ne, or, sql } from 'drizzle-orm';
 import type { Member } from '../../core/access.ts';
 import type { Ctx } from '../../core/ctx.ts';
 import type { FeedEntry } from '../../core/feed.ts';
@@ -7,9 +7,6 @@ import { page, readCursor } from '../../core/shapes.ts';
 import { plus } from '../../core/time.ts';
 import { feedEntries, members } from '../../db/schema/index.ts';
 import type { FeedPage, FeedQuery } from './shapes.ts';
-
-const readableBy = (member: string | typeof members.id) =>
-  sql`${feedEntries.visibleTo} @> array[${member}]::uuid[]`;
 
 /** Newest first. Who may see an entry was decided when it was written, so there is nothing left to weigh here. */
 export async function readFeed(ctx: Ctx, me: Member, query: FeedQuery): Promise<FeedPage> {
@@ -22,7 +19,7 @@ export async function readFeed(ctx: Ctx, me: Member, query: FeedQuery): Promise<
     .where(
       and(
         eq(feedEntries.familyId, me.familyId),
-        readableBy(me.id),
+        arrayOverlaps(feedEntries.visibleTo, await ctx.emergencies.eyes(me)),
         person ? or(eq(subjectId, person.id), eq(actorId, person.id)) : undefined,
         before ? or(lt(at, before.at), and(eq(at, before.at), lt(id, before.id))) : undefined,
       ),
@@ -57,14 +54,22 @@ export function register(ctx: Ctx): void {
   });
 
   // Only what the person can read in the app as well: a silent SOS stays a secret in this file too.
-  ctx.privacy.onExport('feed', (userId) =>
-    ctx.db
+  ctx.privacy.onExport('feed', async (userId) => {
+    const mine = await ctx.access.memberships(userId);
+    const ids = mine.map((me) => me.id);
+    const eyes = (await Promise.all(mine.map((me) => ctx.emergencies.eyes(me)))).flat();
+    if (ids.length === 0) return [];
+    return ctx.db
       .select({ at: feedEntries.at, type: feedEntries.type, data: feedEntries.data })
       .from(feedEntries)
-      .innerJoin(members, or(eq(members.id, feedEntries.subjectId), eq(members.id, feedEntries.actorId)))
-      .where(and(eq(members.userId, userId), eq(members.status, 'active'), readableBy(members.id)))
-      .orderBy(desc(feedEntries.at)),
-  );
+      .where(
+        and(
+          or(inArray(feedEntries.subjectId, ids), inArray(feedEntries.actorId, ids)),
+          arrayOverlaps(feedEntries.visibleTo, eyes),
+        ),
+      )
+      .orderBy(desc(feedEntries.at));
+  });
 
   // What is about the person goes with them. What they did for others stays without their name and their words. That
   // they have left stays for a while, otherwise the family would only notice that a person is missing.

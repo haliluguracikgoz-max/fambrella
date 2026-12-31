@@ -6,7 +6,7 @@ import { distance } from './geo.mjs';
 import { Inbox, keep } from './inbox.mjs';
 import { Link } from './link.mjs';
 import { NoAnswer } from './net.mjs';
-import { BLINK, iso, ms, sleep } from './time.mjs';
+import { iso, ms, sleep } from './time.mjs';
 
 const GUARDS = [
   'notifications', 'location', 'backgroundLocation', 'exactAlarm', 'fullScreen', 'silentOverride', 'battery', 'sms', 'unused',
@@ -175,7 +175,8 @@ export class Phone {
   }
 
   #setClock(serverTime) {
-    this.#ahead = Date.parse(serverTime) + BLINK - this.world.now() - this.skew;
+    this.world.heard(Date.parse(serverTime));
+    this.#ahead = -this.skew;
   }
 
   /** What happens by itself as time goes by: reminders, SMS, a sign of life every 15 minutes. */
@@ -315,6 +316,7 @@ export class Phone {
       this.#goLive(null);
     } else if (type === 'cancel') {
       this.shown.delete(data.tag);
+      if (this.siren?.notify?.tag === data.tag) this.siren = null; // answered on another device
     } else if (type === 'siren.stop') {
       if (this.siren?.data.sirenId === data.sirenId) this.siren = null;
     } else if (type === 'sos.reach') {
