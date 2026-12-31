@@ -5,7 +5,7 @@
     <string name="fb_widget_sos">SOS</string>
     <string name="fb_widget_ok">İyiyim</string>
     <string name="fb_widget_family_about">Ailen nerede, bir bakışta. İyiyim ve SOS tek dokunuşta.</string>
-    <string name="fb_widget_sos_about">SOS ekranını açar. Yardım, orada basılı tutunca çağrılır.</string>
+    <string name="fb_widget_sos_about">SOS sayfasını açar. Yardım, orada basılı tutunca çağrılır.</string>
     <string name="fb_widget_ok_about">Tek dokunuşla ailene iyi olduğunu söyler</string>
 
     <!-- One sentence instead of the family -->

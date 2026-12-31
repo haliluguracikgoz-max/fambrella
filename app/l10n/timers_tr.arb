@@ -21,7 +21,7 @@
   "timersOkWaits": "“İyiyim” henüz gitmedi",
   "timersStopped": "Sayaç kapandı",
   "timersWeTold": "Süre doldu, haber veriyoruz",
-  "timersSayOk": "“İyiyim” dersen hepsi öğrenir",
+  "timersSayOk": "“İyiyim” dersen hepsine haber veririz",
   "timersNoAnswer": "{name} yanıt vermiyor",
   "timersTheyStarted": "Sayacı başlattı",
   "timersLapsed": "12 saat geçti, uyarı kapandı",

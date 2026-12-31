@@ -1,11 +1,11 @@
 {
   "mailTitle": "{name} te invita a su familia",
   "mailPreview": "La invitación sirve durante 48 horas.",
-  "mailBody": "Con Fambrella, tu familia sabe que todo va bien y puede avisarse enseguida cuando hace falta. Abre la invitación, instala la aplicación y únete. Tú decides quién ve tu ubicación.",
+  "mailBody": "Con Fambrella, la familia ve de un vistazo si cada persona está bien y puede avisarse enseguida cuando hace falta. Abre la invitación, instala la aplicación y únete. Tú decides quién ve tu ubicación.",
   "mailCode": "Si la aplicación lo pide, tu código de invitación es {code}",
   "mailButton": "Abrir la invitación",
   "mailNote": "La invitación sirve para una sola persona. Si no conoces a quien te invita, puedes borrar este correo; nadie puede verte si no te unes.",
-  "hasJoined": "Esta invitación ya se usó y la persona ya está en la familia. Si quieres, puedes quitarla en «Miembros de la familia».",
+  "hasJoined": "Esta invitación ya se usó y la persona ya está en la familia. Si quieres, puedes quitarla en la página de la familia.",
   "alreadyIn": "Ya estás en esta familia. La invitación sigue siendo válida para otra persona.",
   "guardian": "Solo su madre, su padre o quien tenga su tutela puede invitar a alguien de 13 a 17 años. Si es tu caso, confírmalo.",
   "notInReview": "Una cuenta de prueba no puede estar en una familia con otras personas."

@@ -92,7 +92,7 @@
   "timersOkWaits": "“I’m OK” has not gone out yet",
   "timersStopped": "The timer is off",
   "timersWeTold": "Time is up, we are telling them",
-  "timersSayOk": "Say “I’m OK” and all of them hear it",
+  "timersSayOk": "Say “I’m OK” and we’ll tell all of them",
   "timersNoAnswer": "{name} isn’t answering",
   "@timersNoAnswer": {
     "placeholders": {

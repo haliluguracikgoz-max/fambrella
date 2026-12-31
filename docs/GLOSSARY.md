@@ -226,20 +226,25 @@ One Spanish for Sevilla, Mexico City and Buenos Aires. Where a word divides them
 | sound a siren | hacer sonar la sirena; "{name} te está buscando" | "{name} te llama": that is a phone call |
 | I'm coming | Voy para allá; about somebody who comes to help or is on a trip: está en camino | Ya voy |
 | on the way without a trip or an SOS | en movimiento | en camino: that is a promise to arrive |
-| somebody is told | Avisamos a {names}, Te avisamos, No avisa a nadie; {names} ya lo sabe | notificar, informar |
+| somebody is told | Ya avisamos a {names}, Te avisamos, No avisa a nadie | notificar, informar; "{names} ya lo sabe": a phone has it, nobody may have looked |
+| what an SOS does | avisa a tu familia y le muestra dónde estás | "se entera", "recibe el aviso enseguida": a phone may be off |
+| somebody left Fambrella's family | {name} ya no está en tu familia de Fambrella | "ya no está en la familia" alone, which one also says of a death |
 | start an SOS | Enviar un SOS; Terminar el SOS | Iniciar, activar |
 | emergency call, the button | Llamar al {number}, Llamar a emergencias | Llamada de emergencia |
 | Fambrella, a phone's protection is off | Fambrella está desactivada: the app is "la aplicación"; Desactivar, Activar | desactivado; apagar, encender |
 | still works, still on | El SOS sigue funcionando; Tu SOS sigue activo | one verb for both |
 | the family reaches somebody | contactar: "Tu familia puede contactarte" | localizar |
 | cannot be reached | Sin señal | desconectado: it has a gender |
+| the phone's battery settings | restricciones de batería | límite de batería: that is where charging stops |
 | time runs out | Se acabó el tiempo; hora límite | expiró, venció |
+| closes, renews, starts by itself | automáticamente | "solo", which also means "only" |
 | crash | Posible accidente de {name} | {name} tuvo un accidente: we do not know |
 | dose | dosis; the status Tomado, Omitido (el medicamento), the button Ya lo tomé | toma |
-| a dose nobody has answered for | Sin confirmar | sin tomar, olvidada: nobody knows, and a second pill can do harm |
+| a dose nobody has answered for | Sin confirmar; "si una dosis queda sin confirmar" | sin tomar, olvidada, "si se te olvida": nobody knows, and a second pill can do harm |
+| a dose somebody has marked | anotar: Anotado por {name}, "Ya anotaste esta dosis como tomada" | registrar, marcar; "ya se tomó": we only know that it was marked |
 | an arrival nobody saw | llegada sin confirmar | no llegó |
 | how long a medicine lasts | Queda para {n} días; Queda poco | Alcanza, which one says in America only; stock, existencias |
-| calendar entry | evento | cita: a birthday or a dinner is none |
+| calendar entry | evento; when it was deleted: ya no está en el calendario | cita: a birthday or a dinner is none; se canceló: we only know that the entry is gone |
 | school | Escuela | colegio, instituto |
 | shopping cart | carrito | cesta, canasta |
 | no date, "some time" | Sin prisa | Sin fecha |
@@ -250,8 +255,9 @@ One Spanish for Sevilla, Mexico City and Buenos Aires. Where a word divides them
 - Present tense, nouns and participles first ("Llegada a casa"). Where a past is needed it is "añadió", never "ha añadido", which half of our readers would not say of today.
 - A time never has an article, because "a las" is wrong for one o'clock: "Llegada prevista: {time}", "Hoy, {time}", "({time})".
 - "y" becomes "e" before the sound i: Ana e Isabel, but agua y hielo. `FbFormat.names` and the server's `i18n.ts` do it for names; a new text with "y {name}" gets it on the server by itself.
+- When something happened stands in brackets, as in "Se acabó el tiempo de su temporizador de seguridad ({time})": a comma reads as if the time were still to come.
 - The name of a family stands in « » inside a sentence. Quotation marks are « », and ¿ ¡ open what ? ! close.
-- A list of names that begins with the reader needs a word before it that fits both: "el primer aviso es para ti, Nermin y Kemal", or a colon: "Recibieron el aviso: tú y Nermin". "Tú y Nermin lo saben" is wrong in Spain, "lo sabéis" everywhere else.
+- A list of names that begins with the reader needs a word before it that fits both: "el primer aviso es para ti, Nermin y Kemal", or a colon: "Aviso enviado: tú y Nermin", which is also true while a phone is off. "Tú y Nermin lo saben" is wrong in Spain, "lo sabéis" everywhere else.
 - The shopping list behind which a silent SOS runs is called "la lista" every time, never "la": "Nadie la ve" could be read as "nobody sees her".
 - In a title and on a button a family is "eliminada de Fambrella", never only "eliminada", which one also says of a murder.
 - The emergency number is never written out: it is another one in every country.
