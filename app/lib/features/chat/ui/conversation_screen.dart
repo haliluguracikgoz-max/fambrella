@@ -392,7 +392,10 @@ class _Closed extends ConsumerWidget {
             // The address in it can be tapped.
             : FbFadingEnd(
                 child: SingleChildScrollView(
-                  child: MessageWords(notice, style: style),
+                  // It names an address to write to.
+                  child: FbWholeWords(
+                    child: MessageWords(notice, style: style),
+                  ),
                 ),
               ),
       ),

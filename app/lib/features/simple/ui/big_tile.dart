@@ -115,17 +115,12 @@ class BigTileWords extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Wrap(
-                  alignment: WrapAlignment.spaceBetween,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: FbSpace.item,
-                  runSpacing: FbSpace.x1,
-                  children: [
-                    FbWholeWords(
-                      child: Text(label, style: t.title.tinted(color)),
-                    ),
-                    ?trail,
-                  ],
+                FbBeside(
+                  below: FbSpace.x1,
+                  words: FbWholeWords(
+                    child: Text(label, style: t.title.tinted(color)),
+                  ),
+                  end: trail,
                 ),
                 if (line case final line?)
                   FbWholeWords(
@@ -180,18 +175,34 @@ class BigFaceTile extends StatelessWidget {
   final Widget? end;
   final VoidCallback onTap;
 
+  static const _start = 20.0;
+  static const _gap = 16.0;
+  static const _end = 22.0;
+
+  /// Whether every word of [name] has room between the face and an [end] of this width.
+  static bool hasRoomBeside(BuildContext context, String name, double end) {
+    final room =
+        MediaQuery.sizeOf(context).width -
+        2 * FbSpace.margin -
+        (_start + 64 + _gap + _gap + end + _end);
+    return name
+        .split(' ')
+        .every((word) => widthOf(context, word, context.type.title) <= room);
+  }
+
   @override
   Widget build(BuildContext context) => BigCard(
     onTap: onTap,
     child: Padding(
-      padding: const EdgeInsetsDirectional.only(
-        start: 20,
-        end: 22,
+      padding: EdgeInsetsDirectional.only(
+        start: _start,
+        // Words alone may come closer to the edge than a sign.
+        end: end == null ? 10 : _end,
         top: 12,
         bottom: 12,
       ),
       child: Row(
-        spacing: 16,
+        spacing: _gap,
         children: [
           ExcludeSemantics(child: face),
           Expanded(

@@ -28,6 +28,7 @@ import 'fake_native.dart';
 import 'fake_server.dart';
 import 'family.dart';
 import 'fonts.dart';
+import 'plain_words.dart' show find;
 import 'shots.dart';
 
 export 'package:fambrella/modules/modules.dart';
@@ -259,6 +260,29 @@ extension Settle on WidgetTester {
       await pump(const Duration(milliseconds: 100));
     }
   }
+
+  /// Scrolls until [target] can be touched. In large letters or a long language it may
+  /// stand further down than the screen reaches, or not even be built yet. Does nothing
+  /// when it is in sight. A list that starts at its end goes back with `by: 120`.
+  ///
+  /// The way is long enough for a sheet over a map, which otherwise falls back.
+  Future<void> reach(Finder target, {double by = -240}) async {
+    final page = find.byWidgetPredicate(
+      (widget) =>
+          widget is Scrollable &&
+          axisDirectionToAxis(widget.axisDirection) == Axis.vertical,
+    );
+    final screen = Offset.zero & (view.physicalSize / view.devicePixelRatio);
+    for (var i = 0; target.hitTestable().evaluate().isEmpty; i++) {
+      if (i == 40) fail('Scrolling does not bring it into reach: $target');
+      final around = find.ancestor(of: target, matching: page);
+      final moves = around.evaluate().isEmpty ? page : around;
+      // A sheet over a map goes on below the screen.
+      final seen = getRect(moves.first).intersect(screen);
+      await dragFrom(seen.center, Offset(0, by));
+      await settle();
+    }
+  }
 }
 
 /// Nothing is written to the disk of the computer.
@@ -348,7 +372,7 @@ void shotScreen(
   void Function(TestApp app)? prepare,
   Future<void> Function(WidgetTester tester, TestApp app)? act,
 }) {
-  for (final look in looks) {
+  for (final look in Look.wanted(looks)) {
     testWidgets('shot $group/$name $look', (tester) async {
       await withClock(Clock.fixed(shotTime), () async {
         final view = ShotView.prepare(tester, look, statusBar: true);

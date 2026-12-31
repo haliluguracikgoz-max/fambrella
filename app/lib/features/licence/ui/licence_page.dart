@@ -125,7 +125,7 @@ class _LicencePageState extends ConsumerState<LicencePage> {
   /// somebody of the family, and that works with a single year.
   Future<void> _showElsewhere() async {
     final l10n = context.l10n;
-    final mail = context.format.isolate(ref.read(userProvider)?.email ?? '');
+    final mail = context.format.address(ref.read(userProvider)?.email ?? '');
     final year = await _priceOfYear();
     if (!mounted || !context.isInFront) return;
     final signsIn = await showFbSheet<bool>(

@@ -117,19 +117,12 @@ class _TalkRow extends ConsumerWidget {
                       mainAxisSize: MainAxisSize.min,
                       spacing: 2,
                       children: [
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          spacing: FbSpace.item,
-                          children: [
-                            Expanded(child: Text(talk.title, style: name)),
-                            // Beside the first line of a name that needs two.
-                            if (when ?? (words == null ? sign : null)
-                                case final beside?)
-                              SizedBox(
-                                height: line,
-                                child: Center(widthFactor: 1, child: beside),
-                              ),
-                          ],
+                        FbBeside(
+                          line: line,
+                          words: FbWholeWords(
+                            child: Text(talk.title, style: name),
+                          ),
+                          end: when ?? (words == null ? sign : null),
                         ),
                         if (words != null)
                           Row(

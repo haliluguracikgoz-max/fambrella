@@ -1,3 +1,5 @@
+import 'package:flutter/widgets.dart' show Scrollable;
+
 import '../../support/app.dart';
 import '../../support/below_arrow.dart';
 import 'days.dart';
@@ -182,6 +184,31 @@ void main() {
       await tester.pumpAndSettle();
       expectBelowArrow(tester);
     });
+  }
+
+  for (final language in FbLanguage.values) {
+    final look = Look(language: language, textScale: 2);
+    testApp(
+      'a long stay keeps its place and its time whole, $look',
+      look: look,
+      (tester, app) async {
+        await open(tester, app);
+        await tester.tap(find.byType(FbChip).at(1));
+        await tester.pumpAndSettle();
+        final work = find.text(app.l10n.corePlaceWork);
+        await Scrollable.ensureVisible(tester.element(work), alignment: 0.5);
+        await tester.pumpAndSettle();
+
+        final time = find.text(
+          FbFormat(language).duration(const Duration(hours: 8, minutes: 34)),
+        );
+        final area = tester.getRect(time);
+        expect(area.left, greaterThanOrEqualTo(0));
+        expect(area.right, lessThanOrEqualTo(look.size.width));
+        expect(tester.getRect(work).overlaps(area), isFalse);
+        expectWholeWords(tester);
+      },
+    );
   }
 
   testApp('an address with a moment lights what happened then', (

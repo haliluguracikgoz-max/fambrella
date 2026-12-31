@@ -118,6 +118,7 @@ class QuietRow extends StatelessWidget {
     this.words, {
     this.icon = FbIcons.check,
     this.iconSize = 20,
+    this.end,
     this.trailing,
     this.onTap,
     this.isExpanded,
@@ -129,6 +130,11 @@ class QuietRow extends StatelessWidget {
   /// Null keeps its place free.
   final IconData? icon;
   final double iconSize;
+
+  /// A value or faces. Below the words when one line is too short for both.
+  final Widget? end;
+
+  /// A small sign that stays on the line.
   final Widget? trailing;
   final VoidCallback? onTap;
 
@@ -158,9 +164,14 @@ class QuietRow extends StatelessWidget {
                         : Icon(icon, size: iconSize, color: c.inkSoft),
                   ),
                   Expanded(
-                    child: Text(
-                      words,
-                      style: context.type.body.copyWith(color: c.inkSoft),
+                    child: FbBeside(
+                      words: FbWholeWords(
+                        child: Text(
+                          words,
+                          style: context.type.body.tinted(c.inkSoft),
+                        ),
+                      ),
+                      end: end,
                     ),
                   ),
                   ?trailing,

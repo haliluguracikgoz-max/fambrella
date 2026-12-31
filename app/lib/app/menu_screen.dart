@@ -123,50 +123,46 @@ class _FamilyHead extends ConsumerWidget {
       onTap: () => context.push(Links.family),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
-        child: Wrap(
-          alignment: WrapAlignment.spaceBetween,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: FbSpace.item,
-          runSpacing: FbSpace.item,
-          children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (families.length > 1)
-                  _NameWithArrow(name)
-                else
-                  Padding(
-                    padding: const EdgeInsets.only(top: FbSpace.item),
-                    // Only as wide as its words, so that the faces find room beside it.
-                    child: Semantics(
-                      header: true,
-                      child: FbWholeWords(
-                        balanced: true,
-                        child: Text(name, style: context.type.title),
-                      ),
+        child: FbBeside(
+          below: FbSpace.item,
+          words: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (families.length > 1)
+                _NameWithArrow(name)
+              else
+                Padding(
+                  padding: const EdgeInsets.only(top: FbSpace.item),
+                  // Only as wide as its words, so that the faces find room beside it.
+                  child: Semantics(
+                    header: true,
+                    child: FbWholeWords(
+                      balanced: true,
+                      child: Text(name, style: context.type.title),
                     ),
                   ),
-                Text(
-                  people,
-                  style: context.type.body.tinted(context.colors.inkSoft),
                 ),
-              ],
-            ),
-            if (others.isNotEmpty)
-              FbAvatarStack(
-                size: 36,
-                max: 5,
-                people: [
-                  for (final member in others)
-                    (
-                      name: member.name,
-                      colorIndex: member.colorIndex,
-                      photoUrl: member.photoUrl,
-                    ),
-                ],
+              Text(
+                people,
+                style: context.type.body.tinted(context.colors.inkSoft),
               ),
-          ],
+            ],
+          ),
+          end: others.isEmpty
+              ? null
+              : FbAvatarStack(
+                  size: 36,
+                  max: 5,
+                  people: [
+                    for (final member in others)
+                      (
+                        name: member.name,
+                        colorIndex: member.colorIndex,
+                        photoUrl: member.photoUrl,
+                      ),
+                  ],
+                ),
         ),
       ),
     );

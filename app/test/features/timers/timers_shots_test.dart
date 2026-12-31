@@ -86,7 +86,9 @@ void main() {
     const [],
     act: (tester, app) async {
       final l10n = tester.element(find.byType(FbPage).last).l10n;
-      await tester.tap(find.text(l10n.timersOther));
+      final other = find.text(l10n.timersOther);
+      await tester.reach(other);
+      await tester.tap(other);
       await tester.settle();
     },
   );

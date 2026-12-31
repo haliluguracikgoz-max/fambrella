@@ -87,6 +87,8 @@ class DayRows extends ConsumerWidget {
         final format = context.format;
         final off = switchedOffAt;
         final parts = day.parts;
+        bool isWhole(DayPart part) =>
+            !day.beganBefore(part) && !day.goesOn(part);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -111,9 +113,12 @@ class DayRows extends ConsumerWidget {
                     : part is Stay
                     ? FbTimeState.open
                     : FbTimeState.past,
-                trailing: day.beganBefore(part) || day.goesOn(part)
-                    ? null
-                    : _Length(part.duration),
+                value: isWhole(part)
+                    ? format.duration(part.duration).replaceAll(' ', '\u00A0')
+                    : null,
+                valueSpoken: isWhole(part)
+                    ? format.spokenDuration(part.duration)
+                    : null,
                 onTap: onTap == null || part is Gap ? null : () => onTap!(part),
               ),
           ],
@@ -151,18 +156,5 @@ class DaySkeleton extends StatelessWidget {
         ],
       ),
     ),
-  );
-}
-
-class _Length extends StatelessWidget {
-  const _Length(this.length);
-
-  final Duration length;
-
-  @override
-  Widget build(BuildContext context) => Text(
-    context.format.duration(length).replaceAll(' ', '\u00A0'),
-    style: context.type.caption.tabular.tinted(context.colors.inkSoft),
-    semanticsLabel: context.format.spokenDuration(length),
   );
 }

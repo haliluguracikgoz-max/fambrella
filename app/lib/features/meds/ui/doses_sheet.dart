@@ -115,19 +115,24 @@ class _DoseLine extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           if (dose.isAnswered)
-            Row(
+            Wrap(
+              spacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                if (dose.isTaken) ...[
-                  Icon(FbIcons.check, size: 20, color: c.inkSoft),
-                  const SizedBox(width: 6),
-                ],
-                Flexible(
-                  child: Text(
-                    dose.isTaken ? l10n.medsTaken : l10n.medsSkipped,
-                    style: t.label.tinted(c.inkSoft),
-                  ),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: 6,
+                  children: [
+                    if (dose.isTaken)
+                      Icon(FbIcons.check, size: 20, color: c.inkSoft),
+                    Flexible(
+                      child: Text(
+                        dose.isTaken ? l10n.medsTaken : l10n.medsSkipped,
+                        style: t.label.tinted(c.inkSoft),
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 4),
                 FbButton.quiet(l10n.medsUndo, dense: true, onPressed: onUndo),
               ],
             )

@@ -32,6 +32,11 @@ void main() {
       ..invite(_code, role: role);
   }
 
+  Future<void> tap(WidgetTester tester, Finder finder) async {
+    await tester.reach(finder);
+    await tester.tap(finder);
+  }
+
   Future<void> Function(WidgetTester, TestApp) typed(String? text) =>
       (tester, app) async {
         if (text != null) {
@@ -115,14 +120,14 @@ void main() {
     'share',
     Links.startSharing,
     prepare: hasJoined,
-    act: (tester, app) async => tester.tap(find.byType(FbSwitch).last),
+    act: (tester, app) => tap(tester, find.byType(FbSwitch).last),
   );
   page(
     'share_choice',
     Links.startSharing,
     looks: const [Look.tr, Look.trDark, Look.en],
     prepare: hasJoined,
-    act: (tester, app) async => tester.tap(find.text('Mehmet')),
+    act: (tester, app) => tap(tester, find.text('Mehmet')),
   );
 
   page(

@@ -248,11 +248,11 @@ class _LinkRow extends StatelessWidget {
     return QuietRow(
       others.isEmpty ? l10n.protectionConnectedNow : l10n.protectionConnected,
       onTap: () => unawaited(showLinkDays(context)),
-      trailing: others.isEmpty
-          ? Text(
-              context.format.since(link.state!.since),
-              style: context.type.caption.copyWith(
-                color: context.colors.inkSoft,
+      end: others.isEmpty
+          ? FbWholeWords(
+              child: Text(
+                context.format.since(link.state!.since),
+                style: context.type.caption.tinted(context.colors.inkSoft),
               ),
             )
           : ExcludeSemantics(child: facesOf(others)),

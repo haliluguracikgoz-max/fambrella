@@ -101,20 +101,18 @@ class _DayRow extends StatelessWidget {
         constraints: const BoxConstraints(minHeight: 44),
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 20),
-          child: Row(
+          child: FbBeside(
             spacing: FbSpace.x4,
-            children: [
-              Expanded(child: Text(format.weekday(day.day), style: type.body)),
-              Text(
-                day.drops == 0
-                    ? l10n.protectionAlways
-                    : l10n.protectionDay(
-                        n: day.drops,
-                        duration: format.duration(day.away),
-                      ),
-                style: type.body.copyWith(color: warns ? c.warn : c.inkSoft),
-              ),
-            ],
+            words: Text(format.weekday(day.day), style: type.body),
+            end: Text(
+              day.drops == 0
+                  ? l10n.protectionAlways
+                  : l10n.protectionDay(
+                      n: day.drops,
+                      duration: format.duration(day.away),
+                    ),
+              style: type.body.tinted(warns ? c.warn : c.inkSoft),
+            ),
           ),
         ),
       ),

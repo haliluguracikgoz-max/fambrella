@@ -406,6 +406,15 @@ class _RunningDiscState extends State<RunningDisc>
     final format = context.format;
     // Whole seconds that have passed, never one too many.
     final passed = Duration(seconds: widget.since.inSeconds);
+    final label = math.max(
+      1.0,
+      scaleThatFits(
+        context,
+        [widget.label],
+        style: t.label,
+        width: FbShelter.size - 2 * 24 - 8,
+      ),
+    );
     return Semantics(
       container: true,
       label: widget.label,
@@ -449,7 +458,12 @@ class _RunningDiscState extends State<RunningDisc>
                       .tinted(c.sosText),
                 ),
               ),
-              Text(widget.label, style: t.label.tinted(c.sosText)),
+              // It grows with large text up to the edge of the ring.
+              Text(
+                widget.label,
+                textScaler: TextScaler.linear(label),
+                style: t.label.tinted(c.sosText),
+              ),
             ],
           ),
         ),

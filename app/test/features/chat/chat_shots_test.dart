@@ -68,6 +68,7 @@ Future<void> _whileTimePasses(
 Future<void> _hold(WidgetTester tester, TestApp app, int message) async {
   final body = ChatSamples(app.look.language).family[message]['body'] as String;
   final words = find.text(body, findRichText: true);
+  await tester.reach(words, by: 120);
   await tester.ensureVisible(words);
   await tester.pump();
   await tester.longPress(words);
@@ -292,7 +293,9 @@ void main() {
       await _hold(tester, app, 3);
       await tester.tap(find.text(app.l10n.chatReport));
       await tester.settle();
-      await tester.tap(find.text(app.l10n.chatReasonDanger));
+      final danger = find.text(app.l10n.chatReasonDanger);
+      await tester.reach(danger);
+      await tester.tap(danger);
       await tester.settle();
     },
   );

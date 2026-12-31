@@ -179,7 +179,7 @@ class _AddressScreenState extends ConsumerState<AddressScreen> {
       padding: FbSpace.page.copyWith(top: 8),
       child: better != null
           ? LinkedLine(
-              l10n.authDidYouMean(address: context.format.isolate(better)),
+              l10n.authDidYouMean(address: context.format.address(better)),
               links: {'better': () => _use(better)},
             )
           : problem != null

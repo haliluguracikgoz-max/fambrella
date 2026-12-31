@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:flutter/widgets.dart' show Scrollable;
+
 import '../../support/app.dart';
 import 'days.dart';
 
@@ -66,7 +68,11 @@ void main() {
     act: (tester, app) async {
       await openYesterday(tester, app);
       await tester.settle();
-      await tester.tap(find.textContaining('Yürüyerek'));
+      final way = find.textContaining(
+        FbFormat(app.look.language).distance(1200),
+      );
+      await tester.reach(way);
+      await tester.tap(way);
     },
   );
 
@@ -90,6 +96,24 @@ void main() {
       await openYesterday(tester, app);
       await tester.settle();
       await tester.drag(find.byType(FbTitle), const Offset(0, -350));
+    },
+  );
+
+  shotScreen(
+    'history',
+    'long_stay',
+    path,
+    looks: const [Look.tr, Look.trHuge],
+    prepare: bothDays,
+    act: (tester, app) async {
+      await openYesterday(tester, app);
+      await tester.settle();
+      await tester.drag(find.byType(FbTitle), const Offset(0, -350));
+      await tester.settle();
+      await Scrollable.ensureVisible(
+        tester.element(find.text(app.l10n.corePlaceWork)),
+        alignment: 0.6,
+      );
     },
   );
 

@@ -138,9 +138,11 @@ class ListRow extends StatelessWidget {
                     ),
                   ),
                   if (note case final note?)
-                    Text(
-                      note,
-                      style: t.caption.tinted(isLate ? c.warn : c.inkSoft),
+                    FbWholeWords(
+                      child: Text(
+                        note,
+                        style: t.caption.tinted(isLate ? c.warn : c.inkSoft),
+                      ),
                     ),
                 ],
               ),

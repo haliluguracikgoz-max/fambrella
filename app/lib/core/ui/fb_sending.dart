@@ -2,6 +2,7 @@ import 'package:fambrella/core/api/api_error.dart';
 import 'package:fambrella/core/l10n/l10n.dart';
 import 'package:fambrella/core/theme/fb_theme.dart';
 import 'package:fambrella/core/ui/fb_toast.dart';
+import 'package:fambrella/core/ui/fb_whole_words.dart';
 import 'package:flutter/material.dart';
 
 /// For a page or a sheet with one button: busy while something is on its way, and the
@@ -46,9 +47,11 @@ class FbProblem extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
     liveRegion: true,
-    child: Text(
-      text,
-      style: context.type.caption.tinted(context.colors.sosText),
+    child: FbWholeWords(
+      child: Text(
+        text,
+        style: context.type.caption.tinted(context.colors.sosText),
+      ),
     ),
   );
 }

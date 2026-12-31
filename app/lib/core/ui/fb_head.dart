@@ -26,9 +26,11 @@ class FbHead extends StatelessWidget {
       children: [
         if (title != null) FbTitle(title!),
         if (subtitle != null)
-          Text(
-            subtitle!,
-            style: context.type.body.tinted(context.colors.inkSoft),
+          FbWholeWords(
+            child: Text(
+              subtitle!,
+              style: context.type.body.tinted(context.colors.inkSoft),
+            ),
           ),
       ],
     );

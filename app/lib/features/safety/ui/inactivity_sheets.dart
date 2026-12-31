@@ -71,37 +71,33 @@ class _HoursSheetState extends ConsumerState<_HoursSheet> with FbSending {
         ),
         Padding(
           padding: FbSpace.page,
-          child: Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: FbSpace.item,
-            children: [
-              Text(l10n.safetyEveryDay, style: context.type.body),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                spacing: FbSpace.x2,
-                children: [
-                  _Clock(
-                    title: l10n.safetyFrom,
-                    time: still.from,
-                    onChanged: (time) =>
-                        setState(() => _draft = still.watching(from: time)),
+          child: FbBeside(
+            below: 0,
+            words: Text(l10n.safetyEveryDay, style: context.type.body),
+            end: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: FbSpace.x2,
+              children: [
+                _Clock(
+                  title: l10n.safetyFrom,
+                  time: still.from,
+                  onChanged: (time) =>
+                      setState(() => _draft = still.watching(from: time)),
+                ),
+                ExcludeSemantics(
+                  child: Text(
+                    '–',
+                    style: context.type.body.tinted(context.colors.inkSoft),
                   ),
-                  ExcludeSemantics(
-                    child: Text(
-                      '–',
-                      style: context.type.body.tinted(context.colors.inkSoft),
-                    ),
-                  ),
-                  _Clock(
-                    title: l10n.safetyTo,
-                    time: still.to,
-                    onChanged: (time) =>
-                        setState(() => _draft = still.watching(to: time)),
-                  ),
-                ],
-              ),
-            ],
+                ),
+                _Clock(
+                  title: l10n.safetyTo,
+                  time: still.to,
+                  onChanged: (time) =>
+                      setState(() => _draft = still.watching(to: time)),
+                ),
+              ],
+            ),
           ),
         ),
         Padding(

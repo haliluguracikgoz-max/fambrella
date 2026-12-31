@@ -26,6 +26,11 @@ void main() {
     await tester.enterText(find.byType(TextField), text);
   }
 
+  Future<void> hold(WidgetTester tester, String itemId) async {
+    await tester.reach(findLine(itemId));
+    await tester.longPress(findLine(itemId));
+  }
+
   shotScreen('lists', 'shopping', Links.list('market'), prepare: teachLists);
   shotScreen('lists', 'todo', Links.list('todo'), prepare: teachLists);
   shotScreen('lists', 'nothing', Links.list('market'), prepare: teachEmpty);
@@ -35,7 +40,7 @@ void main() {
     'an item',
     Links.list('market'),
     prepare: teachLists,
-    act: (tester, app) => tester.longPress(findLine('item-7')),
+    act: (tester, app) => hold(tester, 'item-7'),
   );
   shotScreen(
     'lists',
@@ -43,7 +48,7 @@ void main() {
     Links.list('todo'),
     looks: const [Look.tr, Look.trDark, Look.en],
     prepare: teachLists,
-    act: (tester, app) => tester.longPress(findLine('item-11')),
+    act: (tester, app) => hold(tester, 'item-11'),
   );
   shotScreen(
     'lists',
@@ -54,7 +59,7 @@ void main() {
       teachLists(app);
     },
     act: (tester, app) async {
-      await tester.longPress(findLine('item-11'));
+      await hold(tester, 'item-11');
       await tester.settle();
       await tester.tap(find.bySemanticsLabel('Kemal').last);
     },

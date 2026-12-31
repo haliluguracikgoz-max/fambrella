@@ -3,6 +3,7 @@ import 'package:fambrella/core/ui/fb_button.dart';
 import 'package:fambrella/core/ui/fb_icon_button.dart';
 import 'package:fambrella/core/ui/fb_icons.dart';
 import 'package:fambrella/core/ui/fb_tap.dart';
+import 'package:fambrella/core/ui/fb_whole_words.dart';
 import 'package:flutter/material.dart';
 
 /// What a banner is about. Red is for emergencies and nothing else.
@@ -86,12 +87,14 @@ class FbBanner extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(title, style: t.label),
+                        FbWholeWords(child: Text(title, style: t.label)),
                         if (message != null) ...[
                           const SizedBox(height: 2),
-                          Text(
-                            message!,
-                            style: t.caption.tabular.tinted(c.ink),
+                          FbWholeWords(
+                            child: Text(
+                              message!,
+                              style: t.caption.tabular.tinted(c.ink),
+                            ),
                           ),
                         ],
                       ],

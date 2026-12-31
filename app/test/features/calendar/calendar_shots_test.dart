@@ -15,6 +15,7 @@ void main() {
     matching: find.text('$number'),
   );
   Future<void> tap(WidgetTester tester, Finder finder) async {
+    await tester.reach(finder);
     await tester.tap(finder);
     await tester.settle();
   }

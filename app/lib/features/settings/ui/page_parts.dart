@@ -81,9 +81,11 @@ class PageNote extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
-    child: Text(
-      text,
-      style: context.type.caption.tinted(context.colors.inkSoft),
+    child: FbWholeWords(
+      child: Text(
+        text,
+        style: context.type.caption.tinted(context.colors.inkSoft),
+      ),
     ),
   );
 }

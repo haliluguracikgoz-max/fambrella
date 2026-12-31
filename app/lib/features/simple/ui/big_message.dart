@@ -85,20 +85,16 @@ class _Head extends StatelessWidget {
             ),
           ),
         Expanded(
-          child: Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: FbSpace.item,
-            children: [
-              FbWholeWords(child: Text(name, style: t.heading)),
-              Text(
-                context.format.clock(line.at),
-                style: t.heading
-                    .copyWith(fontWeight: FontWeight.w400)
-                    .tabular
-                    .tinted(context.colors.inkSoft),
-              ),
-            ],
+          child: FbBeside(
+            below: 0,
+            words: FbWholeWords(child: Text(name, style: t.heading)),
+            end: Text(
+              context.format.clock(line.at),
+              style: t.heading
+                  .copyWith(fontWeight: FontWeight.w400)
+                  .tabular
+                  .tinted(context.colors.inkSoft),
+            ),
           ),
         ),
       ],
@@ -216,29 +212,25 @@ class _Voice extends ConsumerWidget {
                 ),
                 Expanded(
                   // In large text the time stands below the word.
-                  child: Wrap(
-                    alignment: WrapAlignment.spaceBetween,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: FbSpace.item,
-                    children: [
-                      FbWholeWords(
-                        child: Text(
-                          playback.isPlaying ? l10n.chatPause : l10n.chatPlay,
-                          style: style,
-                        ),
+                  child: FbBeside(
+                    below: 0,
+                    words: FbWholeWords(
+                      child: Text(
+                        playback.isPlaying ? l10n.chatPause : l10n.chatPlay,
+                        style: style,
                       ),
-                      Text(
-                        context.format.countdown(
-                          FbFormat.recorded(voice.length) - playback.position,
-                        ),
-                        semanticsLabel: context.format.spokenDuration(
-                          FbFormat.recorded(voice.length),
-                        ),
-                        style: style
-                            .copyWith(fontWeight: FontWeight.w400)
-                            .tabular,
+                    ),
+                    end: Text(
+                      context.format.countdown(
+                        FbFormat.recorded(voice.length) - playback.position,
                       ),
-                    ],
+                      semanticsLabel: context.format.spokenDuration(
+                        FbFormat.recorded(voice.length),
+                      ),
+                      style: style
+                          .copyWith(fontWeight: FontWeight.w400)
+                          .tabular,
+                    ),
                   ),
                 ),
               ],

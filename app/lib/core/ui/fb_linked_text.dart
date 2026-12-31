@@ -1,4 +1,5 @@
 import 'package:fambrella/core/theme/fb_theme.dart';
+import 'package:fambrella/core/ui/fb_whole_words.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
@@ -55,7 +56,9 @@ class _LinkedTextState extends State<LinkedText> {
       end = match.end;
     }
     spans.add(TextSpan(text: widget.text.substring(end)));
-    return Text.rich(TextSpan(children: spans), style: widget.style);
+    return FbWholeWords(
+      child: Text.rich(TextSpan(children: spans), style: widget.style),
+    );
   }
 }
 

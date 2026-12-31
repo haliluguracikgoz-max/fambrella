@@ -131,8 +131,8 @@ class FbRoundAction extends StatelessWidget {
 }
 
 /// Up to five round actions. The first circle stands on the margin; four and five run
-/// to the other one, fewer keep the distance of four. Large text gets rows of three, and
-/// two by two for four.
+/// to the other one, fewer keep the distance of four. Large text and long words get rows
+/// of three, and two by two for four.
 class FbRoundActions extends StatelessWidget {
   const FbRoundActions({required this.actions, super.key})
     : assert(actions.length <= 5, 'Five at most');
@@ -143,15 +143,15 @@ class FbRoundActions extends StatelessWidget {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, space) {
       final width = space.maxWidth - 2 * FbSpace.margin;
-      if (context.textScale > 1.15) {
-        final columns = actions.length == 4 ? 2 : 3;
-        return _oneSize(context, cell: width / columns, child: _rows(columns));
-      }
       // From one circle to the next.
       final pitch =
           (width - FbRoundAction.size) / (actions.length == 5 ? 4 : 3);
       // Words may be a little wider than their circle.
       final cell = math.min(pitch, FbRoundAction.size + 2 * FbSpace.margin);
+      if (context.textScale > 1.15 || _scaleIn(context, cell) < 1) {
+        final columns = actions.length == 4 ? 2 : 3;
+        return _oneSize(context, cell: width / columns, child: _rows(columns));
+      }
       return _oneSize(
         context,
         cell: cell,
@@ -197,12 +197,14 @@ class FbRoundActions extends StatelessWidget {
     required double cell,
     required Widget child,
   }) => MediaQuery.withClampedTextScaling(
-    maxScaleFactor: scaleThatFits(
-      context,
-      [for (final action in actions) ...action.label.split(' ')],
-      style: context.type.caption,
-      width: cell - 4,
-    ),
+    maxScaleFactor: _scaleIn(context, cell),
     child: child,
+  );
+
+  double _scaleIn(BuildContext context, double cell) => scaleThatFits(
+    context,
+    [for (final action in actions) ...action.label.split(' ')],
+    style: context.type.caption,
+    width: cell - 4,
   );
 }

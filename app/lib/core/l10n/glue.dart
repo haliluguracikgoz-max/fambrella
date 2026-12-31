@@ -29,8 +29,13 @@ String glueMessage(String message, Iterable<String> numbers) {
   );
 }
 
-/// The day and its month: "December 30", "30 de diciembre".
-final _monthFirst = RegExp(r'(\p{L}\.?) (?=\d{1,2}(?!\d))', unicode: true);
+/// The day and its month: "December 30", "30 de diciembre". What stands before a day that
+/// has its month behind it is the weekday, "mercredi 30 décembre", and there a line may
+/// end: all three in one piece are wider than a heading in large text.
+final _monthFirst = RegExp(
+  '(\\p{L}\\.?) (?=\\d{1,2}(?!\\d)(?!(?:[.º]|er)?[ $noBreakSpace]\\p{L}))',
+  unicode: true,
+);
 final _dayOfMonth = RegExp(
   '(\\dº?${noBreakSpace}de) (?=\\p{L})',
   unicode: true,

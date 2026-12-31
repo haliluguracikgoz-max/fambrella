@@ -1,6 +1,7 @@
 import 'package:fambrella/core/theme/fb_theme.dart';
 import 'package:fambrella/core/ui/fb_measure.dart';
 import 'package:fambrella/core/ui/fb_tap.dart';
+import 'package:fambrella/core/ui/fb_whole_words.dart';
 import 'package:flutter/material.dart';
 
 /// A small choice: "15 dk", "Her gün", a person. Put several into a [FbChips].
@@ -160,7 +161,8 @@ class _FbChipRowState extends State<FbChipRow> {
 }
 
 /// Two to four choices of which exactly one is active, like tam, yaklaşık, kapalı. Their
-/// words have one size, the largest at which none is broken.
+/// words have one size, the largest at which none is broken. When they had to be smaller
+/// than usual side by side, they stand below each other.
 class FbSegments<T extends Object> extends StatelessWidget {
   const FbSegments({
     required this.options,
@@ -177,98 +179,125 @@ class FbSegments<T extends Object> extends StatelessWidget {
   Widget build(BuildContext context) {
     final style = context.type.label;
     return LayoutBuilder(
-      builder: (context, space) => MediaQuery.withClampedTextScaling(
-        maxScaleFactor: scaleThatFits(
+      builder: (context, space) {
+        final scale = scaleThatFits(
           context,
           [for (final label in options.values) ...label.split(' ')],
           style: style,
           width: (space.maxWidth - 2 * _edge) / options.length - 2 * _side,
-        ),
-        child: Builder(builder: _segments),
-      ),
+        );
+        return scale < 1
+            ? _below(context)
+            : MediaQuery.withClampedTextScaling(
+                maxScaleFactor: scale,
+                child: Builder(builder: _segments),
+              );
+      },
     );
   }
 
   static const _edge = 4.0;
   static const _side = 6.0;
 
-  Widget _segments(BuildContext context) {
+  Widget _groove(BuildContext context, Widget child) {
     final c = context.colors;
-    final index = options.keys.toList().indexOf(value);
-    final count = options.length;
     return DecoratedBox(
       decoration: BoxDecoration(
         color: c.isDark ? c.card : const Color(0xFFE9ECF2),
         borderRadius: FbRadius.buttonAll,
         border: c.isDark ? Border.all(color: c.line) : null,
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(_edge),
-        child: Stack(
-          children: [
-            if (index >= 0)
-              Positioned.fill(
-                child: AnimatedAlign(
-                  duration: context.reduceMotion
-                      ? Duration.zero
-                      : FbMotion.fast,
-                  curve: FbMotion.ease,
-                  alignment: AlignmentDirectional(
-                    count == 1 ? 0 : -1 + 2 * index / (count - 1),
-                    0,
-                  ),
-                  child: FractionallySizedBox(
-                    widthFactor: 1 / count,
-                    heightFactor: 1,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: c.isDark ? c.line : c.card,
-                        borderRadius: FbRadius.fieldAll,
-                      ),
-                    ),
+      child: Padding(padding: const EdgeInsets.all(_edge), child: child),
+    );
+  }
+
+  BoxDecoration _chosen(BuildContext context) => BoxDecoration(
+    color: context.colors.isDark ? context.colors.line : context.colors.card,
+    borderRadius: FbRadius.fieldAll,
+  );
+
+  Widget _below(BuildContext context) => _groove(
+    context,
+    Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final option in options.keys)
+          DecoratedBox(
+            decoration: option == value
+                ? _chosen(context)
+                : const BoxDecoration(),
+            child: _option(context, option),
+          ),
+      ],
+    ),
+  );
+
+  Widget _option(BuildContext context, T option) {
+    final c = context.colors;
+    return Semantics(
+      inMutuallyExclusiveGroup: true,
+      selected: option == value,
+      button: true,
+      child: FbTap(
+        onTap: onChanged == null ? null : () => onChanged!(option),
+        borderRadius: FbRadius.fieldAll,
+        pressedColor: Colors.transparent,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 44),
+          child: Padding(
+            padding: const EdgeInsets.all(_side),
+            child: Center(
+              // As high as its words, also where nothing gives it a height.
+              heightFactor: 1,
+              child: FbWholeWords(
+                child: Text(
+                  options[option]!,
+                  textAlign: TextAlign.center,
+                  style: context.type.label.tinted(
+                    option == value ? c.ink : c.inkSoft,
                   ),
                 ),
               ),
-            IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final MapEntry(key: option, value: label)
-                      in options.entries)
-                    Expanded(
-                      child: Semantics(
-                        inMutuallyExclusiveGroup: true,
-                        selected: option == value,
-                        button: true,
-                        child: FbTap(
-                          onTap: onChanged == null
-                              ? null
-                              : () => onChanged!(option),
-                          borderRadius: FbRadius.fieldAll,
-                          pressedColor: Colors.transparent,
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(minHeight: 44),
-                            child: Padding(
-                              padding: const EdgeInsets.all(_side),
-                              child: Center(
-                                child: Text(
-                                  label,
-                                  textAlign: TextAlign.center,
-                                  style: context.type.label.tinted(
-                                    option == value ? c.ink : c.inkSoft,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _segments(BuildContext context) {
+    final index = options.keys.toList().indexOf(value);
+    final count = options.length;
+    return _groove(
+      context,
+      Stack(
+        children: [
+          if (index >= 0)
+            Positioned.fill(
+              child: AnimatedAlign(
+                duration: context.reduceMotion ? Duration.zero : FbMotion.fast,
+                curve: FbMotion.ease,
+                alignment: AlignmentDirectional(
+                  count == 1 ? 0 : -1 + 2 * index / (count - 1),
+                  0,
+                ),
+                child: FractionallySizedBox(
+                  widthFactor: 1 / count,
+                  heightFactor: 1,
+                  child: DecoratedBox(decoration: _chosen(context)),
+                ),
               ),
             ),
-          ],
-        ),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final option in options.keys)
+                  Expanded(child: _option(context, option)),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

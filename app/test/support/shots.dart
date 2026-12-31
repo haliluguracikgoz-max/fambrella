@@ -14,9 +14,11 @@ import 'fonts.dart';
 import 'in_sight.dart';
 import 'look.dart';
 import 'touch.dart';
+import 'whole_words.dart';
 
 export 'look.dart';
 export 'touch.dart';
+export 'whole_words.dart';
 
 /// Every picture is taken at this moment.
 final shotTime = DateTime(2026, 12, 30, 9, 41);
@@ -54,7 +56,7 @@ void shotWidget(
   Future<void> Function(WidgetTester tester)? act,
   bool statusBar = false,
 }) {
-  for (final look in looks) {
+  for (final look in Look.wanted(looks)) {
     testWidgets('shot $group/$name $look', (tester) async {
       await withClock(Clock.fixed(shotTime), () async {
         final view = _prepare(tester, look, statusBar: statusBar);
@@ -179,6 +181,7 @@ class ShotView {
     debugDisableShadows = true;
     expectTouchable(tester);
     expectAnswersInSight(tester);
+    expectWholeWords(tester);
   }
 
   /// The clock and the bars of the phone, so that the top can be judged.
