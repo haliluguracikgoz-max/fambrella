@@ -84,13 +84,20 @@ final waitingProvider = Provider.autoDispose.family<List<OutboxItem>, String>(
 );
 
 /// Photos and voice messages on this phone.
-final mediaProvider = Provider<MediaStore>(
-  (ref) => MediaStore(
+final mediaProvider = Provider<MediaStore>((ref) {
+  var back = Completer<void>();
+  onNetworkBack(ref, () {
+    back.complete();
+    back = Completer<void>();
+  });
+  return MediaStore(
     download: (url) => ref.read(apiProvider).bytes(url),
     folder: () async =>
         Directory(p.join((await getApplicationCacheDirectory()).path, 'media')),
-  ),
-);
+    networkBack: () =>
+        ref.read(networkProvider).valueOrNull == false ? back.future : null,
+  );
+});
 
 /// Forgets everything that was saved about the person who was signed in.
 Future<void> clearPersonalData(Ref ref) async {
