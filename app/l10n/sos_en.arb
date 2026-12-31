@@ -1,6 +1,5 @@
 {
   "@@locale": "en",
-  "sosTitle": "Emergency",
   "sosSilent": "Silent SOS",
   "sosHoldWho": "Alerts your family, not {number}",
   "sosHoldNobody": "There is nobody to tell yet. In an emergency call {number}.",
@@ -58,8 +57,7 @@
   "sosTextArrived": "text message delivered",
   "sosTextFailed": "text message not sent, trying again",
   "sosCallPerson": "Call",
-  "sosCallSomebody": "Call {name}",
-  "sosSafeKnown": "Your family knows you’re safe",
+  "sosSafeKnown": "We’ve told your family you’re safe",
   "sosSafeTelling": "We’re telling your family that you’re safe",
   "sosMistake": "I pressed it by mistake",
   "sosOver": "The SOS is over",

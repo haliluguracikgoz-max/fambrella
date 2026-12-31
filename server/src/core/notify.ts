@@ -50,6 +50,8 @@ interface Message<T extends NotificationType> {
   channel: Channel;
   title: Words;
   body: Words;
+  /** A small line beside it that the notification can do without. */
+  note?: Words;
   /** The same tag replaces the earlier notification on the phone, for example `checkin:<id>`. */
   tag: string;
   /** Where a tap leads, see "Links" in `docs/api/device.md`. The family is added here. */
@@ -68,8 +70,8 @@ interface Message<T extends NotificationType> {
 export interface Notification<T extends NotificationType = NotificationType> extends Message<T> {
   familyId: string;
   /**
-   * The members who receive it. Those who left or were only invited are skipped, but a type that begins with `sos.`
-   * also reaches whoever left while that SOS was open. Whose app is off, because their licence has ended, gets only
+   * The members who receive it. Those who left or were only invited are skipped, see `evenLeft`, but a type that begins
+   * with `sos.` also reaches whoever left while that SOS was open. Whose app is off, because their licence has ended, gets only
    * emergencies: `sos.`, `siren.`, and whatever belongs to an alarm that has told them.
    */
   to: string[];
@@ -77,6 +79,8 @@ export interface Notification<T extends NotificationType = NotificationType> ext
   about?: string;
   /** Also for them, because it says nothing new or its absence would tell them something. */
   evenFrozen?: boolean;
+  /** Also for whoever has left meanwhile: it is about something that goes on or ends for them all the same. */
+  evenLeft?: boolean;
   buttons?: Button[];
   /** For the native code. A function when it differs per receiver, for example because of `ctx.actions.token`. */
   data: NotificationTypes[T] | ((receiver: Member) => NotificationTypes[T]);
@@ -164,7 +168,7 @@ export function createNotify(ctx: Ctx): { notify: Notify; tellPerson: TellPerson
     return true;
   };
 
-  /** Whoever has left gets an SOS all the same, and has no such family any more. */
+  /** Whoever has left gets some things all the same, and has no such family any more. */
   const linkFor = ({ member }: Address, link: string): string =>
     member && !member.hasLeft ? linkInFamily(link, member.familyId) : link;
 
@@ -224,6 +228,7 @@ export function createNotify(ctx: Ctx): { notify: Notify; tellPerson: TellPerson
         channel,
         title,
         body,
+        ...(message.note && { note: write(message.note) }),
         tag,
         link,
         sound: message.sound ?? SOUND[priority],
@@ -242,12 +247,12 @@ export function createNotify(ctx: Ctx): { notify: Notify; tellPerson: TellPerson
   };
 
   return {
-    notify: ({ familyId, to, about, evenFrozen, buttons, data, pref, ...message }) =>
+    notify: ({ familyId, to, about, evenFrozen, evenLeft, buttons, data, pref, ...message }) =>
       ctx.db.transaction(async () => {
         const everybody = await ctx.access.everybody(familyId);
         const subject = everybody.find((member) => member.id === about);
         const ids = subject && !evenFrozen ? await ctx.emergencies.mayHear(subject.id, to) : to;
-        const isStillTold = ({ hasLeft }: Member) => !hasLeft || message.type.startsWith('sos.');
+        const isStillTold = ({ hasLeft }: Member) => !hasLeft || evenLeft || message.type.startsWith('sos.');
         let receivers = everybody.filter((member) => ids.includes(member.id) && isStillTold(member));
         if (receivers.some((member) => member.offSince)) receivers = await evenOff(receivers, message);
         if (pref && message.priority !== 'critical' && receivers.length > 0)

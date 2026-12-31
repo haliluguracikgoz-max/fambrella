@@ -27,5 +27,6 @@ final timersModule = FeatureModule(
     ),
   ],
   homeBanners: timerBanners,
+  strip: timerStrip,
   today: const TodaySource(items: timerOfToday),
 );

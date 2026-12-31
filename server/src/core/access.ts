@@ -85,9 +85,9 @@ export interface Access {
   /**
    * Who hears first of an alarm, of an empty battery and of a phone that cannot be reached: the close contacts. When
    * nobody was chosen and the app of that one is off, the next adult stands in. Nobody has chosen the stand-in, so
-   * nothing about health may go there.
+   * nothing about health may go there. `family`: among whom to look, when that is not whoever is active now.
    */
-  alarmContacts(member: Member): Promise<Member[]>;
+  alarmContacts(member: Member, family?: Member[]): Promise<Member[]>;
   /**
    * What the viewer may see of the other's position, now or of an earlier moment. The answer for every feature that
    * says where somebody is or was. For whoever is left out of a silent SOS it is `none` for that time, also later.
@@ -115,6 +115,8 @@ const columns = {
 };
 
 export const isAdmin = (member: Pick<Member, 'role'>) => member.role === 'owner' || member.role === 'admin';
+/** Who is asked to help when nobody close to a person can be reached. */
+export const isCarer = (member: Pick<Member, 'role'>) => isAdmin(member) || member.role === 'caregiver';
 /** Others have some power over the safety of a child or an elder, and of nobody else. */
 export const needsCare = (member: Pick<Member, 'role'>) => member.role === 'child' || member.role === 'elder';
 const isGrownUp = (member: Member) => isAdmin(member) || member.role === 'adult' || member.role === 'elder';
@@ -184,13 +186,13 @@ export function createAccess(ctx: Ctx): Access {
     return member;
   };
 
-  const contacts = async (member: Member) => {
+  const contacts = async (member: Member, among?: Member[]) => {
     const chosen = await ctx.db
       .select({ id: closeContacts.contactId })
       .from(closeContacts)
       .where(eq(closeContacts.memberId, member.id))
       .orderBy(asc(closeContacts.position));
-    const family = await load(eq(members.familyId, member.familyId));
+    const family = among ?? (await load(eq(members.familyId, member.familyId)));
     return pickContacts(
       member,
       family,
@@ -221,7 +223,7 @@ export function createAccess(ctx: Ctx): Access {
       if (suspended) throw new AppError('forbidden', { text: { key: 'common.suspended' } });
     },
     closeContacts: async (member) => (await contacts(member)).close,
-    alarmContacts: async (member) => (await contacts(member)).alarm,
+    alarmContacts: async (member, family) => (await contacts(member, family)).alarm,
     async locationView(viewer, subject, at = ctx.clock.now()) {
       const { view } = await ctx.shares.sight(viewer, subject, at);
       if (view === 'none' || viewer.userId === subject.userId) return view;

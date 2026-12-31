@@ -18,17 +18,33 @@ internal interface Rest {
 
     /** An SOS runs on this phone. It interrupts all of that. */
     var interrupted: Boolean
+
+    /** That SOS is a silent one. */
+    var secretly: Boolean
 }
 
 /** What the person wants, unless they are calling for help right now. */
 internal val Rest.standsStill: Boolean get() = (paused || ended || closed) && !interrupted
+
+/** What everybody may see of it: that a silent SOS has interrupted it does not show. */
+internal val Rest.looksStill: Boolean get() = (paused || ended || closed) && (!interrupted || secretly)
+
+/**
+ * An SOS begins, becomes loud or is over: [silent] is null when none runs. At no moment in between it looks as if the
+ * protection ran because of a silent one.
+ */
+internal fun Rest.onSos(silent: Boolean?) {
+    if (silent == true) secretly = true
+    interrupted = silent != null
+    if (silent != true) secretly = false
+}
 
 /**
  * Somebody has ended the app in Android's list. During an SOS that changes nothing: whoever holds the phone may be the
  * one the person is afraid of.
  */
 internal fun Rest.onEndedInList(signedIn: Boolean) {
-    ended = signedIn && !interrupted
+    if (!interrupted) ended = signedIn
 }
 
 /**

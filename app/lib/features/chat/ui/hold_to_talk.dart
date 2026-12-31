@@ -227,7 +227,9 @@ class _Listening extends ConsumerWidget {
     final height = math.max(middle + second / 2 + 14, middle + reach / 2);
 
     final time = Text(
-      context.format.countdown(Duration(seconds: now.length.inSeconds)),
+      now.isListening
+          ? context.format.countdown(Duration(seconds: now.length.inSeconds))
+          : context.format.recording(now.length),
       style: t.heading.tabular.tinted(
         now.left <= const Duration(seconds: 10) ? c.warn : c.ink,
       ),

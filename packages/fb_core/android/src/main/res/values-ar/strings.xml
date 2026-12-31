@@ -33,6 +33,7 @@
     <string name="fb_core_service_off">Fambrella متوقف على هذا الهاتف</string>
     <string name="fb_core_service_offline">ليس على اتصال بعائلتك الآن</string>
     <string name="fb_core_service_offline_text">لا تصل صفّارة الإنذار ولا نداءات الاستغاثة إلى هذا الهاتف الآن.</string>
+    <string name="fb_core_service_paused">الحماية متوقفة</string>
     <string name="fb_core_stopped">هذا الهاتف ليس على اتصال بعائلتك</string>
     <string name="fb_core_stopped_text">أوقف نظام Android الاتصال بالخادم. اضغط لإعادته.</string>
     <string name="fb_core_ended">الحماية متوقفة. هل نعيد تشغيلها؟</string>

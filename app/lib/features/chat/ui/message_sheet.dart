@@ -128,7 +128,7 @@ class _Quote extends StatelessWidget {
     final name = talk.authors[line.authorId]?.name ?? '';
     final text = voice == null
         ? line.body ?? ''
-        : l10n.chatVoice(length: format.countdown(voice.length));
+        : l10n.chatVoice(length: format.recording(voice.length));
     return Padding(
       padding: FbSpace.page,
       child: DecoratedBox(
