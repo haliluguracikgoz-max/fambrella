@@ -113,6 +113,7 @@
   "sosNobodySaw": "لم يشاهدها أحد بعد",
   "sosNamesComing": "{n, plural, zero{{names} في الطريق} one{{names} في الطريق} two{{names} في الطريق} few{الردّ من {names}: في الطريق} many{الردّ من {names}: في الطريق} other{الردّ من {names}: في الطريق}}",
   "sosNamesSaw": "{n, plural, zero{تمت المشاهدة: {names}} one{تمت المشاهدة: {names}} two{تمت المشاهدة: {names}} few{تمت المشاهدة على هواتف {names}} many{تمت المشاهدة على هواتف {names}} other{تمت المشاهدة على هواتف {names}}}",
+  "sosNamesNear": "{n, plural, zero{أُرسلت بصمت إلى {names}، بالقرب منك} one{أُرسلت بصمت إلى {names}، بالقرب منك} two{أُرسلت بصمت إلى {names}، بالقرب منك} few{أُرسلت بصمت إلى {names}، بالقرب منك} many{أُرسلت بصمت إلى {names}، بالقرب منك} other{أُرسلت بصمت إلى {names}، بالقرب منك}}",
   "sosWhoFromNow": "من يراها من الآن فصاعدًا؟",
   "sosWhoFromNowChild": "يصل الخبر إلى المشرفين عند الإيقاف.",
   "sosTextStays": "الرسالة النصية المرسلة باقية في رسائل هاتفك. يمكنك حذفها من\u00a0هناك.",
