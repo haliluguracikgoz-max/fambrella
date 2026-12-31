@@ -35,7 +35,7 @@ class _DoseSheet extends ConsumerWidget {
         ? l10n.medsFellAway
         : by == null
         ? null
-        : l10n.medsMarkedBy(name: by);
+        : l10n.medsMarkedBy(name: words.own(by));
 
     void choose(DoseAnswer answer, {DateTime? at}) {
       Navigator.of(context).pop();

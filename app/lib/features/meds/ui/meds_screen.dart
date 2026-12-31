@@ -136,7 +136,9 @@ class _Content extends ConsumerWidget {
         picture: 'meds',
         title: isMe
             ? l10n.medsEmptyTitle
-            : l10n.medsEmptyTitleOther(name: person.name),
+            : l10n.medsEmptyTitleOther(
+                name: context.format.isolate(person.name),
+              ),
         body: isMe ? l10n.medsEmptyBody : l10n.medsEmptyBodyOther,
       );
       if (asked == null) return empty;

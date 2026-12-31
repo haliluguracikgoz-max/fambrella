@@ -115,6 +115,25 @@ class MedsServer {
   Json med(String id) => meds.firstWhere((med) => med['id'] == id);
   Json dose(String id) => doses.firstWhere((dose) => dose['id'] == id);
 
+  /// Somebody else is quicker: whoever presses for this dose reads [message].
+  void isTakenBefore(
+    String id, {
+    required String by,
+    required String at,
+    required String message,
+  }) => _app.server.on(
+    'POST $familyPath/doses/$id',
+    (_) => {
+      ...dose(id),
+      'state': 'taken',
+      'at': at,
+      'by': by,
+      'counted': false,
+      'reason': 'alreadyTaken',
+      'message': message,
+    },
+  );
+
   void _plan(Json med) {
     final id = med['id'] as String;
     _app.server
@@ -144,10 +163,11 @@ class MedsServer {
         final state = answer.str('state');
         final at = answer.time('at');
         final isLate = at.isAfter(dose.time('dueAt').add(Dose.onTime));
-        return dose
+        dose
           ..['state'] = state == 'taken' && isLate ? 'late' : state
           ..['at'] = state == 'due' ? null : timeToJson(at)
           ..['by'] = state == 'due' ? null : _me;
+        return {...dose, 'counted': true};
       });
     }
   }

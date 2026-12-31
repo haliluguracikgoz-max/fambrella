@@ -321,13 +321,15 @@ void main() {
       looks: looks,
       huge: const [],
       prepare: (app) {
-        teachMeds(app, [dueNow('drops', 'Göz damlası', '2 damla')]);
-        app.server.answer('POST $familyPath/doses/drops-0-0930', {
-          'id': 'drops-0-0930',
-          'counted': false,
-          'reason': 'alreadyTaken',
-          'message': message,
-        });
+        bigButtons(app);
+        MedsServer(app, [
+          dueNow('drops', 'Göz damlası', '2 damla'),
+        ]).isTakenBefore(
+          'drops-0-0930',
+          by: 'ayse',
+          at: today(9, 32),
+          message: message,
+        );
       },
       act: (tester, app) async {
         await tester.tap(find.text(app.l10n.simpleMedTook));
