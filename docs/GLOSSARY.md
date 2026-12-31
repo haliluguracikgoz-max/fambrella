@@ -226,20 +226,25 @@ One Spanish for Sevilla, Mexico City and Buenos Aires. Where a word divides them
 | sound a siren | hacer sonar la sirena; "{name} te está buscando" | "{name} te llama": that is a phone call |
 | I'm coming | Voy para allá; about somebody who comes to help or is on a trip: está en camino | Ya voy |
 | on the way without a trip or an SOS | en movimiento | en camino: that is a promise to arrive |
-| somebody is told | Avisamos a {names}, Te avisamos, No avisa a nadie; {names} ya lo sabe | notificar, informar |
+| somebody is told | Ya avisamos a {names}, Te avisamos, No avisa a nadie | notificar, informar; "{names} ya lo sabe": a phone has it, nobody may have looked |
+| what an SOS does | avisa a tu familia y le muestra dónde estás | "se entera", "recibe el aviso enseguida": a phone may be off |
+| somebody left Fambrella's family | {name} ya no está en tu familia de Fambrella | "ya no está en la familia" alone, which one also says of a death |
 | start an SOS | Enviar un SOS; Terminar el SOS | Iniciar, activar |
 | emergency call, the button | Llamar al {number}, Llamar a emergencias | Llamada de emergencia |
 | Fambrella, a phone's protection is off | Fambrella está desactivada: the app is "la aplicación"; Desactivar, Activar | desactivado; apagar, encender |
 | still works, still on | El SOS sigue funcionando; Tu SOS sigue activo | one verb for both |
 | the family reaches somebody | contactar: "Tu familia puede contactarte" | localizar |
 | cannot be reached | Sin señal | desconectado: it has a gender |
+| the phone's battery settings | restricciones de batería | límite de batería: that is where charging stops |
 | time runs out | Se acabó el tiempo; hora límite | expiró, venció |
+| closes, renews, starts by itself | automáticamente | "solo", which also means "only" |
 | crash | Posible accidente de {name} | {name} tuvo un accidente: we do not know |
 | dose | dosis; the status Tomado, Omitido (el medicamento), the button Ya lo tomé | toma |
-| a dose nobody has answered for | Sin confirmar | sin tomar, olvidada: nobody knows, and a second pill can do harm |
+| a dose nobody has answered for | Sin confirmar; "si una dosis queda sin confirmar" | sin tomar, olvidada, "si se te olvida": nobody knows, and a second pill can do harm |
+| a dose somebody has marked | anotar: Anotado por {name}, "Ya anotaste esta dosis como tomada" | registrar, marcar; "ya se tomó": we only know that it was marked |
 | an arrival nobody saw | llegada sin confirmar | no llegó |
 | how long a medicine lasts | Queda para {n} días; Queda poco | Alcanza, which one says in America only; stock, existencias |
-| calendar entry | evento | cita: a birthday or a dinner is none |
+| calendar entry | evento; when it was deleted: ya no está en el calendario | cita: a birthday or a dinner is none; se canceló: we only know that the entry is gone |
 | school | Escuela | colegio, instituto |
 | shopping cart | carrito | cesta, canasta |
 | no date, "some time" | Sin prisa | Sin fecha |
@@ -250,8 +255,9 @@ One Spanish for Sevilla, Mexico City and Buenos Aires. Where a word divides them
 - Present tense, nouns and participles first ("Llegada a casa"). Where a past is needed it is "añadió", never "ha añadido", which half of our readers would not say of today.
 - A time never has an article, because "a las" is wrong for one o'clock: "Llegada prevista: {time}", "Hoy, {time}", "({time})".
 - "y" becomes "e" before the sound i: Ana e Isabel, but agua y hielo. `FbFormat.names` and the server's `i18n.ts` do it for names; a new text with "y {name}" gets it on the server by itself.
+- When something happened stands in brackets, as in "Se acabó el tiempo de su temporizador de seguridad ({time})": a comma reads as if the time were still to come.
 - The name of a family stands in « » inside a sentence. Quotation marks are « », and ¿ ¡ open what ? ! close.
-- A list of names that begins with the reader needs a word before it that fits both: "el primer aviso es para ti, Nermin y Kemal", or a colon: "Recibieron el aviso: tú y Nermin". "Tú y Nermin lo saben" is wrong in Spain, "lo sabéis" everywhere else.
+- A list of names that begins with the reader needs a word before it that fits both: "el primer aviso es para ti, Nermin y Kemal", or a colon: "Aviso enviado: tú y Nermin", which is also true while a phone is off. "Tú y Nermin lo saben" is wrong in Spain, "lo sabéis" everywhere else.
 - The shopping list behind which a silent SOS runs is called "la lista" every time, never "la": "Nadie la ve" could be read as "nobody sees her".
 - In a title and on a button a family is "eliminada de Fambrella", never only "eliminada", which one also says of a murder.
 - The emergency number is never written out: it is another one in every country.
@@ -312,16 +318,22 @@ One Modern Standard Arabic for Casablanca, Cairo, Amman and Riyadh: short words 
 |---|---|---|
 | SOS | SOS on the button; نداء الاستغاثة, then النداء, only for this; النداء مستمر, انتهى النداء | نداء for a siren or a phone call |
 | silent SOS | استغاثة صامتة | نداء صامت |
+| whom one may tell of a silent SOS | الشرطة أو الإسعاف | خدمات الطوارئ: nobody says that in danger |
 | siren | صفّارة من {name}, صفّارة إلى {names}; تنطلق, تُسمع | ترنّ: that is a phone |
 | both of them, "alert" | التنبيه | |
 | "Don't call, don't text" | لا تتصل ولا ترسل رسالة | لا تراسل |
 | call; connection to our server | اتصال, مكالمة طوارئ; على اتصال بعائلتك | الاتصال alone for the server |
-| tell somebody, was told | سنخبر {names}; وصل الخبر إلى {names} | أخبرنا {name}: also "tell us, {name}" |
+| tell somebody, was told | سنخبر {names}; أرسلنا الخبر إلى {names} | أخبرنا {name}: also "tell us, {name}" |
+| told by us, nobody may have looked yet | أرسلنا الخبر إلى عائلتك | عائلتك تعرف; وصل الخبر only when a phone has it |
 | told when I come or go | يصل إلى {names} خبر وصولك | يصل خبر وصولك إلى {names}: an arrival at their place |
 | no answer; unreachable; phone off | لا ردّ; الهاتف لا يستجيب; الهاتف مغلق | غير متصل: has a gender |
 | off, stopped | متوقف | متوقّف, مغلق: only the phone is مغلق |
+| Fambrella is off on somebody else's phone | Fambrella متوقف على هاتف {name}, or على الهاتف below the name | على هذا الهاتف: the reader looks at the own one |
 | on the way, late, arrived | في الطريق; تأخّر وصول {name}; {name}: تم الوصول | وصل {name}: has a gender |
+| you have arrived | وصلت إلى وجهتك | وصلت بالسلامة: a wish, and we do not know it |
+| on the way to help | في الطريق للمساعدة | في الطريق إليك on a page that helpers read too |
 | to set off, a trip | بدء الرحلة | انطلاق: that is the siren |
+| somebody has set off to help | بدأ التحرّك قبل 12 دقيقة | انطلق: a siren, and a man |
 | place: its size | نطاق المكان | |
 | roles, the same for women and men | إدارة العائلة, من المشرفين, شخص بالغ, من كبار العائلة, من 13 إلى 17 سنة, من مقدّمي الرعاية, من المساعدين | مالك, مدير, مسنّ, طفل |
 | leave, delete, be removed from the family | الخروج من مجموعة العائلة, حذف مجموعة العائلة, الإزالة من مجموعة العائلة | حذف العائلة, ترك العائلة: a drama at home |
@@ -335,9 +347,12 @@ One Modern Standard Arabic for Casablanca, Cairo, Amman and Riyadh: short words 
 | alerts about somebody have stopped | التنبيهات بشأن {name} متوقفة | |
 | safety timer: time that is left | أمامك {time} لقول «أنا بخير»، وإلا فسنخبر {names} | خلال {time}: the length arrives as ساعتان |
 | phone settings: missing, fine | إعداد ناقص; الإعدادات سليمة | |
+| a page of the app; the glass | صفحة «حالة الحماية»; شاشة القفل, ملء الشاشة | شاشة for a page |
 | the link to the server drops | انقطع الاتصال, ينقطع الاتصال بالعائلة; الهاتف متصل الآن | على اتصال الآن alone: she is on the phone |
-| a dose that nobody confirmed | ربما فاتت جرعة الساعة {time} | نسيت: a reproach |
+| a dose that nobody confirmed | in a sentence ربما فاتت جرعة الساعة {time}; in a list بلا تأكيد; when we tell somebody إذا بقيت جرعة بلا تأكيد | نسيت: a reproach; لم تؤخذ: nobody knows, and a second tablet is dangerous |
 | pressed by mistake | ضغطت بالخطأ; the title إنذار خاطئ | |
+| to report, to us | إبلاغ; يصل البلاغ إلى فريق Fambrella فقط | إبلاغ for telling the family: that is إخبار |
+| the free days | أيامك المجانية | الفترة التجريبية |
 | without an end | دائمًا | |
 
 - Nobody knows whether Can is he or she. About other people we write nouns (وصول {name}, لا ردّ من {name}, تعديل من {name}), words with one form (في البيت, بأمان, بخير, بحاجة إلى) or what they said in « »: {name}: «ضغطت بالخطأ». A verb never stands beside a name. "This person" is الشخص, masculine as a word.

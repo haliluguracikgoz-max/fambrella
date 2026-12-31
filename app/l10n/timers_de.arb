@@ -21,7 +21,7 @@
   "timersOkWaits": "„Mir geht’s gut“ ist noch nicht gesendet",
   "timersStopped": "Der Timer ist aus",
   "timersWeTold": "Der Timer ist abgelaufen, wir geben Bescheid",
-  "timersSayOk": "Tippe auf „Mir geht’s gut“, dann erfahren es alle",
+  "timersSayOk": "Tippe auf „Mir geht’s gut“, dann sagen wir es allen",
   "timersNoAnswer": "{name} antwortet nicht",
   "timersTheyStarted": "Timer gestartet",
   "timersLapsed": "Nach 12 Stunden hat sich der Alarm von selbst beendet",

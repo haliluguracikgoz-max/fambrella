@@ -12,7 +12,7 @@
   "forElder": "\u2068{names}\u2069: \u2068{title}\u2069",
   "movedTitle": "\u2068{title}\u2069: تغيّر الموعد",
   "newPlaceTitle": "\u2068{title}\u2069: تغيّر المكان",
-  "removedTitle": "\u2068{title}\u2069: تم الإلغاء",
+  "removedTitle": "\u2068{title}\u2069: حُذف من التقويم",
   "notYours": "لم يعد هذا الموعد لك",
   "addedBy": "إضافة من \u2068{name}\u2069",
   "changedBy": "تعديل من \u2068{name}\u2069",

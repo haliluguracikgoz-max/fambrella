@@ -1,5 +1,5 @@
 Health
-• Medicine: Reminders come on time, even without internet. Your close contacts are told about a missed dose or low supply.
+• Medicine: Reminders come on time, even without internet. Your close contacts are told if a dose isn’t marked or your supply runs low.
 • Health card: Blood type, allergies and emergency contacts, on the lock screen too if you want.
 • Mood: Pick one face a day so your family knows how you’re feeling.
 We store this only if you say yes. Fambrella is not a medical device. It does not diagnose, treat, cure or prevent any medical condition. Ask your doctor about health decisions.

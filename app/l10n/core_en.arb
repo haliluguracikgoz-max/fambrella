@@ -300,7 +300,7 @@
   },
   "coreAnswerComing": "Coming",
   "@coreAnswerComing": {
-    "description": "During an emergency, about one person: they are on their way to you"
+    "description": "During an emergency, about one person: they are on their way to help. Helpers read it too, so it does not say to whom"
   },
   "coreAnswerText": "Text message sent",
   "@coreAnswerText": {

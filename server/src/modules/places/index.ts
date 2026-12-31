@@ -11,7 +11,7 @@ import {
   placeVisits,
 } from '../../db/schema/index.ts';
 import { lookAtPositions as lookAtTrip } from '../trips/progress.ts';
-import { standStill } from './pictures.ts';
+import { MEMORY, standStill } from './pictures.ts';
 import { geofences, whereabouts } from './places.ts';
 import { routes } from './routes.ts';
 import { lookAtCrossing, lookAtPositions, loseSight, settleVisit } from './visits.ts';
@@ -79,7 +79,12 @@ function register(ctx: Ctx): void {
 /** For the file they can download. What a silent SOS hides from the device that asks is not in it either. */
 async function visitsOf(ctx: Ctx, userId: string, ids: string[]) {
   const visits = await ctx.db
-    .select({ place: table.name, from: placeVisits.enteredAt, to: placeVisits.leftAt })
+    .select({
+      memberId: placeVisits.memberId,
+      place: table.name,
+      from: placeVisits.enteredAt,
+      to: placeVisits.leftAt,
+    })
     .from(placeVisits)
     .innerJoin(table, eq(table.id, placeVisits.placeId))
     .where(and(inArray(placeVisits.memberId, ids), isNotNull(placeVisits.confirmedAt)))
@@ -87,12 +92,22 @@ async function visitsOf(ctx: Ctx, userId: string, ids: string[]) {
   const hidden = await ctx.emergencies.hiddenHere(userId);
   const silenceAt = (at: Date) =>
     hidden.find(({ from, until }) => at >= from && (until === null || at < until));
-  return visits
-    .filter(({ from }) => !silenceAt(from))
-    .map(({ to, ...visit }) => {
-      const silence = to && silenceAt(to);
-      return { ...visit, to: silence ? silence.until : to };
-    });
+  const here = await ctx.access.memberships(userId);
+  /** As everywhere else on this device: they were gone with the first position after the silence. */
+  const seenAway = async (memberId: string, until: Date | null): Promise<Date | null> => {
+    const me = here.find(({ id }) => id === memberId);
+    if (!me || !until) return until;
+    const [first] = await ctx.positions.trail(me, me, until);
+    // Later the positions of that time are gone.
+    return first?.at ?? (until < plus(ctx.clock.now(), `-${MEMORY}`) ? until : null);
+  };
+  const seen = [];
+  for (const { memberId, to, ...visit } of visits) {
+    if (silenceAt(visit.from)) continue;
+    const silence = to && silenceAt(to);
+    seen.push({ ...visit, to: silence ? await seenAway(memberId, silence.until) : to });
+  }
+  return seen;
 }
 
 /** Whoever left takes along where they were, what they wanted to hear and what others wanted to hear of them. */

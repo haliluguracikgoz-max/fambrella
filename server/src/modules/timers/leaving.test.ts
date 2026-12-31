@@ -260,6 +260,19 @@ describe('somebody else takes the person out of the family', () => {
     expect(alertsTo(mehmet)).toEqual(['Mehmet < Güvenlik sayacı doldu, saat 12:30']);
   });
 
+  test('and during a silent one there whoever was alerted here still hears that all is well', async () => {
+    const { ayse, mehmet, can } = await home();
+    const { id } = await start(can, [mehmet]);
+    await remove(ayse, can);
+    await kit.family({ members: { elif: 'owner', can: { role: 'adult', user: can.user } } });
+    await kit.clock.advance('32m');
+    await sos(can, 'silent');
+    kit.clear();
+    await can.user.post(`/me/timers/${id}/done`);
+    await kit.settle();
+    expect(reads(mehmet)).toEqual(['Can iyi | “İyiyim” dedi, güvenlik sayacı kapandı.']);
+  });
+
   test('a restart in between loses nothing', { timeout: 60_000 }, async () => {
     const { ayse, mehmet, can } = await home();
     await start(can, [mehmet]);
