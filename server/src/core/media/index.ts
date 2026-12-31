@@ -160,9 +160,10 @@ export function createMedia(ctx: Ctx, files: FileStore): Media {
     },
 
     async readSigned(id, until, signature) {
-      if (!safeEqual(signature, sign(id, until)) || Number(until) < ctx.clock.now().getTime()) {
-        throw new AppError('not_found');
-      }
+      const end = Number(until);
+      // Later than any we make now: from the time when they lived for two months.
+      const isOver = end < ctx.clock.now().getTime() || end > media.opensUntil().getTime();
+      if (isOver || !safeEqual(signature, sign(id, until))) throw new AppError('not_found');
       return load(await find(id));
     },
 

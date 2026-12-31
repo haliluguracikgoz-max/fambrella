@@ -46,6 +46,12 @@ test('the address of a photo opens for a week at most, also for somebody who has
   const next: string = (await ayse.user.get('/me')).user.avatar.photoUrl;
   expect(await opens(next)).toBe(true);
   expect(new URL(next).pathname).toBe(new URL(first).pathname);
+
+  // Some of before lived for two months, and end with the others.
+  const now = kit.clock.now();
+  kit.clock.set(new Date(now.getTime() - 4 * 86_400_000));
+  expect(await opens(next)).toBe(false);
+  kit.clock.set(now);
 });
 
 test('two phones that change it at the same moment leave one photo behind', async () => {
