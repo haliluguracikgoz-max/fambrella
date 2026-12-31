@@ -36,7 +36,7 @@ TodayItem _item(
   );
   final isAskedFor = meds.waiting.any((other) => other.dueAt == slot.dueAt);
   return TodayItem(
-    id: slot.reminderId,
+    id: slot.reminderTag,
     at: slot.dueAt,
     title: title,
     detail: detail,

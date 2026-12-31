@@ -116,7 +116,7 @@ What stays when the account is deleted: this id, the dates and the purchases cou
 | `DELETE /families/:fid/members/:mid` | admin | 204; for somebody who has not joined yet it takes the place and the invitation back |
 | `GET /families/:fid/members/:mid/protection` | self, admin | `{ off, reportedAt, guards: { <guard>: 'ok'\|'missing'\|'unavailable' }, link: { connected, lastSeenAt } }` of the main device; with `off: true` no guards and not connected |
 | `POST /families/:fid/owner` `{memberId}` | owner | hands over ownership, only to an active *admin*, *adult* or *elder*; anybody else answers 409. The old owner stays as an admin. `FamilyState`, also when the old owner sends it again |
-| `PUT /families/:fid/members/:mid/close-contacts` `{memberIds}` | self; admin for a child or an elder | ordered; `Member`. With an empty list it is the owner who hears first, for the owner the first adult |
+| `PUT /families/:fid/members/:mid/close-contacts` `{memberIds}` | self; admin for a child or an elder | ordered; `Member`. With an empty list it is the owner who hears first, for the owner the first adult. When the app of that one is off, the next adult stands in for alarms, `battery.low`, `phone.off` and unreachable, and for nothing else: medicines, the health card, `mood.low` and `siren.allow: 'close'` count only the chosen ones, otherwise the owner |
 | `GET/PUT …/members/:mid/emergency-contacts` `{items: [{id, name, phone, relation}]}` | self; admin and caregiver for a child or an elder; nobody else may see them | ordered, at most 10; also used for SMS. The app makes the ids |
 | `POST /families/:fid/reports` `{id, kind: 'message'\|'photo'\|'member', targetId, reason: 'harassment'\|'sexual'\|'child'\|'danger'\|'other', note?}` | member | 204. For `photo` and `member`, `targetId` is the id of the member. Goes to us with the message, the recording or the photo as it was, never to an admin; nobody in the family learns of it. The mail to us holds only id, kind and reason; we read the rest with `server/scripts/reports.ts`. `child` (harm to a child) and `danger` stand first in the subject of the mail to us |
 
@@ -133,7 +133,9 @@ FamilyState = { family: { id, name }, me: memberId, members: Member[] }
 Member = {
   id, userId: string|null, status: 'active'|'invited', displayName, relation: string|null, role: Role, colorIndex: 0..7,
   phone: string|null,                 // the number set in this family, otherwise the person's own
-  avatar: Avatar, simpleMode: boolean, closeContactIds: string[], joinedAt,
+  avatar: Avatar, simpleMode: boolean, joinedAt,
+  closeContactIds: string[],          // the chosen ones, otherwise the owner, for the owner the first adult: health, medicines, `siren.allow: 'close'`
+  alarmContactIds: string[],          // who hears an alarm, `battery.low`, `phone.off` and unreachable first: the same, or whoever stands in
   presence: Presence | null           // null for invited members, and for everybody else when the caller's licence has ended
 }
 Role = 'owner'|'admin'|'adult'|'elder'|'child'|'caregiver'

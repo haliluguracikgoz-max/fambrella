@@ -1,9 +1,10 @@
 import type { Ctx } from '../../core/ctx.ts';
 import { familyRoutes, IdParam, type App } from '../../core/http.ts';
 import { Items, Nothing } from '../../core/shapes.ts';
-import { answerDoses, dosesOf } from './doses.ts';
+import { answerDose } from './counted.ts';
+import { dosesOf } from './doses.ts';
 import { addMed, changeMed, medsOf, refillMed, removeMed } from './meds.ts';
-import { Answer, Dose, DoseQuery, Med, MedChange, MedQuery, NewMed, Refill } from './shapes.ts';
+import { Answer, AnsweredDose, Dose, DoseQuery, Med, MedChange, MedQuery, NewMed, Refill } from './shapes.ts';
 
 export async function routes(app: App, ctx: Ctx): Promise<void> {
   await familyRoutes(app, ctx, (routes) => {
@@ -38,12 +39,8 @@ export async function routes(app: App, ctx: Ctx): Promise<void> {
     );
     routes.post(
       '/doses/:id',
-      { schema: { params: IdParam, body: Answer, response: { 200: Dose } } },
-      async ({ me, params, body }) => {
-        const [dose] = await answerDoses(ctx, me, [params.id], body);
-        if (!dose) throw new Error('An answered dose is always there');
-        return dose;
-      },
+      { schema: { params: IdParam, body: Answer, response: { 200: AnsweredDose } } },
+      ({ me, params, body }) => answerDose(ctx, me, params.id, body),
     );
   });
 }

@@ -72,6 +72,7 @@ export function createServer(parts: Parts): Server {
   const { db, afterCommit, reading } = database;
   const neighbour = createNeighbour({ db, url: env.DATABASE_URL, log });
   const jobs = createJobs({ database, clock, log, neighbour });
+  const background = createBackground((error) => log.error({ err: error }, 'work in the background failed'));
   const ctx = {
     env,
     log,
@@ -81,8 +82,8 @@ export function createServer(parts: Parts): Server {
     reading,
     neighbour,
     jobs,
-    background: createBackground((error) => log.error({ err: error }, 'work in the background failed')),
-    bus: createBus(database, log),
+    background,
+    bus: createBus({ database, background, log }),
     limits: createLimits(clock),
     t: createTranslate((lang, key) => log.debug({ lang, key }, 'a translation is missing')),
     today: createToday(),
