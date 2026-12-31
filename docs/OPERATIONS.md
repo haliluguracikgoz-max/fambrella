@@ -99,7 +99,7 @@ To try it again, for example when something about the domain or a proxy in front
 for ip in 203.0.113.7 203.0.113.8; do curl -4 -s https://api.fambrella.online/v1/auth/verify -H 'content-type: application/json' -H "x-real-ip: $ip" -d '{"email":"play@review.fambrella.online","code":"000000","terms":"2027-01","device":{"installId":"5f0c1c0e-6f0b-4a53-9f5c-0d6f0f7a1b11","kind":"phone","platform":"android","model":"Test","osVersion":"16","appVersion":"1.0.0","lang":"en","timezone":"UTC"}}'; echo; done
 ```
 
-`triesLeft` 4 and then 3: both counted for us, the invented address was replaced. Twice 4: it was believed, and then the limits are worth nothing until `CLIENT_IP_HEADER` names something that Railway alone writes. Only from inside, over the private network, is the header taken as it comes: that is our own website, which names its visitor there.
+`triesLeft` 4 and then 3: both counted for one caller, so the invented address did not count. The same comes out when the server does not read the header at all and takes everybody for one caller, so this is worth something only together with `CLIENT_IP_HEADER` = `x-real-ip` on the service `api`. On 31 December 2026 the variable was there (its name was looked at, not its value), and a server without it does not start. Twice 4: it was believed, and then the limits are worth nothing until `CLIENT_IP_HEADER` names something that Railway alone writes. Only from inside, over the private network, is the header taken as it comes: that is our own website, which names its visitor there.
 
 ## When somebody writes to support
 
