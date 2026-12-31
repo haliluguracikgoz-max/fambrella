@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fambrella/features/chat/data/drafts.dart';
 import 'package:fambrella/features/chat/ui/line_view.dart';
 import 'package:fambrella/features/chat/ui/message_list.dart';
@@ -204,6 +206,31 @@ void main() {
     expect(_foot(app.l10n.chatFailed), findsNothing);
     expect(_foot(app.l10n.chatSent), findsOne);
   });
+
+  testApp(
+    'a long notice in large type leaves the loading bubbles what remains',
+    look: const Look(
+      language: FbLanguage.ar,
+      textScale: 2,
+      size: Size(360, 640),
+    ),
+    (tester, app) async {
+      teachChat(app);
+      app.server
+        ..answer(
+          'GET $familyPath/conversations',
+          listToJson([
+            conversationJson(familyId, notice: 'لا يمكنك الكتابة الآن. ' * 12),
+          ]),
+        )
+        ..on(
+          'GET ${conversation(familyId)}/messages',
+          (_) => Completer<Json>().future,
+        );
+      await _open(tester, app, familyId);
+      expect(find.byType(FbSkeletonPulse), findsWidgets);
+    },
+  );
 
   testApp('an account we have limited reads why, and what the others write', (
     tester,
