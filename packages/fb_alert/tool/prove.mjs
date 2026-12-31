@@ -1637,6 +1637,30 @@ const steps = {
     since = await phoneTime();
     await dark();
     result('the siren is over: dark once more, and the card is posted anew', (await posted(since)) === 1);
+
+    // During an own silent SOS whoever looks at the phone, again and again, finds what lies there on any other day.
+    await unlockAndLook();
+    const [asked, before] = [await phoneTime(), (await calls('/device/sos')).length];
+    await touchTile('Sessiz SOS');
+    result('an own silent SOS: the server has it', !!(await until(async () => (await calls('/device/sos')).length > before, 15_000)));
+    for (const time of ['first', 'second']) {
+      await dark();
+      result(`… dark for the ${time} time: it stays dark, without a sound`, !(await isAwake()) && (await isStill()));
+      await wake();
+      result('… and the card can be read as always', await reads('Health card', 5000));
+    }
+    say(`posted during the silent SOS: ${await posted(asked)}`);
+    await picture('lockscreen-silent-sos');
+    await tell('sos-end');
+
+    // With an always-on display Android lights the dark screen up for whatever it takes for news.
+    const doze = async () => (await sh('dumpsys activity service com.android.systemui/.SystemUIService DozeLog')).split('\n').filter((l) => /pulse/i.test(l) && /notif/i.test(l));
+    await sh('settings put secure doze_enabled 1; settings put secure doze_always_on 1');
+    await unlockAndLook();
+    await dark();
+    const state = (await sh('dumpsys power')).match(/mWakefulness=(\w+)/)?.[1];
+    say(`always-on display: the phone is ${state}; ${(await doze()).slice(-4).map((l) => l.trim()).join(' | ').slice(0, 400) || 'no pulse for a notification'}`);
+    await sh('settings delete secure doze_always_on; settings delete secure doze_enabled');
   },
 
   /** A siren while somebody is on the phone: a siren next to the ear can do harm. */

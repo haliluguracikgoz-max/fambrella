@@ -31,9 +31,12 @@ import online.fambrella.alert.card.AlertActivity
 import online.fambrella.alert.card.NeutralActivity
 import online.fambrella.alert.own.OwnWay.State
 import online.fambrella.alert.ui.SosRing
+import online.fambrella.core.DeviceConfig
 import online.fambrella.core.Envelope
 import online.fambrella.core.FbPerson
 import online.fambrella.core.SosEnd
+import online.fambrella.core.SosKind
+import online.fambrella.core.parseJsonObject
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
@@ -332,6 +335,29 @@ class WayInTest {
             card3.pause().stop().destroy()
         }
         over()
+
+        // Whoever looks at the phone during an own silent SOS finds the health card as on any other day, time after time.
+        part.healthNotice.follow(DeviceConfig.parse(parseJsonObject("""{"version":1,"healthCard":{"name":"Ayşe","bloodType":"A Rh+"}}""")))
+        fun afterDark(): List<Any?> {
+            shade.cancelAll()
+            shadowOf(power).turnScreenOn(false)
+            phone.sendBroadcast(Intent(Intent.ACTION_SCREEN_OFF))
+            assertTrue(pass(3000) { note("health") != null }, "the screen went dark: it lies there")
+            pass(500)
+            assertFalse(cardOpened())
+            assertFalse(vibrator.isVibrating)
+            assertFalse(power.isInteractive)
+            return note("health")!!.let {
+                val words = listOf(Notification.EXTRA_TITLE, Notification.EXTRA_TEXT).map { key -> "${it.extras.getCharSequence(key)}" }
+                words + listOf(it.channelId, it.visibility, it.flags, it.group, it.groupAlertBehavior, it.sortKey, it.category, it.color, it.actions?.size, it.fullScreenIntent) + shade.activeNotifications.map { one -> one.tag }.sorted()
+            }
+        }
+        val anyDay = List(2) { afterDark() }
+        val silent = part.startSos(SosKind.Silent)
+        assertTrue(pass(3000) { part.driver.quiet.value })
+        assertEquals(anyDay, List(2) { afterDark() })
+        part.endSos(silent, SosEnd.Safe)
+        part.healthNotice.follow(null)
     }
 
     private fun Activity.reads(words: String) = views(window.decorView).any { it is TextView && words in it.text }
