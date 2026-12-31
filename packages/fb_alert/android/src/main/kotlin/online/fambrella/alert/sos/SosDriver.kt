@@ -94,7 +94,7 @@ internal class SosDriver(
     /** True while nothing on this phone may give the person away. */
     val quiet = MutableStateFlow(marked?.kind == SosKind.Silent)
 
-    /** Messages that the person has to send from the SMS app. */
+    /** Messages that the person has to send from the SMS app: first those that were not opened there yet. */
     val byHand = MutableStateFlow<List<Sms>>(emptyList())
 
     /** Reads what was left over, then works for as long as the process lives. */
@@ -185,8 +185,8 @@ internal class SosDriver(
         change(id) { SosPlan.result(it, key, state, world.now()) }
     }
 
-    /** The person has sent a message from the SMS app, or at least opened it there. */
-    fun sentByHand(key: String) = change { SosPlan.result(it, key, Sms.State.Handed, world.now()) }
+    /** The person has opened a message in the SMS app. */
+    fun openedByHand(key: String) = change { SosPlan.opened(it, key) }
 
     /** Airplane mode is off, or a SIM is ready again. */
     fun radioBack() {

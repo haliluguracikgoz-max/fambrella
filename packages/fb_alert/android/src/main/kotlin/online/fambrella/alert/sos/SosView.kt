@@ -102,7 +102,7 @@ internal object SosView {
     /** How far it has got with one person. */
     private fun state(sms: Sms?, canText: Boolean): String = when (sms?.state) {
         Sms.State.Sending -> "sending"
-        Sms.State.Sent, Sms.State.Handed -> "sent"
+        Sms.State.Sent -> "sent"
         Sms.State.Delivered -> "delivered"
         Sms.State.Failed -> "failed"
         Sms.State.Waiting, null -> if (!canText) "none" else if (sms != null && sms.tries > 1) "failed" else "waiting"

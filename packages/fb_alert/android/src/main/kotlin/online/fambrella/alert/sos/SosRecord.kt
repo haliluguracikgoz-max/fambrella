@@ -100,6 +100,11 @@ internal data class SosRecord(
         val tries: Int = 0,
         /** Into how many parts it was cut. */
         val parts: Int = 0,
+        /**
+         * How often the person has opened it in the SMS app. Whether they pressed "send" there, and whether it went out, we
+         * never learn. So this never counts as sent: it goes on waiting.
+         */
+        val opened: Int = 0,
     ) {
         /** [Loud] follows a silent SOS that was made loud, so somebody may get both. */
         enum class What { Loud, Silent, Clear }
@@ -115,9 +120,6 @@ internal data class SosRecord(
             /** The other phone has confirmed it. */
             Delivered,
 
-            /** Ready in the SMS app, where the person has to press send. We never learn whether that happened. */
-            Handed,
-
             /** Trying again is useless. */
             Failed,
         }
@@ -125,7 +127,7 @@ internal data class SosRecord(
         /** The same for the same message to the same phone, however the number is written. */
         val key: String get() = "${what.name}:${Phones.key(phone)}"
 
-        /** Whether it may have arrived. */
+        /** Whether this phone has sent it, so that it may have arrived. */
         val out: Boolean get() = state != State.Waiting && state != State.Failed
     }
 
@@ -184,6 +186,7 @@ internal data class SosRecord(
                     put("since", m.since.toJson())
                     put("tries", m.tries)
                     put("parts", m.parts)
+                    put("opened", m.opened)
                 })
             }
         }
@@ -238,6 +241,7 @@ internal data class SosRecord(
                         since = Moment.parse(m.obj("since")) ?: began,
                         tries = m.int("tries") ?: 0,
                         parts = m.int("parts") ?: 0,
+                        opened = m.int("opened") ?: 0,
                     )
                 },
                 ending = json.obj("ending")?.let { e ->

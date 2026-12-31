@@ -104,7 +104,7 @@ class SosShotsTest {
             page("rest$end") { rest(around(), 2000) }
             page("running$end") { running(onTheWay, around()) }
             page("running-sms$end") { running(noInternet, around(online = false)) }
-            page("over$end") { over(ended(SosEnd.Safe), online = true) }
+            page("over$end") { over(ended(SosEnd.Safe), around()) }
         }
     }
 
@@ -167,10 +167,10 @@ class SosShotsTest {
         // Whatever there is to say, the eye stays on the faces and the time, and nothing slips away under the finger.
         assertEquals(1, (running + rest).map { view -> children(view).first { it is DiscView }.top }.toSet().size)
         page("by-hand") { running(record(11, sms = listOf(sms("ayse", Sms.State.Waiting))), around(online = false, byHand = listOf(sms("ayse", Sms.State.Waiting)))) }
-        page("over-mistake") { over(ended(SosEnd.Mistake), online = true) }
-        page("over-offline") { over(ended(SosEnd.Safe), online = false) }
-        page("over-by-others") { over(ended(SosEnd.Safe, confirmed = false), online = true) }
-        page("over-before-anybody-knew") { over(record(3).copy(ending = SosRecord.Ending(SosEnd.Mistake, Instant.EPOCH, now, true, told = true)), online = true) }
+        page("over-mistake") { over(ended(SosEnd.Mistake), around()) }
+        page("over-offline") { over(ended(SosEnd.Safe), around(online = false)) }
+        page("over-by-others") { over(ended(SosEnd.Safe, confirmed = false), around()) }
+        page("over-before-anybody-knew") { over(record(3).copy(ending = SosRecord.Ending(SosEnd.Mistake, Instant.EPOCH, now, true, told = true)), around()) }
         Unit
     }
 
@@ -181,8 +181,62 @@ class SosShotsTest {
             page("running-$lang") { running(onTheWay, around()) }
             page("running-sms-$lang") { running(noInternet, around(online = false)) }
             page("by-hand-$lang") { running(record(11, sms = listOf(sms("ayse", Sms.State.Waiting))), around(online = false, byHand = listOf(sms("ayse", Sms.State.Waiting)))) }
-            page("over-offline-$lang") { over(ended(SosEnd.Safe), online = false) }
+            page("over-offline-$lang") { over(ended(SosEnd.Safe), around(online = false)) }
+            page("by-hand-again-$lang") { byHandAgain() }
+            page("over-by-hand-$lang") { overByHand(3) }
         }
+    }
+
+    private fun byHand(count: Int, what: Sms.What = Sms.What.Loud, opened: Int = 0) =
+        listOf("Selin", "Kemal", "Ayşe", "Can").take(count).mapIndexed { i, name -> Sms("+90 555 000 00 1$i", name, null, what, Sms.State.Waiting, now, opened = opened) }
+
+    private fun SosPages.byHandAgain() = byHand(1, opened = 1).let { running(record(43, sms = it), around(emptyList(), online = false, byHand = it)) }
+
+    private fun SosPages.overByHand(count: Int, opened: Int = 0, members: List<SummaryMember> = emptyList()) = byHand(count, Sms.What.Clear, opened).let {
+        over(record(60, sms = it).copy(ending = SosRecord.Ending(SosEnd.Safe, Instant.EPOCH, now, confirmed = true, told = true)), around(members, byHand = it))
+    }
+
+    @Test fun `a message that was only opened is still ready, and there is a way back to it`() = with(Glass()) {
+        val pages = SosPages(context)
+        val offline = "İnternet yok, denemeye devam ediyoruz"
+        val again = "SMS gitmediyse yeniden aç"
+        page("by-hand-again") { byHandAgain() }
+        pages.byHandAgain().let {
+            assertEquals(listOf("SMS hazır", offline, again), listOf(it.title, it.line, it.note))
+            assertEquals(listOf("SMS gönder: Selin", "Acil çağrı 112", "Güvendeyim"), it.buttons.map { button -> button.label })
+        }
+        // The next one has not been opened yet, so there is nothing to repeat.
+        val two = byHand(2).let { (selin, kemal) -> listOf(kemal, selin.copy(opened = 1)) }
+        pages.running(record(43, sms = two), around(emptyList(), online = false, byHand = two)).let {
+            assertEquals("SMS gönder: Kemal", it.buttons[0].label)
+            assertNull(it.note)
+        }
+    }
+
+    @Test fun `whoever may have got a message by hand can be told by hand that all is well`() = with(Glass()) {
+        val pages = SosPages(context)
+        page("over-by-hand") { overByHand(1) }
+        page("over-by-hand-three") { overByHand(3, opened = 1) }
+        // Alone in the family, so nobody in it is told anything.
+        pages.overByHand(1).let {
+            assertEquals("SOS bitti" to null, it.title to it.line)
+            assertEquals(listOf("Haber ver: Selin", "Yanlışlıkla bastım", "Kapat"), it.buttons.map { button -> button.label })
+            assertNull(it.note)
+        }
+        assertEquals("SMS gitmediyse yeniden aç", pages.overByHand(1, opened = 1).note)
+        // The server has never heard of it, so it tells nobody either.
+        assertEquals("SOS bitti" to null, pages.overByHand(1, members = Samples.members).let { it.title to it.line })
+        // Only so many fit, and those who were not opened yet come first.
+        val four = byHand(4, Sms.What.Clear).mapIndexed { i, sms -> if (i == 0) sms.copy(opened = 1) else sms }
+        val over = record(60, sms = four).copy(ending = SosRecord.Ending(SosEnd.Safe, Instant.EPOCH, now, confirmed = true, told = true))
+        assertEquals(
+            listOf("Kemal", "Ayşe", "Can").map { "Haber ver: $it" },
+            pages.over(over, around(emptyList(), byHand = four.sortedBy { it.opened })).buttons.take(3).map { it.label },
+        )
+        // With somebody in the family it is as it was; alone nobody reads that a family was told.
+        val alone = ended(SosEnd.Safe).copy(alone = true, people = emptyList())
+        assertEquals("Ailene güvende olduğunu haber verdik", pages.over(ended(SosEnd.Safe), around()).title)
+        for (page in listOf(pages.over(alone, around(emptyList())), pages.over(alone, around(emptyList(), online = false)))) assertEquals("SOS bitti" to null, page.title to page.line)
     }
 
     @Test fun `with large letters, on a small screen and with a large family`() {
@@ -191,11 +245,14 @@ class SosShotsTest {
             page("off-large-$scale") { off("112") }
             page("running-large-$scale") { running(onTheWay, around()) }
             page("touched-large-$scale", touch = "Kemal") { running(onTheWay, around()) }
+            page("by-hand-again-large-$scale") { byHandAgain() }
+            page("over-by-hand-large-$scale") { overByHand(3, opened = 1) }
         }
         with(Glass(width = 320, height = 480)) {
             page("rest-small") { rest(around(), 2000) }
             page("off-small") { off("112") }
             page("running-small") { running(onTheWay, around()) }
+            page("over-by-hand-small") { overByHand(3, opened = 1) }
         }
         val many = Samples.members + (1..7).map { i -> member("x$i", listOf("Zehra", "Ali", "Elif", "Oya", "Umut", "Derya", "Ömer")[i - 1], i) }
         with(Glass()) {
@@ -224,6 +281,9 @@ class SosShotsTest {
         story.forget()
         assertNull(story.running(over))
         assertNull(story.end, "opened once more")
+        story.tells(over.id)
+        assertNull(story.running(over))
+        assertEquals(SosEnd.Safe, story.end?.ending?.reason, "ended in the app, and opened to tell it")
         story.running(onTheWay.copy(id = "next"))
         assertNull(story.end)
         assertNull(story.running(onTheWay.copy(id = "quiet", kind = SosKind.Silent)), "a silent one is never shown")

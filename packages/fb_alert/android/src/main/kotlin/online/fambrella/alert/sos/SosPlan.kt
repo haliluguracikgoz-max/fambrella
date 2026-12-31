@@ -70,7 +70,7 @@ internal object SosPlan {
     private val STALE: Duration = Duration.ofMinutes(10)
     private val FRESH: Duration = Duration.ofSeconds(20)
     private val PAUSES_S = listOf(0, 5, 10, 20, 30, 45, 60)
-    private val ARRIVES = setOf(State.Sent, State.Delivered, State.Handed)
+    private val ARRIVES = setOf(State.Sent, State.Delivered)
 
     /** The state of the phone that a decision depends on. */
     data class Around(
@@ -91,7 +91,7 @@ internal object SosPlan {
         val tellEnd: Boolean = false,
         /** Messages to send now. */
         val send: List<Sms> = emptyList(),
-        /** Messages the person has to send from the SMS app. */
+        /** Messages the person has to send from the SMS app: first those that were not opened there yet. */
         val byHand: List<Sms> = emptyList(),
         /** When to look again if nothing happens before. Null: only when something happens. */
         val againMs: Long? = null,
@@ -115,7 +115,7 @@ internal object SosPlan {
             // Nor from the SMS app: a message that cannot leave must not be offered as ready.
             around.radioOff -> emptyList<Sms>() to emptyList()
             // The SMS app on the screen would give a silent SOS away.
-            !around.direct -> emptyList<Sms>() to waiting.filter { r.loud }
+            !around.direct -> emptyList<Sms>() to waiting.filter { r.loud }.sortedBy { it.opened }
             else -> waiting.filter { due(it, now, times) && fits(it, r, now, times) } to emptyList()
         }
 
@@ -216,9 +216,9 @@ internal object SosPlan {
     fun nobodyKnows(r: SosRecord, now: Moment): Boolean =
         now - r.began >= UNREACHED_MS && !someoneKnows(r) && r.sms.none { it.state in ARRIVES }
 
-    /** Whoever got a message hears that it is over. What was not sent yet is dropped. */
+    /** Whoever got a message, or may have got one by hand, hears that it is over. What was not sent yet is dropped. */
     private fun farewell(r: SosRecord, now: Moment): SosRecord {
-        val clear = r.sms.filter { it.what != What.Clear && it.out }
+        val clear = r.sms.filter { it.what != What.Clear && (it.out || it.opened > 0) }
             .distinctBy { Phones.key(it.phone) }
             .map { Sms(it.phone, it.name, it.memberId, What.Clear, State.Waiting, now) }
         return r.copy(sms = r.sms.filter { it.what == What.Clear || it.state != State.Waiting }).with(clear)
@@ -405,6 +405,9 @@ internal object SosPlan {
             else -> it.copy(state = state, since = now)
         }
     }
+
+    /** The person has opened it in the SMS app. */
+    fun opened(r: SosRecord, key: String): SosRecord = change(r, key) { it.copy(opened = it.opened + 1) }
 
     /** The radio is back: what waits is tried at once. */
     fun radioBack(r: SosRecord): SosRecord =

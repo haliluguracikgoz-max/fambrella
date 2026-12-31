@@ -50,6 +50,8 @@ internal class SosActivity : FullScreen(), SosPageView.Listener {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         part.way.enter(this)
+        // The end of an SOS must not look like the button for a moment.
+        if (savedInstanceState == null) intent.getStringExtra(ENDED)?.let(story::tells)
         pages = SosPages(texts)
         view = SosPageView(texts, look, pages::told, this)
         fill(view) { top, bottom ->
@@ -95,7 +97,12 @@ internal class SosActivity : FullScreen(), SosPageView.Listener {
     private fun opened(intent: Intent) {
         story.forget()
         val text = intent.getStringExtra(TEXT)
+        val ended = intent.getStringExtra(ENDED)
         when {
+            ended != null -> {
+                story.tells(ended)
+                view.show(page())
+            }
             text != null -> onButton(SosPage.Does.Text(text))
             intent.getBooleanExtra(EMERGENCY, false) || isHelpless() -> emergency()
         }
@@ -123,7 +130,7 @@ internal class SosActivity : FullScreen(), SosPageView.Listener {
         val holdMs = part.core.config.value?.sos?.holdMs?.toLong() ?: HOLD_MS
         return when {
             running != null -> pages.running(running, around)
-            over != null -> pages.over(over, around.online)
+            over != null -> pages.over(over, around)
             isHelpless() -> if (part.standing() == Standing.Off) pages.off(around.emergency) else pages.nobody(around.emergency)
             else -> (if (step.value == Step.Ask) pages.ask(around, holdMs) else pages.rest(around, holdMs, early = step.value == Step.Early))
                 // Before it is known who will be told, the page does not say that it is nobody.
@@ -225,6 +232,7 @@ internal class SosActivity : FullScreen(), SosPageView.Listener {
         private const val LICENCE = "/licence"
         private const val EMERGENCY = "emergency"
         private const val TEXT = "text"
+        private const val ENDED = "ended"
         private const val READY_MS = 3000L
         private const val REFRESH_MS = 1000L
         private const val EXPLAIN_MS = 3000L
@@ -233,8 +241,9 @@ internal class SosActivity : FullScreen(), SosPageView.Listener {
         fun intent(context: Context): Intent =
             Intent(ACTION).setClass(context, SosActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_USER_ACTION)
 
-        /** Shows it now. Only possible while a screen of the app is visible. */
-        fun start(context: Context): Boolean = runCatching { context.startActivity(intent(context)) }.isSuccess
+        /** Shows it now, or with [ended] how that one has ended. Only possible while a screen of the app is visible. */
+        fun start(context: Context, ended: String? = null): Boolean =
+            runCatching { context.startActivity(intent(context).putExtra(ENDED, ended)) }.isSuccess
 
         /** For a notification or a tile. */
         fun pending(context: Context, emergency: Boolean = false, text: String? = null): PendingIntent {

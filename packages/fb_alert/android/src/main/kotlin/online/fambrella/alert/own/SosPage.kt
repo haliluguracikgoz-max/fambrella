@@ -128,6 +128,12 @@ internal class SosStory {
         return now
     }
 
+    /** The page opens to tell the end of this one. */
+    fun tells(id: String) {
+        shown = id
+        end = null
+    }
+
     /** Somebody opens the page once more. */
     fun forget() {
         shown = null
@@ -148,7 +154,7 @@ internal class SosPages(context: Context) {
         val online: Boolean,
         /** Airplane mode, without any other network. */
         val radioOff: Boolean = false,
-        /** Messages the person has to send from the SMS app. */
+        /** Messages the person has to send from the SMS app: first those that were not opened there yet. */
         val byHand: List<Sms> = emptyList(),
     )
 
@@ -200,7 +206,7 @@ internal class SosPages(context: Context) {
         return SosPage(
             title, line,
             Disc.Runs(around.now.elapsedMs - (around.now.wallMs - r.askedAt.toEpochMilli()).coerceAtLeast(0)),
-            people, note(r, people),
+            people, if (byHand != null && byHand.opened > 0) s(R.string.fb_alert_sos_text_again) else note(r, people),
             listOfNotNull(
                 byHand?.let { Button(s(R.string.fb_alert_sos_text_person, it.name.ifBlank { it.phone }), Style.Filled, Does.Text(it.key)) },
                 Button(s(R.string.fb_alert_emergency_call, around.emergency), Style.Red, Does.Emergency),
@@ -248,20 +254,32 @@ internal class SosPages(context: Context) {
         }
     }
 
-    /** It is over. Whoever has pressed "I'm safe" may still say that it was a mistake. */
-    fun over(r: SosRecord, online: Boolean): SosPage {
+    /**
+     * It is over. Whoever has pressed "I'm safe" may still say that it was a mistake, and tells those by hand who may have
+     * a message by hand. The family hears it from the server, if there is anybody in it and the server knew of the SOS.
+     */
+    fun over(r: SosRecord, around: Around): SosPage {
         val ending = r.ending
-        val anybody = r.accepted != null || SosPlan.smsTo(r).isNotEmpty()
+        val sent = SosPlan.smsTo(r).isNotEmpty()
+        val anybody = r.accepted != null || sent || r.sms.any { it.what == Sms.What.Clear || it.opened > 0 }
+        val family = around.setup.members.isNotEmpty() && !r.alone && (r.accepted != null || sent)
         val (title, line) = when {
             !anybody -> s(R.string.fb_alert_sos_over) to s(R.string.fb_alert_nobody_told)
-            ending == null || !ending.confirmed -> s(R.string.fb_alert_sos_over) to null
-            !online -> s(R.string.fb_alert_sos_over) to s(R.string.fb_alert_waits_for_connection)
+            ending == null || !ending.confirmed || !family -> s(R.string.fb_alert_sos_over) to null
+            !around.online -> s(R.string.fb_alert_sos_over) to s(R.string.fb_alert_waits_for_connection)
             ending.reason == SosEnd.Mistake -> s(R.string.fb_alert_sos_over_mistake) to null
             else -> s(R.string.fb_alert_sos_over_safe) to null
         }
         val undo = Button(s(R.string.fb_alert_mistake), Style.Outline, Does.Mistake)
             .takeIf { anybody && ending?.confirmed == true && ending.reason == SosEnd.Safe }
-        return SosPage(title, line, Disc.Done, buttons = listOfNotNull(undo, Button(s(R.string.fb_alert_close), Style.Filled, Does.Close)))
+        // In the order of the list, so that no button moves away under the finger. Whoever was opened makes room for the others.
+        val byHand = around.byHand.filter { it.what == Sms.What.Clear }.take(MOST_BY_HAND).sortedBy { sms -> r.sms.indexOfFirst { it.key == sms.key } }
+        val tell = byHand.map { Button(s(R.string.fb_alert_sos_tell_person, it.name.ifBlank { it.phone }), Style.Filled, Does.Text(it.key)) }
+        return SosPage(
+            title, line, Disc.Done,
+            note = s(R.string.fb_alert_sos_text_again).takeIf { byHand.any { it.opened > 0 } },
+            buttons = tell + listOfNotNull(undo, Button(s(R.string.fb_alert_close), if (tell.isEmpty()) Style.Filled else Style.Outline, Does.Close)),
+        )
     }
 
     /** The state of somebody in words, for whoever touches the face. */
@@ -318,5 +336,8 @@ internal class SosPages(context: Context) {
     private companion object {
         /** So long it is as if it had been said just now. */
         const val NEWS_MS = 120_000L
+
+        /** So many can be told by hand on one page. */
+        const val MOST_BY_HAND = 3
     }
 }

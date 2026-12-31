@@ -71,6 +71,8 @@
     <string name="fb_alert_sos_texted_person">%1$s: SMS gönderildi</string>
     <string name="fb_alert_sos_unreached_person">%1$s: ulaşılamadı</string>
     <string name="fb_alert_sos_text_person">SMS gönder: %1$s</string>
+    <string name="fb_alert_sos_text_again">SMS gitmediyse yeniden aç</string>
+    <string name="fb_alert_sos_tell_person">Haber ver: %1$s</string>
     <string name="fb_alert_safe">Güvendeyim</string>
     <string name="fb_alert_hold">Basılı tut</string>
     <string name="fb_alert_mistake">Yanlışlıkla bastım</string>

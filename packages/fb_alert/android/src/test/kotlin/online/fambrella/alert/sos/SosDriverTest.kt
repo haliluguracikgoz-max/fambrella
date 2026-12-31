@@ -818,13 +818,65 @@ class SosDriverTest {
         pass(8)
         assertEquals(emptyList(), w.diary)
         assertEquals(listOf("Kemal", "Mehmet", "Zeynep"), w.driver.byHand.value.map { it.name })
-        w.driver.sentByHand(w.driver.byHand.value.first().key)
+        w.driver.end(id, SosEnd.Safe)
         pass(1)
-        assertEquals(listOf("Mehmet", "Zeynep"), w.driver.byHand.value.map { it.name })
-        assertEquals(SosStage.Sms, w.driver.sos.value?.stage)
+        assertEquals(emptyList(), w.driver.byHand.value, "nobody has got one")
+    }
+
+    @Test fun `opening a message by hand never counts as sent, and the way to it stays open`() = story { w ->
+        w.known = w.point()
+        w.online = false
+        w.direct = false
+        val id = w.driver.start(SosKind.Sos, null, null, null)
+        pass(8)
+        fun names() = w.driver.byHand.value.map { it.name }
+        fun open() = w.driver.openedByHand(w.driver.byHand.value.first().key)
+        // The next one first, and when all were opened, all of them again in the same order.
+        open()
+        pass(1)
+        assertEquals(listOf("Mehmet", "Zeynep", "Kemal"), names())
+        repeat(2) { open(); pass(1) }
+        assertEquals(listOf("Kemal", "Mehmet", "Zeynep"), names())
+        open()
+        pass(20)
+        assertEquals(listOf("Mehmet", "Zeynep", "Kemal"), names())
+        // Neither the phone nor the server says that anybody has one.
+        val r = w.driver.current.value!!
+        assertEquals(emptyList(), SosPlan.smsTo(r))
+        assertEquals("[]", SosPlan.body(r)["smsSentTo"].toString())
+        assertTrue(SosPlan.nobodyKnows(r, w.now()))
+        assertEquals(SosStage.Sending, w.driver.sos.value?.stage)
+        assertTrue(w.driver.sos.value!!.people.none { it.reach == Reach.Sms })
+        assertTrue(SosView.json(r, w.setup, canText = false).toString().let { "\"none\"" in it && "\"sent\"" !in it })
+        // It is not forgotten when the process ends either.
+        assertEquals(r, SosRecord.parse(r.toJson()))
+        // Whoever may have got one is told by hand that all is well, for as often as the person likes.
+        w.driver.end(id, SosEnd.Safe)
+        pass(1)
+        assertEquals(listOf("Kemal", "Mehmet", "Zeynep"), names().sorted())
+        assertTrue(w.driver.byHand.value.all { it.what == Sms.What.Clear })
+        val first = w.driver.byHand.value.first()
+        open()
+        pass(1)
+        assertTrue(w.driver.byHand.value.any { it.key == first.key }, "it may be opened again")
+    }
+
+    @Test fun `only those who were opened by hand are told by hand that it is over`() = story { w ->
+        w.known = w.point()
+        w.online = false
+        w.direct = false
+        val id = w.driver.start(SosKind.Sos, null, null, null)
+        pass(8)
+        w.driver.openedByHand(w.driver.byHand.value.first().key)
         w.driver.end(id, SosEnd.Safe)
         pass(1)
         assertEquals(listOf("Kemal"), w.driver.byHand.value.map { it.name })
+        // Once this phone may send them by itself, nobody has to do it by hand.
+        w.direct = true
+        w.driver.wake()
+        pass(5)
+        assertEquals(emptyList(), w.driver.byHand.value)
+        assertEquals(1, w.log("SMS Clear to Kemal").size)
     }
 
     @Test fun `in airplane mode no message is offered as ready, and as soon as it ends all of them are`() = story { w ->
