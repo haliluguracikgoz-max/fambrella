@@ -92,11 +92,14 @@ class FbRow extends StatelessWidget {
             ),
           ),
         ],
-        if (note case final note?)
+        if (note case final note?) ...[
+          // In the same color two sentences without a full stop would run into one.
+          if (subtitleColor == null) const SizedBox(height: FbSpace.x2),
           Text(
             format.standing(note),
             style: t.caption.tabular.tinted(c.inkSoft),
           ),
+        ],
       ],
     );
 
