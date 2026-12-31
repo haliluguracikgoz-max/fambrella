@@ -16,7 +16,7 @@
     <!-- Siren -->
     <string name="fb_alert_siren_title">صفّارة من %1$s</string>
     <string name="fb_alert_siren_missed">فاتتك صفّارة من %1$s</string>
-    <string name="fb_alert_siren_answered">وصل ردّك إلى %1$s</string>
+    <string name="fb_alert_siren_answered">أرسلنا إلى %1$s أنك هنا</string>
     <string name="fb_alert_waits_for_connection">سيُرسل ردّك فور عودة الإنترنت</string>
 
     <!-- Somebody else needs help -->

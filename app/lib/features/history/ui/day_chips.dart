@@ -37,7 +37,7 @@ class DayChips extends ConsumerWidget {
             label: format.sentence(
               i < 2
                   ? format.day(day)
-                  : '${_weekday(format, day)}\u00A0${day.day}',
+                  : '${format.shortWeekday(day)}\u00A0${day.day}',
             ),
             isChosen: day == chosen,
             onTap: () => onChosen(day),
@@ -46,12 +46,6 @@ class DayChips extends ConsumerWidget {
     );
   }
 }
-
-/// One letter, as above an Arabic calendar, says nothing beside a number: "ث 23".
-String _weekday(FbFormat format, DateTime day) =>
-    format.language == FbLanguage.ar
-    ? format.weekday(day)
-    : format.shortWeekday(day);
 
 class _Day extends StatelessWidget {
   const _Day(
