@@ -122,7 +122,10 @@ test('a low battery is told once, although the server starts anew before the pho
   await nermin.phone.post('/power-off', { at: kit.clock.now(), battery });
   await nermin.phone.offline();
   await kit.restart();
-  await kit.clock.advance('10m');
+  // It may be on again without our knowing, so it gets the twenty minutes of every phone after a start.
+  await kit.clock.advance('19m');
+  expect(kit.pushes(kemal)).toHaveLength(1);
+  await kit.clock.advance('20m');
   // Now they know that it is off, and why. Neither comes a second time.
   expect(kit.pushes(kemal)).toHaveLength(2);
   expect(reads(kemal).at(-1)).toContain('Nermin: telefonu kapandı');

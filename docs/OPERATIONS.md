@@ -51,6 +51,24 @@ Variables of the service on Railway; a change is staged there and becomes real w
 
 When a key has leaked, change it first and look for the reason afterwards.
 
+## What becomes of an alarm
+
+The links of each chain in their order, and what holds when one of them breaks. The rule for all: no alarm ends with nobody, nobody is told something that is not true, and whoever called for help sees what really happened. The stories that break them are named at the end of each line; those of `core/broken.test.ts` (the database breaks) and `core/together.test.ts` (two things at once) belong to all of them.
+
+| Alarm | Its links | When one breaks |
+|---|---|---|
+| **SOS** | thumb, 2 s → record on the phone → server, one transaction with all alarms → link to every phone → it rings → "Geliyorum" | No word from the server within 8 s: SMS to the family and the contacts, and the phone goes on trying. A phone that does not ring within 20 s: SMS to it. Nobody rings, or nobody has reacted after 3 min: SMS to the contacts too. The server rings again after 1 and 3 min and sends a mail. Nothing at all gets out: the screen says that nobody knows yet. `modules/sos`, `SosDriverTest.kt` |
+| **SOS, silent** | the same, but only to those who were chosen | The same without anything on the screen or a sound. Whoever is left out sees a phone without connection, also in the server's restarts. `silentSos*.test.ts` |
+| **Crash** | impact while driving → 30 s → SOS | Everything on the phone up to the SOS, so it needs no server |
+| **Siren** | sender → server → link → it rings → "Buradayım" | After 10 s the sender reads who did not ring and can call. Rung again after 2 and 4 min. Nothing rings after ten minutes, or once the sender has stopped it. `modules/sirens` |
+| **Question** ("Nasılsın?") | asked → louder → close contacts → family | A phone without connection is called that and not silent. "Yardım lazım" that the server does not answer within 8 s becomes an SOS on the phone. `modules/checkins` |
+| **Inactivity** | the phone notices a sign of life → heartbeat → 4 h without one → a question | The watch plans itself anew and is never given up. A silence that was the server's does not count. `modules/safety/watch.test.ts` |
+| **Timer** | server keeps the time → 2 min of ringing on the phone → the chosen ones | The phone rings without the server, the server tells without the phone, with the last place it knows. Nobody chosen is left or reached: the next circle. `modules/timers` |
+| **Late on a trip** | expected time + 15 min → a question, the followers first | An arrival without internet is told later with its own time. `modules/trips` |
+| **Missed dose** | the phone reminds by itself → 30 min → close contacts | After a start or an outage of the server phones get 5 min to say what was taken. `modules/meds` |
+| **Low battery, phone off** | the phone says it, off in its last second → close contacts | An off that the server heard is told after 5 min, or 20 min after a start of the server, unless the phone is back. Off without a word: unreachable after 45 min, which is told where somebody wants that or inactivity is on. `modules/safety/phone.test.ts` |
+| **Arrival** | phone, or the server from a position → family | The phone keeps what it could not say, and says it with its own time. `modules/places` |
+
 ## Read the log
 
 `railway logs`, or Observability on the website. The filters are different: `railway logs --filter "@level:error"`, on the website `level=error` (*not tried*). How long it is kept depends on the plan: 7 days on Hobby, 30 on Pro. Every line is one JSON object. It never holds a name, an address, a position or a text, so nobody can be found in it; look by the time.

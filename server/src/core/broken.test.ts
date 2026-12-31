@@ -5,10 +5,10 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 import { stories as people } from '../modules/checkins/testing.ts';
 import { stories } from '../modules/sos/testing.ts';
 import { admin } from '../testing/database.ts';
-import { createKit, type TestMember } from '../testing/kit.ts';
+import { createKit, type Json, type TestMember } from '../testing/kit.ts';
 import type { Moment } from '../testing/wire.ts';
 import { isAway, openDatabase } from './db.ts';
-import { plus } from './time.ts';
+import { localDay, localTime, plus } from './time.ts';
 
 // The database breaks at the worst moment and is back a little later. What a phone said just then it says again, as
 // every phone does until it has an answer. Nobody may miss an alarm because of it, nor hear anything that is not true.
@@ -54,6 +54,9 @@ async function outage(minutes: number, meanwhile: () => unknown = () => {}) {
   vi.spyOn(performance, 'now').mockImplementation(() => real() + minutes * 60_000);
   kit.clock.set(plus(kit.clock.now(), `${minutes}m`));
   meanwhile();
+  // What was due meanwhile is looked at before any phone has said a word.
+  kit.wire.mend();
+  await kit.settle();
   await mend();
 }
 
@@ -343,6 +346,29 @@ describe('a phone that is lost', () => {
   });
 });
 
+test('a dose that was taken during a long outage is not missed: the phone could not say so', async () => {
+  const { nermin, kemal } = await home();
+  await nermin.user.put('/me/consents/health', { version: '1', given: true });
+  const due = plus(kit.clock.now(), '10m');
+  const day = localDay(due, 'Europe/Istanbul');
+  await nermin.post('/meds', {
+    memberId: nermin.id,
+    name: 'Tansiyon ilacı',
+    dose: '1 tablet',
+    times: [localTime(due, 'Europe/Istanbul')],
+    days: { kind: 'daily' },
+  });
+  const doses = async (): Promise<Json[]> =>
+    (await nermin.get('/doses', { memberId: nermin.id, from: day, to: day })).items;
+  const [dose] = await doses();
+  kit.clear();
+  await outage(50);
+  await nermin.post(`/doses/${dose?.id}`, { state: 'taken', at: plus(due, '2m') });
+  await kit.clock.advance('1h');
+  expect((await doses()).map(({ state }) => state)).toEqual(['taken']);
+  expect(reads(kemal)).toEqual([]);
+});
+
 test('a timer that ran out during an outage rings on the phone first, and then the chosen one hears of it', async () => {
   const { ayse, mehmet } = await home();
   await ayse.post('/timers', { id: randomUUID(), minutes: 30, alertIds: [mehmet.id] });
@@ -363,7 +389,10 @@ test('a question that nobody answered goes on after an outage: first louder, the
   await outage(60);
   await reconnect(ayse, nermin, kemal);
   expect(kit.pushes(kemal)).toEqual([]);
-  await kit.clock.advance('30m');
-  expect(kit.pushes(nermin).length).toBeGreaterThan(0);
+  // Two minutes for an answer that was only waiting for us.
+  await kit.clock.advance('3m');
+  expect(kit.pushes(nermin)).toHaveLength(1);
+  expect(kit.pushes(kemal)).toEqual([]);
+  await kit.clock.advance('6m');
   expect(kit.pushes(kemal)).toHaveLength(1);
 });
