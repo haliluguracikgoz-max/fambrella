@@ -249,7 +249,7 @@ class _EditorState extends ConsumerState<_Editor> {
     if (!mounted) return;
     showFbToast(
       context,
-      l10n.medsEnded(name: med.name),
+      l10n.medsEnded(name: context.format.isolate(med.name)),
       actionLabel: l10n.medsUndo,
       onAction: () => unawaited(quietly(() => edits.resume(med))),
     );
@@ -260,7 +260,10 @@ class _EditorState extends ConsumerState<_Editor> {
     final med = _saved!;
     await _edits.delete(med);
     if (!mounted) return;
-    showFbToast(context, context.l10n.medsDeleted(name: med.name));
+    showFbToast(
+      context,
+      context.l10n.medsDeleted(name: context.format.isolate(med.name)),
+    );
     fbGoBack(context);
   });
 
@@ -318,7 +321,7 @@ class _EditorState extends ConsumerState<_Editor> {
                 if (!widget.family.isMe(widget.person)) ...[
                   const SizedBox(height: 4),
                   Text(
-                    l10n.medsFor(name: person.name),
+                    l10n.medsFor(name: context.format.isolate(person.name)),
                     style: context.type.body.tinted(c.inkSoft),
                   ),
                 ],
