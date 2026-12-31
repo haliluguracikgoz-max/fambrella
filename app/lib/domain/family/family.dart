@@ -161,7 +161,6 @@ final familyProvider = cachedRead<FamilyState>(
   refreshOn: const {
     'family.changed',
     'member.changed',
-    'plan.changed',
     'presence.changed',
     'sos.changed',
   },

@@ -22,17 +22,10 @@ export const Day = z.iso.date().refine((day) => !day.startsWith('0000'));
 export const TimeOfDay = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
 export const Timezone = z.string().max(64).refine(isTimezone, 'unknown time zone');
 
-/**
- * Text a person types: trimmed and limited, and it may be empty. The database takes no NUL. No keyboard writes one, but
- * an SOS must not be refused over it.
- */
-export const text = (max: number) =>
-  z
-    .string()
-    .overwrite((typed) => typed.replaceAll('\0', '').trim())
-    .max(max);
-/** The same, not empty. */
-export const words = (max: number) => text(max).min(1);
+/** What a person types or pastes: trimmed, and without the zero character, which PostgreSQL refuses to keep. */
+export const typed = z.string().overwrite((text) => text.replaceAll('\0', '').trim());
+/** The same, not empty and limited. */
+export const words = (max: number) => typed.min(1).max(max);
 /** The same on one line, for names and titles. */
 export const line = (max: number) =>
   z

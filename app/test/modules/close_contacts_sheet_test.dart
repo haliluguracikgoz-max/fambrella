@@ -40,7 +40,7 @@ void main() {
   }
 
   testApp('they are told in the order of the taps', (tester, app) async {
-    app.server.answer(call, null);
+    app.server.answer(call, memberJson('nermin'));
     await show(tester, app);
     expect(find.text('Nermin için önce kim haber alsın?'), findsOneWidget);
     // Ayşe, Mehmet, Zeynep, Can, Kemal. Ayşe was chosen before.
@@ -80,7 +80,7 @@ void main() {
     tester,
     app,
   ) async {
-    app.server.answer(call, null);
+    app.server.answer(call, memberJson('nermin'));
     await show(tester, app);
     expect(
       find.text('Kimse seçili değilse önce ailenin bir yetişkini haber alır'),
@@ -115,7 +115,7 @@ void main() {
 
     app
       ..setOnline(true)
-      ..server.answer(call, null);
+      ..server.answer(call, memberJson('nermin'));
     await tap(tester, 'Kaydet');
     expect(find.byType(FbSheet), findsNothing);
   });

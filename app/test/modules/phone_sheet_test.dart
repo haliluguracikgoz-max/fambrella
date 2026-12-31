@@ -30,7 +30,7 @@ void main() {
           },
         ),
       )
-      ..answer(call, null);
+      ..answer(call, memberJson('nermin'));
     await show(tester, app);
     expect(find.text('Nermin hangi numaradan aransın?'), findsOneWidget);
     // Nothing to save as long as nothing stands there.

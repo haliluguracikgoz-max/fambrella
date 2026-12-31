@@ -71,7 +71,7 @@ void main() {
       expect(app.server.called('PATCH /me'), hasLength(1));
 
       await callForHelp(tester, app);
-      await endWhile(tester, app, () => answer.complete(userJson(id: me)));
+      await endWhile(tester, app, () => answer.complete(meJson(me: me)));
       expect(app.path, home);
       expect(find.byType(TextField), findsNothing);
       expect(find.byType(FbSheet), findsNothing);

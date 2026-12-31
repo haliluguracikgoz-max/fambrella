@@ -101,7 +101,10 @@ void main() {
       app,
     ) async {
       final phone = bigButtons(app);
-      app.server.on(sayOk, (_) => throw const FakeError(400, 'invalid'));
+      app.server.on(
+        sayOk,
+        (_) => throw const FakeError(400, 'invalid_request'),
+      );
       await open(tester, app);
       await tester.tap(find.text('İyiyim'));
       await tester.settle();
@@ -115,7 +118,7 @@ void main() {
       expect(find.text('Ailene haber verildi'), findsNothing);
       await tester.pump(const Duration(minutes: 2));
       expect(find.text('Haber verilemedi, tekrar dene'), findsOneWidget);
-      app.server.answer(sayOk, const <String, Object?>{});
+      app.server.answer(sayOk, null);
       await tester.tap(find.text('İyiyim'));
       await tester.settle();
       expect(find.text('Ailene haber verildi'), findsOneWidget);
@@ -355,7 +358,10 @@ void main() {
       await tester.settle();
 
       app.server.checkins([checkinJson(to: 'nermin')]);
-      app.server.emit('checkin.changed', {'id': 'question'});
+      app.server.emit('checkin.changed', {
+        'id': 'question',
+        'memberId': 'nermin',
+      });
       await tester.settle();
       expect(app.path, Links.checkin('question'));
 
@@ -384,7 +390,7 @@ void main() {
 
       app.server
         ..checkins([checkinJson(to: 'nermin', step: 2)])
-        ..emit('checkin.changed', {'id': 'question'});
+        ..emit('checkin.changed', {'id': 'question', 'memberId': 'nermin'});
       await tester.settle();
       expect(app.path, Links.checkin('question'));
     }, me: 'nermin');
@@ -723,7 +729,7 @@ void main() {
 
       app.server
         ..checkins(const [])
-        ..emit('checkin.changed', {'id': 'question'});
+        ..emit('checkin.changed', {'id': 'question', 'memberId': 'nermin'});
       await tester.settle();
       await tester.pump(const Duration(seconds: 2));
       await tester.settle();

@@ -16,9 +16,11 @@ Json inviteJson({
   'code': code,
   'url': 'https://www.fambrella.online/i/$code',
   'role': 'adult',
-  'name': null,
   'memberId': member,
+  'email': null,
   'expiresAt': timeToJson(shotTime.add(left)),
+  'usedAt': null,
+  'createdBy': 'ayse',
 };
 
 /// Somebody whose app has been closed for two days.

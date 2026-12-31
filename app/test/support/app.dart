@@ -58,11 +58,7 @@ class TestApp {
       }) {
     if (me == null || me == 'ayse') return;
     server
-      ..answer('GET /me', {
-        'user': userJson(id: me),
-        'memberships': [membershipJson(me: me)],
-        'licence': licenceJson(),
-      })
+      ..answer('GET /me', meJson(me: me))
       ..answer('GET $familyPath', familyJson(me: me))
       ..answer('GET $familyPath/shares', sharesJson(me: me));
   }
@@ -224,6 +220,7 @@ class TestApp {
     deviceInfoProvider.overrideWith(
       (ref) async => {
         'installId': 'install',
+        'kind': 'phone',
         'platform': 'android',
         'model': 'Pixel',
         'osVersion': '16',

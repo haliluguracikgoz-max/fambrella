@@ -396,7 +396,7 @@ void main() {
       );
       expect(sent, ['selma', 'nurten', 'tarik']);
 
-      app.server.on(put, (_) => throw const FakeError(503, 'unavailable'));
+      app.server.on(put, (_) => throw const FakeError(500, 'internal'));
       await drag('Selma', 200);
       expect(names(tester), ['Selma', 'Nurten', 'Tarık']);
     });
