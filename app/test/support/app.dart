@@ -348,7 +348,7 @@ void shotScreen(
   void Function(TestApp app)? prepare,
   Future<void> Function(WidgetTester tester, TestApp app)? act,
 }) {
-  for (final look in looks) {
+  for (final look in Look.wanted(looks)) {
     testWidgets('shot $group/$name $look', (tester) async {
       await withClock(Clock.fixed(shotTime), () async {
         final view = ShotView.prepare(tester, look, statusBar: true);

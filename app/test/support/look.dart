@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:fambrella/core/l10n/l10n.dart';
 import 'package:flutter/widgets.dart';
 
@@ -32,6 +34,25 @@ class Look {
 
   /// What every screen has to survive, see "Definition of done".
   static const all = [tr, trDark, en, deLarge, ar, trHuge];
+
+  /// The looks in which a picture is taken: [looks], unless somebody wants to walk through
+  /// the whole app in others. `SHOT_LOOKS=de@2,fr@2 flutter test …` draws every picture in
+  /// German and French at 200 %.
+  static List<Look> wanted(List<Look> looks) =>
+      switch (Platform.environment['SHOT_LOOKS']) {
+        null || '' => looks,
+        final asked => [
+          for (final one in asked.split(','))
+            Look(
+              language: FbLanguage.values.firstWhere(
+                (language) => language.code == one.split('@').first,
+              ),
+              textScale: double.parse(
+                one.contains('@') ? one.split('@').last : '1',
+              ),
+            ),
+        ],
+      };
 
   Look copyWith({Size? size, double? textScale, bool? dark}) => Look(
     language: language,
