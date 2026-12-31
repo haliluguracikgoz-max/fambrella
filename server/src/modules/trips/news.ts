@@ -6,7 +6,7 @@ import type { Notification, Words } from '../../core/notify.ts';
 import { ms } from '../../core/time.ts';
 import { ourKind, turnWords } from '../places/words.ts';
 import { destinationName } from './seen.ts';
-import { idsOf, knowing, secretly, type Running } from './trips.ts';
+import { idsOf, knowing, onlyKnownOn, secretly, type Running } from './trips.ts';
 
 /** What whoever follows hears about a trip. All of it is one notification that changes. */
 export type News = 'started' | 'changed' | 'silent' | 'overdue' | 'answered' | 'arrived' | 'ended' | 'closed';
@@ -145,14 +145,16 @@ const distance = (metres: number): Text =>
     ? { key: 'trips.metres', params: { n: metres } }
     : { key: 'trips.kilometres', params: { n: metres / 1000 } };
 
-/**
- * The traveller sees all the time who sees them, and can end it from there. A trip that nobody else may know of yet is
- * shown only on the phone it was started on.
- */
-export async function showTraveller(ctx: Ctx, traveller: Member, trip: Running): Promise<void> {
+/** The traveller sees all the time who sees them, and can end it from there. */
+export async function showTraveller(
+  ctx: Ctx,
+  traveller: Member,
+  trip: Running,
+  exceptDevices: string[] = [],
+): Promise<void> {
   const ours = ourKind(ctx, { name: trip.destName, kind: trip.destKind });
   await tellTheTraveller(ctx, traveller, trip, {
-    onlyDevice: (trip.missedStart && (await secretly(ctx, traveller))) || undefined,
+    exceptDevices,
     title: { key: 'trips.seenBy', params: await names(ctx, traveller, trip) },
     body: ours
       ? { key: UNTIL[ours] }
@@ -217,14 +219,13 @@ export async function tellGone(
   });
 }
 
-const tellTheTraveller = (
+/** A trip that nobody else may know of yet is only on the phone it was started on. */
+const tellTheTraveller = async (
   ctx: Ctx,
   traveller: Member,
   trip: Running,
   what: Pick<Notification, 'title' | 'body'> &
-    Partial<
-      Pick<Notification, 'ongoing' | 'listed' | 'buttons' | 'priority' | 'exceptDevices' | 'onlyDevice'>
-    >,
+    Partial<Pick<Notification, 'ongoing' | 'listed' | 'buttons' | 'priority' | 'exceptDevices'>>,
 ): Promise<void> =>
   ctx.notify({
     type: 'trip.own',
@@ -237,6 +238,7 @@ const tellTheTraveller = (
     link: traveller.hasLeft ? '/home' : `/trips/${trip.id}`,
     data: { tripId: trip.id },
     ttl: TTL,
+    onlyDevice: (await onlyKnownOn(ctx, traveller, trip)) ?? undefined,
     ...what,
   });
 

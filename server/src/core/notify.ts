@@ -219,7 +219,8 @@ export function createNotify(ctx: Ctx): { notify: Notify; tellPerson: TellPerson
       link,
       ...(once && { once }),
     };
-    if (listed && !(await list(address, entry))) return;
+    // The list is the same on all devices, so what only one of them may know is not in it.
+    if (listed && !onlyDevice && !(await list(address, entry))) return;
     await ctx.link.send([userId], {
       type,
       ...(member && { familyId: member.familyId, memberId: member.id }),
