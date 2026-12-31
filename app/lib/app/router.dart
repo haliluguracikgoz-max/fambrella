@@ -15,6 +15,9 @@ final routerProvider = Provider<GoRouter>((ref) {
 
   final router = GoRouter(
     initialLocation: Links.home,
+    // Any app on this phone may start ours and name a first page to Flutter. Some of ours
+    // do something the moment they open, `Links.askEverybody` for example.
+    overridePlatformDefaultLocation: true,
     refreshListenable: stage,
     redirect: (_, state) =>
         zone.run(() => gate(ref.read(stageProvider), state.uri.path)),

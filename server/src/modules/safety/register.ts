@@ -8,7 +8,7 @@ import { forget, look, lookAtAll, lookSoon, onBattery } from './watch.ts';
 const CRASH_COUNTDOWN_SEC = 30;
 
 export function register(ctx: Ctx): void {
-  ctx.jobs.handle('safety.look', (who) => look(ctx, who));
+  ctx.jobs.handle('safety.look', (who) => look(ctx, who), { endless: true });
 
   const lookAgain = ({ userId }: { userId: string }) => lookAtAll(ctx, userId);
   ctx.bus.on('device.powerOff', lookAgain);

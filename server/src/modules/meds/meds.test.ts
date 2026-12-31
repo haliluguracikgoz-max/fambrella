@@ -1,7 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { notificationPrefs } from '../../db/schema/index.ts';
 import type { TestMember } from '../../testing/kit.ts';
-import { onClock } from './doses.ts';
 import { createStories, PILL, states } from './story.ts';
 
 const { kit, day, at, agree, family, home, fullHouse, add, doses, answer, ringing } = await createStories();
@@ -223,9 +222,8 @@ describe('a missed dose', () => {
     const { ayse, nermin } = await home();
     await add(nermin, nermin);
     // Nobody was there at half past one, and at twenty to two the server starts.
-    await kit.ctx.jobs.cancel(`meds:${nermin.id}`);
-    await kit.clock.to(at('13:40'));
-    await onClock(kit.ctx, nermin.id, at('13:40'));
+    kit.clock.set(at('13:40'));
+    await kit.restart();
     await kit.clock.advance('4m');
     expect(kit.pushes(ayse)).toEqual([]);
 

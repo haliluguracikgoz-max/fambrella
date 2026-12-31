@@ -19,6 +19,7 @@ const OPEN: Record<Opening, string[]> = {
     'GET /v1/me/export',
     'PUT /v1/me/consents/:kind',
     'GET /v1/me/devices',
+    'DELETE /v1/me/devices',
     'DELETE /v1/me/devices/:id',
     // To leave a family, to hand it over or to delete it: whoever owns one can only then delete their account.
     `GET ${FAMILY}`,

@@ -33,7 +33,7 @@ export function createCleanup(ctx: Ctx): Cleanup {
       }
       await ctx.jobs.schedule(job(plus(now, '1h')));
     },
-    { transaction: false },
+    { transaction: false, endless: true },
   );
 
   return {

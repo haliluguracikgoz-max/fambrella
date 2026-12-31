@@ -1,4 +1,5 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
+import { Socket } from 'node:net';
 import { drizzle, type NodePgQueryResultHKT } from 'drizzle-orm/node-postgres';
 import type { PgDatabase } from 'drizzle-orm/pg-core';
 import pg from 'pg';
@@ -66,21 +67,32 @@ export function isAway(error: unknown): boolean {
   return false;
 }
 
-export function openDatabase(url: string, log: Logger, options: { maxConnections?: number } = {}): Database {
+const LONGEST_MS = 60_000;
+
+export function openDatabase(
+  url: string,
+  log: Logger,
+  { maxConnections = 20, silentMs = LONGEST_MS + 5000 }: { maxConnections?: number; silentMs?: number } = {},
+): Database {
   const pool = new pg.Pool({
     connectionString: url,
-    max: options.maxConnections ?? 20,
+    max: maxConnections,
     idleTimeoutMillis: 30_000,
     // Nothing keeps a connection or a lock for ever: neither a query, nor a server that vanished in the middle.
     keepAlive: true,
     connectionTimeoutMillis: 30_000,
-    statement_timeout: 60_000,
-    idle_in_transaction_session_timeout: 60_000,
+    statement_timeout: LONGEST_MS,
+    idle_in_transaction_session_timeout: LONGEST_MS,
   });
-  // Without a listener of its own, a connection that breaks inside a transaction would end the whole server.
-  pool.on('connect', (client) =>
-    client.on('error', (error) => log.warn({ err: error }, 'a database connection was lost')),
-  );
+  pool.on('connect', (client) => {
+    // Without a listener of its own, a connection that breaks inside a transaction would end the whole server.
+    client.on('error', (error) => log.warn({ err: error }, 'a database connection was lost'));
+    // A machine that is gone without a word is noticed by nobody for a quarter of an hour. No query may take so long.
+    const { stream } = client.connection;
+    if (!(stream instanceof Socket)) return;
+    const tooLong = new Error('Connection terminated after a long silence');
+    stream.setTimeout(silentMs, () => stream.destroy(tooLong));
+  });
   // The same news a second time, of those that nobody was using.
   pool.on('error', () => {});
   const take = pool.connect.bind(pool);
