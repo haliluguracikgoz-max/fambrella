@@ -4,7 +4,7 @@
   "protectionMissing": "{n, plural, one{1 Einstellung fehlt} other{{n} Einstellungen fehlen}}",
   "protectionMissingMeans": "So erreicht dich deine Familie nicht immer",
   "protectionReady": "Dein Handy ist bereit",
-  "protectionReadyMeans": "Deine Familie kann dich jederzeit erreichen",
+  "protectionReadyMeans": "Deine Familie kann dich jetzt erreichen",
   "protectionNoLink": "Du bist gerade nicht verbunden",
   "protectionNoLinkMeans": "{why, select, network{Die App verbindet sich von selbst, sobald du wieder online bist} other{Die App versucht es gleich von selbst noch einmal}}",
   "protectionOff": "Dein Schutz ist aus",

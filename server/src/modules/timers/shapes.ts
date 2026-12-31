@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { Id, Time, words } from '../../core/shapes.ts';
+import { Id, LocPoint, Time, words } from '../../core/shapes.ts';
 import { TIMER_STATUSES } from '../../db/schema/index.ts';
 
 /** Up to half a day. */
@@ -24,6 +24,29 @@ export const Timer = z.object({
   finishedAt: Time.nullable(),
 });
 export type Timer = z.output<typeof Timer>;
+
+/** The same by person: whoever was taken out of the family has no list of its members any more. */
+export const PersonalTimer = Timer.extend({
+  /** Who the caller is in the family of the timer. Theirs when it is `memberId`. */
+  me: Id,
+  person: z.object({
+    name: z.string(),
+    colorIndex: z.number().int(),
+    photoUrl: z.string().nullable(),
+    phone: z.string().nullable(),
+  }),
+  /**
+   * Everybody named in `alertIds` and `told` who is still there, and who hears of it now (`first`): the chosen people,
+   * or the close contacts when none of them is left.
+   */
+  people: z.array(
+    z.object({ memberId: Id, name: z.string(), colorIndex: z.number().int(), first: z.boolean() }),
+  ),
+  /** Only for the chosen people, from the alert until it is over. */
+  point: LocPoint.nullable(),
+  place: z.string().nullable(),
+});
+export type PersonalTimer = z.output<typeof PersonalTimer>;
 
 export const NewTimer = z.object({
   id: Id.optional(),

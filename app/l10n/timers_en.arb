@@ -139,5 +139,19 @@
         "type": "String"
       }
     }
+  },
+  "timersEndsToo": "Your safety timer stops as well, and nobody will be told.",
+  "timersEndsPoint": "Your safety timer stops as well, and nobody will be told",
+  "@timersEndsPoint": {
+    "description": "The same as timersEndsToo, as one point of a list."
+  },
+  "timersStrip": "Safety timer · {time}",
+  "@timersStrip": {
+    "description": "Under the clock of the phone. {time} is what is left, like 24:00.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
   }
 }

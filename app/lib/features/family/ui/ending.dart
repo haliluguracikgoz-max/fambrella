@@ -13,21 +13,33 @@ Future<bool> deleteFamily(
   return _end(
     context,
     title: l10n.familyDeleteTitle(family: context.format.isolate(family.name)),
-    message: family.others.isEmpty
-        ? l10n.familyDeleteAloneBody
-        : l10n.familyDeleteBody,
+    message: _withTimer(
+      l10n,
+      family.others.isEmpty
+          ? l10n.familyDeleteAloneBody
+          : l10n.familyDeleteBody,
+      runsTimer: ref.read(myTimersProvider).contains(family.myId),
+    ),
     action: l10n.familyDelete,
     call: () => calls.delete(family.id),
   );
 }
 
 /// Leads to what is left: another family, or the question which one it shall be.
-Future<void> leaveFamily(BuildContext context, WidgetRef ref) async {
+Future<void> leaveFamily(
+  BuildContext context,
+  WidgetRef ref,
+  FamilyState family,
+) async {
   final l10n = context.l10n;
   final hasLeft = await _end(
     context,
     title: l10n.familyLeaveTitle,
-    message: l10n.familyLeaveBody,
+    message: _withTimer(
+      l10n,
+      l10n.familyLeaveBody,
+      runsTimer: ref.read(myTimersProvider).contains(family.myId),
+    ),
     action: l10n.familyLeave,
     call: ref.read(familyCallsProvider).leave,
   );
@@ -70,6 +82,10 @@ Future<bool> withdrawInvite(
     call: () => calls.withdraw(invite),
   );
 }
+
+/// A safety timer of theirs ends as well. Nobody finds that out only afterwards.
+String _withTimer(L10n l10n, String message, {required bool runsTimer}) =>
+    runsTimer ? '$message\n\n${l10n.timersEndsToo}' : message;
 
 Future<bool> _end(
   BuildContext context, {
