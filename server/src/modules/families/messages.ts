@@ -1,4 +1,4 @@
-import { pickCloseContacts, type Member } from '../../core/access.ts';
+import { pickContacts, type Member } from '../../core/access.ts';
 import type { Ctx } from '../../core/ctx.ts';
 import type { Text, TextKey } from '../../core/i18n.ts';
 import type { Contact } from '../../core/silentChoices.ts';
@@ -82,7 +82,7 @@ export async function tellLeft(
   for (const person of family) {
     const chosen = reliedOn.get(person.id);
     if (!chosen) continue;
-    const now = pickCloseContacts(person, family, chosen);
+    const now = pickContacts(person, family, chosen).alarm;
     await ctx.notify({
       ...message,
       to: [person.id],

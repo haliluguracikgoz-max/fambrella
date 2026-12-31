@@ -46,6 +46,10 @@ void main() {
         '{"title": "Humeur"}',
       ),
       'an empty text': ('{"moodTitle": "Mood"}', '{"moodTitle": " "}'),
+      'a new line written as a backslash and an n': (
+        r'{"moodShare": "Mood:\nfine"}',
+        r'{"moodShare": "Humeur :\\nbien"}',
+      ),
     };
     for (final MapEntry(key: name, value: (english, french))
         in faults.entries) {

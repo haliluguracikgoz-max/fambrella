@@ -146,8 +146,12 @@ internal class Buttons(private val notifier: NotifierImpl, private val host: Hos
         val failed = texts.getString(R.string.fb_core_action_failed)
         val tryAgain = texts.getString(R.string.fb_core_action_failed_text)
         when (delivery) {
-            is Delivery.Delivered ->
-                notifier.restate(tag, null, message(delivery.json) ?: texts.getString(R.string.fb_core_action_sent), SENT_MS)
+            is Delivery.Delivered -> {
+                val message = message(delivery.json)
+                // "Already taken" and "too early" stay until they are read. Whoever hears nothing takes the dose once more.
+                val stays = message != null && delivery.json?.containsKey("counted") == true
+                notifier.restate(tag, null, message ?: texts.getString(R.string.fb_core_action_sent), if (stays) null else SENT_MS)
+            }
             is Delivery.Refused -> notifier.restate(tag, failed, delivery.message ?: tryAgain, null)
             Delivery.Expired -> notifier.restate(tag, failed, tryAgain, null)
             Delivery.Waiting -> Unit

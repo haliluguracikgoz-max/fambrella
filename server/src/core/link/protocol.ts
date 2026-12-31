@@ -89,13 +89,19 @@ const Network = z.enum(['wifi', 'cellular', 'other']);
 /** What each guard says. Guards we do not know are kept, because the app may be newer than we are. */
 export const Protection = z.record(z.string().max(40), z.enum(GUARD_STATES));
 
+/** Counts up from 1 and is stored with four bytes. */
+export const ConfigVersion = z
+  .number()
+  .int()
+  .max(2 ** 31 - 1);
+
 export const PhoneFrame = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('hello'),
     v: z.literal(1),
     network: Network,
     keepaliveSec: KeepaliveSec,
-    configVersion: z.number().int().nullable(),
+    configVersion: ConfigVersion.nullable(),
     timezone: Timezone,
     battery: Battery.nullable(),
     protection: Protection,

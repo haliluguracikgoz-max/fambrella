@@ -135,13 +135,20 @@ Json familyJson({
   'family': {'id': familyId, 'name': familyName},
   'me': me,
   'members': [
-    for (final id in who) {...memberJson(id), ...?change[id]},
+    for (final id in who)
+      {
+        ...memberJson(id),
+        // The two lists are the same, except while a close contact's app is off.
+        'alarmContactIds': ?change[id]?['closeContactIds'],
+        ...?change[id],
+      },
     ...invited,
   ],
 };
 
 Json memberJson(String id) {
   final (name, relation, role) = _people[id]!;
+  final close = id == 'ayse' ? ['mehmet'] : ['ayse'];
   return {
     'id': id,
     'userId': 'user-$id',
@@ -153,7 +160,8 @@ Json memberJson(String id) {
     'phone': _phone(id),
     'avatar': {'photoUrl': null},
     'simpleMode': false,
-    'closeContactIds': id == 'ayse' ? ['mehmet'] : ['ayse'],
+    'closeContactIds': close,
+    'alarmContactIds': close,
     'joinedAt': '2026-03-01T09:00:00.000Z',
     'presence': _presence(id),
   };

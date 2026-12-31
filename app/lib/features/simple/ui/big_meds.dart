@@ -32,8 +32,8 @@ class _BigMedsState extends ConsumerState<BigMeds> {
 
   _Done? _done;
 
-  /// Why the server did not take an answer.
-  String? _problem;
+  /// Why an answer does not count.
+  NotCounted? _problem;
   Timer? _over;
 
   @override
@@ -87,15 +87,17 @@ class _BigMedsState extends ConsumerState<BigMeds> {
 
   @override
   Widget build(BuildContext context) {
-    ref.listen(refusedAnswersProvider, (_, refused) {
-      final error = refused.valueOrNull;
-      if (error != null) setState(() => _problem = error.text(context.l10n));
+    ref.listen(notCountedProvider, (_, news) {
+      final why = news.valueOrNull;
+      if (why != null) setState(() => _problem = why);
     });
     final l10n = context.l10n;
     if (_problem case final problem?) {
       return BigNotice(
-        title: l10n.simpleMedRefused,
-        line: problem,
+        title: problem.isAlready
+            ? l10n.medsAlreadyMarked
+            : l10n.simpleMedRefused,
+        line: problem.text(l10n),
         actions: [FbButton(l10n.simpleFine, tall: true, onPressed: _goOn)],
       );
     }

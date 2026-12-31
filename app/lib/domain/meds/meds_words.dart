@@ -202,7 +202,8 @@ class MedsWords {
     for (var i = 0; i < 7; i++) (_format.firstWeekday - 1 + i) % 7 + 1,
   ];
 
-  /// "Pzt". The 1st of January 2024 was a Monday.
+  /// "Pzt". Arabic does not shorten its days, and nobody may guess on which of them a
+  /// tablet is taken. The 1st of January 2024 was a Monday.
   String weekday(int day) => _format.shortWeekday(DateTime(2024, 1, day));
 
   /// The same where seven stand side by side.
@@ -241,7 +242,7 @@ class MedsWords {
     final format = apart.abs() < 300
         ? (isTurkish ? DateFormat.MMMMd(locale) : DateFormat.MMMd(locale))
         : (isTurkish ? DateFormat.yMMMMd(locale) : DateFormat.yMMMd(locale));
-    return format.format(day);
+    return _format.written(format, day);
   }
 
   /// "16–22 Aralık" where the day stands first, otherwise "Dec 16 – Dec 22".

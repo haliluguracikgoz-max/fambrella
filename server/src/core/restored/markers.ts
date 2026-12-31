@@ -62,7 +62,7 @@ export async function readMarkers(files: FileStore, since: Date): Promise<Marker
 }
 
 export function createMarkers(ctx: Ctx, files: FileStore, age: Age): Markers {
-  // As a job, so that none is lost when the file store does not answer. The step after it closes the gap: whatever
+  // As a job, so that none is lost when the file store does not answer, however long. The step after it closes the gap: whatever
   // database is put back from before this moment is noticed.
   ctx.jobs.handle(
     'marker.set',
@@ -70,7 +70,7 @@ export function createMarkers(ctx: Ctx, files: FileStore, age: Age): Markers {
       await files.write(name, Buffer.alloc(0), 'application/octet-stream');
       await age.check();
     },
-    { transaction: false },
+    { transaction: false, endless: true },
   );
   ctx.cleanup.add('markers', async (now) => {
     for (const name of await files.list(FOLDER)) {

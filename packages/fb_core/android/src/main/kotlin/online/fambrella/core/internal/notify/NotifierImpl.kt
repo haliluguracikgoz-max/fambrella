@@ -173,6 +173,12 @@ internal class NotifierImpl(
         lane.run(first = false) { post(envelope.tag, notification) }
     }
 
+    /** Puts other words where it lies, on the watch too, without a sound. Whoever has wiped it away is left alone. */
+    suspend fun reword(envelope: Envelope) {
+        val notification = builder(envelope).setOnlyAlertOnce(true).build()
+        lane.run(first = false) { if (tray[envelope.tag] != null) post(envelope.tag, notification) }
+    }
+
     override suspend fun builder(envelope: Envelope, ring: Ring?): NotificationCompat.Builder {
         val how = ring ?: ringOf(envelope)
         val notify = envelope.notify ?: return builder(FbChannel.Family, how)

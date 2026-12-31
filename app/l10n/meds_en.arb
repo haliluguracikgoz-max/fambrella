@@ -32,7 +32,7 @@
   "@medsWaitingForYes": {
     "description": "The person has not agreed yet that health data may be stored."
   },
-  "medsRowMissed": "{time} missed",
+  "medsRowMissed": "{time} may have been missed",
   "medsRowSkipped": "{time} skipped",
   "medsLastDayOn": "Last day {date}",
   "medsFirstDayOn": "First day {date}",
@@ -48,13 +48,13 @@
   "medsBoxEmpty": "Box empty",
   "medsWaitingFor": "Reminders start once {name} agrees",
   "medsWeekAllTaken": "All taken in the last 7 days",
-  "medsWeekMissed": "{n, plural, one{{n} dose missed in the last 7 days} other{{n} doses missed in the last 7 days}}",
+  "medsWeekMissed": "{n, plural, one{{n} dose may have been missed in the last 7 days} other{{n} doses may have been missed in the last 7 days}}",
   "medsWeekSkipped": "{n, plural, one{{n} dose skipped in the last 7 days} other{{n} doses skipped in the last 7 days}}",
   "medsRangeAllTaken": "{range}: all taken",
   "@medsRangeAllTaken": {
     "description": "An earlier week, \"Dec 16–22: all taken\"."
   },
-  "medsRangeMissed": "{n, plural, one{{range}: {n} dose missed} other{{range}: {n} doses missed}}",
+  "medsRangeMissed": "{n, plural, one{{range}: {n} dose may have been missed} other{{range}: {n} doses may have been missed}}",
   "medsRangeSkipped": "{n, plural, one{{range}: {n} dose skipped} other{{range}: {n} doses skipped}}",
   "medsRangeEmpty": "{range}: no doses",
   "medsTook": "Taken",
@@ -182,7 +182,7 @@
   "medsLate": "Taken late",
   "medsLateAt": "Taken late, {time}",
   "medsSkipped": "Skipped",
-  "medsMissed": "Missed",
+  "medsMissed": "Not marked",
   "medsAhead": "Not yet due",
   "medsNow": "Due now",
   "medsDoseOf": "{when}, {name}",
@@ -190,6 +190,14 @@
     "description": "\"Tuesday 21:00, Magnesium\""
   },
   "medsMarkedBy": "Marked by {name}",
+  "medsAlreadyMarked": "Already marked",
+  "@medsAlreadyMarked": {
+    "description": "Large heading after a tap on Taken, when the dose had been marked before, by the person on another phone or by a relative. Below it a sentence of the server says by whom and when."
+  },
+  "medsFellAway": "We gave no reminder for this dose because of the time difference: two doses would have been too close together. If in doubt, ask a doctor or pharmacist.",
+  "@medsFellAway": {
+    "description": "Below a skipped dose that nobody skipped, after a flight. The reader may be the person or a relative."
+  },
   "medsWhenTaken": "When was it taken?",
   "medsEarlierWeek": "Previous week",
   "medsLaterWeek": "Next week"
