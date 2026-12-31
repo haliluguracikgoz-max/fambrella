@@ -167,7 +167,7 @@ export default feature(0, 'Signing in, and several devices', ({ proves, onPhone,
     await tablet.envelopes.next(({ type, data }) => type === 'cancel' && data.tag === question.notify.tag, { what: 'the end of the question' });
   });
 
-  proves('Every sign-in on another device is told at once to all devices that were signed in already, with model, time and a button that signs it out again; if it is the main device now, the message says that too ("Konumun artık Pixel 9 telefonundan paylaşılıyor"). So nobody signs in unnoticed.', async ({ newcomer }) => {
+  proves('Every sign-in on another device is told at once to all devices that were signed in already, with model, time and a button that signs it out again; if it is the main device now, the message says that too ("Konumun artık Pixel 9 telefonundan paylaşılıyor").', async ({ newcomer }) => {
     const ayse = await newcomer('ayse');
     await ayse.phone.link.diary.next('welcome');
     const thief = await ayse.signIn({ model: 'Pixel 9' });
