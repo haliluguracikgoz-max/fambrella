@@ -128,12 +128,10 @@ void main() {
         ),
         me: 'ayse',
         people: ['ayse', 'mehmet'],
-        point: {
-          'lat': 41.0,
-          'lng': 29.0,
-          'acc': 12,
-          'at': ago(const Duration(minutes: 2)),
-        },
+        point: pointJson(
+          const GeoPoint(41.0, 29.0),
+          when: ago(const Duration(minutes: 2)),
+        ),
         place: 'Moda, Kadıköy',
       ),
     ]);
@@ -170,12 +168,10 @@ void main() {
         ),
         me: 'ayse',
         people: ['ayse'],
-        point: {
-          'lat': 41.0,
-          'lng': 29.0,
-          'acc': 12,
-          'at': ago(const Duration(minutes: 20)),
-        },
+        point: pointJson(
+          const GeoPoint(41.0, 29.0),
+          when: ago(const Duration(minutes: 20)),
+        ),
         place: 'Moda, Kadıköy',
       ),
     ]);

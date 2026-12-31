@@ -11,11 +11,7 @@ extension WithoutFamily on TestApp {
   void isOut() {
     server
       ..forget(familyPath)
-      ..answer('GET /me', {
-        'user': userJson(),
-        'memberships': <Json>[],
-        'licence': licenceJson(),
-      });
+      ..answer('GET /me', meJson(memberships: []));
     unawaited(settings.set('user.memberships', jsonEncode(listToJson([]))));
   }
 }
