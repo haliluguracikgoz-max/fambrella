@@ -9,5 +9,5 @@
   "contactAdd": "Ajouter",
   "contactRemove": "Retirer de la liste",
   "contactRemoveAsk": "Retirer {name} de la liste ?",
-  "contactRemoveMeans": "Ce contact ne recevra plus de SMS pendant un SOS et ne figurera plus sur la fiche de l’écran verrouillé."
+  "contactRemoveMeans": "Ce contact ne recevra plus de SMS si un SOS reste sans réponse ou s’il n’y a pas d’Internet. Il ne figurera plus sur la fiche de l’écran verrouillé."
 }
