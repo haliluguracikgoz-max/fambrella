@@ -213,7 +213,7 @@ class _SirenScreenState extends ConsumerState<SirenScreen> {
                 ? FbPersonState.seen
                 : FbPersonState.waiting,
             spoken: chosen.contains(member)
-                ? l10n.sirenChosen(name: member.name)
+                ? l10n.sirenChosen(name: format.isolate(member.name))
                 : member.name,
           ),
       ],
