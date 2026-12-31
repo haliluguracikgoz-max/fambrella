@@ -16,14 +16,16 @@ export const Time = z.codec(z.iso.datetime({ offset: true }), z.date(), {
   encode: (date) => date.toISOString(),
 });
 
-/** `YYYY-MM-DD` */
-export const Day = z.iso.date();
+/** `YYYY-MM-DD`. The calendar of the database has no year 0. */
+export const Day = z.iso.date().refine((day) => !day.startsWith('0000'));
 /** `HH:mm` */
 export const TimeOfDay = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
 export const Timezone = z.string().max(64).refine(isTimezone, 'unknown time zone');
 
-/** Text a person types: trimmed, not empty, limited. */
-export const words = (max: number) => z.string().trim().min(1).max(max);
+/** What a person types or pastes: trimmed, and without the zero character, which PostgreSQL refuses to keep. */
+export const typed = z.string().overwrite((text) => text.replaceAll('\0', '').trim());
+/** The same, not empty and limited. */
+export const words = (max: number) => typed.min(1).max(max);
 /** The same on one line, for names and titles. */
 export const line = (max: number) =>
   z
@@ -45,12 +47,21 @@ export const Phone = z
 export const Point = z.object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180) });
 export type Point = z.output<typeof Point>;
 
+/**
+ * What a sensor says besides the position. An absurd value is cut, never refused: the phone sends many points at once,
+ * and all of them would be lost over one of them.
+ */
+const Reading = z
+  .number()
+  .overwrite((value) => Math.min(Math.max(value, -1_000_000), 1_000_000))
+  .nullable();
+
 export const LocPoint = Point.extend({
   at: Time,
   accuracy: z.number().min(0).max(1_000_000),
-  speed: z.number().nullable(),
-  heading: z.number().nullable(),
-  altitude: z.number().nullable(),
+  speed: Reading,
+  heading: Reading,
+  altitude: Reading,
   motion: z.enum(MOTIONS),
   source: z.enum(SOURCES),
   mock: z.boolean(),

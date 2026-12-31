@@ -4,9 +4,7 @@ import 'package:flutter/material.dart';
 import '../../support/app.dart';
 import '../../support/timers.dart';
 
-const _off = {
-  'presence': {'state': 'paused', 'off': true},
-};
+final _off = {'presence': presenceJson('paused', off: true)};
 const _list = '$familyPath/timers';
 const _start = 'POST $_list';
 const _done = 'POST $_list/timer/done';

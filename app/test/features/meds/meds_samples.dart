@@ -83,7 +83,8 @@ Json heartPill() =>
 /// can go on from there.
 ///
 /// Doses went well, apart from what stands in [went]:
-/// `{'pressure': {'0 09:00': 'missed', '-1 21:00': 'late'}}`.
+/// `{'pressure': {'0 09:00': 'missed', '-1 21:00': 'late'}}`. What is 'fallen' came too
+/// soon after a journey.
 class MedsServer {
   MedsServer(
     this._app,
@@ -114,6 +115,25 @@ class MedsServer {
   Json med(String id) => meds.firstWhere((med) => med['id'] == id);
   Json dose(String id) => doses.firstWhere((dose) => dose['id'] == id);
 
+  /// Somebody else is quicker: whoever presses for this dose reads [message].
+  void isTakenBefore(
+    String id, {
+    required String by,
+    required String at,
+    required String message,
+  }) => _app.server.on(
+    'POST $familyPath/doses/$id',
+    (_) => {
+      ...dose(id),
+      'state': 'taken',
+      'at': at,
+      'by': by,
+      'counted': false,
+      'reason': 'alreadyTaken',
+      'message': message,
+    },
+  );
+
   void _plan(Json med) {
     final id = med['id'] as String;
     _app.server
@@ -143,10 +163,11 @@ class MedsServer {
         final state = answer.str('state');
         final at = answer.time('at');
         final isLate = at.isAfter(dose.time('dueAt').add(Dose.onTime));
-        return dose
+        dose
           ..['state'] = state == 'taken' && isLate ? 'late' : state
           ..['at'] = state == 'due' ? null : timeToJson(at)
           ..['by'] = state == 'due' ? null : _me;
+        return {...dose, 'counted': true};
       });
     }
   }
@@ -206,7 +227,7 @@ Json _dose(Json med, int ahead, String time, String? went) {
     'day': dayToJson(day),
     'time': time,
     'dueAt': timeToJson(dueAt),
-    'state': state,
+    'state': state == 'fallen' ? 'skipped' : state,
     'at': after == null ? null : timeToJson(dueAt.add(after)),
     'by': after == null ? null : med['memberId'],
   };

@@ -11,10 +11,8 @@ void main() {
   Finder face(String name) => find.bySemanticsLabel(name);
 
   /// From now on the server says that the person has not agreed.
-  void withoutConsent(TestApp app) => app.server.answer('GET /me', {
-    'user': {...userJson(), 'consents': <String, Object?>{}},
-    'memberships': [membershipJson()],
-  });
+  void withoutConsent(TestApp app) =>
+      app.server.answer('GET /me', meJson(user: withoutConsents()));
 
   /// The page belongs to another feature. Here it is two buttons.
   void teachConsentPage(TestApp app) {
@@ -286,6 +284,31 @@ void main() {
       familyJson(
         change: {
           'ayse': {'closeContactIds': <String>[]},
+        },
+      ),
+    );
+    teachMoods(app, answered: false);
+    onlyMoodToday(app);
+    await app.open(tester, path: Links.today);
+    await tester.settle();
+    await tester.tap(face('Kötü'));
+    await tester.settle();
+    expect(find.text('Ailen görecek'), findsOneWidget);
+  });
+
+  testApp('nor does it say that they are told when their app is off', (
+    tester,
+    app,
+  ) async {
+    app.server.answer(
+      'GET $familyPath',
+      familyJson(
+        change: {
+          'ayse': {
+            'closeContactIds': ['mehmet'],
+            'alarmContactIds': ['kemal'],
+          },
+          'mehmet': {'presence': presenceJson('paused', off: true)},
         },
       ),
     );

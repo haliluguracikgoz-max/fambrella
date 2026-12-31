@@ -50,6 +50,14 @@ export const actionUses = pgTable(
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
     message: text('message'),
+    /** `Outcome` of `core/actions.ts`, from buttons that say whether they have counted. */
+    outcome: jsonb('outcome').$type<{
+      counted: boolean;
+      reason?: 'tooEarly' | 'tooLate' | 'alreadyTaken' | 'alreadySkipped' | 'gone' | undefined;
+      dueAt?: string | undefined;
+      at?: string | undefined;
+      by?: string | null | undefined;
+    }>(),
     usedAt: at('used_at').notNull(),
   },
   (t) => [index('action_uses_user_idx').on(t.userId), index('action_uses_used_idx').on(t.usedAt)],

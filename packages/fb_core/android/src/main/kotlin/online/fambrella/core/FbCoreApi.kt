@@ -447,7 +447,7 @@ interface Reminders {
     /** What is planned, soonest first. */
     val upcoming: StateFlow<List<Reminder>>
 
-    /** Reminds again after some minutes. */
+    /** Reminds again after some minutes, also after [done]: an answer can be taken back. */
     fun snooze(id: String, minutes: Int = 10)
 
     /** Stops a reminder for good, because it was answered. Takes the id or the tag. */

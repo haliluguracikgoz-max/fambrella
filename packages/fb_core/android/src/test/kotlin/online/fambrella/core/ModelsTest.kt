@@ -1,5 +1,6 @@
 package online.fambrella.core
 
+import java.time.Instant
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -17,6 +18,20 @@ class ModelsTest {
             )!!,
         )!!
         assertEquals(listOf(15, 10), notify.actions.map { (it as Action.Snooze).minutes })
+    }
+
+    @Test
+    fun `taken on the watch ends the reminder of the phone, but not one the server does not take yet`() {
+        fun dose(more: String) = SummaryDose.parse(
+            parseJsonObject("""{"doseId":"d","title":"İlaç","at":"2026-12-30T18:00:00Z","takenToken":"yes"$more}""")!!,
+        )!!
+        val dose = dose(""","tag":"dose:m:1"""")
+        val evening = Instant.parse("2026-12-30T15:00:00Z")
+        assertEquals("dose:m:1", dose.endedBy("yes", evening))
+        assertEquals("dose:m:1", dose.endedBy("yes", evening.plusSeconds(20_000)))
+        assertNull(dose.endedBy("yes", evening.minusMillis(1)))
+        assertNull(dose.endedBy("something else", evening))
+        assertNull(dose("").endedBy("yes", evening))
     }
 
     @Test

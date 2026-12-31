@@ -125,6 +125,18 @@ describe('without opening the app', () => {
     expect(await read(ayse, id)).toEqual(['Neredesin?']);
   });
 
+  test('a reply longer than a message arrives as far as it fits', async () => {
+    const { ayse, mehmet } = await kit.family({ members: { ayse: 'owner', mehmet: 'adult' } });
+    const id = await openWith(ayse, mehmet);
+    await say(ayse, id, 'Neredesin?');
+    const [push] = kit.pushes(mehmet);
+    if (!push) throw new Error('No notification');
+
+    await mehmet.phone.press(push, 'reply', 'Köprü'.repeat(1000));
+
+    expect((await read(ayse, id)).at(-1)).toBe('Köprü'.repeat(800));
+  });
+
   test('marked as read, but only up to the message that was shown', async () => {
     const { ayse, mehmet } = await kit.family({ members: { ayse: 'owner', mehmet: 'adult' } });
     const id = await openWith(ayse, mehmet);

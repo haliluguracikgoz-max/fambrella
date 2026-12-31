@@ -1,6 +1,6 @@
 import { asc, eq, inArray } from 'drizzle-orm';
 import { isDeepStrictEqual } from 'node:util';
-import { pickCloseContacts, type Member } from '../../core/access.ts';
+import { pickContacts, type Member } from '../../core/access.ts';
 import type { Ctx } from '../../core/ctx.ts';
 import { AppError } from '../../core/errors.ts';
 import type { Contact } from '../../core/silentChoices.ts';
@@ -30,8 +30,8 @@ export async function setCloseContacts(
     if (rows.length > 0) await tx.insert(closeContacts).values(rows);
     if (person.userId !== null) {
       const self = await ctx.access.member(me, person.id);
-      const now = pickCloseContacts(self, await ctx.access.family(me.familyId), ids);
-      if (me.id !== person.id) await tellCloseContacts(ctx, me, person, now);
+      const now = pickContacts(self, await ctx.access.family(me.familyId), ids);
+      if (me.id !== person.id) await tellCloseContacts(ctx, me, person, now.alarm);
       await refreshPhones(ctx, me.familyId);
     }
     await refreshScreens(ctx, me.familyId, person.id);

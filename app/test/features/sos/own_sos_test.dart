@@ -137,7 +137,7 @@ void main() {
       expect(find.textContaining('12 dk önce yola çıktı'), findsOneWidget);
 
       hears(const Duration(seconds: 20));
-      app.server.emit('sos.changed', {'id': 'sos-1'});
+      app.server.emit('sos.changed', {'id': 'sos-1', 'memberId': 'ayse'});
       await tester.settle();
       expect(find.text('Mehmet geliyor'), findsOneWidget);
       expect(find.textContaining('yola çıktı'), findsNothing);

@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:fambrella/features/settings/data/settings_pages.dart';
+import 'package:fambrella/features/settings/data/sign_ins.dart';
 import 'package:fambrella/features/settings/ui/about_page.dart';
 import 'package:fambrella/features/settings/ui/delete_page.dart';
 import 'package:fambrella/features/settings/ui/devices_page.dart';
@@ -40,6 +43,26 @@ final settingsModule = FeatureModule(
       ],
     ),
   ],
+  // Until they have said "Bendim" or have signed it out, also weeks later.
+  homeBanners: (ref) {
+    final device = ref.watch(newSignInProvider);
+    return [
+      if (device != null)
+        HomeBanner(
+          id: 'settings.signIn',
+          priority: HomeBannerPriority.protection,
+          at: device.signedInAt,
+          builder: (context) => FbBanner(
+            tone: FbTone.warn,
+            icon: device.icon,
+            title: context.l10n.settingsNewSignIn(device: device.name(context)),
+            message: context.l10n.settingsNewSignInAsk,
+            floating: true,
+            onTap: () => unawaited(context.push(Links.devices)),
+          ),
+        ),
+    ];
+  },
   menu: [
     MenuEntry(
       group: MenuGroup.app,

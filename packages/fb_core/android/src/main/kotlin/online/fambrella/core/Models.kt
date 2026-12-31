@@ -1,5 +1,6 @@
 package online.fambrella.core
 
+import java.time.Duration
 import java.time.Instant
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonNull
@@ -321,13 +322,22 @@ data class SummarySos(
     }
 }
 
-/** The next dose of a medicine. The token goes into [FbCoreApi.act]. */
-data class SummaryDose(val doseId: String, val title: String, val at: Instant?, val takenToken: String?) {
+/** The next dose of a medicine. The token goes into [FbCoreApi.act]. [tag] is the one of its reminder on this phone. */
+data class SummaryDose(val doseId: String, val title: String, val at: Instant?, val takenToken: String?, val tag: String?) {
+    /**
+     * The reminder that a press on this button answers, or null. Too early the server does not take the answer, and then
+     * the phone has to ring at its time.
+     */
+    fun endedBy(token: String, now: Instant): String? = tag.takeIf { token == takenToken && at != null && now >= at.minus(EARLY) }
+
     companion object {
+        /** The server takes "taken" from here on, see `POST /doses/:id`. */
+        private val EARLY = Duration.ofHours(3)
+
         /** Reads it, or null without an id. */
         fun parse(json: JsonObject): SummaryDose? {
             val id = json.text("doseId") ?: return null
-            return SummaryDose(id, json.text("title").orEmpty(), json.time("at"), json.text("takenToken"))
+            return SummaryDose(id, json.text("title").orEmpty(), json.time("at"), json.text("takenToken"), json.text("tag"))
         }
     }
 }

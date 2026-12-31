@@ -9,7 +9,7 @@ import { line, Nothing } from '../../core/shapes.ts';
 import { CONSENTS } from '../../db/schema/index.ts';
 import { changeMe, ProfileEdit } from './change.ts';
 import { deleteAccount } from './deletion.ts';
-import { devicesOf, DeviceView, endDevice, makeMain } from './devices.ts';
+import { devicesOf, DeviceView, endDevice, endOthers, makeMain } from './devices.ts';
 import { exportOf } from './export.ts';
 import { changePhoto } from './photo.ts';
 import { Membership, membershipsOf, Profile, profileOf } from './profile.ts';
@@ -60,6 +60,9 @@ export async function routes(app: App, ctx: Ctx): Promise<void> {
     routes.get('/me/devices', { schema: { response: { 200: Devices } } }, async ({ user }) => ({
       items: await devicesOf(ctx, user),
     }));
+    routes.delete('/me/devices', { schema: { response: { 204: Nothing } } }, ({ user }) =>
+      endOthers(ctx, user),
+    );
     routes.patch(
       '/me/devices/:id',
       {

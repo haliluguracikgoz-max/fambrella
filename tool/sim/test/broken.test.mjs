@@ -92,3 +92,20 @@ it('starts while the database is away, says so, and begins as soon as it is ther
     child.kill();
   }
 });
+
+it('signs nobody out when SECRET is changed, and an SOS that runs goes on', async () => {
+  const { ayse, mehmet, can } = await run.household({ ayse: 'owner', mehmet: 'adult', can: 'child' });
+  await can.phone.sos();
+  for (const { phone } of [ayse, mehmet]) await phone.alarms.next('sos.start', { within: '5 s' });
+
+  const port = Number(new URL(server.api).port);
+  await server.stop();
+  const env = { DATABASE_URL: wire.url, SECRET: 'another one, as if the first had been seen by a stranger' };
+  server = await startServer({ purpose: 'broken', port, env });
+
+  for (const { app } of [ayse, mehmet, can]) assert.equal((await app.get('/me')).memberships.length, 1);
+  await can.phone.safe();
+  for (const { phone } of [ayse, mehmet]) await phone.envelopes.next('sos.end', { within: '30 s' });
+  await can.phone.sos();
+  for (const { phone } of [ayse, mehmet]) await phone.alarms.next('sos.start', { within: '5 s' });
+});

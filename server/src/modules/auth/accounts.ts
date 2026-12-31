@@ -52,6 +52,7 @@ export async function openSession(ctx: Ctx, user: User, info: DeviceInfo) {
       tokenHash: sha256(deviceToken),
       signedInAt: now,
     };
+    const wasOut = !before.some((phone) => phone.device.installId === installId);
     const signIn = async () => {
       // Whichever device was chosen before, the one somebody signs in on is the one they carry.
       await tx.update(devices).set({ chosenAt: null }).where(eq(devices.userId, user.id));
@@ -87,7 +88,9 @@ export async function openSession(ctx: Ctx, user: User, info: DeviceInfo) {
       deviceToken,
       isMain: await ctx.phones.isMain(device),
       /** They were signed in somewhere else already, and here they were not. */
-      isAnother: before.length > 0 && !before.some((phone) => phone.device.id === device.id),
+      isAnother: before.length > 0 && wasOut,
+      /** They were not signed in here, and perhaps nowhere. */
+      wasOut,
     };
   });
 }
