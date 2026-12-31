@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:clock/clock.dart';
 import 'package:fambrella/domain/chat/chat.dart';
@@ -230,15 +229,10 @@ class _Voice extends ConsumerWidget {
                       ),
                       Text(
                         context.format.countdown(
-                          Duration(
-                            milliseconds: math.max(
-                              0,
-                              (voice.length - playback.position).inMilliseconds,
-                            ),
-                          ),
+                          FbFormat.recorded(voice.length) - playback.position,
                         ),
                         semanticsLabel: context.format.spokenDuration(
-                          voice.length,
+                          FbFormat.recorded(voice.length),
                         ),
                         style: style
                             .copyWith(fontWeight: FontWeight.w400)

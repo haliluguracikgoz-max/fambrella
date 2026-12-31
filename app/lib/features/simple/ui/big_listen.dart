@@ -29,7 +29,9 @@ class BigListen extends ConsumerWidget {
           _ when now.hearsNothing => l10n.chatHearsNothing,
           _ => l10n.simpleChatListening,
         },
-        line: context.format.countdown(now.length),
+        line: now.isListening
+            ? context.format.countdown(Duration(seconds: now.length.inSeconds))
+            : context.format.recording(now.length),
         actions: [
           FbButton(
             l10n.chatSend,
