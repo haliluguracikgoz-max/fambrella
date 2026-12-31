@@ -4,7 +4,7 @@
   "@mailPreview": "What the inbox shows after the subject.",
   "mailPreview": "The invitation is valid for 48 hours.",
   "@mailBody": "The reader does not know Fambrella yet.",
-  "mailBody": "With Fambrella, families know that everyone is fine and reach each other at once when it matters. Open the invitation, install the app and join. You decide who sees your location.",
+  "mailBody": "With Fambrella, families see at a glance whether everyone is OK and reach each other at once when it matters. Open the invitation, install the app and join. You decide who sees your location.",
   "@mailCode": "{code} has six letters and digits.",
   "mailCode": "If the app asks for it, your invite code is {code}",
   "mailButton": "Open the invitation",
