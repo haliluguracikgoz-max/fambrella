@@ -266,7 +266,9 @@ describe('a silent SOS on the way looks to whoever is left out like a phone that
 
     // Once she goes on, everybody knows the same again.
     const beliefs = () => ctx.db.select().from(placeBeliefs).where(eq(placeBeliefs.memberId, sos.zeynep.id));
-    expect(await beliefs()).toMatchObject([{ viewerId: sos.mehmet.id }]);
+    // He, and all of her devices but the phone that called.
+    const believers = [sos.mehmet.id, sos.zeynep.id];
+    expect((await beliefs()).map(({ viewerId }) => viewerId).toSorted()).toEqual(believers.toSorted());
     await go(both, [drive(900, 0), lie(300)], SCHOOL);
     expect((await compare()).presence).toMatchObject({ place: null });
     expect(titles(sos.mehmet).at(-1)).toBe('Zeynep okuldan çıktı');
