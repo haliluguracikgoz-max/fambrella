@@ -975,7 +975,8 @@ const steps = {
     let since = Date.now();
     const signs = async () => (await calls('/device/activity', since)).map((c) => c.body.kind);
     const said = (words) => until(async () => (await noted(since, words)).length > 0, 60_000, 1000);
-    const there = [HOME[0] + 0.018, HOME[1]];
+    // Only somebody who is on the move for more than a minute is asked about.
+    const there = [HOME[0] + 0.036, HOME[1]];
     await leave(there, 20);
     result('driven about by a car: the phone has listened for steps', await said(/nobody walks with it/));
     result('… and calls it nobody', !(await signs()).length);
