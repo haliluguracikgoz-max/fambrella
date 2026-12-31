@@ -237,7 +237,7 @@ internal class NotifierImpl(
     private fun about(e: Envelope, notify: Notify) = Bundle().apply {
         putString(EXTRA_ENVELOPE, e.id)
         putString(EXTRA_SUBJECT, InboxRules.subject(e))
-        if (isNews(e)) putString(EXTRA_PAGE, pageOf(notify.link))
+        if (InboxRules.isNews(e)) putString(EXTRA_PAGE, pageOf(notify.link))
         putString(EXTRA_FAMILY, familyOf(e))
         putBoolean(EXTRA_IN_DANGER, e.type == "sos.start")
     }
@@ -440,12 +440,6 @@ internal class NotifierImpl(
     }
 
     // ------------------------------------------------------------------ rules
-
-    /**
-     * True for what is over once the person has seen the page it is about. An emergency is not, nor is a reminder:
-     * the phone may lie on the table with the app open while a medicine is due.
-     */
-    fun isNews(e: Envelope): Boolean = e.priority != Priority.Critical && ReminderPlan.idOf(e) == null
 
     /** True for what must not lie there unnoticed because a chat message came in the same second. */
     private fun needsHearing(e: Envelope) = e.notify?.channel == FbChannel.Checkin || ReminderPlan.idOf(e) != null
