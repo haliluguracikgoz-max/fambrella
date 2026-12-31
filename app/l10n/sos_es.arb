@@ -16,6 +16,8 @@
   "sosNobodyYet": "Aún no lo sabe nadie",
   "sosReachedFamily": "Tu familia recibió el SOS",
   "sosPhonesRing": "Sus teléfonos están sonando",
+  "sosMeToo": "También necesito ayuda",
+  "sosOneRings": "Suena el teléfono de {name}",
   "sosOneSaw": "{name} lo vio",
   "sosManySaw": "{n, plural, one{{n} persona lo vio} other{{n} personas lo vieron}}",
   "sosOneComing": "{name} está en camino",

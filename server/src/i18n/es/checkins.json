@@ -19,7 +19,7 @@
   "okSent": "Ya les dijimos que estás bien.",
   "helpSent": "Ya avisamos a tus personas de confianza.",
   "settled": "{by} dice que habló con {name}",
-  "settledSent": "La pregunta está cerrada y quienes esperaban ya lo saben.",
+  "settledSent": "La pregunta se cerró y ya avisamos a quienes esperaban.",
   "silent": "{name} no responde",
   "stillSilent": "{name} sigue sin responder",
   "unreachable": "{name}: teléfono sin señal",
