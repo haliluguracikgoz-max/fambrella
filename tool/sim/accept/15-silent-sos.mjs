@@ -105,14 +105,17 @@ export default feature(15, 'Silent SOS', ({ proves, onPhone, explains }) => {
     assert.deepEqual((await zeynep.get(path)).to, ids(mehmet));
   });
 
-  proves('Whoever was left out, in any of the person\'s families, finds no trace of the SOS, for them the phone looks as if it had lost its connection; whoever gets it sees who else did and that nobody else may hear of it.', async ({ household, newcomer, world }) => {
+  proves('Whoever was left out, in any of the person\'s families, finds no trace of the SOS, for them the phone looks as if it had lost its connection, and it looks the same on every other device the person is signed in on, because that may be in the wrong hands; whoever gets it sees who else did and that nobody else may hear of it.', async ({ household, newcomer, world }) => {
     const { ayse, mehmet, zeynep, nermin } = await household(FAMILY);
     const here = { fid: ayse.fid, id: ayse.id };
+    const { id: zeynepHere } = zeynep;
     await chooses(zeynep, [mehmet, nermin]);
     const elif = await newcomer('elif');
     await elif.found('Kaya ailesi');
     for (const person of [ayse, zeynep]) await person.join((await elif.invite('adult')).code); // both belong to a second family
     const there = { fid: ayse.fid, id: ayse.id };
+    const { app: tablet } = await zeynep.signIn({ kind: 'tablet', model: 'Galaxy Tab S10' });
+    const onTablet = (page) => tablet.get(`/families/${here.fid}${page}`);
     await zeynep.phone.goTo(AT.school);
     ayse.phone.envelopes.clear();
 
@@ -133,10 +136,13 @@ export default feature(15, 'Silent SOS', ({ proves, onPhone, explains }) => {
       const seen = await ayse.list('/locations');
       for (const { point } of seen) near(point, AT.school);
     }
+    near((await onTablet('/locations')).items.find(({ memberId }) => memberId === zeynepHere).point, AT.school);
+    assert.deepEqual((await tablet.get('/me/sos')).items, []);
     await world.pass('46 min', { step: '11.5 min' });
     Object.assign(ayse, here);
-    const { members } = await ayse.get();
-    assert.equal(members.find(({ displayName }) => displayName === 'Zeynep').presence.state, 'unreachable');
+    for (const { members } of [await ayse.get(), await onTablet('')]) {
+      assert.equal(members.find(({ displayName }) => displayName === 'Zeynep').presence.state, 'unreachable');
+    }
   });
 
   onPhone('The page of this choice and the end of a silent SOS ask for the phone\'s own lock.', 'the lock');
