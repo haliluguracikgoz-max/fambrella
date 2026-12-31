@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:fambrella/features/timers/data/timer.dart';
 import 'package:fambrella/features/timers/ui/parts.dart';
 import 'package:fambrella/modules/modules.dart';
 import 'package:flutter/material.dart';
@@ -64,12 +63,21 @@ class ToldPage extends ConsumerWidget {
   }
 }
 
+/// Where the person was last, when no map of the family shows them to me.
+class SeenAt {
+  const SeenAt({this.point, this.place});
+
+  final LocPoint? point;
+  final String? place;
+}
+
 /// The timer of somebody else ran out, and I am one of those they chose: what is known,
 /// step by step. Calling is always the better way, so it is the main action.
 class TheirPage extends StatelessWidget {
   const TheirPage({
     required this.timer,
     required this.family,
+    this.seen,
     this.savedAt,
     this.onRefresh,
     super.key,
@@ -77,6 +85,9 @@ class TheirPage extends StatelessWidget {
 
   final SafetyTimer timer;
   final FamilyState family;
+
+  /// Null when they are on the map of the family on screen.
+  final SeenAt? seen;
 
   /// Without internet: how old this is.
   final DateTime? savedAt;
@@ -90,6 +101,7 @@ class TheirPage extends StatelessWidget {
     final name = format.isolate(person?.name ?? l10n.checkinsSomebody);
     final isWell = timer.status == TimerStatus.done;
     final told = _told(context);
+    final point = seen?.point;
     return FbPage(
       title: isWell
           ? l10n.timersIsOk(name: name)
@@ -107,12 +119,23 @@ class TheirPage extends StatelessWidget {
                     icon: FbIcons.phone,
                     onPressed: () => callPhone(context, person.phone!),
                   ),
-                FbButton.outline(
-                  l10n.timersShowOnMap,
-                  icon: FbIcons.mapPin,
-                  onPressed: () =>
-                      unawaited(context.push(Links.member(person.id))),
-                ),
+                if (seen == null)
+                  FbButton.outline(
+                    l10n.timersShowOnMap,
+                    icon: FbIcons.mapPin,
+                    onPressed: () =>
+                        unawaited(context.push(Links.member(person.id))),
+                  )
+                else if (point != null)
+                  FbButton.outline(
+                    l10n.sosDirections,
+                    icon: FbIcons.navigationArrow,
+                    onPressed: () => showWay(
+                      context,
+                      GeoPoint(point.lat, point.lng),
+                      person.name,
+                    ),
+                  ),
               ],
             ),
       body: Column(
@@ -137,6 +160,12 @@ class TheirPage extends StatelessWidget {
             state: FbTimeState.past,
           ),
           ?told,
+          if (point != null && seen?.place != null)
+            FbTimeRow(
+              time: format.clock(point.at),
+              title: seen!.place!,
+              state: FbTimeState.past,
+            ),
           if (timer.finishedAt case final at?)
             FbTimeRow(
               time: format.clock(at),

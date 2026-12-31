@@ -1,4 +1,3 @@
-import 'package:fambrella/features/timers/data/timer.dart';
 import 'package:flutter/material.dart';
 
 import '../../support/app.dart';
@@ -9,8 +8,8 @@ const _off = {
 };
 const _list = '$familyPath/timers';
 const _start = 'POST $_list';
-const _done = 'POST $_list/timer/done';
-const _more = 'POST $_list/timer/extend';
+const _done = 'POST /me/timers/timer/done';
+const _more = 'POST /me/timers/timer/extend';
 
 /// Ayşe holds this phone. Her close contact is Mehmet unless a test says otherwise.
 void main() {

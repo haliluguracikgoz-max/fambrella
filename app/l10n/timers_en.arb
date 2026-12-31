@@ -139,5 +139,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "timersEndsToo": "Your safety timer stops as well, and nobody will be told."
 }

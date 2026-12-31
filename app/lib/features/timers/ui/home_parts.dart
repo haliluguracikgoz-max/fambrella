@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:clock/clock.dart';
+import 'package:collection/collection.dart';
 import 'package:fambrella/features/timers/data/paths.dart';
-import 'package:fambrella/features/timers/data/timer.dart';
 import 'package:fambrella/features/timers/data/timers.dart';
 import 'package:fambrella/features/timers/ui/parts.dart';
 import 'package:fambrella/modules/modules.dart';
@@ -126,4 +126,43 @@ TodayItems timerOfToday(BuildContext context, WidgetRef ref) {
       ),
     ];
   }, refresh: ref.read(timersProvider.notifier).refresh);
+}
+
+/// A timer in another family than the one on screen, or in one I was taken out of: mine
+/// goes on there, and whoever chose me needs me all the same.
+RunningStrip? timerStrip(WidgetRef ref) {
+  final session = ref.watch(sessionProvider);
+  if (session is! SignedIn) return null;
+  final active = ref.watch(activeFamilyProvider);
+  final here = session.memberships
+      ?.firstWhereOrNull((one) => one.familyId == active)
+      ?.memberId;
+  final read = ref.watch(personalTimersProvider);
+  final elsewhere = [
+    if (!read.hasError)
+      for (final one in read.valueOrNull?.value ?? const <PersonalTimer>[])
+        if (!one.timer.isOver && one.around.myId != here) one,
+  ].sortedBy<num>((one) => one.isMine ? 1 : 0);
+  final personal = elsewhere.firstOrNull;
+  if (personal == null) return null;
+  final PersonalTimer(:timer, :around, :isMine) = personal;
+  String words(FbFormat format) {
+    final l10n = format.l10n;
+    if (!isMine) {
+      final name = around.member(timer.memberId)!.name;
+      return l10n.timersNoAnswer(name: format.isolate(name));
+    }
+    return timer.phaseAt(format.now) == TimerPhase.running
+        ? l10n.timersTitle
+        : l10n.timersTimeIsUp;
+  }
+
+  return RunningStrip(
+    priority: isMine ? HomeBannerPriority.question : HomeBannerPriority.sos,
+    label: words,
+    spoken: (l10n) => words(
+      FbFormat(FbLanguage.fromLocale(Locale(l10n.localeName)), l10n: l10n),
+    ),
+    path: Links.timer(timer.id),
+  );
 }

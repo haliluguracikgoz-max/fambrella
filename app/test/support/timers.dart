@@ -38,7 +38,57 @@ Json timerJson({
   };
 }
 
+/// The same by person, as `GET /me/timers/:id` sends it to [me]: it says itself who the
+/// people are. Those in [first] hear of it before all others.
+Json personalTimerJson(
+  Json timer, {
+  required String me,
+  List<String> people = const ['mehmet', 'nermin'],
+  List<String>? first,
+  Json? point,
+  String? place,
+}) {
+  final members = {
+    for (final one in familyJson().list('members', (one) => one))
+      one.str('id'): one,
+  };
+  Json person(String id) => {
+    'name': members[id]!['displayName'],
+    'colorIndex': members[id]!['colorIndex'],
+  };
+  final of = timer.str('memberId');
+  return {
+    ...timer,
+    'me': me,
+    'person': {...person(of), 'photoUrl': null, 'phone': members[of]!['phone']},
+    'people': [
+      for (final id in people)
+        {
+          'memberId': id,
+          ...person(id),
+          'first': (first ?? timer.strings('alertIds')).contains(id),
+        },
+    ],
+    'point': point,
+    'place': place,
+  };
+}
+
 extension FakeTimers on FakeServer {
+  /// The same in all families of the person, and in one they are out of.
+  void personalTimers(List<Json> timers) {
+    answer(
+      'GET /me/timers',
+      listToJson([
+        for (final one in timers)
+          if (one['finishedAt'] == null) one,
+      ]),
+    );
+    for (final one in timers) {
+      answer('GET /me/timers/${one['id']}', one);
+    }
+  }
+
   /// What is not over: in the list and one by one. The others only one by one.
   void timers(List<Json> timers) {
     answer(

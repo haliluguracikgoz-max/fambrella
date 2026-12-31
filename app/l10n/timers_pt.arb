@@ -34,5 +34,6 @@
   "timersCall": "Ligar",
   "timersShowOnMap": "Ver no mapa",
   "timersIsOk": "{name} está bem",
-  "timersQuote": "“{note}”"
+  "timersQuote": "“{note}”",
+  "timersEndsToo": "Seu temporizador de segurança também é encerrado, e não avisaremos ninguém."
 }
