@@ -281,13 +281,13 @@ internal class HomeScreenTest {
 
     @Test
     fun `where emergencies are closed the red buttons call the number, and SOS is back after paying`() = test {
-        core.paused.value = true
+        core.looksPaused.value = true
         core.config.value = Samples.off(alarms = false)
         home()
         assertEquals("110 aranır. Ailene haber gitmez.", said(SOS).single())
         assertEquals(listOf("Fambrella kapalı, Ailen seni göremez", "Yeniden aç", "110 aranır. Ailene haber gitmez."), said(FAMILY))
         core.config.value = Samples.config(Samples.mehmet)
-        core.paused.value = false
+        core.looksPaused.value = false
         settle()
         assertEquals("SOS, acil durum butonu", said(SOS).single())
     }
@@ -381,13 +381,12 @@ internal class HomeScreenTest {
 
     @Test
     fun `a stopped protection goes on looking stopped during an own silent SOS, after it, and after a restart in it`() = test {
-        core.paused.value = true
+        core.looksPaused.value = true
         home()
         val before = all()
         assertEquals("Koruma kapalı", before.first().first())
         drawn()
         alert.runs(SosKind.Silent, SosStage.Sending)
-        core.paused.value = false
         core.link.value = LinkState(connected = true, since = core.now(), heardAt = core.now())
         core.config.value = Samples.config(Samples.mehmet.with(place = "Ev", since = 0), Samples.zeynep)
         settle(60_000)
@@ -395,14 +394,32 @@ internal class HomeScreenTest {
         restart()
         assertEquals(before, all())
         alert.isOver()
-        // The pause is back a moment later than the end of the SOS.
-        settle(2_000)
-        core.paused.value = true
         settle(600_000)
         assertEquals(emptyList(), drawn())
-        core.paused.value = false
+        core.looksPaused.value = false
         settle()
         says(FAMILY, "Mehmet: Ev, 10 dakikadır")
+    }
+
+    @Test
+    fun `who stops the protection during an own silent SOS sees that at once, and nothing when it is over`() = test {
+        home()
+        alert.runs(SosKind.Silent)
+        settle()
+        drawn()
+        core.looksPaused.value = true
+        settle()
+        assertEquals("Koruma kapalı", said(FAMILY).first())
+        val stopped = all()
+        drawn()
+        core.link.value = LinkState(connected = true, since = core.now(), heardAt = core.now())
+        core.config.value = Samples.config(Samples.mehmet.with(place = "Park", since = 0), Samples.zeynep)
+        settle(60_000)
+        alert.isOver()
+        settle(600_000)
+        assertEquals(emptyList(), drawn())
+        restart()
+        assertEquals(stopped, all())
     }
 
     @Test
@@ -445,7 +462,7 @@ internal class HomeScreenTest {
 
     @Test
     fun `it shows at once on a phone whose protection is stopped, too, and goes some minutes after the silent SOS`() = test {
-        core.paused.value = true
+        core.looksPaused.value = true
         home()
         val before = said(FAMILY)
         // One that came before says nothing: nobody hears when it is over.
@@ -454,14 +471,12 @@ internal class HomeScreenTest {
         assertEquals(before, said(FAMILY))
         core.envelopes.emit(Samples.call(Samples.can, type = "sos.end"))
         alert.runs(SosKind.Silent)
-        core.paused.value = false
         settle()
         assertEquals(before, said(FAMILY))
         core.envelopes.emit(Samples.call(Samples.zeynep))
         settle()
         says(FAMILY, "Zeynep: SOS, 14:05")
         alert.isOver()
-        core.paused.value = true
         settle(60_000)
         says(FAMILY, "Zeynep: SOS, 14:05")
         settle(180_000)
