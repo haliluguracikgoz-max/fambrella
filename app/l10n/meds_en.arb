@@ -95,7 +95,6 @@
   "@medsAddThis": {
     "description": "The button that saves the new medicine."
   },
-  "medsAdded": "{name} added",
   "medsHowMuch": "How much each time?",
   "medsLess": "Less",
   "medsMore": "More",

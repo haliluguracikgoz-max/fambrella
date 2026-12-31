@@ -1,6 +1,5 @@
 {
   "@@locale": "de",
-  "sosTitle": "Notfall",
   "sosSilent": "Stilles SOS",
   "sosHoldWho": "Alarmiert deine Familie, nicht die {number}",
   "sosHoldLonger": "Etwas länger drücken",
@@ -43,7 +42,6 @@
   "sosTextArrived": "SMS zugestellt",
   "sosTextFailed": "SMS nicht gesendet, wir versuchen es noch einmal",
   "sosCallPerson": "Anrufen",
-  "sosCallSomebody": "{name} anrufen",
   "sosSafeKnown": "Deine Familie weiß, dass du in Sicherheit bist",
   "sosSafeTelling": "Wir sagen deiner Familie, dass du in Sicherheit bist",
   "sosMistake": "Aus Versehen gedrückt",

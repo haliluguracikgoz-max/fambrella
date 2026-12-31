@@ -1,6 +1,5 @@
 {
   "@@locale": "tr",
-  "sosTitle": "Acil durum",
   "sosSilent": "Sessiz SOS",
   "sosHoldWho": "Konumun ailene gider, {number} aranmaz",
   "sosHoldNobody": "Haber alacak kimse yok. Acil durumda {number} numarasını ara.",
@@ -48,7 +47,6 @@
   "sosTextArrived": "SMS ulaştı",
   "sosTextFailed": "SMS gitmedi, yeniden deneniyor",
   "sosCallPerson": "Ara",
-  "sosCallSomebody": "Ara: {name}",
   "sosSafeKnown": "Ailen güvende olduğunu biliyor",
   "sosSafeTelling": "Ailene güvende olduğunu haber veriyoruz",
   "sosMistake": "Yanlışlıkla bastım",
